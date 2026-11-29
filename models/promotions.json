@@ -1,9 +1,18 @@
 {
- "evaluated_at": "2026-11-22T12:06:41.210982+00:00",
+ "evaluated_at": "2026-11-29T12:45:21.569479+00:00",
  "dataset": "LIVE HISTORY (Dukascopy)",
  "decisions": [
   {
    "candidate": "acc_calibrated_ev",
+   "promoted": false,
+   "fold_win_share": 0.8,
+   "reasons_ar": [
+    "فاصل الثقة للعائد المتوقع بعد التكاليف لا يقع بالكامل فوق الصفر",
+    "لم يجتز اختبارات المتانة"
+   ]
+  },
+  {
+   "candidate": "acc_moe_ev",
    "promoted": false,
    "fold_win_share": 0.6,
    "reasons_ar": [
@@ -13,7 +22,7 @@
    ]
   },
   {
-   "candidate": "acc_moe_ev",
+   "candidate": "acc_meta",
    "promoted": false,
    "fold_win_share": 0.8,
    "reasons_ar": [
@@ -22,19 +31,12 @@
    ]
   },
   {
-   "candidate": "acc_meta",
-   "promoted": false,
-   "fold_win_share": 0.8,
-   "reasons_ar": [
-    "فاصل الثقة للعائد المتوقع بعد التكاليف لا يقع بالكامل فوق الصفر"
-   ]
-  },
-  {
    "candidate": "acc_meta_consensus",
    "promoted": false,
    "fold_win_share": 0.8,
    "reasons_ar": [
-    "فاصل الثقة للعائد المتوقع بعد التكاليف لا يقع بالكامل فوق الصفر"
+    "فاصل الثقة للعائد المتوقع بعد التكاليف لا يقع بالكامل فوق الصفر",
+    "لم يجتز اختبارات المتانة"
    ]
   }
  ]

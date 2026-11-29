@@ -6,30 +6,30 @@
     "rule": "BREAKOUT_LONG",
     "stop": 0.004,
     "cost": 0.0003,
-    "period": "2016-01-03 -> 2026-11-20",
-    "trades": 2411,
-    "targets": 299,
-    "stops": 628,
-    "timeouts": 1484,
+    "period": "2016-01-03 -> 2026-11-27",
+    "trades": 2418,
+    "targets": 302,
+    "stops": 631,
+    "timeouts": 1485,
     "win_rate": 0.4363,
-    "avg_net_pct": -0.0223,
+    "avg_net_pct": -0.022,
     "avg_net_ci95": [
-     -0.035,
-     -0.0085
+     -0.0368,
+     -0.0083
     ],
     "halves_pct": [
-     -0.0374,
-     -0.0073
+     -0.0373,
+     -0.0068
     ],
-    "holdout_trades": 564,
-    "holdout_avg_pct": 0.0159,
-    "total_net_pct": -53.81,
+    "holdout_trades": 562,
+    "holdout_avg_pct": 0.0162,
+    "total_net_pct": -53.31,
     "max_drawdown_pct": 66.72,
     "trades_per_week": 4.25,
-    "baseline_avg_pct": -0.0256,
+    "baseline_avg_pct": -0.0275,
     "edge_ci95": [
-     -0.0122,
-     0.0188
+     -0.0102,
+     0.0213
     ],
     "qualified": false,
     "reason": "failed: average net CI above zero; both halves positive; beats evenly-timed entries (CI)",
@@ -45,30 +45,30 @@
     "rule": "BREAKOUT_LONG",
     "stop": 0.0065,
     "cost": 0.0003,
-    "period": "2016-01-03 -> 2026-11-20",
-    "trades": 2373,
-    "targets": 312,
-    "stops": 284,
+    "period": "2016-01-03 -> 2026-11-27",
+    "trades": 2380,
+    "targets": 315,
+    "stops": 288,
     "timeouts": 1777,
-    "win_rate": 0.4598,
-    "avg_net_pct": -0.023,
+    "win_rate": 0.4597,
+    "avg_net_pct": -0.0232,
     "avg_net_ci95": [
      -0.0384,
-     -0.0084
+     -0.0078
     ],
     "halves_pct": [
-     -0.0372,
-     -0.0087
+     -0.0367,
+     -0.0097
     ],
-    "holdout_trades": 554,
-    "holdout_avg_pct": 0.0105,
-    "total_net_pct": -54.47,
+    "holdout_trades": 552,
+    "holdout_avg_pct": 0.0084,
+    "total_net_pct": -55.26,
     "max_drawdown_pct": 67.17,
-    "trades_per_week": 4.18,
-    "baseline_avg_pct": -0.0236,
+    "trades_per_week": 4.19,
+    "baseline_avg_pct": -0.025,
     "edge_ci95": [
-     -0.0171,
-     0.0185
+     -0.0159,
+     0.0197
     ],
     "qualified": false,
     "reason": "failed: average net CI above zero; both halves positive; beats evenly-timed entries (CI)",
@@ -84,30 +84,30 @@
     "rule": "BREAKOUT_SHORT",
     "stop": 0.004,
     "cost": 0.0003,
-    "period": "2016-01-03 -> 2026-11-20",
-    "trades": 1946,
-    "targets": 273,
-    "stops": 599,
-    "timeouts": 1074,
-    "win_rate": 0.4065,
-    "avg_net_pct": -0.0414,
+    "period": "2016-01-03 -> 2026-11-27",
+    "trades": 1953,
+    "targets": 277,
+    "stops": 600,
+    "timeouts": 1076,
+    "win_rate": 0.4081,
+    "avg_net_pct": -0.0402,
     "avg_net_ci95": [
-     -0.057,
-     -0.0253
+     -0.0562,
+     -0.0245
     ],
     "halves_pct": [
-     -0.0493,
-     -0.0336
+     -0.0495,
+     -0.0309
     ],
-    "holdout_trades": 412,
-    "holdout_avg_pct": -0.0421,
-    "total_net_pct": -80.65,
-    "max_drawdown_pct": 90.58,
+    "holdout_trades": 417,
+    "holdout_avg_pct": -0.0354,
+    "total_net_pct": -78.53,
+    "max_drawdown_pct": 89.96,
     "trades_per_week": 3.43,
-    "baseline_avg_pct": -0.0329,
+    "baseline_avg_pct": -0.0321,
     "edge_ci95": [
-     -0.026,
-     0.0101
+     -0.0261,
+     0.0093
     ],
     "qualified": false,
     "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -123,30 +123,30 @@
     "rule": "BREAKOUT_SHORT",
     "stop": 0.0065,
     "cost": 0.0003,
-    "period": "2016-01-03 -> 2026-11-20",
-    "trades": 1918,
-    "targets": 285,
-    "stops": 292,
-    "timeouts": 1341,
-    "win_rate": 0.427,
-    "avg_net_pct": -0.05,
+    "period": "2016-01-03 -> 2026-11-27",
+    "trades": 1925,
+    "targets": 289,
+    "stops": 293,
+    "timeouts": 1343,
+    "win_rate": 0.4286,
+    "avg_net_pct": -0.0488,
     "avg_net_ci95": [
-     -0.0684,
-     -0.0316
+     -0.0675,
+     -0.031
     ],
     "halves_pct": [
-     -0.0551,
-     -0.0448
+     -0.0554,
+     -0.0422
     ],
-    "holdout_trades": 402,
-    "holdout_avg_pct": -0.0687,
-    "total_net_pct": -95.84,
-    "max_drawdown_pct": 103.65,
-    "trades_per_week": 3.38,
-    "baseline_avg_pct": -0.0381,
+    "holdout_trades": 407,
+    "holdout_avg_pct": -0.063,
+    "total_net_pct": -93.97,
+    "max_drawdown_pct": 103.03,
+    "trades_per_week": 3.39,
+    "baseline_avg_pct": -0.0342,
     "edge_ci95": [
-     -0.0316,
-     0.0096
+     -0.0344,
+     0.005
     ],
     "qualified": false,
     "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -162,30 +162,30 @@
     "rule": "PULLBACK_LONG",
     "stop": 0.004,
     "cost": 0.0003,
-    "period": "2016-01-03 -> 2026-11-20",
-    "trades": 4120,
-    "targets": 387,
-    "stops": 1021,
-    "timeouts": 2712,
-    "win_rate": 0.4604,
-    "avg_net_pct": -0.0229,
+    "period": "2016-01-03 -> 2026-11-27",
+    "trades": 4131,
+    "targets": 388,
+    "stops": 1027,
+    "timeouts": 2716,
+    "win_rate": 0.4602,
+    "avg_net_pct": -0.0232,
     "avg_net_ci95": [
      -0.033,
-     -0.0127
+     -0.0133
     ],
     "halves_pct": [
      -0.0241,
-     -0.0217
+     -0.0223
     ],
-    "holdout_trades": 911,
-    "holdout_avg_pct": -0.0147,
-    "total_net_pct": -94.22,
-    "max_drawdown_pct": 98.19,
-    "trades_per_week": 7.26,
-    "baseline_avg_pct": -0.0253,
+    "holdout_trades": 910,
+    "holdout_avg_pct": -0.0176,
+    "total_net_pct": -95.8,
+    "max_drawdown_pct": 100.12,
+    "trades_per_week": 7.27,
+    "baseline_avg_pct": -0.0274,
     "edge_ci95": [
-     -0.0089,
-     0.0142
+     -0.0075,
+     0.0148
     ],
     "qualified": false,
     "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -201,225 +201,225 @@
     "rule": "PULLBACK_LONG",
     "stop": 0.0065,
     "cost": 0.0003,
-    "period": "2016-01-03 -> 2026-11-20",
-    "trades": 3772,
+    "period": "2016-01-03 -> 2026-11-27",
+    "trades": 3781,
     "targets": 363,
-    "stops": 396,
-    "timeouts": 3013,
-    "win_rate": 0.4825,
-    "avg_net_pct": -0.0201,
+    "stops": 397,
+    "timeouts": 3021,
+    "win_rate": 0.4829,
+    "avg_net_pct": -0.02,
     "avg_net_ci95": [
-     -0.0313,
-     -0.0086
+     -0.0306,
+     -0.0083
     ],
     "halves_pct": [
      -0.0175,
-     -0.0227
+     -0.0226
     ],
-    "holdout_trades": 801,
-    "holdout_avg_pct": -0.0154,
-    "total_net_pct": -75.83,
-    "max_drawdown_pct": 80.1,
+    "holdout_trades": 798,
+    "holdout_avg_pct": -0.0164,
+    "total_net_pct": -75.77,
+    "max_drawdown_pct": 80.19,
     "trades_per_week": 6.65,
-    "baseline_avg_pct": -0.0265,
-    "edge_ci95": [
-     -0.0065,
-     0.0192
-    ],
-    "qualified": false,
-    "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
-    "checks": {
-     "at least 100 trades": true,
-     "average net CI above zero": false,
-     "both halves positive": false,
-     "final holdout positive": false,
-     "beats evenly-timed entries (CI)": false
-    }
-   },
-   {
-    "rule": "LONDON_OPEN_LONG",
-    "stop": 0.004,
-    "cost": 0.0003,
-    "period": "2016-01-03 -> 2026-11-20",
-    "trades": 728,
-    "targets": 39,
-    "stops": 134,
-    "timeouts": 555,
-    "win_rate": 0.4107,
-    "avg_net_pct": -0.0447,
-    "avg_net_ci95": [
-     -0.0698,
-     -0.0186
-    ],
-    "halves_pct": [
-     -0.0488,
-     -0.0406
-    ],
-    "holdout_trades": 113,
-    "holdout_avg_pct": -0.0544,
-    "total_net_pct": -32.53,
-    "max_drawdown_pct": 34.43,
-    "trades_per_week": 1.28,
-    "baseline_avg_pct": -0.0228,
-    "edge_ci95": [
-     -0.0543,
-     0.0094
-    ],
-    "qualified": false,
-    "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
-    "checks": {
-     "at least 100 trades": true,
-     "average net CI above zero": false,
-     "both halves positive": false,
-     "final holdout positive": false,
-     "beats evenly-timed entries (CI)": false
-    }
-   },
-   {
-    "rule": "LONDON_OPEN_LONG",
-    "stop": 0.0065,
-    "cost": 0.0003,
-    "period": "2016-01-03 -> 2026-11-20",
-    "trades": 725,
-    "targets": 42,
-    "stops": 35,
-    "timeouts": 648,
-    "win_rate": 0.4221,
-    "avg_net_pct": -0.0366,
-    "avg_net_ci95": [
-     -0.0637,
-     -0.0102
-    ],
-    "halves_pct": [
-     -0.0485,
-     -0.0248
-    ],
-    "holdout_trades": 112,
-    "holdout_avg_pct": -0.0432,
-    "total_net_pct": -26.55,
-    "max_drawdown_pct": 29.31,
-    "trades_per_week": 1.28,
-    "baseline_avg_pct": -0.0251,
-    "edge_ci95": [
-     -0.0443,
-     0.0207
-    ],
-    "qualified": false,
-    "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
-    "checks": {
-     "at least 100 trades": true,
-     "average net CI above zero": false,
-     "both halves positive": false,
-     "final holdout positive": false,
-     "beats evenly-timed entries (CI)": false
-    }
-   },
-   {
-    "rule": "LONDON_OPEN_SHORT",
-    "stop": 0.004,
-    "cost": 0.0003,
-    "period": "2016-01-03 -> 2026-11-20",
-    "trades": 641,
-    "targets": 52,
-    "stops": 122,
-    "timeouts": 467,
-    "win_rate": 0.4243,
-    "avg_net_pct": -0.0321,
-    "avg_net_ci95": [
-     -0.064,
-     0.0012
-    ],
-    "halves_pct": [
-     -0.0431,
-     -0.0212
-    ],
-    "holdout_trades": 105,
-    "holdout_avg_pct": -0.0131,
-    "total_net_pct": -20.58,
-    "max_drawdown_pct": 24.05,
-    "trades_per_week": 1.13,
-    "baseline_avg_pct": -0.038,
-    "edge_ci95": [
-     -0.0326,
-     0.0452
-    ],
-    "qualified": false,
-    "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
-    "checks": {
-     "at least 100 trades": true,
-     "average net CI above zero": false,
-     "both halves positive": false,
-     "final holdout positive": false,
-     "beats evenly-timed entries (CI)": false
-    }
-   },
-   {
-    "rule": "LONDON_OPEN_SHORT",
-    "stop": 0.0065,
-    "cost": 0.0003,
-    "period": "2016-01-03 -> 2026-11-20",
-    "trades": 637,
-    "targets": 54,
-    "stops": 44,
-    "timeouts": 539,
-    "win_rate": 0.4396,
-    "avg_net_pct": -0.031,
-    "avg_net_ci95": [
-     -0.0635,
-     0.0032
-    ],
-    "halves_pct": [
-     -0.0418,
-     -0.0202
-    ],
-    "holdout_trades": 104,
-    "holdout_avg_pct": -0.0137,
-    "total_net_pct": -19.72,
-    "max_drawdown_pct": 23.02,
-    "trades_per_week": 1.12,
-    "baseline_avg_pct": -0.0255,
-    "edge_ci95": [
-     -0.0445,
-     0.0329
-    ],
-    "qualified": false,
-    "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
-    "checks": {
-     "at least 100 trades": true,
-     "average net CI above zero": false,
-     "both halves positive": false,
-     "final holdout positive": false,
-     "beats evenly-timed entries (CI)": false
-    }
-   },
-   {
-    "rule": "NY_OPEN_LONG",
-    "stop": 0.004,
-    "cost": 0.0003,
-    "period": "2016-01-03 -> 2026-11-20",
-    "trades": 802,
-    "targets": 125,
-    "stops": 282,
-    "timeouts": 395,
-    "win_rate": 0.4489,
-    "avg_net_pct": -0.0199,
-    "avg_net_ci95": [
-     -0.0537,
-     0.0125
-    ],
-    "halves_pct": [
-     -0.0316,
-     -0.0081
-    ],
-    "holdout_trades": 164,
-    "holdout_avg_pct": -0.0343,
-    "total_net_pct": -15.93,
-    "max_drawdown_pct": 19.69,
-    "trades_per_week": 1.41,
     "baseline_avg_pct": -0.023,
     "edge_ci95": [
-     -0.0348,
-     0.0394
+     -0.0098,
+     0.015
+    ],
+    "qualified": false,
+    "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
+    "checks": {
+     "at least 100 trades": true,
+     "average net CI above zero": false,
+     "both halves positive": false,
+     "final holdout positive": false,
+     "beats evenly-timed entries (CI)": false
+    }
+   },
+   {
+    "rule": "LONDON_OPEN_LONG",
+    "stop": 0.004,
+    "cost": 0.0003,
+    "period": "2016-01-03 -> 2026-11-27",
+    "trades": 730,
+    "targets": 39,
+    "stops": 134,
+    "timeouts": 557,
+    "win_rate": 0.4096,
+    "avg_net_pct": -0.0447,
+    "avg_net_ci95": [
+     -0.0706,
+     -0.0192
+    ],
+    "halves_pct": [
+     -0.0481,
+     -0.0413
+    ],
+    "holdout_trades": 115,
+    "holdout_avg_pct": -0.0544,
+    "total_net_pct": -32.63,
+    "max_drawdown_pct": 34.53,
+    "trades_per_week": 1.28,
+    "baseline_avg_pct": -0.0323,
+    "edge_ci95": [
+     -0.0426,
+     0.0177
+    ],
+    "qualified": false,
+    "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
+    "checks": {
+     "at least 100 trades": true,
+     "average net CI above zero": false,
+     "both halves positive": false,
+     "final holdout positive": false,
+     "beats evenly-timed entries (CI)": false
+    }
+   },
+   {
+    "rule": "LONDON_OPEN_LONG",
+    "stop": 0.0065,
+    "cost": 0.0003,
+    "period": "2016-01-03 -> 2026-11-27",
+    "trades": 727,
+    "targets": 42,
+    "stops": 35,
+    "timeouts": 650,
+    "win_rate": 0.4209,
+    "avg_net_pct": -0.0367,
+    "avg_net_ci95": [
+     -0.0654,
+     -0.0105
+    ],
+    "halves_pct": [
+     -0.0478,
+     -0.0256
+    ],
+    "holdout_trades": 114,
+    "holdout_avg_pct": -0.0434,
+    "total_net_pct": -26.66,
+    "max_drawdown_pct": 29.41,
+    "trades_per_week": 1.28,
+    "baseline_avg_pct": -0.0266,
+    "edge_ci95": [
+     -0.0415,
+     0.0239
+    ],
+    "qualified": false,
+    "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
+    "checks": {
+     "at least 100 trades": true,
+     "average net CI above zero": false,
+     "both halves positive": false,
+     "final holdout positive": false,
+     "beats evenly-timed entries (CI)": false
+    }
+   },
+   {
+    "rule": "LONDON_OPEN_SHORT",
+    "stop": 0.004,
+    "cost": 0.0003,
+    "period": "2016-01-03 -> 2026-11-27",
+    "trades": 642,
+    "targets": 52,
+    "stops": 123,
+    "timeouts": 467,
+    "win_rate": 0.4237,
+    "avg_net_pct": -0.0327,
+    "avg_net_ci95": [
+     -0.0642,
+     0.001
+    ],
+    "halves_pct": [
+     -0.042,
+     -0.0235
+    ],
+    "holdout_trades": 106,
+    "holdout_avg_pct": -0.0171,
+    "total_net_pct": -21.01,
+    "max_drawdown_pct": 24.05,
+    "trades_per_week": 1.13,
+    "baseline_avg_pct": -0.03,
+    "edge_ci95": [
+     -0.038,
+     0.0346
+    ],
+    "qualified": false,
+    "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
+    "checks": {
+     "at least 100 trades": true,
+     "average net CI above zero": false,
+     "both halves positive": false,
+     "final holdout positive": false,
+     "beats evenly-timed entries (CI)": false
+    }
+   },
+   {
+    "rule": "LONDON_OPEN_SHORT",
+    "stop": 0.0065,
+    "cost": 0.0003,
+    "period": "2016-01-03 -> 2026-11-27",
+    "trades": 638,
+    "targets": 54,
+    "stops": 45,
+    "timeouts": 539,
+    "win_rate": 0.4389,
+    "avg_net_pct": -0.032,
+    "avg_net_ci95": [
+     -0.0646,
+     0.0002
+    ],
+    "halves_pct": [
+     -0.0438,
+     -0.0202
+    ],
+    "holdout_trades": 105,
+    "holdout_avg_pct": -0.02,
+    "total_net_pct": -20.4,
+    "max_drawdown_pct": 23.02,
+    "trades_per_week": 1.12,
+    "baseline_avg_pct": -0.0409,
+    "edge_ci95": [
+     -0.0314,
+     0.0489
+    ],
+    "qualified": false,
+    "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
+    "checks": {
+     "at least 100 trades": true,
+     "average net CI above zero": false,
+     "both halves positive": false,
+     "final holdout positive": false,
+     "beats evenly-timed entries (CI)": false
+    }
+   },
+   {
+    "rule": "NY_OPEN_LONG",
+    "stop": 0.004,
+    "cost": 0.0003,
+    "period": "2016-01-03 -> 2026-11-27",
+    "trades": 804,
+    "targets": 126,
+    "stops": 282,
+    "timeouts": 396,
+    "win_rate": 0.449,
+    "avg_net_pct": -0.0191,
+    "avg_net_ci95": [
+     -0.0548,
+     0.0172
+    ],
+    "halves_pct": [
+     -0.0318,
+     -0.0064
+    ],
+    "holdout_trades": 163,
+    "holdout_avg_pct": -0.0374,
+    "total_net_pct": -15.37,
+    "max_drawdown_pct": 19.76,
+    "trades_per_week": 1.41,
+    "baseline_avg_pct": -0.0223,
+    "edge_ci95": [
+     -0.0346,
+     0.0427
     ],
     "qualified": false,
     "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -435,30 +435,30 @@
     "rule": "NY_OPEN_LONG",
     "stop": 0.0065,
     "cost": 0.0003,
-    "period": "2016-01-03 -> 2026-11-20",
-    "trades": 798,
-    "targets": 131,
+    "period": "2016-01-03 -> 2026-11-27",
+    "trades": 800,
+    "targets": 132,
     "stops": 155,
-    "timeouts": 512,
-    "win_rate": 0.4862,
-    "avg_net_pct": -0.0289,
+    "timeouts": 513,
+    "win_rate": 0.4863,
+    "avg_net_pct": -0.0281,
     "avg_net_ci95": [
-     -0.0674,
-     0.0106
+     -0.0662,
+     0.0122
     ],
     "halves_pct": [
-     -0.0394,
-     -0.0184
+     -0.0396,
+     -0.0167
     ],
-    "holdout_trades": 162,
-    "holdout_avg_pct": -0.053,
-    "total_net_pct": -23.06,
-    "max_drawdown_pct": 27.6,
+    "holdout_trades": 161,
+    "holdout_avg_pct": -0.0563,
+    "total_net_pct": -22.51,
+    "max_drawdown_pct": 27.67,
     "trades_per_week": 1.41,
-    "baseline_avg_pct": -0.0265,
+    "baseline_avg_pct": -0.0343,
     "edge_ci95": [
-     -0.0462,
-     0.0415
+     -0.0397,
+     0.0505
     ],
     "qualified": false,
     "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -474,30 +474,30 @@
     "rule": "NY_OPEN_SHORT",
     "stop": 0.004,
     "cost": 0.0003,
-    "period": "2016-01-03 -> 2026-11-20",
-    "trades": 723,
-    "targets": 134,
+    "period": "2016-01-03 -> 2026-11-27",
+    "trades": 726,
+    "targets": 136,
     "stops": 272,
-    "timeouts": 317,
-    "win_rate": 0.4066,
-    "avg_net_pct": -0.0387,
+    "timeouts": 318,
+    "win_rate": 0.4091,
+    "avg_net_pct": -0.0369,
     "avg_net_ci95": [
-     -0.0772,
-     -0.0014
+     -0.0747,
+     0.0023
     ],
     "halves_pct": [
-     -0.0517,
-     -0.0258
+     -0.0515,
+     -0.0223
     ],
-    "holdout_trades": 134,
-    "holdout_avg_pct": -0.024,
-    "total_net_pct": -28.0,
+    "holdout_trades": 136,
+    "holdout_avg_pct": -0.0113,
+    "total_net_pct": -26.76,
     "max_drawdown_pct": 31.32,
-    "trades_per_week": 1.27,
-    "baseline_avg_pct": -0.0447,
+    "trades_per_week": 1.28,
+    "baseline_avg_pct": -0.0292,
     "edge_ci95": [
-     -0.0353,
-     0.0482
+     -0.048,
+     0.0354
     ],
     "qualified": false,
     "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -513,30 +513,30 @@
     "rule": "NY_OPEN_SHORT",
     "stop": 0.0065,
     "cost": 0.0003,
-    "period": "2016-01-03 -> 2026-11-20",
-    "trades": 719,
-    "targets": 144,
+    "period": "2016-01-03 -> 2026-11-27",
+    "trades": 722,
+    "targets": 146,
     "stops": 131,
-    "timeouts": 444,
-    "win_rate": 0.4339,
-    "avg_net_pct": -0.0453,
+    "timeouts": 445,
+    "win_rate": 0.4363,
+    "avg_net_pct": -0.0434,
     "avg_net_ci95": [
-     -0.0906,
-     -0.0
+     -0.088,
+     -0.0013
     ],
     "halves_pct": [
-     -0.0501,
-     -0.0406
+     -0.0524,
+     -0.0345
     ],
-    "holdout_trades": 133,
-    "holdout_avg_pct": -0.0587,
-    "total_net_pct": -32.59,
+    "holdout_trades": 135,
+    "holdout_avg_pct": -0.0441,
+    "total_net_pct": -31.35,
     "max_drawdown_pct": 35.93,
     "trades_per_week": 1.27,
-    "baseline_avg_pct": -0.0425,
+    "baseline_avg_pct": -0.0303,
     "edge_ci95": [
-     -0.0492,
-     0.0383
+     -0.0598,
+     0.0347
     ],
     "qualified": false,
     "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",

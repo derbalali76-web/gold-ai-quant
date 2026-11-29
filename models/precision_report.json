@@ -2,326 +2,326 @@
  "dataset": "LIVE HISTORY (Dukascopy)",
  "objective_ar": "الهدف: عائد متوقع موجب بعد السبريد والانزلاق، لا تعظيم نسبة النجاح وحدها",
  "validation_ar": "walk-forward متداخل: تدريب ← حظر ← نافذة معايرة/اختيار عتبات ← حظر ← اختبار. آخر 20% محجوزة ولم تُلمس",
- "signals_total": 53029,
- "oos_signals": 23931,
+ "signals_total": 52906,
+ "oos_signals": 24043,
  "folds": [
   {
    "fold": 0,
-   "train_end": "2023-08-09 12:26:51+00:00",
+   "train_end": "2023-08-18 00:53:24+00:00",
    "cal": [
-    "2023-08-09 16:26:51+00:00",
-    "2024-02-12 12:38:15+00:00"
+    "2023-08-18 04:53:24+00:00",
+    "2024-02-20 19:03:00+00:00"
    ],
    "test": [
-    "2024-02-12 16:38:15+00:00",
-    "2024-07-01 19:46:48+00:00"
+    "2024-02-20 23:03:00+00:00",
+    "2024-07-09 21:40:12+00:00"
    ],
-   "n_train": 45956,
-   "n_cal": 6654,
-   "n_test": 4504,
-   "tau_meta": 0.5234,
+   "n_train": 45902,
+   "n_cal": 6507,
+   "n_test": 4542,
+   "tau_meta": 0.4753,
    "rules": {}
   },
   {
    "fold": 1,
-   "train_end": "2023-12-27 15:35:24+00:00",
+   "train_end": "2024-01-04 23:30:36+00:00",
    "cal": [
-    "2023-12-27 19:35:24+00:00",
-    "2024-07-01 15:46:48+00:00"
+    "2024-01-05 03:30:36+00:00",
+    "2024-07-09 17:40:12+00:00"
    ],
    "test": [
-    "2024-07-01 19:46:48+00:00",
-    "2024-11-18 22:55:21+00:00"
+    "2024-07-09 21:40:12+00:00",
+    "2024-11-26 20:17:24+00:00"
    ],
-   "n_train": 64114,
-   "n_cal": 5821,
-   "n_test": 5133,
-   "tau_meta": 0.4825,
+   "n_train": 63826,
+   "n_cal": 5920,
+   "n_test": 5192,
+   "tau_meta": 0.479,
    "rules": {}
   },
   {
    "fold": 2,
-   "train_end": "2024-05-15 18:43:57+00:00",
+   "train_end": "2024-05-23 22:07:48+00:00",
    "cal": [
-    "2024-05-15 22:43:57+00:00",
-    "2024-11-18 18:55:21+00:00"
+    "2024-05-24 02:07:48+00:00",
+    "2024-11-26 16:17:24+00:00"
    ],
    "test": [
-    "2024-11-18 22:55:21+00:00",
-    "2025-04-08 02:03:54+00:00"
+    "2024-11-26 20:17:24+00:00",
+    "2025-04-15 18:54:36+00:00"
    ],
-   "n_train": 82114,
-   "n_cal": 6543,
-   "n_test": 4688,
-   "tau_meta": 0.6143,
+   "n_train": 81998,
+   "n_cal": 6557,
+   "n_test": 4750,
+   "tau_meta": 0.5597,
    "rules": {}
   },
   {
    "fold": 3,
-   "train_end": "2024-10-02 21:52:30+00:00",
+   "train_end": "2024-10-10 20:45:00+00:00",
    "cal": [
-    "2024-10-03 01:52:30+00:00",
-    "2025-04-07 22:03:54+00:00"
+    "2024-10-11 00:45:00+00:00",
+    "2025-04-15 14:54:36+00:00"
    ],
    "test": [
-    "2025-04-08 02:03:54+00:00",
-    "2025-08-26 05:12:27+00:00"
+    "2025-04-15 18:54:36+00:00",
+    "2025-09-02 17:31:48+00:00"
    ],
-   "n_train": 100460,
-   "n_cal": 6434,
-   "n_test": 4407,
-   "tau_meta": 0.5395,
+   "n_train": 100304,
+   "n_cal": 6593,
+   "n_test": 4458,
+   "tau_meta": 0.548,
    "rules": {}
   },
   {
    "fold": 4,
-   "train_end": "2025-02-20 01:01:03+00:00",
+   "train_end": "2025-02-27 19:22:12+00:00",
    "cal": [
-    "2025-02-20 05:01:03+00:00",
-    "2025-08-26 01:12:27+00:00"
+    "2025-02-27 23:22:12+00:00",
+    "2025-09-02 13:31:48+00:00"
    ],
    "test": [
-    "2025-08-26 05:12:27+00:00",
-    "2026-01-13 08:21:00+00:00"
+    "2025-09-02 17:31:48+00:00",
+    "2026-01-20 16:09:00+00:00"
    ],
-   "n_train": 118038,
-   "n_cal": 6063,
-   "n_test": 5199,
-   "tau_meta": 0.4348,
+   "n_train": 118206,
+   "n_cal": 6172,
+   "n_test": 5101,
+   "tau_meta": 0.4968,
    "rules": {}
   }
  ],
  "rules": {
   "acc_baseline": {
-   "accepted": 23931,
+   "accepted": 24043,
    "coverage": 1.0,
-   "win_rate": 0.5128,
+   "win_rate": 0.5131,
    "win_rate_ci95": [
-    0.5064,
-    0.5191
+    0.5068,
+    0.5194
    ],
-   "tp_rate": 0.3785,
-   "ev_per_trade": 0.0559,
+   "tp_rate": 0.3781,
+   "ev_per_trade": 0.0446,
    "ev_ci95": [
-    -0.2811,
-    0.4126
+    -0.3107,
+    0.378
    ],
-   "total_pnl": 1337.77,
+   "total_pnl": 1072.63,
    "per_fold_ev": {
     "0": [
-     0.005,
-     4504
+     0.0024,
+     4542
     ],
     "1": [
-     -0.0192,
-     5133
+     0.0147,
+     5192
     ],
     "2": [
-     -0.3543,
-     4688
+     -0.2097,
+     4750
     ],
     "3": [
-     -0.0254,
-     4407
+     -0.0873,
+     4458
     ],
     "4": [
-     0.6129,
-     5199
+     0.4647,
+     5101
     ]
    },
    "name_ar": "قاعدة الاتجاه وحدها (كل الإشارات)"
   },
   "acc_primary_ev": {
-   "accepted": 937,
-   "coverage": 0.0392,
-   "win_rate": 0.5368,
+   "accepted": 897,
+   "coverage": 0.0373,
+   "win_rate": 0.553,
    "win_rate_ci95": [
-    0.5048,
-    0.5685
+    0.5203,
+    0.5852
    ],
-   "tp_rate": 0.397,
-   "ev_per_trade": -0.1012,
+   "tp_rate": 0.4013,
+   "ev_per_trade": 0.2175,
    "ev_ci95": [
-    -2.5084,
-    2.07
+    -2.2879,
+    2.2416
    ],
-   "total_pnl": -94.83,
+   "total_pnl": 195.07,
    "per_fold_ev": {
     "0": [
-     -1.9433,
-     5
+     -8.7596,
+     3
     ],
     "1": [
-     -5.2872,
-     4
+     -3.688,
+     3
     ],
     "2": [
-     -9.626,
-     40
+     -7.8185,
+     39
     ],
     "3": [
-     0.7473,
-     133
+     2.1378,
+     149
     ],
     "4": [
-     0.2936,
-     755
+     0.3112,
+     703
     ]
    },
    "name_ar": "النموذج الأساسي: عائد متوقع موجب (غير معاير) — القاعدة الإنتاجية الحالية"
   },
   "acc_calibrated_ev": {
-   "accepted": 3592,
-   "coverage": 0.1501,
-   "win_rate": 0.5145,
+   "accepted": 4319,
+   "coverage": 0.1796,
+   "win_rate": 0.5168,
    "win_rate_ci95": [
-    0.4981,
-    0.5308
+    0.5019,
+    0.5317
    ],
-   "tp_rate": 0.3733,
-   "ev_per_trade": -0.3996,
+   "tp_rate": 0.3737,
+   "ev_per_trade": -0.0794,
    "ev_ci95": [
-    -1.2348,
-    0.4142
+    -0.8979,
+    0.6356
    ],
-   "total_pnl": -1435.36,
+   "total_pnl": -342.91,
    "per_fold_ev": {
     "0": [
-     -0.0345,
-     147
+     0.2554,
+     569
     ],
     "1": [
-     1.399,
-     603
+     1.2062,
+     581
     ],
     "2": [
-     -0.8671,
-     941
+     -0.997,
+     1049
     ],
     "3": [
-     -0.5459,
-     1151
+     -0.4308,
+     1186
     ],
     "4": [
-     -1.1063,
-     750
+     0.3937,
+     934
     ]
    },
    "name_ar": "عائد متوقع موجب باحتمالات مُعايرة"
   },
   "acc_moe_ev": {
-   "accepted": 2235,
-   "coverage": 0.0934,
-   "win_rate": 0.5459,
+   "accepted": 2299,
+   "coverage": 0.0956,
+   "win_rate": 0.5407,
    "win_rate_ci95": [
-    0.5252,
-    0.5664
+    0.5202,
+    0.561
    ],
-   "tp_rate": 0.4224,
-   "ev_per_trade": 0.2111,
+   "tp_rate": 0.4097,
+   "ev_per_trade": 0.0831,
    "ev_ci95": [
-    -0.8086,
-    1.2366
+    -0.8702,
+    1.0363
    ],
-   "total_pnl": 471.81,
+   "total_pnl": 191.16,
    "per_fold_ev": {
     "0": [
-     0.504,
-     174
+     0.2446,
+     170
     ],
     "1": [
-     0.6271,
-     232
+     0.6551,
+     204
     ],
     "2": [
-     -0.8658,
-     246
+     -1.6357,
+     267
     ],
     "3": [
-     0.0626,
-     408
+     0.3938,
+     430
     ],
     "4": [
-     0.3626,
-     1175
+     0.2307,
+     1228
     ]
    },
    "name_ar": "Mixture of Experts: عائد متوقع موجب"
   },
   "acc_meta": {
-   "accepted": 8878,
-   "coverage": 0.371,
-   "win_rate": 0.5395,
+   "accepted": 11994,
+   "coverage": 0.4989,
+   "win_rate": 0.52,
    "win_rate_ci95": [
-    0.5292,
-    0.5499
+    0.5111,
+    0.5289
    ],
-   "tp_rate": 0.4055,
-   "ev_per_trade": 0.4404,
+   "tp_rate": 0.385,
+   "ev_per_trade": 0.1921,
    "ev_ci95": [
-    -0.2061,
-    1.1009
+    -0.2945,
+    0.7376
    ],
-   "total_pnl": 3910.14,
+   "total_pnl": 2304.03,
    "per_fold_ev": {
     "0": [
-     0.5663,
-     796
+     -0.0195,
+     4157
     ],
     "1": [
-     0.3487,
-     2427
+     0.1817,
+     1999
     ],
     "2": [
-     -1.2047,
-     285
+     -1.5381,
+     437
     ],
     "3": [
-     -1.3458,
-     171
+     -0.1135,
+     398
     ],
     "4": [
-     0.6129,
-     5199
+     0.5475,
+     5003
     ]
    },
    "name_ar": "Meta-Labeling + Selective Prediction"
   },
   "acc_meta_consensus": {
-   "accepted": 4346,
-   "coverage": 0.1816,
-   "win_rate": 0.5361,
+   "accepted": 5775,
+   "coverage": 0.2402,
+   "win_rate": 0.5177,
    "win_rate_ci95": [
-    0.5213,
-    0.5509
+    0.5049,
+    0.5306
    ],
-   "tp_rate": 0.3668,
-   "ev_per_trade": 0.4924,
+   "tp_rate": 0.3458,
+   "ev_per_trade": 0.3161,
    "ev_ci95": [
-    -0.294,
-    1.2462
+    -0.309,
+    0.9395
    ],
-   "total_pnl": 2140.11,
+   "total_pnl": 1825.28,
    "per_fold_ev": {
     "0": [
-     0.784,
-     447
+     0.0801,
+     2037
     ],
     "1": [
-     0.5168,
-     1197
+     0.3231,
+     1025
     ],
     "2": [
-     -2.6297,
-     151
+     -1.752,
+     228
     ],
     "3": [
-     -2.0785,
-     93
+     -0.4259,
+     222
     ],
     "4": [
-     0.7166,
-     2458
+     0.8065,
+     2263
     ]
    },
    "name_ar": "Meta-Labeling + Selective + Model Consensus"
@@ -329,398 +329,398 @@
  },
  "precision_coverage_frontier": [
   {
-   "accepted": 23931,
+   "accepted": 24043,
    "coverage": 1.0,
-   "win_rate": 0.5128,
+   "win_rate": 0.5131,
    "win_rate_ci95": [
-    0.5064,
-    0.5191
+    0.5068,
+    0.5194
    ],
-   "tp_rate": 0.3785,
-   "ev_per_trade": 0.0559,
+   "tp_rate": 0.3781,
+   "ev_per_trade": 0.0446,
    "ev_ci95": [
-    -0.2811,
-    0.4126
+    -0.3107,
+    0.378
    ],
-   "total_pnl": 1337.77,
+   "total_pnl": 1072.63,
    "threshold_quantile": 0.0,
    "threshold": 0.0001,
    "precision_95_proven": false
   },
   {
-   "accepted": 12822,
-   "coverage": 0.5358,
-   "win_rate": 0.5169,
+   "accepted": 12999,
+   "coverage": 0.5407,
+   "win_rate": 0.5173,
    "win_rate_ci95": [
-    0.5083,
-    0.5256
+    0.5087,
+    0.5259
    ],
-   "tp_rate": 0.3875,
-   "ev_per_trade": 0.1097,
+   "tp_rate": 0.384,
+   "ev_per_trade": 0.086,
    "ev_ci95": [
-    -0.3848,
-    0.5833
+    -0.4879,
+    0.5831
    ],
-   "total_pnl": 1406.33,
+   "total_pnl": 1118.24,
    "threshold_quantile": 0.5,
-   "threshold": 0.4952,
+   "threshold": 0.4928,
    "precision_95_proven": false
   },
   {
-   "accepted": 9477,
-   "coverage": 0.396,
-   "win_rate": 0.5237,
+   "accepted": 11882,
+   "coverage": 0.4942,
+   "win_rate": 0.5171,
    "win_rate_ci95": [
-    0.5136,
-    0.5337
+    0.5081,
+    0.5261
    ],
-   "tp_rate": 0.3932,
-   "ev_per_trade": 0.2588,
+   "tp_rate": 0.3843,
+   "ev_per_trade": 0.0854,
    "ev_ci95": [
-    -0.3818,
-    0.9157
+    -0.508,
+    0.692
    ],
-   "total_pnl": 2452.27,
+   "total_pnl": 1014.18,
    "threshold_quantile": 0.7,
-   "threshold": 0.4998,
+   "threshold": 0.4968,
    "precision_95_proven": false
   },
   {
-   "accepted": 9477,
-   "coverage": 0.396,
-   "win_rate": 0.5237,
+   "accepted": 4873,
+   "coverage": 0.2027,
+   "win_rate": 0.4956,
    "win_rate_ci95": [
-    0.5136,
-    0.5337
+    0.4816,
+    0.5096
    ],
-   "tp_rate": 0.3932,
-   "ev_per_trade": 0.2588,
+   "tp_rate": 0.3667,
+   "ev_per_trade": -0.3089,
    "ev_ci95": [
-    -0.3818,
-    0.9157
+    -1.0082,
+    0.3227
    ],
-   "total_pnl": 2452.27,
+   "total_pnl": -1505.29,
    "threshold_quantile": 0.8,
-   "threshold": 0.4998,
+   "threshold": 0.5141,
    "precision_95_proven": false
   },
   {
-   "accepted": 2419,
-   "coverage": 0.1011,
-   "win_rate": 0.5093,
+   "accepted": 4101,
+   "coverage": 0.1706,
+   "win_rate": 0.4879,
    "win_rate_ci95": [
-    0.4894,
-    0.5292
+    0.4726,
+    0.5032
    ],
-   "tp_rate": 0.3783,
-   "ev_per_trade": -0.175,
+   "tp_rate": 0.3587,
+   "ev_per_trade": -0.3879,
    "ev_ci95": [
-    -0.8842,
-    0.5358
+    -1.0571,
+    0.3174
    ],
-   "total_pnl": -423.43,
+   "total_pnl": -1590.92,
    "threshold_quantile": 0.9,
-   "threshold": 0.52,
+   "threshold": 0.5295,
    "precision_95_proven": false
   },
   {
-   "accepted": 1573,
-   "coverage": 0.0657,
-   "win_rate": 0.4876,
+   "accepted": 2182,
+   "coverage": 0.0908,
+   "win_rate": 0.5128,
    "win_rate_ci95": [
-    0.463,
-    0.5123
+    0.4919,
+    0.5338
    ],
-   "tp_rate": 0.3535,
-   "ev_per_trade": -0.5832,
+   "tp_rate": 0.3556,
+   "ev_per_trade": -0.0168,
    "ev_ci95": [
-    -1.5862,
-    0.3081
+    -0.7698,
+    0.7406
    ],
-   "total_pnl": -917.35,
+   "total_pnl": -36.58,
    "threshold_quantile": 0.95,
-   "threshold": 0.5393,
+   "threshold": 0.5309,
    "precision_95_proven": false
   },
   {
-   "accepted": 530,
-   "coverage": 0.0221,
-   "win_rate": 0.5019,
+   "accepted": 626,
+   "coverage": 0.026,
+   "win_rate": 0.5112,
    "win_rate_ci95": [
-    0.4595,
-    0.5443
+    0.4721,
+    0.5502
    ],
-   "tp_rate": 0.3396,
-   "ev_per_trade": -0.8353,
+   "tp_rate": 0.3514,
+   "ev_per_trade": 0.1411,
    "ev_ci95": [
-    -2.4136,
-    0.4331
+    -1.2241,
+    1.6876
    ],
-   "total_pnl": -442.7,
+   "total_pnl": 88.3,
    "threshold_quantile": 0.98,
-   "threshold": 0.6054,
+   "threshold": 0.5597,
    "precision_95_proven": false
   },
   {
-   "accepted": 248,
-   "coverage": 0.0104,
-   "win_rate": 0.4798,
+   "accepted": 245,
+   "coverage": 0.0102,
+   "win_rate": 0.4857,
    "win_rate_ci95": [
-    0.4184,
-    0.5419
+    0.4238,
+    0.548
    ],
-   "tp_rate": 0.3024,
-   "ev_per_trade": -1.4896,
+   "tp_rate": 0.3755,
+   "ev_per_trade": 0.7562,
    "ev_ci95": [
-    -3.9295,
-    0.6286
+    -1.5431,
+    3.5748
    ],
-   "total_pnl": -369.42,
+   "total_pnl": 185.26,
    "threshold_quantile": 0.99,
-   "threshold": 0.6471,
+   "threshold": 0.6374,
    "precision_95_proven": false
   }
  ],
  "calibration": {
   "primary_raw_p_tp": {
    "verdict": {
-    "n": 23931,
-    "ece": 0.0391882774469767,
-    "spiegelhalter_z": 16.781401388147177,
-    "spiegelhalter_p": 3.338635065925473e-63,
+    "n": 24043,
+    "ece": 0.040594489495370326,
+    "spiegelhalter_z": 17.047376526164165,
+    "spiegelhalter_p": 3.6557755741666224e-65,
     "passed": false,
-    "reason_ar": "خطأ المعايرة ECE=0.039 أكبر من 0.03"
+    "reason_ar": "خطأ المعايرة ECE=0.041 أكبر من 0.03"
    },
    "decomposition": {
-    "brier": 0.2244446736180594,
-    "reliability": 0.0021403831133740385,
-    "resolution": 0.012109590313544565,
-    "uncertainty": 0.23524908498014
+    "brier": 0.22488275997191765,
+    "reliability": 0.0021640519667099328,
+    "resolution": 0.011506588549321071,
+    "uncertainty": 0.2351438546925819
    },
    "reliability": [
     {
-     "n": 2394,
-     "mean_pred": 0.0878,
-     "observed": 0.175
+     "n": 2405,
+     "mean_pred": 0.0893,
+     "observed": 0.178
     },
     {
-     "n": 2393,
-     "mean_pred": 0.1228,
-     "observed": 0.1638
+     "n": 2405,
+     "mean_pred": 0.1238,
+     "observed": 0.1709
     },
     {
-     "n": 2393,
-     "mean_pred": 0.2974,
-     "observed": 0.3385
+     "n": 2405,
+     "mean_pred": 0.2994,
+     "observed": 0.3364
     },
     {
-     "n": 2393,
-     "mean_pred": 0.384,
-     "observed": 0.4434
+     "n": 2404,
+     "mean_pred": 0.3837,
+     "observed": 0.4339
     },
     {
-     "n": 2393,
-     "mean_pred": 0.4004,
-     "observed": 0.4191
+     "n": 2404,
+     "mean_pred": 0.4,
+     "observed": 0.4347
     },
     {
-     "n": 2393,
-     "mean_pred": 0.4126,
-     "observed": 0.4764
+     "n": 2404,
+     "mean_pred": 0.4119,
+     "observed": 0.4609
     },
     {
-     "n": 2393,
-     "mean_pred": 0.4244,
-     "observed": 0.4526
+     "n": 2404,
+     "mean_pred": 0.4237,
+     "observed": 0.4551
     },
     {
-     "n": 2393,
-     "mean_pred": 0.4368,
-     "observed": 0.4317
+     "n": 2404,
+     "mean_pred": 0.4362,
+     "observed": 0.4293
     },
     {
-     "n": 2393,
-     "mean_pred": 0.4536,
-     "observed": 0.4463
+     "n": 2404,
+     "mean_pred": 0.453,
+     "observed": 0.4592
     },
     {
-     "n": 2393,
-     "mean_pred": 0.4791,
-     "observed": 0.4388
+     "n": 2404,
+     "mean_pred": 0.478,
+     "observed": 0.423
     }
    ]
   },
   "primary_calibrated_p_tp": {
    "verdict": {
-    "n": 23931,
-    "ece": 0.038422683619343215,
-    "spiegelhalter_z": 10.76029110025868,
-    "spiegelhalter_p": 5.300247307224091e-27,
+    "n": 24043,
+    "ece": 0.03461749528247364,
+    "spiegelhalter_z": 10.512852157129107,
+    "spiegelhalter_p": 7.537874560768175e-26,
     "passed": false,
-    "reason_ar": "خطأ المعايرة ECE=0.038 أكبر من 0.03"
+    "reason_ar": "خطأ المعايرة ECE=0.035 أكبر من 0.03"
    },
    "decomposition": {
-    "brier": 0.223897363748004,
-    "reliability": 0.0020011086054270003,
-    "resolution": 0.012518437061215923,
-    "uncertainty": 0.23524908498014
+    "brier": 0.2243002758030391,
+    "reliability": 0.001909886406245284,
+    "resolution": 0.011871702775354064,
+    "uncertainty": 0.2351438546925819
    },
    "reliability": [
     {
-     "n": 2394,
-     "mean_pred": 0.0976,
-     "observed": 0.1805
+     "n": 2405,
+     "mean_pred": 0.1013,
+     "observed": 0.1884
     },
     {
-     "n": 2393,
-     "mean_pred": 0.1534,
-     "observed": 0.1488
+     "n": 2405,
+     "mean_pred": 0.1551,
+     "observed": 0.1518
     },
     {
-     "n": 2393,
-     "mean_pred": 0.3069,
-     "observed": 0.3498
+     "n": 2405,
+     "mean_pred": 0.311,
+     "observed": 0.3451
     },
     {
-     "n": 2393,
-     "mean_pred": 0.4034,
-     "observed": 0.4275
+     "n": 2404,
+     "mean_pred": 0.4002,
+     "observed": 0.4455
     },
     {
-     "n": 2393,
-     "mean_pred": 0.4189,
-     "observed": 0.4735
+     "n": 2404,
+     "mean_pred": 0.4169,
+     "observed": 0.4613
     },
     {
-     "n": 2393,
-     "mean_pred": 0.4303,
-     "observed": 0.4693
+     "n": 2404,
+     "mean_pred": 0.433,
+     "observed": 0.4476
     },
     {
-     "n": 2393,
-     "mean_pred": 0.4397,
-     "observed": 0.4492
+     "n": 2404,
+     "mean_pred": 0.4465,
+     "observed": 0.4409
     },
     {
-     "n": 2393,
-     "mean_pred": 0.4553,
-     "observed": 0.4308
+     "n": 2404,
+     "mean_pred": 0.4583,
+     "observed": 0.4567
     },
     {
-     "n": 2393,
-     "mean_pred": 0.4701,
-     "observed": 0.4313
+     "n": 2404,
+     "mean_pred": 0.469,
+     "observed": 0.4151
     },
     {
-     "n": 2393,
-     "mean_pred": 0.4882,
-     "observed": 0.425
+     "n": 2404,
+     "mean_pred": 0.4852,
+     "observed": 0.4289
     }
    ]
   },
   "meta_calibrated_p_profit": {
    "verdict": {
-    "n": 23931,
-    "ece": 0.0396483025524365,
-    "spiegelhalter_z": 13.430191034610885,
-    "spiegelhalter_p": 4.0237217213365406e-41,
+    "n": 24043,
+    "ece": 0.03740636202845208,
+    "spiegelhalter_z": 18.406395576090215,
+    "spiegelhalter_p": 1.1673815111689648e-75,
     "passed": false,
-    "reason_ar": "خطأ المعايرة ECE=0.040 أكبر من 0.03"
+    "reason_ar": "خطأ المعايرة ECE=0.037 أكبر من 0.03"
    },
    "decomposition": {
-    "brier": 0.25150535630126963,
-    "reliability": 0.0019668590473446938,
-    "resolution": 0.0007666463689477597,
-    "uncertainty": 0.24983703260045223
+    "brier": 0.252178918330488,
+    "reliability": 0.0019150943302731257,
+    "resolution": 0.0005876093306318003,
+    "uncertainty": 0.24982780465206136
    },
    "reliability": [
     {
-     "n": 2394,
-     "mean_pred": 0.4334,
-     "observed": 0.4916
+     "n": 2405,
+     "mean_pred": 0.4563,
+     "observed": 0.5023
     },
     {
-     "n": 2393,
-     "mean_pred": 0.4549,
-     "observed": 0.4781
+     "n": 2405,
+     "mean_pred": 0.4698,
+     "observed": 0.5135
     },
     {
-     "n": 2393,
-     "mean_pred": 0.474,
-     "observed": 0.5077
+     "n": 2405,
+     "mean_pred": 0.4753,
+     "observed": 0.4948
     },
     {
-     "n": 2393,
-     "mean_pred": 0.4822,
-     "observed": 0.5487
+     "n": 2404,
+     "mean_pred": 0.4782,
+     "observed": 0.4967
     },
     {
-     "n": 2393,
-     "mean_pred": 0.4917,
-     "observed": 0.5198
+     "n": 2404,
+     "mean_pred": 0.4862,
+     "observed": 0.5424
     },
     {
-     "n": 2393,
-     "mean_pred": 0.4952,
-     "observed": 0.4864
+     "n": 2404,
+     "mean_pred": 0.4966,
+     "observed": 0.5724
     },
     {
-     "n": 2393,
-     "mean_pred": 0.4997,
-     "observed": 0.5667
+     "n": 2404,
+     "mean_pred": 0.4968,
+     "observed": 0.5046
     },
     {
-     "n": 2393,
-     "mean_pred": 0.4998,
-     "observed": 0.5328
+     "n": 2404,
+     "mean_pred": 0.5069,
+     "observed": 0.5129
     },
     {
-     "n": 2393,
-     "mean_pred": 0.5079,
-     "observed": 0.4877
+     "n": 2404,
+     "mean_pred": 0.5253,
+     "observed": 0.4884
     },
     {
-     "n": 2393,
-     "mean_pred": 0.5658,
-     "observed": 0.5081
+     "n": 2404,
+     "mean_pred": 0.5669,
+     "observed": 0.5033
     }
    ]
   }
  },
  "consensus": {
   "brier_p_tp_by_model": {
-   "logit": 0.22444,
-   "gradient_boosting": 0.225,
-   "knn": 0.23017,
-   "moe": 0.2252
+   "logit": 0.22488,
+   "gradient_boosting": 0.22532,
+   "knn": 0.23026,
+   "moe": 0.2258
   },
-  "all_models_agree_on_ev_sign": 0.5502,
-  "ev_when_models_agree": 0.0003,
-  "ev_when_models_disagree": 0.1115
+  "all_models_agree_on_ev_sign": 0.5509,
+  "ev_when_models_agree": 0.0794,
+  "ev_when_models_disagree": 0.0098
  },
  "robustness": {
   "acc_calibrated_ev": {
-   "accepted": 3592,
-   "base_ev": -0.3996,
-   "cost_x1.5": -0.6246,
-   "cost_x2": -0.8496,
-   "entry_delay_1bar": -0.5235,
-   "stop_minus_12pct": -0.3556,
-   "stop_plus_12pct": -0.5667,
+   "accepted": 4319,
+   "base_ev": -0.0794,
+   "cost_x1.5": -0.3044,
+   "cost_x2": -0.5294,
+   "entry_delay_1bar": -0.2094,
+   "stop_minus_12pct": -0.1454,
+   "stop_plus_12pct": -0.1673,
    "feature_noise_0.1sd": null,
-   "months_evaluated": 24,
-   "positive_month_share": 0.542,
+   "months_evaluated": 23,
+   "positive_month_share": 0.609,
    "passed": false,
    "status": "OK"
   },
   "acc_moe_ev": {
-   "accepted": 2235,
-   "base_ev": 0.2111,
-   "cost_x1.5": -0.0139,
-   "cost_x2": -0.2389,
-   "entry_delay_1bar": 0.024,
-   "stop_minus_12pct": 0.0941,
-   "stop_plus_12pct": 0.3466,
+   "accepted": 2299,
+   "base_ev": 0.0831,
+   "cost_x1.5": -0.1419,
+   "cost_x2": -0.3669,
+   "entry_delay_1bar": -0.0635,
+   "stop_minus_12pct": 0.0138,
+   "stop_plus_12pct": 0.2283,
    "feature_noise_0.1sd": null,
    "months_evaluated": 24,
    "positive_month_share": 0.625,
@@ -728,37 +728,46 @@
    "status": "OK"
   },
   "acc_meta": {
-   "accepted": 8878,
-   "base_ev": 0.4404,
-   "cost_x1.5": 0.2154,
-   "cost_x2": -0.0096,
-   "entry_delay_1bar": 0.3085,
-   "stop_minus_12pct": 0.3169,
-   "stop_plus_12pct": 0.5104,
-   "feature_noise_0.1sd": 0.4604,
+   "accepted": 11994,
+   "base_ev": 0.1921,
+   "cost_x1.5": -0.0329,
+   "cost_x2": -0.2579,
+   "entry_delay_1bar": 0.1062,
+   "stop_minus_12pct": 0.1163,
+   "stop_plus_12pct": 0.231,
+   "feature_noise_0.1sd": 0.1943,
    "months_evaluated": 24,
-   "positive_month_share": 0.667,
-   "passed": true,
+   "positive_month_share": 0.458,
+   "passed": false,
    "status": "OK"
   },
   "acc_meta_consensus": {
-   "accepted": 4346,
-   "base_ev": 0.4924,
-   "cost_x1.5": 0.2674,
-   "cost_x2": 0.0424,
-   "entry_delay_1bar": 0.346,
-   "stop_minus_12pct": 0.383,
-   "stop_plus_12pct": 0.5845,
-   "feature_noise_0.1sd": 0.4604,
+   "accepted": 5775,
+   "base_ev": 0.3161,
+   "cost_x1.5": 0.0911,
+   "cost_x2": -0.1339,
+   "entry_delay_1bar": 0.1913,
+   "stop_minus_12pct": 0.2566,
+   "stop_plus_12pct": 0.3652,
+   "feature_noise_0.1sd": 0.1943,
    "months_evaluated": 24,
-   "positive_month_share": 0.625,
-   "passed": true,
+   "positive_month_share": 0.458,
+   "passed": false,
    "status": "OK"
   }
  },
  "promotion": [
   {
    "candidate": "acc_calibrated_ev",
+   "promoted": false,
+   "fold_win_share": 0.8,
+   "reasons_ar": [
+    "فاصل الثقة للعائد المتوقع بعد التكاليف لا يقع بالكامل فوق الصفر",
+    "لم يجتز اختبارات المتانة"
+   ]
+  },
+  {
+   "candidate": "acc_moe_ev",
    "promoted": false,
    "fold_win_share": 0.6,
    "reasons_ar": [
@@ -768,7 +777,7 @@
    ]
   },
   {
-   "candidate": "acc_moe_ev",
+   "candidate": "acc_meta",
    "promoted": false,
    "fold_win_share": 0.8,
    "reasons_ar": [
@@ -777,19 +786,12 @@
    ]
   },
   {
-   "candidate": "acc_meta",
-   "promoted": false,
-   "fold_win_share": 0.8,
-   "reasons_ar": [
-    "فاصل الثقة للعائد المتوقع بعد التكاليف لا يقع بالكامل فوق الصفر"
-   ]
-  },
-  {
    "candidate": "acc_meta_consensus",
    "promoted": false,
    "fold_win_share": 0.8,
    "reasons_ar": [
-    "فاصل الثقة للعائد المتوقع بعد التكاليف لا يقع بالكامل فوق الصفر"
+    "فاصل الثقة للعائد المتوقع بعد التكاليف لا يقع بالكامل فوق الصفر",
+    "لم يجتز اختبارات المتانة"
    ]
   }
  ],
@@ -850,14 +852,14 @@
    {
     "fold": 0,
     "chosen": [
-     2.5,
-     1.5
+     2.0,
+     2.0
     ],
-    "chosen_on_cal_ev": -0.2835,
-    "test_trades_chosen": 70,
-    "test_ev_chosen": 0.5231,
-    "test_trades_default": 188,
-    "test_ev_default": -0.5302
+    "chosen_on_cal_ev": 0.0806,
+    "test_trades_chosen": 44,
+    "test_ev_chosen": 1.861,
+    "test_trades_default": 195,
+    "test_ev_default": -0.2769
    },
    {
     "fold": 1,
@@ -865,51 +867,51 @@
      1.5,
      1.0
     ],
-    "chosen_on_cal_ev": 0.0798,
-    "test_trades_chosen": 168,
-    "test_ev_chosen": 1.0174,
-    "test_trades_default": 205,
-    "test_ev_default": 0.0761
+    "chosen_on_cal_ev": 0.0655,
+    "test_trades_chosen": 132,
+    "test_ev_chosen": 1.3476,
+    "test_trades_default": 188,
+    "test_ev_default": 0.2498
    },
    {
     "fold": 2,
     "chosen": [
-     1.5,
+     2.5,
      1.0
     ],
-    "chosen_on_cal_ev": 0.087,
-    "test_trades_chosen": 443,
-    "test_ev_chosen": -1.6929,
-    "test_trades_default": 627,
-    "test_ev_default": -1.6856
+    "chosen_on_cal_ev": 0.0405,
+    "test_trades_chosen": 776,
+    "test_ev_chosen": -2.2105,
+    "test_trades_default": 718,
+    "test_ev_default": -1.4969
    },
    {
     "fold": 3,
     "chosen": [
-     1.5,
+     2.0,
      1.0
     ],
-    "chosen_on_cal_ev": -0.9814,
-    "test_trades_chosen": 970,
-    "test_ev_chosen": 0.5427,
-    "test_trades_default": 1359,
-    "test_ev_default": 0.7654
+    "chosen_on_cal_ev": -0.9566,
+    "test_trades_chosen": 1511,
+    "test_ev_chosen": 0.4744,
+    "test_trades_default": 1511,
+    "test_ev_default": 0.4744
    }
   ],
   "dynamic": {
-   "trades": 1651,
-   "ev": -0.0097,
+   "trades": 2463,
+   "ev": -0.2999,
    "ev_ci95": [
-    -1.2837,
-    1.1975
+    -1.6879,
+    0.8887
    ]
   },
   "default": {
-   "trades": 2379,
-   "ev": -0.0424,
+   "trades": 2612,
+   "ev": -0.1397,
    "ev_ci95": [
-    -1.2682,
-    1.1634
+    -1.286,
+    1.0501
    ]
   },
   "note_ar": "الاختيار يتم في نافذة المعايرة فقط ثم يُقيّم في نافذة اختبار لاحقة"
