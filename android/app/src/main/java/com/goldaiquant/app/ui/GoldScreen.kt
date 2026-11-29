@@ -2679,6 +2679,25 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
                 R.string.sa_r_rebuy to f(idea.buyAt))
             SimpleAdvice.Kind.CONFLICT, SimpleAdvice.Kind.EVENT, SimpleAdvice.Kind.NONE -> emptyList()
         }
+        // 2026-11-29: hours horizon — buy at a (strong) support, with the measured chances
+        val sup = idea.support
+        val strengthTxt = sup?.let { stringResource(if (it.strong) R.string.sa_sup_strong else R.string.sa_sup_weak) }
+        fun pc(x: Double?) = x?.let { "≈" + ltr("${(Math.round(it * 20) * 5).coerceIn(5, 100)}%") } ?: "—"
+        val supTitle = if (sup != null && idea.kind == SimpleAdvice.Kind.WAIT_DIP) R.string.sa_buy_at_support else title
+        val supLine: String? = if (sup == null) null else when (idea.kind) {
+            SimpleAdvice.Kind.BUY_NOW -> stringResource(R.string.sa_l_sup_now, f(sup.zoneHigh), strengthTxt!!)
+            SimpleAdvice.Kind.WAIT_DIP -> stringResource(R.string.sa_l_sup_dip, f(idea.buyAt), strengthTxt!!)
+            SimpleAdvice.Kind.WAIT -> stringResource(R.string.sa_l_sup_wait, f(idea.buyAt), strengthTxt!!)
+            else -> null
+        }
+        val supRows: List<Pair<Int, String>> = if (sup == null || idea.kind !in setOf(SimpleAdvice.Kind.BUY_NOW,
+                SimpleAdvice.Kind.WAIT_DIP, SimpleAdvice.Kind.WAIT)) emptyList() else listOfNotNull(
+            (if (idea.kind == SimpleAdvice.Kind.BUY_NOW) R.string.sa_r_entry to stringResource(R.string.sa_r_now)
+             else R.string.sa_r_support_at to "${f(idea.buyAt)} · $strengthTxt"),
+            if (idea.kind != SimpleAdvice.Kind.BUY_NOW) R.string.sa_r_p_reach to pc(idea.pReach) else null,
+            R.string.sa_r_p_bounce to stringResource(R.string.sa_r_p_bounce_v, pc(idea.pBounce), pc(idea.pBreak)),
+            idea.sellAt?.let { R.string.sa_r_target_owner to f(it) },
+            R.string.sa_r_invalid to f(idea.invalid))
         val note = when (idea.kind) {
             SimpleAdvice.Kind.SELL_REBUY -> R.string.sa_n_chase
             SimpleAdvice.Kind.WAIT_DIP -> R.string.sa_n_dip
@@ -2689,15 +2708,15 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
         Column(Modifier.fillMaxWidth().background(Color(0xFF161618), RoundedCornerShape(18.dp))
             .border(1.dp, Color(0xFF3A3018), RoundedCornerShape(18.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(title), color = color, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                Text(stringResource(supTitle), color = color, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
                 if (idea.kind != SimpleAdvice.Kind.NONE) Text(stringResource(R.string.sa_idea), color = Color(0xFFF0B45A), fontSize = 11.sp,
                     fontWeight = FontWeight.Bold, modifier = Modifier.border(1.dp, Color(0xFF8A6424), RoundedCornerShape(50))
                         .padding(horizontal = 8.dp, vertical = 2.dp))
             }
-            Text(stringResource(line), color = TextMain, fontSize = 15.sp, lineHeight = 22.sp)
+            Text(supLine ?: stringResource(line), color = TextMain, fontSize = 15.sp, lineHeight = 22.sp)
             if (rows.isNotEmpty()) {
                 Divider()
-                rows.forEach { (k, v) ->
+                (supRows.ifEmpty { rows }).forEach { (k, v) ->
                     Row(Modifier.fillMaxWidth()) {
                         Text(stringResource(k), color = TextDim, fontSize = 14.sp, modifier = Modifier.weight(1f))
                         Text(v, color = TextMain, fontSize = 14.sp, fontWeight = FontWeight.Bold)

@@ -1169,4 +1169,22 @@
     <string name="r_fa_mom" formatted="false">زخم {0}: {1}%</string>
     <string name="r_fa_atr" formatted="false">متوسط المدى اليومي (ATR20) = {0}</string>
     <string name="r_fa_sma50" formatted="false">متوسط 50 يوماً = {0}</string>
+    <string name="sa_buy_at_support">اشترِ عند الدعم</string>
+    <string name="sa_sup_strong">دعم قوي</string>
+    <string name="sa_sup_weak">دعم ضعيف</string>
+    <string name="sa_l_sup_now">السعر الآن عند %2$s (أعلاه %1$s). الشراء هنا أفضل من الشراء في منتصف النطاق.</string>
+    <string name="sa_l_sup_dip">لا تشترِ الآن. ضع الشراء عند %1$s، وهو %2$s.</string>
+    <string name="sa_l_sup_wait">الاتجاه هابط. لا تشترِ الآن، وراقب %1$s (%2$s).</string>
+    <string name="sa_r_support_at">سعر الدعم</string>
+    <string name="sa_r_p_reach">احتمال نزول السعر إليه خلال 24 ساعة</string>
+    <string name="sa_r_p_bounce">احتمال ارتداده منه</string>
+    <string name="sa_r_p_bounce_v">%1$s (يُكسر %2$s)</string>
+    <string name="sa_r_target_owner">البيع (هدفك: +0.65% أو +15$)</string>
+    <string name="w_strong">قوي</string>
+    <string name="w_weak">ضعيف</string>
+    <string name="w_buy_at_sup">شراء عند %1$s · %2$s</string>
+    <string name="w_chances">وصول %1$s · ارتداد %2$s</string>
+    <string name="w_bounce">عند دعم %1$s · ارتداد %2$s</string>
+    <string name="ia_sup_dip">لا تشترِ الآن. اشترِ عند الدعم %1$s (%2$s). احتمال نزول السعر إليه خلال 24 ساعة %3$s، واحتمال ارتداده منه %4$s. البيع عند %5$s.</string>
+    <string name="ia_sup_now_add">السعر عند %1$s، واحتمال ارتداده منه %2$s.</string>
 </resources>

@@ -21,7 +21,77 @@ object SimpleAdvice {
     enum class Note { BTC_DOWN, SELLERS }
 
     data class Idea(val kind: Kind, val buyAt: Double?, val sellAt: Double?, val invalid: Double?, val position: Double?,
-                    val note: Note? = null)
+                    val note: Note? = null, val support: Sup? = null, val pReach: Double? = null,
+                    val pBounce: Double? = null, val pBreak: Double? = null)
+
+    /** A support zone with its strength (2026-11-29, research support-0.1): STRONG = tested >= 3 times and seen on >= 2
+     *  timeframes. */
+    data class Sup(val price: Double, val zoneLow: Double, val zoneHigh: Double, val strong: Boolean)
+
+    fun supOf(l: Level): Sup = Sup(l.price, minOf(l.zoneLow, l.price), maxOf(l.zoneHigh, l.price),
+        l.tests >= STRONG_TESTS && l.timeframes.size >= STRONG_TFS)
+
+    /**
+     * «اشترِ عند الدعم» (owner 2026-11-29: «اشتر عند الدعم ويذكر سعر الدعم مع احتمالية وصول السعر لهذا الدعم واحتمالية
+     * ارتداده منه»). Hours horizon only, where both numbers were measured on 2024-12 → 2026-11 history:
+     *  - bounce (support-0.1, holdout): from the zone top, +0.65 % (gold +15) before a break of zone − 0.5 ATR, within
+     *    12 h: strong 60 % (broke 30 %), weak 46 % (broke 53 %);
+     *  - reach (reach-0.1): the low reaches k hourly ranges (ATR H1) lower within 24 h — same in both periods.
+     */
+    const val STRONG_TESTS = 3
+    const val STRONG_TFS = 2
+    const val BOUNCE_STRONG = 0.60
+    const val BREAK_STRONG = 0.30
+    const val BOUNCE_WEAK = 0.46
+    const val BREAK_WEAK = 0.53
+    /** At the support: price inside the zone or at most this many hourly ranges above its top. */
+    const val AT_ZONE_ATR = 0.25
+    const val BREAK_ATR = 0.5
+    private val REACH_K = doubleArrayOf(0.0, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0)
+    private val REACH_P = doubleArrayOf(1.0, 0.93, 0.86, 0.80, 0.74, 0.62, 0.52, 0.44, 0.37, 0.25, 0.16, 0.11)
+
+    /** P(the price comes down to a level [k] hourly ranges below within 24 h), linear between measured points. */
+    fun reachProb(k: Double): Double {
+        if (k <= 0) return 1.0
+        for (i in 1 until REACH_K.size) if (k <= REACH_K[i]) {
+            val t = (k - REACH_K[i - 1]) / (REACH_K[i] - REACH_K[i - 1])
+            return REACH_P[i - 1] + t * (REACH_P[i] - REACH_P[i - 1])
+        }
+        return REACH_P.last() * REACH_K.last() / k
+    }
+
+    /** Owner's own take-profit: +0.65 % on digital assets, +15 USD on gold (what the bounce was measured to). */
+    fun ownerTarget(asset: String, buy: Double): Double = if (asset == "XAU") buy + GOLD_MIN_GAP_USD else buy * (1 + CRYPTO_MIN_GAP_PCT)
+
+    /**
+     * Cash, hours horizon: buy at the nearest STRONG support below (the nearest support if none is strong).
+     * In the zone (or within [AT_ZONE_ATR] ranges above it) and trend not down → BUY_NOW at the price; otherwise
+     * WAIT_DIP: buy at the zone top. Falling trend → WAIT (watch that support). BTC / sellers filters as before.
+     */
+    fun atSupport(trend: String?, p: Double, sups: List<Sup>, asset: String, atr: Double?, btcDown: Boolean,
+                  sellers: Boolean, pos: Double?): Idea? {
+        val below = sups.filter { it.zoneLow < p }.sortedByDescending { it.zoneHigh }
+        val sup = below.firstOrNull { it.strong } ?: below.firstOrNull() ?: return null
+        val a = atr?.takeIf { it > 0 } ?: return null
+        val inv = sup.zoneLow - BREAK_ATR * a
+        val bounce = if (sup.strong) BOUNCE_STRONG else BOUNCE_WEAK
+        val brk = if (sup.strong) BREAK_STRONG else BREAK_WEAK
+        val dist = (p - sup.zoneHigh) / a
+        val at = dist <= AT_ZONE_ATR
+        val reach = if (at) 1.0 else reachProb(dist)
+        fun idea(k: Kind, buy: Double, note: Note? = null) =
+            Idea(k, buy, ownerTarget(asset, buy), inv, pos, note, sup, reach, bounce, brk)
+        return when (trendCodeOf(trend)) {
+            "DOWN" -> Idea(Kind.WAIT, sup.zoneHigh, null, inv, pos, null, sup, reach, bounce, brk)
+            "UP", "SIDEWAYS" -> when {
+                !at -> idea(Kind.WAIT_DIP, sup.zoneHigh)
+                btcDown -> idea(Kind.WAIT_DIP, sup.zoneHigh, Note.BTC_DOWN)
+                sellers -> idea(Kind.WAIT_DIP, sup.zoneHigh, Note.SELLERS)
+                else -> idea(Kind.BUY_NOW, p)
+            }
+            else -> null
+        }
+    }
 
     const val HIGH = 0.66
     const val LOW = 0.25
@@ -49,7 +119,8 @@ object SimpleAdvice {
         maxOf(if (asset == "XAU") GOLD_MIN_GAP_USD else price * CRYPTO_MIN_GAP_PCT, (atr ?: 0.0) * ATR_GAP_K)
 
     fun decide(trend: String?, price: Double?, supports: List<Double>, resistances: List<Double>, hold: Boolean,
-               asset: String = "XAU", atr: Double? = null, btcTrend: String? = null, buyPressure: Double? = null): Idea {
+               asset: String = "XAU", atr: Double? = null, btcTrend: String? = null, buyPressure: Double? = null,
+               sups: List<Sup>? = null): Idea {
         val p = price ?: return Idea(Kind.NONE, null, null, null, null)
         val s = supports.filter { it < p }.maxOrNull() ?: supports.minOrNull()
         val r = resistances.filter { it > p }.minOrNull() ?: resistances.maxOrNull()
@@ -65,6 +136,7 @@ object SimpleAdvice {
         fun sellRebuy(): Idea =
             if (p - s >= minGap(asset, p, atr)) Idea(Kind.SELL_REBUY, s, p, null, pos)
             else Idea(Kind.HOLD_SELL_ABOVE, null, r, below, pos)
+        if (!hold && sups != null) atSupport(trend, p, sups, asset, atr, btcDown, sellers, pos)?.let { return it }
         return if (!hold) when {
             dir == "UP" && !high && btcDown -> Idea(Kind.WAIT_DIP, s, r, below, pos, Note.BTC_DOWN)
             dir == "UP" && !high && sellers -> Idea(Kind.WAIT_DIP, s, r, below, pos, Note.SELLERS)

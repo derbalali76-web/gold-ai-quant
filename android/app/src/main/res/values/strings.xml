@@ -1170,4 +1170,22 @@
     <string name="r_fa_mom" formatted="false">{0} momentum: {1}%</string>
     <string name="r_fa_atr" formatted="false">Average daily range (ATR20) = {0}</string>
     <string name="r_fa_sma50" formatted="false">50-day average = {0}</string>
+    <string name="sa_buy_at_support">Buy at the support</string>
+    <string name="sa_sup_strong">strong support</string>
+    <string name="sa_sup_weak">weak support</string>
+    <string name="sa_l_sup_now">The price is at a %2$s now (top %1$s). Buying here beats buying mid-range.</string>
+    <string name="sa_l_sup_dip">Don\'t buy now. Place the buy at %1$s, a %2$s.</string>
+    <string name="sa_l_sup_wait">The trend is down. Don\'t buy now; watch %1$s (%2$s).</string>
+    <string name="sa_r_support_at">Support price</string>
+    <string name="sa_r_p_reach">Chance the price comes down to it within 24 h</string>
+    <string name="sa_r_p_bounce">Chance it bounces</string>
+    <string name="sa_r_p_bounce_v">%1$s (breaks %2$s)</string>
+    <string name="sa_r_target_owner">Sell (your target: +0.65% or +15$)</string>
+    <string name="w_strong">strong</string>
+    <string name="w_weak">weak</string>
+    <string name="w_buy_at_sup">Buy at %1$s · %2$s</string>
+    <string name="w_chances">reach %1$s · bounce %2$s</string>
+    <string name="w_bounce">at a %1$s support · bounce %2$s</string>
+    <string name="ia_sup_dip">Don\'t buy now. Buy at the support %1$s (%2$s). Chance the price comes down to it within 24 h %3$s; chance it bounces %4$s. Sell at %5$s.</string>
+    <string name="ia_sup_now_add">The price is at a %1$s; chance it bounces %2$s.</string>
 </resources>

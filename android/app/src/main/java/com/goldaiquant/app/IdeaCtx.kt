@@ -79,7 +79,9 @@ object IdeaCtx {
         val btcTrend = if (asset in SimpleAdvice.FOLLOWS_BTC && p != null) btcTrend(p, c.horizon) else null
         val ev = p?.let { SimpleAdvice.eventSoon(calendar(it), now) }
         val bp = if (c.horizon == "HOURS") d.buyPressure4h else null
-        val raw = SimpleAdvice.decide(c.trend?.direction, price, sup, res, hold, asset, d.levels?.atrH1, btcTrend, bp)
+        // 2026-11-29: hours horizon = buy at a (strong) support, with measured reach / bounce chances
+        val sups = if (c.horizon == "HOURS") lvl?.supports.orEmpty().map(SimpleAdvice::supOf) else null
+        val raw = SimpleAdvice.decide(c.trend?.direction, price, sup, res, hold, asset, d.levels?.atrH1, btcTrend, bp, sups)
         val idea = SimpleAdvice.withEvent(SimpleAdvice.resolve(raw, testedUp), ev)
         return Built(idea, testedUp, price?.let { px -> res.filter { it > px }.minOrNull() }, SimpleAdvice.trendCodeOf(c.trend?.direction), ev)
     }

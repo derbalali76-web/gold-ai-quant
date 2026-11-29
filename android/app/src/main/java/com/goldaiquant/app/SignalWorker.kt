@@ -122,8 +122,13 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val title = ctx.getString(if (hold) R.string.ia_t_hold else R.string.ia_t_cash, name)
         val body = when (m) {
             IdeaAlerts.Msg.NEW -> when (a.kind) {
-                SimpleAdvice.Kind.BUY_NOW -> ctx.getString(R.string.ia_buy, p(a.price), p(a.sellAt), p(a.stop))
-                SimpleAdvice.Kind.WAIT_DIP -> ctx.getString(R.string.ia_dip, p(a.buyAt), p(a.sellAt)) +
+                SimpleAdvice.Kind.BUY_NOW -> ctx.getString(R.string.ia_buy, p(a.price), p(a.sellAt), p(a.stop)) +
+                    (n.idea.support?.let { s -> " " + ctx.getString(R.string.ia_sup_now_add,
+                        ctx.getString(if (s.strong) R.string.sa_sup_strong else R.string.sa_sup_weak), Widgets.pct(n.idea.pBounce)) } ?: "")
+                SimpleAdvice.Kind.WAIT_DIP -> (n.idea.support?.let { s -> ctx.getString(R.string.ia_sup_dip, p(a.buyAt),
+                        ctx.getString(if (s.strong) R.string.sa_sup_strong else R.string.sa_sup_weak),
+                        Widgets.pct(n.idea.pReach), Widgets.pct(n.idea.pBounce), p(a.sellAt)) }
+                    ?: ctx.getString(R.string.ia_dip, p(a.buyAt), p(a.sellAt))) +
                     when (n.idea.note) {
                         SimpleAdvice.Note.BTC_DOWN -> " " + ctx.getString(R.string.sa_note_btc)
                         SimpleAdvice.Note.SELLERS -> " " + ctx.getString(R.string.sa_note_sellers,

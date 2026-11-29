@@ -28,6 +28,19 @@ class PriceWidget : BaseWidget() {
         fun ideaLines(ctx: Context, i: SimpleAdvice.Idea): Triple<Int, CharSequence, CharSequence> {
             val p = Widgets::p2
             val g = Widgets.GREEN; val r = Widgets.RED; val y = Widgets.GOLD
+            val sup = i.support
+            if (sup != null) {
+                val st = ctx.getString(if (sup.strong) R.string.w_strong else R.string.w_weak)
+                when (i.kind) {
+                    SimpleAdvice.Kind.WAIT_DIP -> return Triple(R.string.sa_buy_at_support,
+                        arrow(ctx.getString(R.string.w_buy_at_sup, p(i.buyAt), st), false, y),
+                        ctx.getString(R.string.w_chances, Widgets.pct(i.pReach), Widgets.pct(i.pBounce)))
+                    SimpleAdvice.Kind.BUY_NOW -> return Triple(R.string.sa_buy_now,
+                        arrow(ctx.getString(R.string.w_target, p(i.sellAt)), true, g),
+                        ctx.getString(R.string.w_bounce, st, Widgets.pct(i.pBounce)))
+                    else -> {}
+                }
+            }
             return when (i.kind) {
                 SimpleAdvice.Kind.BUY_NOW -> Triple(R.string.sa_buy_now, arrow(ctx.getString(R.string.w_target, p(i.sellAt)), true, g),
                     arrow(ctx.getString(R.string.w_cancel_below, p(i.invalid)), false, r))
