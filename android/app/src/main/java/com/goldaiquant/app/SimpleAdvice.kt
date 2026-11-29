@@ -22,7 +22,7 @@ object SimpleAdvice {
 
     data class Idea(val kind: Kind, val buyAt: Double?, val sellAt: Double?, val invalid: Double?, val position: Double?,
                     val note: Note? = null, val support: Sup? = null, val pReach: Double? = null,
-                    val pBounce: Double? = null, val pBreak: Double? = null)
+                    val pBounce: Double? = null, val pBreak: Double? = null, val farStrong: Sup? = null)
 
     /** A support zone with its strength (2026-11-29, research support-0.1): STRONG = tested >= 3 times and seen on >= 2
      *  timeframes. */
@@ -37,6 +37,8 @@ object SimpleAdvice {
      *  - bounce (support-0.1, holdout): from the zone top, +0.65 % (gold +15) before a break of zone − 0.5 ATR, within
      *    12 h: strong 60 % (broke 30 %), weak 46 % (broke 53 %);
      *  - reach (reach-0.1): the low reaches k hourly ranges (ATR H1) lower within 24 h — same in both periods.
+     * The support shown is the one with the highest reach × bounce (2026-11-29); a farther strong one is kept as
+     * [Idea.farStrong] for display only.
      */
     const val STRONG_TESTS = 3
     const val STRONG_TFS = 2
@@ -64,15 +66,20 @@ object SimpleAdvice {
     fun ownerTarget(asset: String, buy: Double): Double = if (asset == "XAU") buy + GOLD_MIN_GAP_USD else buy * (1 + CRYPTO_MIN_GAP_PCT)
 
     /**
-     * Cash, hours horizon: buy at the nearest STRONG support below (the nearest support if none is strong).
+     * Cash, hours horizon: buy at the support below with the best reach × bounce.
      * In the zone (or within [AT_ZONE_ATR] ranges above it) and trend not down → BUY_NOW at the price; otherwise
      * WAIT_DIP: buy at the zone top. Falling trend → WAIT (watch that support). BTC / sellers filters as before.
      */
     fun atSupport(trend: String?, p: Double, sups: List<Sup>, asset: String, atr: Double?, btcDown: Boolean,
                   sellers: Boolean, pos: Double?): Idea? {
-        val below = sups.filter { it.zoneLow < p }.sortedByDescending { it.zoneHigh }
-        val sup = below.firstOrNull { it.strong } ?: below.firstOrNull() ?: return null
         val a = atr?.takeIf { it > 0 } ?: return null
+        val below = sups.filter { it.zoneLow < p }.sortedByDescending { it.zoneHigh }
+        // 2026-11-29 (owner: a far strong support «يفوّت فرصة»): pick the support with the best chance of a winning trade
+        // = P(reach) × P(bounce); ties go to the nearer one.
+        fun reachOf(x: Sup) = ((p - x.zoneHigh) / a).let { if (it <= AT_ZONE_ATR) 1.0 else reachProb(it) }
+        fun win(x: Sup) = reachOf(x) * (if (x.strong) BOUNCE_STRONG else BOUNCE_WEAK)
+        val sup = below.maxByOrNull { win(it) } ?: return null
+        val farStrong = if (sup.strong) null else below.firstOrNull { it.strong && it.zoneHigh < sup.zoneLow }
         val inv = sup.zoneLow - BREAK_ATR * a
         val bounce = if (sup.strong) BOUNCE_STRONG else BOUNCE_WEAK
         val brk = if (sup.strong) BREAK_STRONG else BREAK_WEAK
@@ -80,9 +87,9 @@ object SimpleAdvice {
         val at = dist <= AT_ZONE_ATR
         val reach = if (at) 1.0 else reachProb(dist)
         fun idea(k: Kind, buy: Double, note: Note? = null) =
-            Idea(k, buy, ownerTarget(asset, buy), inv, pos, note, sup, reach, bounce, brk)
+            Idea(k, buy, ownerTarget(asset, buy), inv, pos, note, sup, reach, bounce, brk, farStrong)
         return when (trendCodeOf(trend)) {
-            "DOWN" -> Idea(Kind.WAIT, sup.zoneHigh, null, inv, pos, null, sup, reach, bounce, brk)
+            "DOWN" -> Idea(Kind.WAIT, sup.zoneHigh, null, inv, pos, null, sup, reach, bounce, brk, farStrong)
             "UP", "SIDEWAYS" -> when {
                 !at -> idea(Kind.WAIT_DIP, sup.zoneHigh)
                 btcDown -> idea(Kind.WAIT_DIP, sup.zoneHigh, Note.BTC_DOWN)

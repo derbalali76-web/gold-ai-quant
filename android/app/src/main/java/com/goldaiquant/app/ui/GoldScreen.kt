@@ -2697,7 +2697,8 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
             if (idea.kind != SimpleAdvice.Kind.BUY_NOW) R.string.sa_r_p_reach to pc(idea.pReach) else null,
             R.string.sa_r_p_bounce to stringResource(R.string.sa_r_p_bounce_v, pc(idea.pBounce), pc(idea.pBreak)),
             idea.sellAt?.let { R.string.sa_r_target_owner to f(it) },
-            R.string.sa_r_invalid to f(idea.invalid))
+            R.string.sa_r_invalid to f(idea.invalid),
+            idea.farStrong?.let { R.string.sa_r_far_strong to f(it.zoneHigh) })
         val note = when (idea.kind) {
             SimpleAdvice.Kind.SELL_REBUY -> R.string.sa_n_chase
             SimpleAdvice.Kind.WAIT_DIP -> R.string.sa_n_dip

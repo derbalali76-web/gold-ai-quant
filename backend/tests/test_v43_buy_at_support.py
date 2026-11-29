@@ -33,9 +33,15 @@ def test_at_zone_buys_now_and_filters():
     assert d("UP", 70.65, btc="DOWN")["kind"] == "WAIT_DIP"
 
 
-def test_strong_preferred_and_weak_numbers():
+def test_best_chance_wins_not_just_strength():
     closer = {"price": 71.0, "zone_low": 70.9, "zone_high": 71.1, "tests": 1, "timeframes": ["H1"]}
-    assert d("UP", 71.6, [closer, STRONG])["buy_at"] == 70.6
+    # strong 70.6 is 2.5 ATR away (reach 0.44 x 0.60 = 0.26) vs weak 71.1 at 1.25 ATR (0.68 x 0.46 = 0.31)
+    assert d("UP", 71.6, [closer, STRONG])["buy_at"] == 71.1
+    far = {"price": 67.4, "zone_low": 67.2, "zone_high": 67.46, "tests": 5, "timeframes": ["H4", "D1"]}
+    near = {"price": 71.5, "zone_low": 71.4, "zone_high": 71.6, "tests": 1, "timeframes": ["H1"]}
+    assert d("UP", 72.07, [near, far])["buy_at"] == 71.6
+    # a strong support close enough still wins over a weak one right below the price
+    assert d("UP", 70.9, [{"price": 70.8, "zone_low": 70.75, "zone_high": 70.85, "tests": 1, "timeframes": ["H1"]}, STRONG])["buy_at"] == 70.6
     w = d("UP", 69.5, [WEAK])
     assert w["strong"] is False and w["p_bounce"] == 0.46 and w["p_break"] == 0.53
 
