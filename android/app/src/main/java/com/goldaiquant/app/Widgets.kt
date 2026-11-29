@@ -122,6 +122,9 @@ object Widgets {
         PendingIntent.getBroadcast(ctx, (act + id).hashCode(), Intent(ctx, cls).setAction(act)
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
+    /** A measured chance rounded to 5 %, e.g. "≈60%". */
+    fun pct(x: Double?): String = x?.let { "≈${(Math.round(it * 20) * 5).coerceIn(5, 100)}%" } ?: "—"
+
     /** Short word for a list row. */
     fun word(k: SimpleAdvice.Kind?): Pair<Int, Int> = when (k) {
         SimpleAdvice.Kind.BUY_NOW -> R.string.w_w_buy to GREEN

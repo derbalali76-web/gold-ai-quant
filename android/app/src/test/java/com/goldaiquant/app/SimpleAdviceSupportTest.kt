@@ -1,0 +1,72 @@
+package com.goldaiquant.app
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** 2026-11-29 «اشترِ عند الدعم»: hours horizon buys at a (strong) support with measured reach / bounce chances. */
+class SimpleAdviceSupportTest {
+    private val strong = SimpleAdvice.Sup(70.5, 70.3, 70.6, true)
+    private val weak = SimpleAdvice.Sup(68.5, 68.3, 68.6, false)
+    private val sups = listOf(weak, strong)
+
+    private fun d(trend: String, p: Double, s: List<SimpleAdvice.Sup> = sups, bp: Double? = null, asset: String = "SOL", btc: String? = null) =
+        SimpleAdvice.decide(trend, p, s.map { it.price }, listOf(75.0), false, asset, 0.4, btc, bp, s)
+
+    @Test fun aboveStrongSupportWaitsForIt() {
+        val i = d("UP", 71.5)
+        assertEquals(SimpleAdvice.Kind.WAIT_DIP, i.kind)
+        assertEquals(70.6, i.buyAt!!, 1e-9)                 // zone top
+        assertEquals(70.6 * 1.0065, i.sellAt!!, 1e-9)       // owner's +0.65 %
+        assertEquals(70.3 - 0.5 * 0.4, i.invalid!!, 1e-9)   // break = zone low − 0.5 ATR
+        assertTrue(i.support!!.strong)
+        assertEquals(SimpleAdvice.BOUNCE_STRONG, i.pBounce!!, 1e-9)
+        assertEquals(SimpleAdvice.reachProb((71.5 - 70.6) / 0.4), i.pReach!!, 1e-9)
+    }
+
+    @Test fun atTheZoneBuysNow() {
+        val i = d("SIDEWAYS", 70.65)
+        assertEquals(SimpleAdvice.Kind.BUY_NOW, i.kind)
+        assertEquals(1.0, i.pReach!!, 1e-9)
+        assertEquals(70.65 * 1.0065, i.sellAt!!, 1e-9)
+    }
+
+    @Test fun sellersOrBtcDownKeepItAPlacedBuy() {
+        assertEquals(SimpleAdvice.Note.SELLERS, d("UP", 70.65, bp = 0.4).note)
+        assertEquals(SimpleAdvice.Kind.WAIT_DIP, d("UP", 70.65, btc = "DOWN").kind)
+    }
+
+    @Test fun strongIsPreferredOverACloserWeakOne() {
+        val closerWeak = SimpleAdvice.Sup(71.0, 70.9, 71.1, false)
+        val i = d("UP", 71.6, listOf(closerWeak, strong))
+        assertEquals(70.6, i.buyAt!!, 1e-9)
+        val w = d("UP", 69.5, listOf(weak))
+        assertEquals(SimpleAdvice.BOUNCE_WEAK, w.pBounce!!, 1e-9)
+    }
+
+    @Test fun fallingTrendWatchesTheSupport() {
+        val i = d("DOWN", 71.5)
+        assertEquals(SimpleAdvice.Kind.WAIT, i.kind)
+        assertNull(i.sellAt)
+        assertNotNull(i.support)
+    }
+
+    @Test fun reachTableIsMonotone() {
+        var last = 1.0
+        for (k in 0..80) { val p = SimpleAdvice.reachProb(k / 10.0); assertTrue(p <= last + 1e-12); last = p }
+        assertEquals(0.74, SimpleAdvice.reachProb(1.0), 1e-9)
+    }
+
+    @Test fun withoutZonesTheOldRuleStays() {
+        val i = SimpleAdvice.decide("UP", 71.5, listOf(70.5), listOf(75.0), false, "SOL", 0.4)
+        assertNull(i.support)
+    }
+
+    @Test fun levelStrengthMapping() {
+        val l = Level("S1", 70.5, 70.3, 70.6, null, "", 3, listOf("H1", "H4"), false)
+        assertTrue(SimpleAdvice.supOf(l).strong)
+        assertTrue(!SimpleAdvice.supOf(l.copy(tests = 2)).strong)
+    }
+}

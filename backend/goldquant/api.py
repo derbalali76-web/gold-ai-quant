@@ -567,6 +567,10 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
                               # the app's HOURS card shows the decision's own levels; WEEK / MONTH their outlook's
                               "supports": [lv.price for lv in _lv(d, o)[0]][:2],
                               "resistances": [lv.price for lv in _lv(d, o)[1]][:2],
+                              # beginner-ideas-0.5: zones and strength, so the ledger can mirror «اشترِ عند الدعم»
+                              "support_zones": [{"price": lv.price, "zone_low": lv.zone_low, "zone_high": lv.zone_high,
+                                                 "tests": lv.tests, "timeframes": list(lv.timeframes)}
+                                                for lv in _lv(d, o)[0]][:3],
                               # beginner-ideas-0.1: the trend the app shows under this horizon (HOURS: the decision's)
                               "trend": _tr(d, o)}
                              for o in d.outlooks]}

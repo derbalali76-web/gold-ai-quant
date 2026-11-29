@@ -49,6 +49,18 @@ ADDENDUM 2026-11-27 (owner, after research entry-0.1; before any 0.4 idea was re
             as for the bitcoin filter; «buyers_filter» in the stats compares them. In entry-0.1 (history 2024-12 →
             2026-11) skipping those buys improved the mean net per trade in both periods (dev −0.06 % vs −0.15 %,
             holdout −0.33 % vs −0.70 %) without making the method profitable.
+
+ADDENDUM 2026-11-29 (owner: «اشتر عند الدعم ويذكر سعر الدعم مع احتمالية وصول السعر لهذا الدعم واحتمالية ارتداده منه»;
+  before any 0.5 idea was recorded): beginner-ideas-0.5. HOURS horizon, cash, when the snapshot carries support_zones and
+  atr_h1 (copy of SimpleAdvice.atSupport):
+  SUPPORT   pick the nearest STRONG support below the price (tests >= 3 and >= 2 timeframes), else the nearest one.
+            Trend DOWN → WAIT (watch it). Trend UP / SIDEWAYS → price inside the zone or <= 0.25 ATR above its top:
+            BUY_NOW at the price (BTC / sellers filters turn it into WAIT_DIP as before); further away: WAIT_DIP at the
+            zone top. Target = buy + 0.65 % (gold +15 USD, the owner's take-profit); cancel = zone low − 0.5 ATR.
+            Each idea stores p_reach (reach-0.1: P(the low comes down k ATR within 24 h)), p_bounce / p_break
+            (support-0.1 holdout: strong 0.60 / 0.30, weak 0.46 / 0.53) and `strong`. «support_buy» in the stats
+            compares them with what happened: WAIT_DIP fill rate vs mean p_reach; TARGET-before-STOP share of the filled
+            and BUY_NOW ideas vs mean p_bounce, split strong / weak. Outside that case the 0.4 rule is unchanged.
 """
 from __future__ import annotations
 
@@ -58,7 +70,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
-VERSION = "beginner-ideas-0.4"  # 0.2 (2026-11-24): sell-and-rebuy gap 15 USD / 0.65 %; 0.3 (2026-11-26): ATR, BTC filter
+VERSION = "beginner-ideas-0.5"  # 0.4 (2026-11-27): buyers filter; 0.5 (2026-11-29): buy at support; 0.2 (2026-11-24): sell-and-rebuy gap 15 USD / 0.65 %; 0.3 (2026-11-26): ATR, BTC filter
 GOLD_MIN_GAP_USD, CRYPTO_MIN_GAP_PCT = 15.0, 0.0065
 ATR_GAP_K, ATR_INV_K = 1.0, 1.5
 FOLLOWS_BTC = ("ETH", "SOL")
@@ -81,7 +93,7 @@ def trend_code(d: Optional[str]) -> Optional[str]:
 
 def decide(trend: Optional[str], price: Optional[float], supports: list, resistances: list, hold: bool,
            asset: str = "XAU", atr: Optional[float] = None, btc_trend: Optional[str] = None,
-           buy_pressure: Optional[float] = None) -> dict:
+           buy_pressure: Optional[float] = None, zones: Optional[list] = None) -> dict:
     none = {"kind": "NONE", "buy_at": None, "sell_at": None, "invalid": None, "position": None}
     if price is None:
         return none
@@ -100,6 +112,10 @@ def decide(trend: Optional[str], price: Optional[float], supports: list, resista
     sellers = asset in CRYPTO and buy_pressure is not None and buy_pressure < BUYERS_MIN
     d = trend_code(trend)
     I = lambda k, b, se, i: {"kind": k, "buy_at": b, "sell_at": se, "invalid": i, "position": round(pos, 4)}  # noqa: E731
+    if not hold and zones is not None:
+        z = at_support(trend, p, zones, asset, atr, btc_down, sellers, pos)
+        if z is not None:
+            return z
     if not hold:
         if d == "UP" and not high and btc_down:
             return dict(I("WAIT_DIP", s, r, inv), note="BTC_DOWN")
@@ -130,6 +146,63 @@ def decide(trend: Optional[str], price: Optional[float], supports: list, resista
     if high:
         return sell_rebuy()
     return I("HOLD_SELL_ABOVE", None, r, inv)
+
+
+STRONG_TESTS, STRONG_TFS = 3, 2
+BOUNCE = {True: (0.60, 0.30), False: (0.46, 0.53)}
+AT_ZONE_ATR, BREAK_ATR = 0.25, 0.5
+REACH = ((0.0, 1.0), (0.25, 0.93), (0.5, 0.86), (0.75, 0.80), (1.0, 0.74), (1.5, 0.62), (2.0, 0.52), (2.5, 0.44),
+         (3.0, 0.37), (4.0, 0.25), (5.0, 0.16), (6.0, 0.11))
+
+
+def reach_prob(k: float) -> float:
+    if k <= 0:
+        return 1.0
+    for (k0, p0), (k1, p1) in zip(REACH, REACH[1:]):
+        if k <= k1:
+            return p0 + (k - k0) / (k1 - k0) * (p1 - p0)
+    return REACH[-1][1] * REACH[-1][0] / k
+
+
+def at_support(trend, p: float, zones: list, asset: str, atr, btc_down: bool, sellers: bool, pos) -> Optional[dict]:
+    """Copy of SimpleAdvice.atSupport (0.5)."""
+    if not atr or atr <= 0:
+        return None
+    zs = []
+    for z in zones or []:
+        try:
+            pr = float(z["price"]); lo = min(float(z["zone_low"]), pr); hi = max(float(z["zone_high"]), pr)
+            zs.append({"price": pr, "lo": lo, "hi": hi,
+                       "strong": int(z.get("tests") or 0) >= STRONG_TESTS and len(z.get("timeframes") or []) >= STRONG_TFS})
+        except (KeyError, TypeError, ValueError):
+            continue
+    below = sorted([z for z in zs if z["lo"] < p], key=lambda z: -z["hi"])
+    sup = next((z for z in below if z["strong"]), below[0] if below else None)
+    if sup is None:
+        return None
+    inv = sup["lo"] - BREAK_ATR * atr
+    bounce, brk = BOUNCE[sup["strong"]]
+    dist = (p - sup["hi"]) / atr
+    at = dist <= AT_ZONE_ATR
+    reach = 1.0 if at else reach_prob(dist)
+    tgt = lambda b: b + GOLD_MIN_GAP_USD if asset == "XAU" else b * (1 + CRYPTO_MIN_GAP_PCT)  # noqa: E731
+    extra = {"strong": sup["strong"], "support_price": sup["price"], "p_reach": round(reach, 4), "p_bounce": bounce,
+             "p_break": brk}
+    pz = None if pos is None else round(pos, 4)
+    I = lambda k, b, se, note=None: dict({"kind": k, "buy_at": b, "sell_at": se, "invalid": inv, "position": pz,  # noqa: E731
+                                          **extra}, **({"note": note} if note else {}))
+    d = trend_code(trend)
+    if d == "DOWN":
+        return I("WAIT", sup["hi"], None)
+    if d in ("UP", "SIDEWAYS"):
+        if not at:
+            return I("WAIT_DIP", sup["hi"], tgt(sup["hi"]))
+        if btc_down:
+            return I("WAIT_DIP", sup["hi"], tgt(sup["hi"]), "BTC_DOWN")
+        if sellers:
+            return I("WAIT_DIP", sup["hi"], tgt(sup["hi"]), "SELLERS")
+        return I("BUY_NOW", p, tgt(p))
+    return None
 
 
 # ---------------------------------------------------------------- scoring
@@ -263,12 +336,13 @@ def record(snaps: dict, repo: Path, now: datetime, lines: list) -> int:
                 btc_trend = btc_trends.get(h) if a in FOLLOWS_BTC else None
                 bp = s.get("buy_pressure_4h") if h == "HOURS" else None
                 bp = float(bp) if isinstance(bp, (int, float)) else None
-                i = decide(o.get("trend"), s["price"], sup, res, mode == "holder", a, atr, btc_trend, bp)
+                zones = o.get("support_zones") if h == "HOURS" else None
+                i = decide(o.get("trend"), s["price"], sup, res, mode == "holder", a, atr, btc_trend, bp, zones)
                 if i["kind"] == "NONE":
                     continue
                 extra = {"atr_h1": atr, "btc_trend": btc_trend, "buy_pressure_4h": bp}
                 if i.get("note") in ("BTC_DOWN", "SELLERS"):
-                    sh = decide(o.get("trend"), s["price"], sup, res, mode == "holder", a, atr, None, None)
+                    sh = decide(o.get("trend"), s["price"], sup, res, mode == "holder", a, atr, None, None, zones)
                     extra["shadow"] = {k: sh[k] for k in ("kind", "buy_at", "sell_at", "invalid")}
                 data = {"version": VERSION, "asset": a, "horizon": h, "mode": mode, "price": float(s["price"]),
                         "trend": o.get("trend"), "supports": sup, "resistances": res, **i, **extra,
@@ -335,6 +409,26 @@ def stats(lines: list) -> dict:
                          "filter_better_share": round(sum(1 for a, b in pairs if a["idea_pct"] > b["idea_pct"]) / n, 3),
                          "verdict": "INSUFFICIENT" if n < MIN_N else ("HELPS" if sum(a["idea_pct"] - b["idea_pct"]
                                                                       for a, b in pairs) > 0 else "DOES_NOT_HELP")}
+    # 0.5: were the shown chances right?  (reach: WAIT_DIP filled;  bounce: TARGET before STOP once bought)
+    idea = {e["seq"]: e["data"] for e in lines if e["kind"] == "IDEA"}
+    sb = {}
+    for strong in (True, False):
+        xs = [(idea[x["ref"]], x["result"]) for x in res if x["ref"] in idea and idea[x["ref"]].get("strong") is strong
+              and x["kind"] in ("WAIT_DIP", "BUY_NOW")]
+        if not xs:
+            continue
+        dips = [(i, r) for i, r in xs if i["kind"] == "WAIT_DIP"]
+        bought = [(i, r) for i, r in xs if r.get("exit") in ("TARGET", "STOP", "END")]
+        sb["strong" if strong else "weak"] = {
+            "dips": len(dips),
+            "reach_shown": round(sum(i["p_reach"] for i, _ in dips) / len(dips), 3) if dips else None,
+            "reach_happened": round(sum(1 for _, r in dips if r.get("exit") != "NOT_FILLED") / len(dips), 3) if dips else None,
+            "bought": len(bought),
+            "bounce_shown": round(sum(i["p_bounce"] for i, _ in bought) / len(bought), 3) if bought else None,
+            "bounce_happened": round(sum(1 for _, r in bought if r.get("exit") == "TARGET") / len(bought), 3) if bought else None,
+            "broke": round(sum(1 for _, r in bought if r.get("exit") == "STOP") / len(bought), 3) if bought else None}
+    if sb:
+        out["support_buy"] = sb
     return out
 
 
