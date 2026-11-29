@@ -146,11 +146,14 @@ object Widgets {
         return (ids(ctx, PriceWidget::class.java) + ids(ctx, PriceWidgetSmall::class.java)).map { asset(p, it) }.toSet()
     }
 
-    /** [busy]: the refresh buttons show "⟳ …" until the fetch finishes and redraws. */
-    @Volatile var busy = false
+    /** The refresh buttons show "⟳ …" while a tapped refresh runs: at most [BUSY_MS], then the time comes back even if
+     *  the fetch failed or the process was killed (2026-11-29: it stayed on "…"). */
+    const val BUSY_MS = 45_000L
+    private var busyUntil = 0L
+    val busy: Boolean get() = System.currentTimeMillis() < busyUntil
 
     fun refreshAll(ctx: Context, busy: Boolean = false) {
-        this.busy = busy
+        busyUntil = if (busy) System.currentTimeMillis() + BUSY_MS else 0L
         val mgr = AppWidgetManager.getInstance(ctx)
         val p = prefs(ctx)
         val l = lang(ctx)
@@ -192,6 +195,7 @@ abstract class BaseWidget : AppWidgetProvider() {
             Widgets.ACT_REFRESH -> {
                 Widgets.refreshAll(ctx, busy = true)
                 WidgetWorker.enqueue(ctx, true, force = true)
+                WidgetWorker.redrawLater(ctx)
                 return
             }
             else -> return
@@ -204,8 +208,14 @@ abstract class BaseWidget : AppWidgetProvider() {
 /** Fetches the latest analysis and the last 24 closed hours for every asset a widget shows, then redraws. */
 class WidgetWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
+        if (inputData.getBoolean("redraw", false)) { Widgets.refreshAll(applicationContext); return Result.success() }
+        try { fetch() } finally { Widgets.refreshAll(applicationContext) }
+        return Result.success()
+    }
+
+    private suspend fun fetch() {
         val p = Widgets.prefs(applicationContext)
-        val url = p.getString("server_url", null) ?: return Result.success()
+        val url = p.getString("server_url", null) ?: return
         val tok = p.getString("token", "") ?: ""
         val now = System.currentTimeMillis()
         val force = inputData.getBoolean("force", false)
@@ -222,11 +232,17 @@ class WidgetWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                 }
             } catch (e: Exception) { }
         }
-        Widgets.refreshAll(applicationContext)
-        return Result.success()
     }
 
     companion object {
+        /** Safety net: redraw once after the busy window, whatever happened to the fetch (no network needed). */
+        fun redrawLater(ctx: Context) {
+            val req = OneTimeWorkRequestBuilder<WidgetWorker>()
+                .setInputData(androidx.work.workDataOf("redraw" to true))
+                .setInitialDelay(Widgets.BUSY_MS + 5_000L, java.util.concurrent.TimeUnit.MILLISECONDS).build()
+            WorkManager.getInstance(ctx).enqueueUniqueWork("widget-redraw", ExistingWorkPolicy.REPLACE, req)
+        }
+
         fun enqueue(ctx: Context, now: Boolean, force: Boolean = false) {
             val req = OneTimeWorkRequestBuilder<WidgetWorker>()
                 .setInputData(androidx.work.workDataOf("force" to force))

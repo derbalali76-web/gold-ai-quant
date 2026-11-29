@@ -1188,4 +1188,5 @@
     <string name="w_bounce">at a %1$s support · bounce %2$s</string>
     <string name="ia_sup_dip">Don\'t buy now. Buy at the support %1$s (%2$s). Chance the price comes down to it within 24 h %3$s; chance it bounces %4$s. Sell at %5$s.</string>
     <string name="ia_sup_now_add">The price is at a %1$s; chance it bounces %2$s.</string>
+    <string name="sa_r_far_strong">A stronger support further down (less likely reached)</string>
 </resources>

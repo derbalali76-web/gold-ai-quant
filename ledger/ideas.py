@@ -53,7 +53,10 @@ ADDENDUM 2026-11-27 (owner, after research entry-0.1; before any 0.4 idea was re
 ADDENDUM 2026-11-29 (owner: «اشتر عند الدعم ويذكر سعر الدعم مع احتمالية وصول السعر لهذا الدعم واحتمالية ارتداده منه»;
   before any 0.5 idea was recorded): beginner-ideas-0.5. HOURS horizon, cash, when the snapshot carries support_zones and
   atr_h1 (copy of SimpleAdvice.atSupport):
-  SUPPORT   pick the nearest STRONG support below the price (tests >= 3 and >= 2 timeframes), else the nearest one.
+  SUPPORT   among the supports below the price, pick the one with the highest p_reach x p_bounce (STRONG = tests >= 3 and
+            >= 2 timeframes); ties go to the nearer one. [Before any 0.5 idea was scored the first build picked the
+            nearest STRONG support; the owner showed it could be 10 % likely to be reached, so it was changed the same
+            day. Ideas recorded with the first build carry no marker; the version stays 0.5.]
             Trend DOWN → WAIT (watch it). Trend UP / SIDEWAYS → price inside the zone or <= 0.25 ATR above its top:
             BUY_NOW at the price (BTC / sellers filters turn it into WAIT_DIP as before); further away: WAIT_DIP at the
             zone top. Target = buy + 0.65 % (gold +15 USD, the owner's take-profit); cancel = zone low − 0.5 ATR.
@@ -177,9 +180,10 @@ def at_support(trend, p: float, zones: list, asset: str, atr, btc_down: bool, se
         except (KeyError, TypeError, ValueError):
             continue
     below = sorted([z for z in zs if z["lo"] < p], key=lambda z: -z["hi"])
-    sup = next((z for z in below if z["strong"]), below[0] if below else None)
-    if sup is None:
+    if not below:
         return None
+    reach_of = lambda z: 1.0 if (p - z["hi"]) / atr <= AT_ZONE_ATR else reach_prob((p - z["hi"]) / atr)  # noqa: E731
+    sup = max(below, key=lambda z: reach_of(z) * BOUNCE[z["strong"]][0])   # first max = nearer on ties
     inv = sup["lo"] - BREAK_ATR * atr
     bounce, brk = BOUNCE[sup["strong"]]
     dist = (p - sup["hi"]) / atr

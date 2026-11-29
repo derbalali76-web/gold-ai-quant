@@ -38,10 +38,15 @@ class SimpleAdviceSupportTest {
         assertEquals(SimpleAdvice.Kind.WAIT_DIP, d("UP", 70.65, btc = "DOWN").kind)
     }
 
-    @Test fun strongIsPreferredOverACloserWeakOne() {
+    @Test fun bestChanceWinsNotJustStrength() {
         val closerWeak = SimpleAdvice.Sup(71.0, 70.9, 71.1, false)
         val i = d("UP", 71.6, listOf(closerWeak, strong))
-        assertEquals(70.6, i.buyAt!!, 1e-9)
+        assertEquals(71.1, i.buyAt!!, 1e-9)                 // 0.68 × 0.46 beats 0.44 × 0.60
+        assertEquals(70.6, i.farStrong!!.zoneHigh, 1e-9)
+        // the screenshot case: a strong support ~11 ranges below is ~10 % likely → the near one is shown
+        val far = SimpleAdvice.Sup(67.4, 67.2, 67.46, true)
+        val near = SimpleAdvice.Sup(71.5, 71.4, 71.6, false)
+        assertEquals(71.6, d("UP", 72.07, listOf(near, far)).buyAt!!, 1e-9)
         val w = d("UP", 69.5, listOf(weak))
         assertEquals(SimpleAdvice.BOUNCE_WEAK, w.pBounce!!, 1e-9)
     }
