@@ -9,20 +9,16 @@ jobs:
         with: { python-version: "3.12", cache: pip, cache-dependency-path: backend/requirements.txt }
       - run: pip install -r backend/requirements.txt
       - env:
-          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
-          GOLDQUANT_REPO_ROOT: ${{ github.workspace }}
+          K: ${{ secrets.TWELVEDATA_API_KEY }}
         working-directory: backend
         run: |
-          python - <<'PY'
-          import json, os, tempfile, time
-          from fastapi.testclient import TestClient
-          from goldquant.api import create_app
-          app = create_app(db_path=os.path.join(tempfile.mkdtemp(), "x.db"))
-          c = TestClient(app)
-          for k in range(4):
-              d = c.get("/decision", params={"mode": "LIVE", "asset": "XAU"}).json()
-              print("try", k, d.get("action"), d.get("quote"), json.dumps(d.get("reason_short_ar"), ensure_ascii=False),
-                    json.dumps(d.get("missing_data"), ensure_ascii=False)[:600], (d.get("data_freshness") or {}).get("quote_age_seconds"))
-              if d.get("quote") is not None: break
-              time.sleep(65)
+          for k in 1 2 3; do
+            python - <<'PY'
+          from goldquant.providers.xaus import XausSpot
+          x = XausSpot(); q = x.quote(); print("xaus", q and (q.price, q.observed_at), x.last_error)
           PY
+            echo "td $(curl -s "https://api.twelvedata.com/price?symbol=XAU/USD&apikey=$K")"
+            echo "paxg $(curl -s 'https://api.binance.com/api/v3/ticker/price?symbol=PAXGUSDT')"
+            echo "xaut $(curl -s 'https://api.binance.com/api/v3/ticker/price?symbol=XAUTUSDT')"
+            sleep 20
+          done
