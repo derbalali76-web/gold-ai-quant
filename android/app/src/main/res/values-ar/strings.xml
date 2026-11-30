@@ -1188,4 +1188,5 @@
     <string name="ia_sup_dip">لا تشترِ الآن. اشترِ عند الدعم %1$s (%2$s). احتمال نزول السعر إليه خلال 24 ساعة %3$s، واحتمال ارتداده منه %4$s. البيع عند %5$s.</string>
     <string name="ia_sup_now_add">السعر عند %1$s، واحتمال ارتداده منه %2$s.</string>
     <string name="sa_r_far_strong">دعم قوي أبعد (فرصة الوصول إليه أقل)</string>
+    <string name="sa_l_none_why">التحليل متوقف الآن: %1$s. لا فكرة حتى يعود.</string>
 </resources>
