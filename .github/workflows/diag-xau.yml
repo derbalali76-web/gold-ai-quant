@@ -10,15 +10,10 @@ jobs:
       - run: pip install -r backend/requirements.txt
       - env:
           K: ${{ secrets.TWELVEDATA_API_KEY }}
-        working-directory: backend
         run: |
-          for k in 1 2 3; do
-            python - <<'PY'
-          from goldquant.providers.xaus import XausSpot
-          x = XausSpot(); q = x.quote(); print("xaus", q and (q.price, q.observed_at), x.last_error)
-          PY
-            echo "td $(curl -s "https://api.twelvedata.com/price?symbol=XAU/USD&apikey=$K")"
-            echo "paxg $(curl -s 'https://api.binance.com/api/v3/ticker/price?symbol=PAXGUSDT')"
-            echo "xaut $(curl -s 'https://api.binance.com/api/v3/ticker/price?symbol=XAUTUSDT')"
-            sleep 20
-          done
+          echo "td $(curl -s "https://api.twelvedata.com/price?symbol=XAU/USD&apikey=$K")"
+          echo "xaus $(curl -s 'https://xaus.com/api/v1/spot?currency=USD&unit=oz' | head -c 300)"
+          echo "goldapi $(curl -s 'https://api.gold-api.com/price/XAU' | head -c 300)"
+          echo "paxg $(curl -s 'https://data-api.binance.vision/api/v3/ticker/price?symbol=PAXGUSDT')"
+          echo "kraken $(curl -s 'https://api.kraken.com/0/public/Ticker?pair=PAXGUSD' | head -c 200)"
+          echo "tdhist $(curl -s "https://api.twelvedata.com/time_series?symbol=XAU/USD&interval=1day&outputsize=4&timezone=UTC&apikey=$K" | head -c 800)"
