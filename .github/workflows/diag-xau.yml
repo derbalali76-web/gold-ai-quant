@@ -4,15 +4,25 @@ jobs:
   d:
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          for i in 1 2 3; do curl -fsS --max-time 100 "https://gold-ai-quant.onrender.com/public/snapshot?asset=XAU" -o s.json && break; sleep 10; done
-          python3 - <<'P'
-          import json; d=json.load(open('s.json'))
-          print({k:d.get(k) for k in ('as_of','price','market_closed','mode','health','action','quote_time','atr_h1')})
-          print('brief', json.dumps(d.get('brief'),ensure_ascii=False)[:300])
-          for o in d.get('outlooks') or []:
-              print(o.get('horizon'), o.get('trend'), o.get('supports'), o.get('resistances'), o.get('support_zones'))
-          print('keys', sorted(d))
-          for k in ('warning','reason','missing','dq','why'):
-              if k in d: print(k, d[k])
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: backend/requirements.txt }
+      - run: pip install -r backend/requirements.txt httpx
+      - env:
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+          GOLDQUANT_REPO_ROOT: ${{ github.workspace }}
+        working-directory: backend
+        run: |
+          python - <<'P'
+          import json, os, tempfile
+          from fastapi.testclient import TestClient
+          from goldquant.api import create_app
+          app = create_app(db_path=os.path.join(tempfile.mkdtemp(), "x.db"))
+          c = TestClient(app)
+          d = c.get("/decision", params={"mode": "LIVE", "asset": "XAU"}).json()
+          for k in ("action", "market_closed", "quote", "quote_timestamp_utc", "data_quality", "reason_short_ar", "warning_ar",
+                    "missing_data", "data_freshness", "provider"):
+              print(k, "=", json.dumps(d.get(k), ensure_ascii=False)[:400])
+          print("levels", (d.get("levels") or {}).get("supports") is not None, "trend", d.get("market_trend"))
+          print("health", json.dumps(d.get("data_health"), ensure_ascii=False)[:1500])
           P
