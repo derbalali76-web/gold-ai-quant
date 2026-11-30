@@ -2714,7 +2714,11 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
                     fontWeight = FontWeight.Bold, modifier = Modifier.border(1.dp, Color(0xFF8A6424), RoundedCornerShape(50))
                         .padding(horizontal = 8.dp, vertical = 2.dp))
             }
-            Text(supLine ?: stringResource(line), color = TextMain, fontSize = 15.sp, lineHeight = 22.sp)
+            // 2026-11-30: when the analysis is off, say why (e.g. the two gold price sources disagree) instead of a bare «لا فكرة»
+            val why = if (idea.kind == SimpleAdvice.Kind.NONE && d.action == Action.UNAVAILABLE)
+                (d.reasonShortAr ?: d.warningAr)?.takeIf { it.isNotBlank() } else null
+            Text(supLine ?: why?.let { stringResource(R.string.sa_l_none_why, it) } ?: stringResource(line),
+                color = TextMain, fontSize = 15.sp, lineHeight = 22.sp)
             if (rows.isNotEmpty()) {
                 Divider()
                 (supRows.ifEmpty { rows }).forEach { (k, v) ->

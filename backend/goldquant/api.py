@@ -84,7 +84,10 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
     engine = DecisionEngine(store, precision=precision, ledger=paper, registry=registry, shadow=shadow)
     demo = DemoProvider()
     if live_provider is None and st.td_key:
-        live_provider = LiveProvider(TwelveDataProvider(st.td_key, history), XausSpot() if st.xaus_check else None)
+        from .providers.paxg import PaxgSpot
+        from .providers.live import PAXG_TOLERANCE
+        live_provider = LiveProvider(TwelveDataProvider(st.td_key, history), XausSpot() if st.xaus_check else None,
+                                     [(PaxgSpot(), PAXG_TOLERANCE)] if st.xaus_check else None)
     cs = cloud.cloud_settings()
     cloud_on = bool(cs["repo"]) and not mem  # the repository is public: the token is optional
     repo_dir = st.data_dir / "repo"
