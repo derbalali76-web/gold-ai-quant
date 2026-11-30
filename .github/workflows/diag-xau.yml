@@ -1,0 +1,18 @@
+name: diag-xau
+on: { push: { branches: [diag/xau] } }
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for i in 1 2 3; do curl -fsS --max-time 100 "https://gold-ai-quant.onrender.com/public/snapshot?asset=XAU" -o s.json && break; sleep 10; done
+          python3 - <<'P'
+          import json; d=json.load(open('s.json'))
+          print({k:d.get(k) for k in ('as_of','price','market_closed','mode','health','action','quote_time','atr_h1')})
+          print('brief', json.dumps(d.get('brief'),ensure_ascii=False)[:300])
+          for o in d.get('outlooks') or []:
+              print(o.get('horizon'), o.get('trend'), o.get('supports'), o.get('resistances'), o.get('support_zones'))
+          print('keys', sorted(d))
+          for k in ('warning','reason','missing','dq','why'):
+              if k in d: print(k, d[k])
+          P
