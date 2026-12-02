@@ -377,8 +377,8 @@
     <string name="notif_locked">Nouvelle alerte — déverrouillez pour lire</string>
     <string name="protect_note">Protection du contenu : captures d\'écran, enregistrement de l\'écran et aperçu des apps récentes sont bloqués dans cette app, et les écrans d\'analyse portent votre code anonyme %1$s. Cela n\'empêche pas une photo prise avec un autre appareil ni tous les contournements.</string>
     <string name="lv_hold_prob">Si atteint : probabilité de tenue (12 h)</string>
-    <string name="set_allow_shots">Autoriser les captures (version de test)</string>
-    <string name="set_allow_shots_note">Uniquement dans la version de test, pour envoyer des captures. L\'app publiée les bloque toujours.</string>
+    <string name="set_allow_shots">Autoriser les captures d\'écran</string>
+    <string name="set_allow_shots_note">Désactivé, l\'app bloque les captures, l\'enregistrement d\'écran et l\'aperçu des apps récentes.</string>
     <string name="tagline_crypto">L\'IA pour les cryptos</string>
     <string name="ck_news_stale">Calendrier des annonces obsolète (mise à jour %1$s)</string>
     <string name="ck_news_unconf">Calendrier des annonces non configuré</string>

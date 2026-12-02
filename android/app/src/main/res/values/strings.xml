@@ -378,8 +378,8 @@
     <string name="notif_locked">New alert — unlock to read</string>
     <string name="protect_note">Content protection: screenshots, screen recording and the recent-apps preview are blocked in this app, and analysis screens carry your anonymous code %1$s. This cannot stop a photo taken with another device or every workaround.</string>
     <string name="lv_hold_prob">If reached: chance it holds (12 h)</string>
-    <string name="set_allow_shots">Allow screenshots (test build)</string>
-    <string name="set_allow_shots_note">Only in the test build, to send screenshots for review. The published app always blocks them.</string>
+    <string name="set_allow_shots">Allow screenshots</string>
+    <string name="set_allow_shots_note">When off, the app blocks screenshots, screen recording and the recent-apps preview.</string>
     <string name="tagline_crypto">AI for crypto</string>
     <string name="ck_news_stale">News calendar out of date (last update %1$s)</string>
     <string name="ck_news_unconf">News calendar not set up</string>

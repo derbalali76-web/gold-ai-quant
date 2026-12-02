@@ -28,15 +28,16 @@ object Protection {
     private const val KEY_ALLOW = "allow_screenshots"
 
     /** Dialog windows follow the same choice as the activity. */
-    @Volatile var dialogsSecure: Boolean = true
+    @Volatile var dialogsSecure: Boolean = false
         private set
 
-    /** Test builds only (debug APK): the owner may allow screenshots to send them for review. Release: never. */
+    /** 2026-12-02 (owner: «اجعل التطبيق يقبل لقطة شاشة»): screenshots are allowed by default in every build; the
+     *  settings switch can turn the protection back on. */
     fun screenshotsAllowed(ctx: Context): Boolean =
-        BuildConfig.DEBUG && ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ALLOW, false)
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ALLOW, true)
 
     fun setScreenshotsAllowed(ctx: Context, allow: Boolean) {
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ALLOW, allow && BuildConfig.DEBUG).apply()
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ALLOW, allow).apply()
     }
 
     fun secure(activity: Activity) {

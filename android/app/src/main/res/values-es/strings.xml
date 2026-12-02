@@ -377,8 +377,8 @@
     <string name="notif_locked">Nueva alerta — desbloquea para leer</string>
     <string name="protect_note">Protección del contenido: las capturas, la grabación de pantalla y la vista previa de apps recientes están bloqueadas en esta app, y las pantallas de análisis llevan tu código anónimo %1$s. Esto no impide una foto tomada con otro dispositivo ni todos los métodos de elusión.</string>
     <string name="lv_hold_prob">Si se alcanza: probabilidad de que resista (12 h)</string>
-    <string name="set_allow_shots">Permitir capturas (versión de prueba)</string>
-    <string name="set_allow_shots_note">Solo en la versión de prueba, para enviar capturas. La app publicada siempre las bloquea.</string>
+    <string name="set_allow_shots">Permitir capturas de pantalla</string>
+    <string name="set_allow_shots_note">Desactivado, la app bloquea capturas, grabación de pantalla y la vista de apps recientes.</string>
     <string name="tagline_crypto">IA para cripto</string>
     <string name="ck_news_stale">Calendario de noticias desactualizado (actualizado %1$s)</string>
     <string name="ck_news_unconf">Calendario de noticias no configurado</string>
