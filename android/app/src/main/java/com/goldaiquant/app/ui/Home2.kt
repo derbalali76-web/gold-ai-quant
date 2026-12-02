@@ -450,16 +450,16 @@ internal fun H2LevelsCard(x: H2View, s: UiState, modifier: Modifier, onOpen: () 
 }
 
 @Composable
-private fun BottomTile(icon: Int, title: String, sub: String, subColor: Color, modifier: Modifier, onClick: () -> Unit) {
+private fun BottomTile(icon: Int, title: String, sub: String?, subColor: Color, modifier: Modifier, onClick: () -> Unit) {
     Row(modifier.clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically) {
         Image(painterResource(icon), null, Modifier.size(28.dp))
-        Spacer(Modifier.width(5.dp))
+        Spacer(Modifier.width(8.dp))
         Column {
             Text(title, color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp,
                 lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(sub, color = subColor, fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 11.sp, lineHeight = 13.sp,
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (sub != null) Text(sub, color = subColor, fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 11.sp,
+                lineHeight = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -468,14 +468,9 @@ private fun BottomTile(icon: Int, title: String, sub: String, subColor: Color, m
 internal fun H2Bottom(s: UiState, radarText: String, journalText: String, onRadar: () -> Unit, onRecord: () -> Unit,
                       onJournal: () -> Unit) {
     GlowCard(Modifier.fillMaxWidth()) {
-        Row(Modifier.height(IntrinsicSize.Min).padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            BottomTile(R.drawable.hi_target, stringResource(R.string.rd_tile), radarText, Color.White, Modifier.weight(1f), onRadar)
-            Box(Modifier.width(1.dp).fillMaxHeight().padding(vertical = 4.dp).background(Color(0xFF5A4A20)))
-            Spacer(Modifier.width(6.dp))
-            BottomTile(R.drawable.hi_record, stringResource(R.string.rec_title), recordTile(s.briefs), H2Gold, Modifier.weight(1f), onRecord)
-            Box(Modifier.width(1.dp).fillMaxHeight().padding(vertical = 4.dp).background(Color(0xFF5A4A20)))
-            Spacer(Modifier.width(6.dp))
-            BottomTile(R.drawable.hi_levels, stringResource(R.string.j_tile), journalText, H2Gold, Modifier.weight(1f), onJournal)
+        // 2026-12-02 (owner): only «سجل النتائج», no figure on the button; radar and journal tiles removed from the home
+        Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+            BottomTile(R.drawable.hi_record, stringResource(R.string.rec_title), null, H2Gold, Modifier, onRecord)
         }
     }
 }
