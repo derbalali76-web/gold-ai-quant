@@ -1499,7 +1499,7 @@ private fun SettingsDialog(s: UiState, lang: Lang, onNextDemo: () -> Unit, onSav
                 TextButton(onClick = onHow) { Text(stringResource(R.string.how_title), color = Gold) }
                 TextButton(onClick = onNews) { Text(stringResource(R.string.news_title), color = Gold) }
             }
-            if (com.goldaiquant.app.BuildConfig.DEBUG) {
+            run {  // 2026-12-02: the screenshot switch is in every build (default: allowed)
                 val act = LocalContext.current.findActivity()
                 var allow by remember { mutableStateOf(act?.let { com.goldaiquant.app.Protection.screenshotsAllowed(it) } ?: false) }
                 Row(verticalAlignment = Alignment.CenterVertically) {

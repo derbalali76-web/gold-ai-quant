@@ -15,10 +15,16 @@ import org.junit.runner.RunWith
 class ProtectionTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
-    @Test fun mainWindowIsSecure() {
+    /** 2026-12-02: screenshots allowed by default; the switch turns FLAG_SECURE back on. */
+    @Test fun screenshotsAllowedByDefaultAndSwitchSecures() {
         rule.activityRule.scenario.onActivity { a ->
-            assertTrue("FLAG_SECURE on API ${Build.VERSION.SDK_INT}", Protection.isSecure(a))
+            assertTrue("no FLAG_SECURE by default on API ${Build.VERSION.SDK_INT}", !Protection.isSecure(a))
+            Protection.setScreenshotsAllowed(a, false)
+            Protection.secure(a)
             assertTrue(a.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
+            Protection.setScreenshotsAllowed(a, true)
+            Protection.secure(a)
+            assertTrue(!Protection.isSecure(a))
         }
     }
 
