@@ -1190,4 +1190,26 @@
     <string name="ia_sup_now_add">The price is at a %1$s; chance it bounces %2$s.</string>
     <string name="sa_r_far_strong">A stronger support further down (less likely reached)</string>
     <string name="sa_l_none_why">The analysis is paused: %1$s. No idea until it is back.</string>
+    <string name="pf_part_forecasts">Our forecasts</string>
+    <string name="pf_part_trades">Our trades</string>
+    <string name="pf_sub">A virtual account: $1000 per asset, trading the app\'s hours ideas on its own. Every trade is in the public ledger and never edited.</string>
+    <string name="pf_loading">Loading the account…</string>
+    <string name="pf_error">Couldn\'t load the account now. Try later.</string>
+    <string name="pf_from">Started with %1$s</string>
+    <string name="pf_since">since %1$s</string>
+    <string name="pf_trades">closed trades</string>
+    <string name="pf_winrate">winners</string>
+    <string name="pf_maxdd">worst drawdown</string>
+    <string name="pf_by_asset">Each asset</string>
+    <string name="pf_open">Open trade from %1$s</string>
+    <string name="pf_open_half">Half still open (entry %1$s)</string>
+    <string name="pf_cash">In cash, waiting</string>
+    <string name="pf_n_trades">%1$s trades</string>
+    <string name="pf_recent">Latest trades</string>
+    <string name="pf_none">No closed trades yet.</string>
+    <string name="pf_why_target">profit</string>
+    <string name="pf_why_trail">profit (trailing stop)</string>
+    <string name="pf_why_stop">loss (support broke)</string>
+    <string name="pf_rules">Rules: buys on «buy now» or when the price reaches «buy at the support». Sells half at the target (+0.65%, gold +15$) and trails the rest 1% under the highest price. If the cancel level breaks it sells everything at a loss, then buys again at the next support. Fees included: 0.15% crypto, 2$ gold.</string>
+    <string name="pf_disclaimer">Virtual trading, no real orders. Past results do not guarantee the future.</string>
 </resources>
