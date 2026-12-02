@@ -1189,4 +1189,26 @@
     <string name="ia_sup_now_add">السعر عند %1$s، واحتمال ارتداده منه %2$s.</string>
     <string name="sa_r_far_strong">دعم قوي أبعد (فرصة الوصول إليه أقل)</string>
     <string name="sa_l_none_why">التحليل متوقف الآن: %1$s. لا فكرة حتى يعود.</string>
+    <string name="pf_part_forecasts">توقعاتنا</string>
+    <string name="pf_part_trades">صفقاتنا</string>
+    <string name="pf_sub">حساب افتراضي: 1000$ لكل أصل، يتداول وحده بأفكار التطبيق في فريم الساعات. كل صفقة مسجّلة في السجل العام ولا تُعدّل.</string>
+    <string name="pf_loading">جارٍ تحميل الحساب…</string>
+    <string name="pf_error">تعذّر تحميل الحساب الآن. حاول لاحقاً.</string>
+    <string name="pf_from">رأس المال الأول %1$s</string>
+    <string name="pf_since">منذ %1$s</string>
+    <string name="pf_trades">صفقة مغلقة</string>
+    <string name="pf_winrate">رابحة</string>
+    <string name="pf_maxdd">أسوأ نزول</string>
+    <string name="pf_by_asset">كل أصل</string>
+    <string name="pf_open">صفقة مفتوحة من %1$s</string>
+    <string name="pf_open_half">نصف الصفقة باقٍ (دخول %1$s)</string>
+    <string name="pf_cash">سيولة، ينتظر فرصة</string>
+    <string name="pf_n_trades">%1$s صفقة</string>
+    <string name="pf_recent">آخر الصفقات</string>
+    <string name="pf_none">لا صفقات مغلقة بعد.</string>
+    <string name="pf_why_target">ربح</string>
+    <string name="pf_why_trail">ربح (وقف متحرك)</string>
+    <string name="pf_why_stop">خسارة (كُسر الدعم)</string>
+    <string name="pf_rules">القواعد: يشتري عند «اشترِ الآن» أو حين يصل السعر إلى «اشترِ عند الدعم». يبيع النصف عند الهدف (+0.65% أو +15$ للذهب)، ويترك النصف بوقف متحرك 1% تحت أعلى سعر. إذا كُسر مستوى الإلغاء يبيع كل شيء بخسارة، ثم يشتري من جديد عند الدعم التالي. العمولة محسوبة: 0.15% للعملات الرقمية و2$ للذهب.</string>
+    <string name="pf_disclaimer">تداول افتراضي، لا أوامر حقيقية. النتائج السابقة لا تضمن المستقبل.</string>
 </resources>

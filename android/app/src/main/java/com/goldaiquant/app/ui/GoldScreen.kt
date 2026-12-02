@@ -2116,6 +2116,7 @@ private fun RecordPage(rows: List<BriefRow>, ranges: List<RangeRow>, onMore: () 
     var method by remember { mutableStateOf(false) }
     var detail by remember { mutableStateOf<BriefRow?>(null) }
     var tab by remember { mutableStateOf("24h") }  // "4h" hours | "24h" day (direction calls) | "1w" week
+    var part by remember { mutableStateOf(0) }    // 2026-12-02: 0 = «توقعاتنا» (forecast accuracy), 1 = «صفقاتنا» (virtual account)
     detail?.let { RecDetail(it) { detail = null } }
     val today = java.time.LocalDate.now(java.time.ZoneOffset.UTC)
     val shown = Record.filter(rows, asset, days, today)
@@ -2139,16 +2140,19 @@ private fun RecordPage(rows: List<BriefRow>, ranges: List<RangeRow>, onMore: () 
                 Box(circle.clickable(role = Role.Button, onClickLabel = stringResource(R.string.close), onClick = onClose),
                     contentAlignment = Alignment.Center) { Text("→", color = WaitGold, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
             }
+            Row(Modifier.fillMaxWidth().background(Color(0xFF16161B), RoundedCornerShape(14.dp)).padding(4.dp)) {
+                listOf(R.string.pf_part_forecasts, R.string.pf_part_trades).forEachIndexed { k, l ->
+                    val on = part == k
+                    Text(stringResource(l), color = if (on) Color(0xFF111111) else TextDim, fontSize = 15.sp,
+                        fontWeight = if (on) FontWeight.Black else FontWeight.Normal, textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f).background(if (on) Gold else Color.Transparent, RoundedCornerShape(10.dp))
+                            .clickable(role = Role.Tab) { part = k }.padding(vertical = 10.dp))
+                }
+            }
+            if (part == 1) { PortfolioPanel(); return@Column }
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(stringResource(R.string.rec_q), color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
                 Text(stringResource(if (tab == "24h") R.string.rec_sub else R.string.rec_rng_sub), color = TextDim, fontSize = 13.sp, textAlign = TextAlign.Center)
-            }
-            // phase 4 rule 9: scenario results here; virtual trades are a separate record (never mixed, no realized profit)
-            Row(Modifier.fillMaxWidth().border(1.dp, Color(0xFF4A3F1C), RoundedCornerShape(12.dp)).padding(10.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Spacer(Modifier.weight(1f))
-                Text(stringResource(R.string.rec_to_virtual) + " ←", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.clickable(role = Role.Button, onClick = onVirtual).padding(6.dp))
             }
             Row(Modifier.fillMaxWidth().background(Color(0xFF16161B), RoundedCornerShape(14.dp)).padding(4.dp)) {
                 listOf("4h" to R.string.rec_t_hours, "24h" to R.string.rec_t_day, "1w" to R.string.rec_t_week).forEach { (k, l) ->
