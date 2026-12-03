@@ -49,7 +49,7 @@ object IdeaAlerts {
         val trade = i.kind in TRADE   // watch ideas (wait for a dip) just follow the levels
         fun closer(old: Double?, new: Double?, down: Boolean) =
             !trade || old == null || new == null || (if (down) new < old else new > old)
-        val mb = buyMatters && moved(prev.buyAt, i.buyAt, price) && closer(prev.buyAt, i.buyAt, down = !long)
+        val mb = buyMatters && moved(prev.buyAt, i.buyAt, price) && closer(prev.buyAt, i.buyAt, down = long)  // a buy-back below the price: closer = higher
         val ms = moved(prev.sellAt, i.sellAt, price) && (!long || closer(prev.sellAt, i.sellAt, down = true))
         val mc = moved(prev.stop, stop, price) && closer(prev.stop, stop, down = !long)
         if (!mb && !ms && !mc) return null
