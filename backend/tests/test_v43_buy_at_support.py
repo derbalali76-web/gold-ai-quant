@@ -17,7 +17,7 @@ def d(trend, p, zones=Z, bp=None, btc=None):
 
 
 def test_version():
-    assert I.VERSION == "beginner-ideas-0.5"
+    assert I.VERSION == "beginner-ideas-0.5.1"
 
 
 def test_wait_for_strong_support():
@@ -74,3 +74,13 @@ def test_support_buy_stats():
     assert sb["strong"]["dips"] == 2 and sb["strong"]["reach_happened"] == 0.5
     assert sb["strong"]["bought"] == 2 and sb["strong"]["bounce_happened"] == 0.5 and sb["strong"]["broke"] == 0.5
     assert sb["weak"]["bounce_happened"] == 1.0
+
+
+def test_no_level_on_the_wrong_side_of_the_price():
+    # 2026-12-03: SOL 65.24 above its only resistance 64.82 → the holder target is not 64.82
+    h = I.decide("DOWN", 65.24, [64.16], [64.82], True, "SOL", 0.3)
+    assert h["sell_at"] is None or h["sell_at"] >= 65.24      # sell now (= price) or a target above it
+    assert h["kind"] != "NONE"
+    # cash, price under every support: the buy level is under the price
+    c = I.decide("UP", 60.0, [64.16], [64.82], False, "SOL", 0.3)
+    assert c["buy_at"] is None or c["buy_at"] <= 60.0

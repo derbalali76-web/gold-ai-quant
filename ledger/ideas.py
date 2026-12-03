@@ -64,6 +64,11 @@ ADDENDUM 2026-11-29 (owner: «اشتر عند الدعم ويذكر سعر ال�
             (support-0.1 holdout: strong 0.60 / 0.30, weak 0.46 / 0.53) and `strong`. «support_buy» in the stats
             compares them with what happened: WAIT_DIP fill rate vs mean p_reach; TARGET-before-STOP share of the filled
             and BUY_NOW ideas vs mean p_bounce, split strong / weak. Outside that case the 0.4 rule is unchanged.
+
+ADDENDUM 2026-12-03 (owner: SOL at 65.24, holder alert «بِع قرب 64.82», a resistance already under the price):
+  beginner-ideas-0.5.1. When the price is above every resistance (below every support), the target (support) is no longer
+  the farthest level on the wrong side of the price but the price ± the minimum gap (+0.65 % / 15 USD, or 1 ATR if larger).
+  Ideas of 0.5 and 0.5.1 are reported by version; the paper portfolio trades both.
 """
 from __future__ import annotations
 
@@ -73,7 +78,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
-VERSION = "beginner-ideas-0.5"  # 0.4 (2026-11-27): buyers filter; 0.5 (2026-11-29): buy at support; 0.2 (2026-11-24): sell-and-rebuy gap 15 USD / 0.65 %; 0.3 (2026-11-26): ATR, BTC filter
+VERSION = "beginner-ideas-0.5.1"  # 0.5.1 (2026-12-03): no target / support on the wrong side of the price; 0.4 (2026-11-27): buyers filter; 0.5 (2026-11-29): buy at support; 0.2 (2026-11-24): sell-and-rebuy gap 15 USD / 0.65 %; 0.3 (2026-11-26): ATR, BTC filter
 GOLD_MIN_GAP_USD, CRYPTO_MIN_GAP_PCT = 15.0, 0.0065
 ATR_GAP_K, ATR_INV_K = 1.0, 1.5
 FOLLOWS_BTC = ("ETH", "SOL")
@@ -103,8 +108,9 @@ def decide(trend: Optional[str], price: Optional[float], supports: list, resista
     p = float(price)
     below = [x for x in supports if x < p]
     above = [x for x in resistances if x > p]
-    s = max(below) if below else (min(supports) if supports else None)
-    r = min(above) if above else (max(resistances) if resistances else None)
+    gap = max(GOLD_MIN_GAP_USD if asset == "XAU" else p * CRYPTO_MIN_GAP_PCT, ATR_GAP_K * (atr or 0.0))
+    s = max(below) if below else (p - gap if supports or resistances else None)   # 0.5.1: never a level on the wrong side
+    r = min(above) if above else (p + gap if supports or resistances else None)
     if s is None or r is None or r <= s:
         return none
     pos = min(1.0, max(0.0, (p - s) / (r - s)))

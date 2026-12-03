@@ -74,4 +74,13 @@ class SimpleAdviceSupportTest {
         assertTrue(SimpleAdvice.supOf(l).strong)
         assertTrue(!SimpleAdvice.supOf(l.copy(tests = 2)).strong)
     }
+
+    /** 2026-12-03: SOL at 65.24 above its only resistance 64.82 → never «sell near 64.82». */
+    @Test fun noLevelOnTheWrongSideOfThePrice() {
+        val h = SimpleAdvice.decide("DOWN", 65.24, listOf(64.16), listOf(64.82), true, "SOL", 0.3)
+        assertTrue(h.kind != SimpleAdvice.Kind.NONE)
+        h.sellAt?.let { assertTrue(it >= 65.24) }   // sell now (= price) or a target above it
+        val c = SimpleAdvice.decide("UP", 60.0, listOf(64.16), listOf(64.82), false, "SOL", 0.3)
+        c.buyAt?.let { assertTrue(it <= 60.0) }
+    }
 }
