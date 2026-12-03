@@ -83,4 +83,17 @@ class SimpleAdviceSupportTest {
         val c = SimpleAdvice.decide("UP", 60.0, listOf(64.16), listOf(64.82), false, "SOL", 0.3)
         c.buyAt?.let { assertTrue(it <= 60.0) }
     }
+
+    /** review 2026-12-03: levels re-anchored to the live price can all sit on one side. */
+    @Test fun priceAboveEveryLevelStillGivesAPlan() {
+        val h = SimpleAdvice.decide("UP", 70.0, listOf(68.0, 67.0), emptyList(), true, "SOL", 0.4)
+        assertTrue(h.kind != SimpleAdvice.Kind.NONE)
+        h.sellAt?.let { assertTrue(it >= 70.0) }
+    }
+
+    @Test fun noSellRebuyToAMadeUpLevel() {
+        // falling, price under every support: never «sell now, buy back one gap lower»
+        val h = SimpleAdvice.decide("DOWN", 60.0, emptyList(), listOf(64.0, 66.0), true, "SOL", 0.4)
+        assertTrue(h.kind != SimpleAdvice.Kind.SELL_REBUY)
+    }
 }

@@ -75,7 +75,9 @@ object Journal {
      *  followed asset is recorded as a test buy of a fixed size, and sold when the owner's target is reached. The
      *  «let a strong rise run» exit was tested on two years of history (trail-0.1) and did not do better, so the
      *  sale is at the target. Test buys are not real money; they show what following the app would have given. */
-    fun autoOn(p: SharedPreferences) = p.getBoolean("j_auto", true)
+    /** 2026-12-03: off by default — the journal's button was removed from the home (owner 2026-12-02), so hidden test
+     *  trades and «وقت البيع» notifications must not keep coming. The public virtual account («صفقاتنا») replaces it. */
+    fun autoOn(p: SharedPreferences) = p.getBoolean("j_auto2", false)
     fun autoAmount(p: SharedPreferences) = p.getFloat("j_auto_amount", 1000f).toDouble()
 
     /** Size of an automatic test buy: the set amount for digital assets, one ounce for gold. */

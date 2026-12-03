@@ -65,7 +65,7 @@ class SimpleAdviceTest {
 
     @Test fun missingDataGivesNone() {
         assertEquals(Kind.NONE, SimpleAdvice.decide("UP", null, sup, res, false).kind)
-        assertEquals(Kind.NONE, SimpleAdvice.decide("UP", 110.0, emptyList(), res, false).kind)
+        assertEquals(Kind.NONE, SimpleAdvice.decide("UP", 110.0, emptyList(), emptyList(), false).kind)
     }
 
     // owner rule 2026-11-24: tested likely side contradicting the idea withdraws the idea
