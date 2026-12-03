@@ -160,7 +160,7 @@ internal fun JournalDialog(s: UiState, onClose: () -> Unit) {
             OutlinedTextField(amt, { amt = it.take(8) }, singleLine = true, label = { Text(stringResource(R.string.j_auto_amount)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
             TextButton(onClick = {
-                prefs.edit().putBoolean("j_auto", auto).putFloat("j_auto_amount",
+                prefs.edit().putBoolean("j_auto2", auto).putFloat("j_auto_amount",
                     (amt.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 } ?: Journal.autoAmount(prefs)).toFloat()).apply()
                 val c = Journal.Costs(cp.replace(',', '.').toDoubleOrNull() ?: costs.cryptoRoundTripPct,
                     gd.replace(',', '.').toDoubleOrNull() ?: costs.goldPerTradeUsd)

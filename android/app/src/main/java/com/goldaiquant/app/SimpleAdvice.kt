@@ -131,9 +131,12 @@ object SimpleAdvice {
         val p = price ?: return Idea(Kind.NONE, null, null, null, null)
         // 2026-12-03 (owner: SOL at 65.24, alert «بِع قرب 64.82»): when the price has passed every level on one side, a
         // level from the other side of the price is never used as the target or the support; one minimum gap away is.
-        // (missing levels on a side = no data: no idea)
-        val s = supports.filter { it < p }.maxOrNull() ?: supports.takeIf { it.isNotEmpty() }?.let { p - minGap(asset, p, atr) }
-        val r = resistances.filter { it > p }.minOrNull() ?: resistances.takeIf { it.isNotEmpty() }?.let { p + minGap(asset, p, atr) }
+        // The screen re-anchors levels to the live price, so «every level is below the price» arrives as an empty
+        // resistance list: that is still known levels (review 2026-12-03). Only no level at all = no data.
+        val known = supports.isNotEmpty() || resistances.isNotEmpty()
+        val realS = supports.filter { it < p }.maxOrNull()
+        val s = realS ?: if (known) p - minGap(asset, p, atr) else null
+        val r = resistances.filter { it > p }.minOrNull() ?: if (known) p + minGap(asset, p, atr) else null
         if (s == null || r == null || r <= s) return Idea(Kind.NONE, null, null, null, null)
         val pos = ((p - s) / (r - s)).coerceIn(0.0, 1.0)
         val high = pos > HIGH
@@ -143,8 +146,9 @@ object SimpleAdvice {
         val sellers = asset in CRYPTO && buyPressure != null && buyPressure < BUYERS_MIN
         val dir = trendCodeOf(trend)
         // sell now and buy back at s, only when the gap covers the minimum; otherwise hold and say so
+        // review 2026-12-03: the buy-back must be a real support, never a level made up one gap under the price
         fun sellRebuy(): Idea =
-            if (p - s >= minGap(asset, p, atr)) Idea(Kind.SELL_REBUY, s, p, null, pos)
+            if (realS != null && p - s >= minGap(asset, p, atr)) Idea(Kind.SELL_REBUY, s, p, null, pos)
             else Idea(Kind.HOLD_SELL_ABOVE, null, r, below, pos)
         if (!hold && sups != null) atSupport(trend, p, sups, asset, atr, btcDown, sellers, pos)?.let { return it }
         return if (!hold) when {
