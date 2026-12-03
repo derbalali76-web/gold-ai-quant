@@ -88,6 +88,35 @@ class IdeaAlertsUpdateTest {
     }
 }
 
+/** 2026-12-03: SOL fell 71 → 67 and the holder alert raised the target 72.01 → 76.83. Updates may only tighten. */
+class IdeaAlertsTightenOnlyTest {
+    private val H = 3600_000L
+    private fun hold(sell: Double, inv: Double) =
+        IdeaAlerts.Now(SimpleAdvice.Idea(SimpleAdvice.Kind.HOLD_SELL_ABOVE, null, sell, inv, 0.3), 80.0, null, "SIDEWAYS")
+
+    @Test fun holderTargetIsNotRaisedNorStopLoweredWhileFalling() {
+        val a = IdeaAlerts.step(null, 0, hold(72.01, 70.40), 71.3, 0).state!!
+        assertNull(IdeaAlerts.step(a, 0, hold(76.83, 67.32), 70.6, 2 * H).msg)          // looser plan: silent
+        val f = IdeaAlerts.step(a, 0, hold(76.83, 67.32), 67.8, 3 * H)
+        assertEquals(IdeaAlerts.Msg.FAILED_STOP, f.msg)                                  // the old cancel level still holds
+    }
+
+    @Test fun tighterHolderPlanIsAnnounced() {
+        val a = IdeaAlerts.step(null, 0, hold(76.83, 67.32), 71.3, 0).state!!
+        val u = IdeaAlerts.step(a, 0, hold(74.93, 69.50), 71.3, 2 * H)
+        assertEquals(IdeaAlerts.Msg.UPDATED, u.msg)
+        assertEquals(74.93, u.state!!.sellAt!!, 0.0)
+        assertEquals(69.50, u.state!!.stop!!, 0.0)
+    }
+
+    @Test fun sellRebuyMirror() {
+        fun sr(buy: Double) = IdeaAlerts.Now(SimpleAdvice.Idea(SimpleAdvice.Kind.SELL_REBUY, buy, 71.0, null, 0.8), 73.0, null, "SIDEWAYS")
+        val a = IdeaAlerts.step(null, 0, sr(68.0), 71.0, 0).state!!
+        assertNull(IdeaAlerts.step(a, 0, sr(66.0), 71.0, 2 * H).msg)                     // deeper buy-back: looser, silent
+        assertEquals(IdeaAlerts.Msg.UPDATED, IdeaAlerts.step(a, 0, sr(69.5), 71.0, 2 * H).msg)
+    }
+}
+
 class IdeaAlertsWithdrawnTest {
     private val H = 3600_000L
     private fun idea(k: SimpleAdvice.Kind) = SimpleAdvice.Idea(k, 68.52, 76.80, 67.20, 0.3)
