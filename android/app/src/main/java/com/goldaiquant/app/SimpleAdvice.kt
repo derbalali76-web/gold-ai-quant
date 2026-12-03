@@ -129,8 +129,11 @@ object SimpleAdvice {
                asset: String = "XAU", atr: Double? = null, btcTrend: String? = null, buyPressure: Double? = null,
                sups: List<Sup>? = null): Idea {
         val p = price ?: return Idea(Kind.NONE, null, null, null, null)
-        val s = supports.filter { it < p }.maxOrNull() ?: supports.minOrNull()
-        val r = resistances.filter { it > p }.minOrNull() ?: resistances.maxOrNull()
+        // 2026-12-03 (owner: SOL at 65.24, alert «بِع قرب 64.82»): when the price has passed every level on one side, a
+        // level from the other side of the price is never used as the target or the support; one minimum gap away is.
+        // (missing levels on a side = no data: no idea)
+        val s = supports.filter { it < p }.maxOrNull() ?: supports.takeIf { it.isNotEmpty() }?.let { p - minGap(asset, p, atr) }
+        val r = resistances.filter { it > p }.minOrNull() ?: resistances.takeIf { it.isNotEmpty() }?.let { p + minGap(asset, p, atr) }
         if (s == null || r == null || r <= s) return Idea(Kind.NONE, null, null, null, null)
         val pos = ((p - s) / (r - s)).coerceIn(0.0, 1.0)
         val high = pos > HIGH
