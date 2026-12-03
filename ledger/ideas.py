@@ -109,8 +109,8 @@ def decide(trend: Optional[str], price: Optional[float], supports: list, resista
     below = [x for x in supports if x < p]
     above = [x for x in resistances if x > p]
     gap = max(GOLD_MIN_GAP_USD if asset == "XAU" else p * CRYPTO_MIN_GAP_PCT, ATR_GAP_K * (atr or 0.0))
-    s = max(below) if below else (p - gap if supports or resistances else None)   # 0.5.1: never a level on the wrong side
-    r = min(above) if above else (p + gap if supports or resistances else None)
+    s = max(below) if below else (p - gap if supports else None)   # 0.5.1: never a level on the wrong side
+    r = min(above) if above else (p + gap if resistances else None)
     if s is None or r is None or r <= s:
         return none
     pos = min(1.0, max(0.0, (p - s) / (r - s)))
