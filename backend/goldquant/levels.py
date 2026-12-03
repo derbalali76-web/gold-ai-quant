@@ -96,14 +96,20 @@ class Zone:
     hold_p: float | None = None
 
 
+ZONE_MAX_WIDTH_TOL = 3.0   # a zone is at most 3 × tol wide (≈ 1 ATR)
+
+
 def build_zones(piv: pd.DataFrame, tol: float) -> list[Zone]:
+    """Group pivots closer than `tol`. 2026-12-03 (owner: SOL 68.34 and the nearest resistance shown was 80.54): after
+    volatile weeks the pivots chained into one 'zone' 68.6 → 74.3 (96 pivots) that covered the price and was dropped.
+    A zone now closes when it would get wider than ZONE_MAX_WIDTH_TOL × tol."""
     if piv.empty:
         return []
     p = piv.sort_values("price").reset_index(drop=True)
     zones, start = [], 0
     prices = p["price"].to_numpy()
     for i in range(1, len(p) + 1):
-        if i == len(p) or prices[i] - prices[i - 1] > tol:
+        if i == len(p) or prices[i] - prices[i - 1] > tol or prices[i] - prices[start] > ZONE_MAX_WIDTH_TOL * tol:
             g = p.iloc[start:i]
             zones.append(Zone(float(g["price"].min()), float(g["price"].max()), float(g["price"].mean()), len(g),
                               tuple(sorted(set(g["tf"]))), g["known_at"].min()))
