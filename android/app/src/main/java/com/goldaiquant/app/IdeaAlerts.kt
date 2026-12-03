@@ -41,9 +41,17 @@ object IdeaAlerts {
         if (i.kind != prev.kind || nowMs - prev.updAt < UPD_MS) return null
         val stop = if (i.kind == SimpleAdvice.Kind.SELL_REBUY) n.upStop else i.invalid
         val buyMatters = i.kind != SimpleAdvice.Kind.BUY_NOW  // a buy-now's entry is the market price, not a level
-        val mb = buyMatters && moved(prev.buyAt, i.buyAt, price)
-        val ms = moved(prev.sellAt, i.sellAt, price)
-        val mc = moved(prev.stop, stop, price)
+        // 2026-12-03 (owner: SOL fell from 71 to 67 and the alert said «الهدف الجديد 76.83 (كان 72.01)»): an update may
+        // only bring the plan closer, never loosen it. Long ideas (buy-now, hold): the target can only come down, the
+        // cancel level only go up. Sell-and-rebuy is the mirror. A loosened level is not an update: the old one stays,
+        // so a break of it still ends the idea as «فشلت».
+        val long = i.kind != SimpleAdvice.Kind.SELL_REBUY
+        val trade = i.kind in TRADE   // watch ideas (wait for a dip) just follow the levels
+        fun closer(old: Double?, new: Double?, down: Boolean) =
+            !trade || old == null || new == null || (if (down) new < old else new > old)
+        val mb = buyMatters && moved(prev.buyAt, i.buyAt, price) && closer(prev.buyAt, i.buyAt, down = long)  // a buy-back below the price: closer = higher
+        val ms = moved(prev.sellAt, i.sellAt, price) && (!long || closer(prev.sellAt, i.sellAt, down = true))
+        val mc = moved(prev.stop, stop, price) && closer(prev.stop, stop, down = !long)
         if (!mb && !ms && !mc) return null
         return prev.copy(buyAt = if (mb) i.buyAt else prev.buyAt, sellAt = if (ms) i.sellAt else prev.sellAt,
             stop = if (mc) stop else prev.stop, updAt = nowMs)
