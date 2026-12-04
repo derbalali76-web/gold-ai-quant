@@ -2149,7 +2149,7 @@ private fun RecordPage(rows: List<BriefRow>, ranges: List<RangeRow>, onMore: () 
                             .clickable(role = Role.Tab) { part = k }.padding(vertical = 10.dp))
                 }
             }
-            if (part == 1) { PortfolioPanel(); return@Column }
+            if (part == 1) { TradesPanel(); return@Column }  // 2026-12-04: every idea as a trade (replaces the virtual account)
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(stringResource(R.string.rec_q), color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
                 Text(stringResource(if (tab == "24h") R.string.rec_sub else R.string.rec_rng_sub), color = TextDim, fontSize = 13.sp, textAlign = TextAlign.Center)

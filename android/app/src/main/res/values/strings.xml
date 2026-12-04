@@ -1213,4 +1213,17 @@
     <string name="pf_rules">Rules: buys on «buy now» or when the price reaches «buy at the support». Sells half at the target (+0.65%, gold +15$) and trails the rest 1% under the highest price. If the cancel level breaks it sells everything at a loss, then buys again at the next support. Fees included: 0.15% crypto, 2$ gold.</string>
     <string name="pf_disclaimer">Virtual trading, no real orders. Past results do not guarantee the future.</string>
     <string name="sa_committed">Plan announced at %1$s: it stands until the target, the cancel level or 24 h, and does not change with every small move.</string>
+    <string name="tr_sub">Every time the app said «buy then sell» or «sell then buy» on the hours view, a trade is recorded here, from the public ledger that is never edited.</string>
+    <string name="tr_sum_lbl">Sum of the trade results after fees</string>
+    <string name="tr_n">trades</string>
+    <string name="tr_avg_dur">average duration</string>
+    <string name="tr_list">Trades</string>
+    <string name="tr_buy_first">buy then sell</string>
+    <string name="tr_sell_first">sell then buy</string>
+    <string name="tr_why_target">target ✓</string>
+    <string name="tr_why_stop">cancel ✕</string>
+    <string name="tr_why_end">24 h ended</string>
+    <string name="tr_h">h</string>
+    <string name="tr_m">m</string>
+    <string name="tr_rules">Rules: bought at the idea price when it appeared, or when the price reached the support for «buy at the support» (no fill, no trade). Sold at the target or the cancel level, else at the close after 24 h. For «sell then buy» the result is the extra or missing units at the buy-back. Fees included.</string>
 </resources>

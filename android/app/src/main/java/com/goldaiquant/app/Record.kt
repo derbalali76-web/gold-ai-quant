@@ -77,7 +77,10 @@ object Record {
 
     /** horizon "4h" | "24h" | "1w"; asset = null for all; days counted back from today by the UTC issue date. */
     fun filterRanges(rows: List<RangeRow>, horizon: String, asset: String?, days: Int, today: LocalDate): List<RangeRow> {
-        val from = today.minusDays((days - 1).toLong()).toString()
+        // 2026-12-04: a weekly range is issued on Mondays and settles 7 days later: a 7-day window only ever showed
+        // pending ones. The week tab always looks back at least 5 weeks.
+        val d = if (horizon == "1w") maxOf(days, 35) else days
+        val from = today.minusDays((d - 1).toLong()).toString()
         val to = today.toString()
         return rows.filter { r ->
             val d = r.issuedAt.take(10)
