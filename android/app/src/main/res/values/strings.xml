@@ -1240,4 +1240,6 @@
     <string name="watch_remove">Remove %1$s</string>
     <string name="watch_last">At least one asset stays on the list.</string>
     <string name="add_hint">Follow only what you trade: notifications and widgets use this list.</string>
+    <string name="set_on_phone">Analyse coins on this phone (trial)</string>
+    <string name="set_on_phone_note">Bitcoin and the other coins are computed on your phone from Binance\'s public data; our server never sees these prices. Gold still comes from the server. If Binance can\'t be reached, the server is used.</string>
 </resources>

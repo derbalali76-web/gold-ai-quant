@@ -1127,4 +1127,6 @@
     <string name="watch_remove">Quitar %1$s</string>
     <string name="watch_last">Al menos un activo queda en la lista.</string>
     <string name="add_hint">Sigue solo lo que operas: las notificaciones y los widgets usan esta lista.</string>
+    <string name="set_on_phone">Analizar criptos en este teléfono (prueba)</string>
+    <string name="set_on_phone_note">Bitcoin y las demás criptos se calculan en tu teléfono con los datos públicos de Binance; nuestro servidor no ve estos precios. El oro sigue viniendo del servidor. Si no se puede llegar a Binance, se usa el servidor.</string>
 </resources>

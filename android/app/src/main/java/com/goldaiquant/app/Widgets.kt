@@ -227,6 +227,7 @@ class WidgetWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val tok = p.getString("token", "") ?: ""
         val now = System.currentTimeMillis()
         val force = inputData.getBoolean("force", false)
+        LocalDecision.load(p)
         try { IdeaCtx.refresh(p, needBtc = Widgets.assetsInUse(applicationContext).any { it in SimpleAdvice.FOLLOWS_BTC }) } catch (e: Exception) { }
         for (a in Widgets.assetsInUse(applicationContext)) {
             if (!force && now - p.getLong("w_fetched_$a", 0L) < 10 * 60_000L) continue

@@ -267,7 +267,8 @@ fun GoldScreen(vm: MainViewModel, lang: Lang, onLanguage: (Lang) -> Unit) {
         }, onBars = vm::loadBars, onCalendar = vm::loadCalendar, onOnboarded = vm::finishOnboarding,
         onPollLive = { vm.pollLive() }, onTouch = vm::loadTouch, onRange = vm::loadRange,
         onTeNotify = { on -> if (on && android.os.Build.VERSION.SDK_INT >= 33) askTe.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-            else vm.setTeNotify(on) }, onAddAsset = vm::addAsset, onRemoveAsset = vm::removeAsset) }
+            else vm.setTeNotify(on) }, onAddAsset = vm::addAsset, onRemoveAsset = vm::removeAsset,
+            onOnPhone = vm::setOnPhone) }
 }
 
 private sealed interface Sheet {
@@ -307,7 +308,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                 onCalendar: () -> Unit = {}, onOnboarded: () -> Unit = {}, onPollLive: suspend () -> Unit = {},
                 onTouch: (String, List<Double>) -> Unit = { _, _ -> }, onRange: (String) -> Unit = {},
                 onTeNotify: (Boolean) -> Unit = {}, onAddAsset: (String) -> Unit = {},
-                onRemoveAsset: (String) -> Unit = {}) {
+                onRemoveAsset: (String) -> Unit = {}, onOnPhone: (Boolean) -> Unit = {}) {
     var sheet by remember { mutableStateOf<Sheet?>(null) }
     val onBell: (PriceAlert) -> Unit = { a ->
         val adding = !PriceAlerts.isOn(s.priceAlerts, a.asset, a.price)
@@ -397,7 +398,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             card?.levels?.supports?.firstOrNull()?.price, card?.levels?.resistances?.firstOrNull()?.price,
             s.position == "HOLD") { sheet = null }
         Sheet.Settings -> SettingsDialog(s, lang, onNextDemo, onSave, onLive, onLanguage, onNotify, onAlertAsset,
-            onHow = { sheet = Sheet.HowSheet }, onNews = { sheet = Sheet.NewsSheet }) { sheet = null }
+            onHow = { sheet = Sheet.HowSheet }, onNews = { sheet = Sheet.NewsSheet }, onOnPhone = onOnPhone) { sheet = null }
         Sheet.HowSheet -> HowDialog { sheet = null }
         Sheet.ScalpSheet -> if (d != null) ScalpDialog(d) { sheet = null }
         Sheet.WhatSheet -> if (d != null && card != null) WhatDialog(d, card, s, onPosition) { sheet = null }
@@ -1496,7 +1497,8 @@ private fun DetailsDialog(c: HorizonCard, d: Decision, onClose: () -> Unit) {
 @Composable
 private fun SettingsDialog(s: UiState, lang: Lang, onNextDemo: () -> Unit, onSave: (String, String) -> Unit,
                            onLive: (Boolean) -> Unit, onLanguage: (Lang) -> Unit, onNotify: (Boolean) -> Unit,
-                           onAlertAsset: (String) -> Unit = {}, onHow: () -> Unit = {}, onNews: () -> Unit = {}, onClose: () -> Unit) {
+                           onAlertAsset: (String) -> Unit = {}, onHow: () -> Unit = {}, onNews: () -> Unit = {},
+                           onOnPhone: (Boolean) -> Unit = {}, onClose: () -> Unit) {
     val askPermission = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted -> onNotify(granted) }
     Dialog(onDismissRequest = onClose, properties = SecureDialog) {
@@ -1551,6 +1553,14 @@ private fun SettingsDialog(s: UiState, lang: Lang, onNextDemo: () -> Unit, onSav
             Row {
                 TextButton(onClick = onHow) { Text(stringResource(R.string.how_title), color = Gold) }
                 TextButton(onClick = onNews) { Text(stringResource(R.string.news_title), color = Gold) }
+            }
+            run {  // 2026-12-04: coins analysed on the phone (trial switch; the server stays the fallback)
+                var on by remember { mutableStateOf(com.goldaiquant.app.LocalDecision.enabled) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.set_on_phone), color = TextMain, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    Switch(checked = on, onCheckedChange = { v -> on = v; onOnPhone(v) })
+                }
+                Text(stringResource(R.string.set_on_phone_note), color = TextDim, fontSize = 11.sp)
             }
             run {  // 2026-12-02: the screenshot switch is in every build (default: allowed)
                 val act = LocalContext.current.findActivity()

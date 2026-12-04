@@ -75,6 +75,37 @@ class LocalEngineParityTest {
         }
     }
 
+    /** The on-phone decision parses with the app's own strict parser and carries the engine's numbers. */
+    @Test fun decisionInServerFormat() {
+        for (name in listOf("sol", "doge")) {
+            val o = load(name)
+            val b = o.getJSONObject("bars")
+            val frames = listOf("M15", "M30", "H1", "H4").associateWith { bars(b.getJSONArray(it)) }
+            val now = java.time.Instant.ofEpochSecond(o.getLong("as_of"))
+            val raw = LocalDecision.build(if (name == "sol") "SOL" else "DOGE", frames, bars(o.getJSONArray("daily")),
+                o.getDouble("price"), now).toString()
+            val d = DecisionParser.parse(raw)
+            val e = o.getJSONObject("expect")
+            assertEquals(Action.WAIT, d.action)
+            assertEquals(e.getJSONArray("supports").length(), d.levels!!.supports.size)
+            if (d.levels!!.supports.isNotEmpty())
+                assertEquals(e.getJSONArray("supports").getJSONObject(0).getDouble("price"), d.levels!!.supports[0].price, 0.0)
+            assertEquals(e.getDouble("atr_h1"), d.levels!!.atrH1!!, 0.0)
+            assertEquals(e.getJSONObject("trend").getString("direction"), d.trend!!.direction)
+            assertEquals(listOf("HOURS", "WEEK", "MONTH"), d.outlooks.map { it.horizon })
+            assertEquals(e.getDouble("buy_pressure_4h"), d.buyPressure4h!!, 0.0)
+            assertEquals(if (name == "sol") "SOL/USD" else "DOGE/USD", d.instrument)
+        }
+    }
+
+    @Test fun klinesKeepOnlyClosedBars() {
+        val body = "[[1700000000000,\"1.0\",\"2.0\",\"0.5\",\"1.5\",\"10\",0,\"0\",0,\"4\",\"0\",\"0\"]," +
+            "[1700003600000,\"1.5\",\"2.5\",\"1.0\",\"2.0\",\"12\",0,\"0\",0,\"6\",\"0\",\"0\"]]"
+        val b = LocalDecision.parseKlines(body, 3600, 1700003600 + 1800)
+        assertEquals(1, b.size)
+        assertEquals(1.5, b[0].c, 0.0); assertEquals(4.0, b[0].tbv, 0.0)
+    }
+
     @Test fun sol() = check("sol")
     @Test fun doge() = check("doge")
     @Test fun gold() = check("gold")

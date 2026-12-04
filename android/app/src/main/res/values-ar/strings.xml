@@ -1239,4 +1239,6 @@
     <string name="watch_remove">إزالة %1$s</string>
     <string name="watch_last">يبقى أصل واحد على الأقل في القائمة.</string>
     <string name="add_hint">تابع فقط ما تتداوله: الإشعارات والويدجت تتبع هذه القائمة.</string>
+    <string name="set_on_phone">حساب العملات على الهاتف (تجريبي)</string>
+    <string name="set_on_phone_note">تُحسب بيتكوين وبقية العملات على هاتفك من بيانات Binance العامة، ولا يرى خادمنا هذه الأسعار. الذهب ما زال من الخادم. إن تعذّر الوصول إلى Binance يُستعمل الخادم.</string>
 </resources>
