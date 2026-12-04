@@ -1,5 +1,6 @@
 name: bookdepth-backfill
-on: { push: { branches: [data/bookdepth] } }
+on: { push: { branches: [data/bookdepth], paths: [".github/workflows/bookdepth.yml", "backend/tools/bookdepth.py"] } }
+permissions: { contents: write }
 jobs:
   fetch:
     runs-on: ubuntu-latest
@@ -9,6 +10,8 @@ jobs:
       - uses: actions/setup-python@v6
         with: { python-version: "3.12" }
       - run: pip install pandas
-      - run: python backend/tools/bookdepth.py out 2023-01-01 $(date -u -d yesterday +%F)
-      - uses: actions/upload-artifact@v4
-        with: { name: bookdepth, path: out, retention-days: 30 }
+      - run: python backend/tools/bookdepth.py market_data 2023-01-01 $(date -u -d yesterday +%F)
+      - run: |
+          git config user.name "bookdepth-bot"; git config user.email "actions@users.noreply.github.com"
+          git add market_data/crypto/*/bookdepth
+          git commit -m "data: bookdepth hourly [skip ci]" && git push
