@@ -684,7 +684,15 @@ def range_rows(entries: list[dict], keep: int = 400) -> list[dict]:
                      "low": d["low"], "high": d["high"], "price_at_issue": d.get("close_at_issue"), "bars": d.get("bars"),
                      "outcome": r.get("outcome", "PENDING"), "close": r.get("close"), "target_bar": r.get("target_bar")})
     rows.sort(key=lambda x: (x["issued_at"], x["seq"]), reverse=True)
-    return rows[:keep]
+    # 2026-12-04: a quota per horizon, so the many 4-hour rows never push the weekly ones out of the app's page
+    quota = {"4h": keep, "24h": keep // 2, "1w": keep // 4}
+    seen: dict = {}
+    out = []
+    for r in rows:
+        seen[r["horizon"]] = seen.get(r["horizon"], 0) + 1
+        if seen[r["horizon"]] <= quota.get(r["horizon"], keep):
+            out.append(r)
+    return out
 
 
 LIVE_START = datetime(2026, 11, 16, 20, tzinfo=timezone.utc)  # first issue time with the independent issuer
