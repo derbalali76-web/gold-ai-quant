@@ -36,7 +36,7 @@ def test_bars_gold_demo_and_crypto(tmp_path, monkeypatch):
     b = c.get("/bars?asset=BTC&tf=D1&limit=30").json()
     assert len(b["c"]) == 30 and all(h >= l for h, l in zip(b["h"], b["l"]))
     assert c.get("/bars?asset=BTC&tf=M5").status_code == 422
-    assert c.get("/bars?asset=DOGE").status_code == 422
+    assert c.get("/bars?asset=PEPE").status_code == 422
 
 
 def test_calendar_endpoint_states(tmp_path, monkeypatch):
