@@ -1,0 +1,14 @@
+name: bookdepth-backfill
+on: { push: { branches: [data/bookdepth] } }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: pip install pandas
+      - run: python backend/tools/bookdepth.py out 2023-01-01 $(date -u -d yesterday +%F)
+      - uses: actions/upload-artifact@v4
+        with: { name: bookdepth, path: out, retention-days: 30 }
