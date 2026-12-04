@@ -628,6 +628,7 @@ PUBLIC_START = datetime(2021, 1, 1, tzinfo=timezone.utc)                # (not t
 
 def public_h1(sym: str, start: datetime = PUBLIC_START) -> pd.DataFrame:
     """Closed hourly bars from Binance's public market-data API, 1000 per request, oldest first."""
+    import numpy as np
     from goldquant.providers.http import HttpClient, RateLimiter
     http = HttpClient(limiter=RateLimiter(calls=5, period=2.0))
     rows, t = [], int(start.timestamp() * 1000)
