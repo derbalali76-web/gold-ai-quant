@@ -18,6 +18,18 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+      # 2026-12-04 (owner: licences): raw price bars are working data only. They live in this repository's Actions
+      # cache (not downloadable by the public), never in a commit; only derived results are published.
+      - name: working bars from the private cache
+        uses: actions/cache/restore@v4
+        with: { path: "bars_*.json", key: "bars-${{ github.run_id }}", restore-keys: "bars-" }
+      - name: seed the working bars once from the last commit that still had them (only when the cache is empty)
+        run: |
+          ls bars_*.json >/dev/null 2>&1 && { echo "bars restored from the cache: $(ls bars_*.json | wc -l) files"; exit 0; }
+          SEED=90c55d18f84ea77233f580cf65ce5fb716e60e42
+          git fetch -q --depth=1 origin "$SEED"
+          for f in $(git ls-tree --name-only "$SEED" | grep '^bars_.*\.json$'); do git show "$SEED:$f" > "$f"; done
+          echo "bars seeded from $SEED: $(ls bars_*.json | wc -l) files"
       - name: independent issue (crypto ranges + high / low bounds; gold ranges when the Twelve Data secret is set)
         env: { TWELVEDATA_API_KEY: "${{ secrets.TWELVEDATA_API_KEY }}" }
         run: |
@@ -54,6 +66,11 @@ jobs:
       - name: record, verify, monitor, anchor, commit (retries from the fresh head if a push is rejected)
         env: { DRY_RUN: "${{ inputs.dry_run || 'false' }}" }
         run: cp record.sh "$RUNNER_TEMP/record.sh" && bash "$RUNNER_TEMP/record.sh" "$RUNNER_TEMP/in" "$GITHUB_WORKSPACE"
+      - name: keep the working bars for the next hour (private cache)
+        if: ${{ always() && inputs.dry_run != 'true' }}
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with: { path: "bars_*.json", key: "bars-${{ github.run_id }}-${{ github.run_attempt }}" }
       - name: show what was computed (dry run)
         if: ${{ inputs.dry_run == 'true' }}
         run: |

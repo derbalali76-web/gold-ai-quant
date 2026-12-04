@@ -92,3 +92,11 @@ From this version on, the ledger records once per asset per UTC day the app's be
 for cash (kind `ADVICE`), built from the HOURS and WEEK views exactly as the app builds them, and scores it after
 168 hours on closed H1 bars (kind `ADVICE_RESULT`). The rules, costs, fill conventions and pass/fail criteria are
 written in `advice.py` (module docstring) and do not change after results are seen; a change is a new version.
+
+## Raw prices are not published (from 2026-12-04)
+
+The hourly price bars this record is computed from are licensed data of their providers, so they are no longer
+committed here: they stay in this repository's private Actions cache, used only to compute the results. Everything
+published is derived: issued ranges and their outcomes, ideas, trades with their percentages and durations, hit rates,
+hashes and timestamps. Anyone can still check a crypto result against Binance's own public market data for the same
+hours. Bar files committed before 2026-12-04 remain in the history.
