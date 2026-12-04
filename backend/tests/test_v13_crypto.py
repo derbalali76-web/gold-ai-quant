@@ -159,7 +159,7 @@ def test_public_snapshot_for_crypto(tmp_path, monkeypatch):
     c = TestClient(create_app(str(tmp_path / "g.db"), settings=Settings.from_env(str(tmp_path))))
     s = c.get("/public/snapshot?asset=ETH").json()
     assert s["asset"] == "ETH" and s["recommendations"] == [] and len(s["bars"]["H1"]) == 120 and s["cost"] > 0
-    assert c.get("/public/snapshot?asset=DOGE").status_code == 422
+    assert c.get("/public/snapshot?asset=PEPE").status_code == 422
 
 
 def test_parse_metrics_hourly_known_at_bar_close():

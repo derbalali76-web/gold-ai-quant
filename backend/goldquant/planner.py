@@ -32,6 +32,7 @@ COST = OL.ROUND_TRIP_COST  # fraction of price per round trip (spread + slippage
 ASSET_COST = {"XAUUSD": OL.ROUND_TRIP_COST,
               # crypto spot: 0.10 % taker fee each side + spread/slippage (conservative, no fee discounts)
               "BTCUSDT": 0.0022, "ETHUSDT": 0.0022, "SOLUSDT": 0.0025,
+              "XRPUSDT": 0.0025, "BNBUSDT": 0.0022, "DOGEUSDT": 0.0025,
               # USD-M perpetuals: 0.05 % taker each side + slippage (no maker assumption: fills are not guaranteed)
               "BTCUSDT_PERP": 0.0012, "ETHUSDT_PERP": 0.0012, "SOLUSDT_PERP": 0.0014}
 FLOW = ["vol_z", "taker20", "taker_imb", "funding", "funding_chg"]  # crypto only (real volume, perp funding)

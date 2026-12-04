@@ -38,7 +38,7 @@ jobs:
         run: |
           IN="$RUNNER_TEMP/in"; deadline=$(( $(date +%s) + 480 ))
           for round in 1 2 3 4 5; do
-            for a in XAU BTC ETH SOL; do
+            for a in XAU BTC ETH SOL XRP BNB DOGE; do  # XRP / BNB / DOGE (2026-12-04): ideas and «صفقاتنا» only
               [ -s "$IN/snap_$a.json" ] && continue
               left=$(( deadline - $(date +%s) )); [ "$left" -le 15 ] && break 2
               t0=$(date +%s)
@@ -46,7 +46,7 @@ jobs:
                 echo "$a: server answered in $(( $(date +%s) - t0 )) s"
               else rm -f "$IN/snap_$a.json"; echo "$a: no answer after $(( $(date +%s) - t0 )) s (round $round)"; fi
             done
-            missing=0; for a in XAU BTC ETH SOL; do [ -s "$IN/snap_$a.json" ] || missing=1; done
+            missing=0; for a in XAU BTC ETH SOL XRP BNB DOGE; do [ -s "$IN/snap_$a.json" ] || missing=1; done
             [ "$missing" = 0 ] && break
             sleep 20
           done

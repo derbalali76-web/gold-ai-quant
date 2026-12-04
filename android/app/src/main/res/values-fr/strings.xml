@@ -1113,4 +1113,18 @@
     <string name="r_fa_rsi" formatted="false">RSI 14 journalier = {0}</string>
     <string name="r_fa_mom" formatted="false">Élan {0} : {1} %</string>
     <string name="r_fa_atr" formatted="false">Amplitude journalière moyenne (ATR20) = {0}</string>
+    <string name="asset_xrp">XRP</string>
+    <string name="asset_bnb">BNB</string>
+    <string name="asset_doge">Dogecoin</string>
+    <string name="ia_name_xrp">du XRP</string>
+    <string name="ia_name_bnb">du BNB</string>
+    <string name="ia_name_doge">du dogecoin</string>
+    <string name="watch_title">Mes actifs</string>
+    <string name="watch_add">+ Ajouter un actif</string>
+    <string name="add_title">Ajouter un actif</string>
+    <string name="add_search">Rechercher : nom ou symbole</string>
+    <string name="add_none">Vous suivez déjà tous les actifs disponibles.</string>
+    <string name="watch_remove">Retirer %1$s</string>
+    <string name="watch_last">Au moins un actif reste dans la liste.</string>
+    <string name="add_hint">Suivez seulement ce que vous tradez : notifications et widgets utilisent cette liste.</string>
 </resources>

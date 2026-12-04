@@ -96,7 +96,9 @@ private fun Screen(asset0: String, withPosition: Boolean, holdOf: (String) -> Bo
     Column(Modifier.fillMaxSize().background(Bg).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(stringResource(R.string.w_cfg_title), color = GoldC, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
         Text(stringResource(R.string.w_cfg_asset), color = Dim, fontSize = 13.sp)
-        Chips(Widgets.ASSETS.map { it to (if (it == "XAU") "XAU" else it) }, asset) { asset = it; hold = holdOf(it) }
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val list = remember { Assets.watched(Widgets.prefs(ctx)).let { if (asset0 in it) it else listOf(asset0) + it } }
+        Chips(list.map { it to it }, asset) { asset = it; hold = holdOf(it) }
         if (withPosition) {
             Text(stringResource(R.string.w_cfg_pos), color = Dim, fontSize = 13.sp)
             Chips(listOf("C" to stringResource(R.string.sa_cash), "H" to stringResource(R.string.sa_hold)),

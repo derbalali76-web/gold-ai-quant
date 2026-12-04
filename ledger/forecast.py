@@ -4,7 +4,7 @@
 PRE-REGISTERED 2026-11-28 (owner request: «يتنبأ بسعر الأصل في فريمات عديدة ثم يتعلم من نفسه»), before any forecast
 was recorded. A new version gets a new name; nothing below is changed after results exist.
 
-WHAT IS FORECAST. Every hourly run, for each asset (XAU, BTC, ETH, SOL) and horizon (1 h, 4 h, 24 h): the probability
+WHAT IS FORECAST. Every hourly run, for each asset (XAU, BTC, ETH, SOL; XRP, BNB, DOGE from 2026-12-04, reported per asset) and horizon (1 h, 4 h, 24 h): the probability
 that the close h hours after the last CLOSED H1 bar is higher than that bar's close. A probability, never a price.
 Not recorded when the last closed bar is older than 2 h or fewer than 49 closed bars exist. Ledger lines are
 append-only and hash-chained (studies/forecasts.jsonl); nothing is edited later.

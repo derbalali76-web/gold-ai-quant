@@ -54,7 +54,7 @@ def test_range_endpoint_shape_and_validation():
     from fastapi.testclient import TestClient
     from goldquant.api import create_app
     c = TestClient(create_app(":memory:"))
-    assert c.get("/range", params={"asset": "DOGE"}).status_code == 422
+    assert c.get("/range", params={"asset": "PEPE"}).status_code == 422
     r = c.get("/range", params={"asset": "XAU"}).json()
     assert set(r) >= {"asset", "available", "display", "horizons"}
     for h, v in r["horizons"].items():  # only qualified horizons, each with an interval around the issue close

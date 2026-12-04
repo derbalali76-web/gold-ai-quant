@@ -68,7 +68,7 @@ def test_register_rejects_junk(tmp_path):
     s = svc(tmp_path, [])
     with pytest.raises(ValueError):
         s.register("short", [], [])
-    r = s.register(TOK, ["BTC", "DOGE"], [{"asset": "X", "dir": "UP", "price": "a"}], "ar")
+    r = s.register(TOK, ["BTC", "PEPE"], [{"asset": "X", "dir": "UP", "price": "a"}], "ar")
     assert r["assets"] == ["BTC"] and r["alerts"] == 0
 
 

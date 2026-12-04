@@ -1,5 +1,6 @@
 package com.goldaiquant.app.ui
 
+import com.goldaiquant.app.Assets
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
@@ -35,7 +36,7 @@ import java.time.format.DateTimeFormatter
 private val TUp = Color(0xFF3FE08A)
 private val TDown = Color(0xFFFF7B80)
 private fun pc(v: Double) = (if (v > 0) "+" else "") + String.format(java.util.Locale.US, "%.2f", v) + "%"
-private fun px(v: Double) = String.format(java.util.Locale.US, if (v >= 1000) "%,.0f" else "%,.2f", v)
+private fun px(v: Double) = if (v >= 1000) String.format(java.util.Locale.US, "%,.0f", v) else Assets.fmt(v, group = true)
 private val FMT = DateTimeFormatter.ofPattern("dd/MM HH:mm").withZone(ZoneId.systemDefault())
 private fun at(iso: String) = try { FMT.format(Instant.parse(iso.take(19) + "Z")) } catch (e: Exception) { iso.take(16) }
 
@@ -52,7 +53,7 @@ internal fun TradesPanel() {
             modifier = Modifier.padding(vertical = 20.dp))
         return
     }
-    val names = mapOf("XAU" to stringResource(R.string.asset_gold), "BTC" to "BTC", "ETH" to "ETH", "SOL" to "SOL")
+    val names = mapOf("XAU" to stringResource(R.string.asset_gold))
     val hS = stringResource(R.string.tr_h); val mS = stringResource(R.string.tr_m)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.tr_sub), color = TextDim, fontSize = 13.sp, textAlign = TextAlign.Center,

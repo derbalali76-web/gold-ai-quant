@@ -1,5 +1,6 @@
 package com.goldaiquant.app.ui
 
+import com.goldaiquant.app.Assets
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -144,9 +145,7 @@ internal fun H2Header(s: UiState, onSettings: () -> Unit, onCalendar: () -> Unit
     }
 }
 
-internal fun coinRes(a: String): Int = when (a) {
-    "BTC" -> R.drawable.coin_btc; "ETH" -> R.drawable.coin_eth; "SOL" -> R.drawable.coin_sol; else -> R.drawable.coin_xau
-}
+internal fun coinRes(a: String): Int = Assets.coin(a)
 
 @Composable
 internal fun H2PositionAndAsset(s: UiState, onPosition: (String) -> Unit, onAsset: () -> Unit) {

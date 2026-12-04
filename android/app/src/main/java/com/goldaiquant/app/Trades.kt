@@ -22,7 +22,7 @@ object Trades {
     fun parse(text: String): Stats? = try {
         val o = JSONObject(text)
         val ba = o.optJSONObject("by_asset")
-        val by = listOf("XAU", "BTC", "ETH", "SOL").mapNotNull { a -> ba?.optJSONObject(a)?.let { a to sum(it) } }.toMap()
+        val by = Assets.ALL.mapNotNull { a -> ba?.optJSONObject(a)?.let { a to sum(it) } }.toMap()
         val t = o.optJSONArray("trades")
         val rows = (0 until (t?.length() ?: 0)).map { i ->
             val x = t!!.getJSONObject(i)

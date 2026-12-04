@@ -13,7 +13,7 @@ from typing import Callable, Optional
 import httpx
 
 URL = "https://api.hyperliquid.xyz/info"
-ASSETS = ("BTC", "ETH", "SOL")
+ASSETS = ("BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
 TTL_S = 600
 _lock = threading.Lock()
 _cache: dict = {"at": 0.0, "data": None}

@@ -1,5 +1,6 @@
 package com.goldaiquant.app.ui
 
+import com.goldaiquant.app.Assets
 import androidx.lifecycle.repeatOnLifecycle
 import com.goldaiquant.app.CalendarInfo
 import com.goldaiquant.app.Candles
@@ -25,6 +26,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -166,7 +168,8 @@ fun GoldTheme(content: @Composable () -> Unit) {
 
 private val clock = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.US)
 private fun Instant.hms(): String = clock.format(atZone(ZoneId.systemDefault()))
-internal fun Double.p2(): String = String.format(Locale.US, "%.2f", this)
+internal fun Double.p2(): String = Assets.fmt(this)  // 2026-12-04: more decimals for cheap coins
+internal fun Double.r2(): String = String.format(Locale.US, "%.2f", this)  // ratios and amounts
 private fun Double.p0(): String = String.format(Locale.US, "%.0f", this)
 
 /** Keeps numbers, signs and ranges in reading order inside any layout direction. */
@@ -264,7 +267,7 @@ fun GoldScreen(vm: MainViewModel, lang: Lang, onLanguage: (Lang) -> Unit) {
         }, onBars = vm::loadBars, onCalendar = vm::loadCalendar, onOnboarded = vm::finishOnboarding,
         onPollLive = { vm.pollLive() }, onTouch = vm::loadTouch, onRange = vm::loadRange,
         onTeNotify = { on -> if (on && android.os.Build.VERSION.SDK_INT >= 33) askTe.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-            else vm.setTeNotify(on) }) }
+            else vm.setTeNotify(on) }, onAddAsset = vm::addAsset, onRemoveAsset = vm::removeAsset) }
 }
 
 private sealed interface Sheet {
@@ -279,7 +282,8 @@ private sealed interface Sheet {
     data object TrendSheet : Sheet
     data object Details : Sheet
     data object Settings : Sheet
-    data object Assets : Sheet
+    data object AssetSheet : Sheet
+    data object AddAsset : Sheet
     data object TrustSheet : Sheet
     data object TrustDetails : Sheet
     data object HowSheet : Sheet
@@ -302,7 +306,8 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                 onNeedNotify: () -> Unit = {}, onBars: (String, String) -> Unit = { _, _ -> },
                 onCalendar: () -> Unit = {}, onOnboarded: () -> Unit = {}, onPollLive: suspend () -> Unit = {},
                 onTouch: (String, List<Double>) -> Unit = { _, _ -> }, onRange: (String) -> Unit = {},
-                onTeNotify: (Boolean) -> Unit = {}) {
+                onTeNotify: (Boolean) -> Unit = {}, onAddAsset: (String) -> Unit = {},
+                onRemoveAsset: (String) -> Unit = {}) {
     var sheet by remember { mutableStateOf<Sheet?>(null) }
     val onBell: (PriceAlert) -> Unit = { a ->
         val adding = !PriceAlerts.isOn(s.priceAlerts, a.asset, a.price)
@@ -326,7 +331,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
         ) {
             // home v2 (owner design 2026-11-26): one screen, no scrolling; the levels card opens all levels
             H2Header(s, onSettings = { sheet = Sheet.Settings }, onCalendar = { onCalendar(); sheet = Sheet.CalendarSheet })
-            H2PositionAndAsset(s, onPosition, onAsset = { sheet = Sheet.Assets })
+            H2PositionAndAsset(s, onPosition, onAsset = { sheet = Sheet.AssetSheet })
             H2PriceCard(d, s, Modifier.fillMaxWidth()) { onBars(s.asset, "H1"); sheet = Sheet.ChartSheet }
             if (d?.isDemo == true) Text(stringResource(R.string.demo_banner),
                 color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
@@ -380,13 +385,14 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
         Sheet.Probabilities -> if (card != null && d != null) ProbabilityDialog(card, d, s.track) { sheet = null }
         Sheet.TrendSheet -> if (card != null) TrendDialog(card) { sheet = null }
         Sheet.Details -> if (card != null && d != null) DetailsDialog(card, d) { sheet = null }
-        Sheet.Assets -> AssetDialog(s, { a -> sheet = null; onAssetPick(a) }) { sheet = null }
+        Sheet.AssetSheet -> AssetDialog(s, { a -> sheet = null; onAssetPick(a) }, onRemove = onRemoveAsset,
+            onAdd = { sheet = Sheet.AddAsset }) { sheet = null }
+        Sheet.AddAsset -> AddAssetDialog(s, { a -> sheet = null; onAddAsset(a) }) { sheet = Sheet.AssetSheet }
         Sheet.TrustSheet -> RecordPage(s.briefs, s.rangeRows, onMore = { sheet = Sheet.TrustDetails },
             onVirtual = { sheet = Sheet.TradeSheet }) { sheet = null }
         Sheet.TrustDetails -> TrustDialog(s.trust, s.position) { sheet = Sheet.TrustSheet }
         Sheet.RangeSheet -> RangeDialog(s, s.live[s.asset]?.price ?: s.decision?.quote) { sheet = null }
-        Sheet.PositionSheet -> PositionDialog(s.asset, stringResource(when (s.asset) { "BTC" -> R.string.asset_btc
-            "ETH" -> R.string.asset_eth; "SOL" -> R.string.asset_sol; else -> R.string.asset_gold }),
+        Sheet.PositionSheet -> PositionDialog(s.asset, stringResource(Assets.nameRes(s.asset)),
             s.live[s.asset]?.price ?: d?.quote?.takeIf { d?.isDemo != true },
             card?.levels?.supports?.firstOrNull()?.price, card?.levels?.resistances?.firstOrNull()?.price,
             s.position == "HOLD") { sheet = null }
@@ -511,30 +517,77 @@ private fun TopBar(s: UiState, compact: Boolean, onAsset: () -> Unit, onCalendar
 fun assetPair(a: String): String = if (a == "XAU") "XAU/USD" else "$a/USD"
 
 @Composable
-private fun AssetDialog(s: UiState, onPick: (String) -> Unit, onClose: () -> Unit) {
+private fun AssetDialog(s: UiState, onPick: (String) -> Unit, onRemove: (String) -> Unit = {}, onAdd: () -> Unit = {},
+                        onClose: () -> Unit) {
     val h = health(s)
-    DialogFrame(stringResource(R.string.asset_title), onClose) {
+    DialogFrame(stringResource(R.string.watch_title), onClose) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(8.dp).background(h.color, CircleShape))
             Spacer(Modifier.width(6.dp))
             Body(stringResource(R.string.asset_status, stringResource(h.label)), TextDim, 12.sp)
         }
-        listOf(R.string.asset_gold to "XAU", R.string.asset_btc to "BTC", R.string.asset_eth to "ETH",
-            R.string.asset_sol to "SOL").forEach { (name, code) ->
+        // 2026-12-04 (owner): only the assets this trader follows; the others wait in «+ إضافة أصل»
+        s.watched.forEach { code ->
             val on = code == s.asset
+            val price = s.live[code]?.price ?: s.decision?.quote?.takeIf { on }
             Row(Modifier.fillMaxWidth().border(1.dp, if (on) Gold else Track, RoundedCornerShape(12.dp))
                 .clickable(role = Role.Button) { onPick(code) }
-                .padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                .padding(start = 10.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(Assets.coin(code)), null,
+                    Modifier.size(30.dp))
+                Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(name), color = TextMain, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                    Text(ltr(assetPair(code)), color = TextDim, fontSize = 11.sp)
+                    Text(stringResource(Assets.nameRes(code)), color = TextMain, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text(ltr(assetPair(code)) + (price?.let { "  ·  " + ltr(Assets.fmt(it, group = true)) } ?: ""),
+                        color = TextDim, fontSize = 11.sp)
                 }
-                Text(if (on) "✓" else if (code == "XAU") "" else stringResource(R.string.asset_analysis),
-                    color = if (on) Gold else TextDim, fontSize = 11.sp)
+                if (on) Text("✓", color = Gold, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 8.dp))
+                if (s.watched.size > 1) {
+                    val cd = stringResource(R.string.watch_remove, stringResource(Assets.nameRes(code)))
+                    Box(Modifier.size(36.dp).clickable(role = Role.Button) { onRemove(code) }.semantics { contentDescription = cd },
+                        contentAlignment = Alignment.Center) { Text("✕", color = TextDim, fontSize = 14.sp) }
+                }
             }
         }
+        if (s.watched.size <= 1) Body(stringResource(R.string.watch_last), TextDim, 11.sp)
+        val more = Assets.ALL.any { it !in s.watched }
+        Row(Modifier.fillMaxWidth().border(1.dp, Gold, RoundedCornerShape(12.dp))
+            .clickable(enabled = more, role = Role.Button, onClick = onAdd).padding(vertical = 11.dp),
+            horizontalArrangement = Arrangement.Center) {
+            Text(stringResource(if (more) R.string.watch_add else R.string.add_none), color = if (more) Gold else TextDim,
+                fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        }
+        Body(stringResource(R.string.add_hint), TextDim, 11.sp)
         s.decision?.let { if (it.sources.isNotEmpty()) SourcesSection(it.sources) }
         s.decision?.dataHealth?.let { DataHealthSection(it) }
+    }
+}
+
+/** «إضافة أصل»: a search over the assets not yet on the list; a tap adds the asset and opens it. */
+@Composable
+private fun AddAssetDialog(s: UiState, onAdd: (String) -> Unit, onClose: () -> Unit) {
+    var q by remember { mutableStateOf("") }
+    val rest = Assets.ALL.filter { it !in s.watched }
+    val names = rest.associateWith { stringResource(Assets.nameRes(it)) }
+    DialogFrame(stringResource(R.string.add_title), onClose) {
+        OutlinedTextField(value = q, onValueChange = { q = it.take(20) }, singleLine = true,
+            placeholder = { Text(stringResource(R.string.add_search)) }, modifier = Modifier.fillMaxWidth())
+        val shown = rest.filter { Assets.matches(it, names[it] ?: it, q) }
+        if (rest.isEmpty()) Body(stringResource(R.string.add_none), TextDim, 12.sp)
+        shown.forEach { code ->
+            Row(Modifier.fillMaxWidth().border(1.dp, Track, RoundedCornerShape(12.dp))
+                .clickable(role = Role.Button) { onAdd(code) }
+                .padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(Assets.coin(code)), null,
+                    Modifier.size(30.dp))
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(names[code] ?: code, color = TextMain, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text(ltr(assetPair(code)), color = TextDim, fontSize = 11.sp)
+                }
+                Text("+", color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp))
+            }
+        }
     }
 }
 
@@ -1105,7 +1158,7 @@ private fun PlanSection(p: Plan, d: Decision) {
         KV(stringResource(R.string.pl_entry), ltr(p.entryHigh?.takeIf { it != lo }?.let { "${lo.p2()} – ${it.p2()}" } ?: lo.p2()))
         KV(stringResource(R.string.l_target), p.target.p2())
         KV(stringResource(R.string.l_stop), p.stop.p2())
-        p.rewardRisk?.let { KV(stringResource(R.string.pl_rr), ltr("${it.p2()} : 1")) }
+        p.rewardRisk?.let { KV(stringResource(R.string.pl_rr), ltr("${it.r2()} : 1")) }
         val dur = p.expectedMinutes?.let { if (it % 60 == 0) stringResource(R.string.dur_hours, it / 60) else stringResource(R.string.dur_minutes, it) }
             ?: p.expectedDays?.let { stringResource(R.string.dur_days, it) }
         dur?.let { KV(stringResource(R.string.l_duration), it) }
@@ -1381,9 +1434,9 @@ private fun DetailsDialog(c: HorizonCard, d: Decision, onClose: () -> Unit) {
         // risk
         if (c.horizon == "HOURS" && (d.rewardRisk != null || d.estimatedCost != null)) {
             Section(stringResource(R.string.sec_risk))
-            d.rewardRisk?.let { KV(stringResource(R.string.risk_rr), it.p2()) }
-            d.estimatedCost?.let { KV(stringResource(R.string.risk_cost), it.p2()) }
-            d.expectedNetReturn?.let { KV(stringResource(R.string.risk_exp), it.p2()) }
+            d.rewardRisk?.let { KV(stringResource(R.string.risk_rr), it.r2()) }
+            d.estimatedCost?.let { KV(stringResource(R.string.risk_cost), it.r2()) }
+            d.expectedNetReturn?.let { KV(stringResource(R.string.risk_exp), it.r2()) }
             d.uncertaintyOverall?.let {
                 KV(stringResource(R.string.risk_unc), stringResource(when (it) {
                     "LOW" -> R.string.unc_low; "MEDIUM" -> R.string.unc_medium; else -> R.string.unc_high
@@ -1481,8 +1534,8 @@ private fun SettingsDialog(s: UiState, lang: Lang, onNextDemo: () -> Unit, onSav
             Text(stringResource(R.string.set_notify_note), color = TextDim, fontSize = 11.sp)
             if (s.notify) {
                 Text(stringResource(R.string.alerts_assets), color = TextMain, fontSize = 12.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("XAU", "BTC", "ETH", "SOL").forEach { a ->
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    s.watched.forEach { a ->
                         val on = a in s.alertAssets
                         Text((if (on) "✓ " else "") + a, color = if (on) Color.Black else TextMain, fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
@@ -1637,8 +1690,7 @@ private fun MineLine(c: HorizonCard, s: UiState) {
     val hold = s.position == "HOLD"
     val key = if (hold) c.levels?.supports?.firstOrNull()?.price else c.levels?.resistances?.firstOrNull()?.price
     if (key == null) return
-    val name = stringResource(when (s.asset) { "BTC" -> R.string.asset_btc; "ETH" -> R.string.asset_eth
-        "SOL" -> R.string.asset_sol; else -> R.string.asset_gold })
+    val name = stringResource(Assets.nameRes(s.asset))
     val txt = stringResource(if (hold) R.string.mine_hold else R.string.mine_cash, name, ltr(key.p2()))
     val i = txt.indexOf(ltr(key.p2()))
     Text(buildAnnotatedString {
@@ -1789,7 +1841,7 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
             }
             .semantics { contentDescription = "chart" }) {
             val small = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            val fmtP = { p: Double -> if (live >= 1000) String.format(Locale.US, "%.0f", p) else String.format(Locale.US, "%.2f", p) }
+            val fmtP = { p: Double -> if (live >= 1000) String.format(Locale.US, "%.0f", p) else Assets.fmt(p) }
             // the right-hand price column is as wide as its longest label: labels never wrap
             val sample = (shown.map { it.first.price } + live).maxByOrNull { fmtP(it).length } ?: live
             val gutter = measurer.measure(fmtP(sample), small, softWrap = false, maxLines = 1).size.width + 16f
@@ -1892,7 +1944,7 @@ private fun TouchDialog(s: UiState, card: HorizonCard?, focus: Double?, onLoad: 
     val lv = card?.levels
     val levels = (lv?.resistances.orEmpty().take(2).reversed().map { Triple(it.price, it.name, false) } +
         lv?.supports.orEmpty().take(2).map { Triple(it.price, it.name, true) })
-    var custom by remember { mutableStateOf(focus?.let { String.format(Locale.US, "%.2f", it) } ?: "") }
+    var custom by remember { mutableStateOf(focus?.let { Assets.fmt(it) } ?: "") }
     val customVal = custom.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }
     val prices = (levels.map { it.first } + listOfNotNull(customVal)).distinct()
     LaunchedEffect(s.asset, prices.joinToString()) { if (prices.isNotEmpty()) onLoad(prices) }
@@ -2040,7 +2092,7 @@ internal fun recordTile(rows: List<BriefRow>): String {
 private fun recPrice(v: Double?): String = when {
     v == null -> "—"
     v >= 10_000 -> String.format(Locale.US, "%,.0f", v)
-    else -> String.format(Locale.US, "%.2f", v)
+    else -> Assets.fmt(v)
 }
 
 @Composable
@@ -2052,6 +2104,9 @@ private fun RecAvatar(a: String) {
         "BTC" -> Triple("B", Color(0xFFF7931A), Color(0xFF111111))
         "ETH" -> Triple("E", Color(0xFF1A2033), Color(0xFF8FA8FF))
         "SOL" -> Triple("S", Color(0xFF1D1430), Color(0xFFB28CFF))
+        "XRP" -> Triple("X", Color(0xFF202630), Color(0xFFC8D2E1))
+        "BNB" -> Triple("B", Color(0xFF26200C), Color(0xFFF0B90B))
+        "DOGE" -> Triple("D", Color(0xFF2C2414), Color(0xFFE2BE6E))
         else -> Triple("G", Color(0xFF2E260E), WaitGold)
     }
     Box(Modifier.size(40.dp).background(bg, RoundedCornerShape(20.dp)).border(1.dp, fg.copy(alpha = 0.7f), RoundedCornerShape(20.dp)),
@@ -2123,8 +2178,9 @@ private fun RecordPage(rows: List<BriefRow>, ranges: List<RangeRow>, onMore: () 
     val sm = Record.summary(shown)
     val periods = listOf("1" to stringResource(R.string.rec_p_today), "7" to stringResource(R.string.rec_p_7),
         "30" to stringResource(R.string.rec_p_30))
-    val assets = listOf("" to stringResource(R.string.rec_all_assets), "XAU" to stringResource(R.string.asset_gold),
-        "BTC" to "BTC", "ETH" to "ETH", "SOL" to "SOL")
+    val assets = listOf("" to stringResource(R.string.rec_all_assets)) +
+        Assets.ALL.filter { a -> a in Assets.DEFAULT || rows.any { it.asset == a } }
+            .map { a -> a to (if (a == "XAU") stringResource(R.string.asset_gold) else a) }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false,
         securePolicy = SecureDialog.securePolicy)) {
         Column(Modifier.fillMaxSize().background(Bg).watermark(LocalWatermark.current).verticalScroll(rememberScrollState())

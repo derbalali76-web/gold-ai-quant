@@ -2,6 +2,7 @@
 levels and trend the engine already computed. It is context for the user every day, never a recommendation."""
 from __future__ import annotations
 
+from .px import px
 from .schemas import Decision, DailyBrief, Scenario, ScenarioEvent
 
 
@@ -39,7 +40,7 @@ def build(d: Decision) -> DailyBrief | None:
         sc.reverse()
     if not sc:
         return None
-    return DailyBrief(date=d.analyzed_at_utc.date().isoformat(), bias=bias, price=round(price, 2), scenarios=sc, source=src)
+    return DailyBrief(date=d.analyzed_at_utc.date().isoformat(), bias=bias, price=px(price), scenarios=sc, source=src)
 
 
 def events(d: Decision, h1) -> list[ScenarioEvent]:
@@ -148,8 +149,8 @@ def attach_outcome3(brief, table: dict | None, price: float, s1: float | None, r
     top = sorted(p.items(), key=lambda kv: -kv[1])
     likely = top[0][0] if top[0][1] - top[1][1] >= OC_LEAD else None
     brief.outcome3 = Outcome3(p_down=cell[0], p_up=cell[1], p_none=cell[2], likely=likely, n=cell[3],
-                              window_hours=int(oc.get("window_hours") or 24), down_level=round(s1, 2),
-                              up_level=round(r1, 2), version=oc.get("version") or OC_VERSION)
+                              window_hours=int(oc.get("window_hours") or 24), down_level=px(s1),
+                              up_level=px(r1), version=oc.get("version") or OC_VERSION)
 
 
 # ---------------------------------------------------------------- which level is touched first (descriptive)
@@ -290,7 +291,7 @@ def attach_first_touch(brief, table: dict | None, price: float, s1: float | None
         return
     brief.first_touch = FirstTouch(down_first=cell[0], up_first=round(1 - cell[0], 3), n=cell[1],
                                    days=ft.get("days") or 0, window_hours=ft.get("window_hours") or FT_WINDOW,
-                                   down_level=round(s1, 2), up_level=round(r1, 2))
+                                   down_level=px(s1), up_level=px(r1))
 
 
 def attach_history(brief, table: dict | None, atr_now) -> None:

@@ -116,10 +116,10 @@ object SimpleAdvice {
     /** Cancel level when there is no lower support: [ATR_INV_K] hourly ranges below the support (was 1.5 % flat). */
     const val ATR_INV_K = 1.5
     /** Altcoins (ETH, SOL) follow bitcoin: no «buy now» on them while bitcoin's trend on the same horizon is down. */
-    val FOLLOWS_BTC = setOf("ETH", "SOL")
+    val FOLLOWS_BTC = Assets.CRYPTO - "BTC"  // 2026-12-04: XRP, BNB, DOGE too
     /** 2026-11-27 (research entry-0.1): on digital assets, no «buy now» while sellers dominated the last 4 hours
      *  (taker-buy share of the volume < 0.5). On two years of history it halved the loss per trade in both periods. */
-    val CRYPTO = setOf("BTC", "ETH", "SOL")
+    val CRYPTO = Assets.CRYPTO
     const val BUYERS_MIN = 0.5
 
     fun minGap(asset: String, price: Double, atr: Double? = null): Double =

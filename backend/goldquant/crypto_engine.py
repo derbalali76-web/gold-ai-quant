@@ -20,6 +20,7 @@ from . import checklist as CK
 from . import data_quality as DQ
 from . import outlook as OL
 from . import plans as PL
+from .px import px
 from .features import frame_features
 from .levels import LevelService, compute_levels
 from .msg import M as Mg
@@ -30,7 +31,8 @@ from .trend import market_trend
 from .engine import _ref
 
 VERSION = "crypto-analysis-1.0.0"
-ASSETS = {"BTC": "BTCUSDT", "ETH": "ETHUSDT", "SOL": "SOLUSDT"}
+# owner 2026-12-04: XRP, BNB, DOGE added (high spot liquidity on Binance, years of history)
+ASSETS = {"BTC": "BTCUSDT", "ETH": "ETHUSDT", "SOL": "SOLUSDT", "XRP": "XRPUSDT", "BNB": "BNBUSDT", "DOGE": "DOGEUSDT"}
 LIVE = "https://data-api.binance.vision/api/v3/klines"  # public market-data mirror (reachable from US servers)
 TFS = {"M15": "15m", "M30": "30m", "H1": "1h", "H4": "4h"}
 TTL_S = 120
@@ -146,7 +148,7 @@ def decide(asset: str, feed: CryptoFeed, as_of: Optional[datetime] = None,
     fresh = 0 <= age <= 900
     fr = DataFreshness(quote_age_seconds=age, max_allowed_seconds=900, is_fresh=fresh,
                        bars_available={tf: len(b) for tf, b in bars.items()})
-    common = dict(quote=round(price, 2), quote_timestamp_utc=q_time, data_freshness=fr, data_health=health, **base)
+    common = dict(quote=px(price), quote_timestamp_utc=q_time, data_freshness=fr, data_health=health, **base)
     if dq_status == DQ.FAIL or not fresh:
         msg = Mg("un.dq_fail", ", ".join(k for k, c in dq.items() if c["status"] == DQ.FAIL)) if dq_status == DQ.FAIL \
             else Mg("un.stale", f"{age:.0f}")

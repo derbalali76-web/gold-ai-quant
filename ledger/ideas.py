@@ -69,6 +69,13 @@ ADDENDUM 2026-12-03 (owner: SOL at 65.24, holder alert «بِع قرب 64.82», 
   beginner-ideas-0.5.1. When the price is above every resistance (below every support), the target (support) is no longer
   the farthest level on the wrong side of the price but the price ± the minimum gap (+0.65 % / 15 USD, or 1 ATR if larger).
   Ideas of 0.5 and 0.5.1 are reported by version; the paper portfolio trades both.
+
+ADDENDUM 2026-12-04 (owner: «أضف XRP وBNB وDOGE»): same rule, same version (beginner-ideas-0.5.1), three more assets:
+  XRP, BNB, DOGE (Binance spot, filters and minimum gap as ETH / SOL; fee XRP / DOGE 0.22 %, BNB 0.16 %). Their ideas
+  start on the first hourly run after this addendum; nothing earlier is reconstructed. Their H1 bars come from the
+  server snapshot (closed bars only) and are kept in bars_<asset>_H1.json by keep_bars() below, the same file format as
+  the other coins. The overall figures include them from now on; «by_asset» in the stats shows every asset alone,
+  so the four original assets' own figures can still be read unchanged. The paper portfolio keeps its four assets.
 """
 from __future__ import annotations
 
@@ -81,13 +88,16 @@ from typing import Optional
 VERSION = "beginner-ideas-0.5.1"  # 0.5.1 (2026-12-03): no target / support on the wrong side of the price; 0.4 (2026-11-27): buyers filter; 0.5 (2026-11-29): buy at support; 0.2 (2026-11-24): sell-and-rebuy gap 15 USD / 0.65 %; 0.3 (2026-11-26): ATR, BTC filter
 GOLD_MIN_GAP_USD, CRYPTO_MIN_GAP_PCT = 15.0, 0.0065
 ATR_GAP_K, ATR_INV_K = 1.0, 1.5
-FOLLOWS_BTC = ("ETH", "SOL")
-CRYPTO = ("BTC", "ETH", "SOL")
+FOLLOWS_BTC = ("ETH", "SOL", "XRP", "BNB", "DOGE")
+CRYPTO = ("BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
 BUYERS_MIN = 0.5
-ASSETS = ("XAU", "BTC", "ETH", "SOL")
+ASSETS = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
+OWN_BARS = ("XRP", "BNB", "DOGE")  # 2026-12-04: bars kept here from the snapshot (ledger.py keeps the other four)
+KEEP_H1 = 900
 HORIZONS = {"HOURS": 24, "WEEK": 168, "MONTH": 720}
-FEE = {"XAU": 0.0005, "BTC": 0.0016, "ETH": 0.0016, "SOL": 0.0022}
-BARS = {"XAU": "bars_H1.json", "BTC": "bars_BTC_H1.json", "ETH": "bars_ETH_H1.json", "SOL": "bars_SOL_H1.json"}
+FEE = {"XAU": 0.0005, "BTC": 0.0016, "ETH": 0.0016, "SOL": 0.0022, "XRP": 0.0022, "BNB": 0.0016, "DOGE": 0.0022}
+BARS = {"XAU": "bars_H1.json", "BTC": "bars_BTC_H1.json", "ETH": "bars_ETH_H1.json", "SOL": "bars_SOL_H1.json",
+        "XRP": "bars_XRP_H1.json", "BNB": "bars_BNB_H1.json", "DOGE": "bars_DOGE_H1.json"}
 HIGH, LOW = 0.66, 0.25
 MIN_N = 30
 STALE = timedelta(hours=2)
@@ -316,6 +326,26 @@ def _ts(s: str) -> datetime:
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
+def keep_bars(snaps: dict, repo: Path) -> None:
+    """2026-12-04: merge the snapshot's closed H1 bars of the newer coins into bars_<asset>_H1.json."""
+    for a in OWN_BARS:
+        rows = ((snaps.get(a) or {}).get("bars") or {}).get("H1") or []
+        f = repo / BARS[a]
+        have = {r[0]: r for r in (json.loads(f.read_text()) if f.exists() else [])}
+        n = len(have)
+        for r in rows:
+            if not isinstance(r, list) or len(r) != 5:
+                continue
+            try:
+                t = _ts(r[0]).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                have[t] = [t] + [float(x) for x in r[1:]]
+            except (TypeError, ValueError):
+                continue
+        if len(have) != n or (have and not f.exists()):
+            keep = [have[k] for k in sorted(have)][-KEEP_H1:]
+            f.write_text(json.dumps(keep, separators=(",", ":")), encoding="utf-8")
+
+
 def record(snaps: dict, repo: Path, now: datetime, lines: list) -> int:
     """Record new IDEAs from {asset: snapshot}. Returns how many were added."""
     p = repo / FILE
@@ -399,13 +429,16 @@ def _by_kind(rows: list) -> dict:
 def stats(lines: list) -> dict:
     ver = {e["seq"]: e["data"].get("version", "beginner-ideas-0.1") for e in lines if e["kind"] == "IDEA"}
     res = [e["data"] for e in lines if e["kind"] == "IDEA_RESULT" and e["data"]["outcome"] == "SCORED"]
-    rows = [dict(x["result"], kind=x["kind"], horizon=x["horizon"], version=ver.get(x["ref"], "beginner-ideas-0.1"))
+    rows = [dict(x["result"], kind=x["kind"], horizon=x["horizon"], asset=x.get("asset"),
+                 version=ver.get(x["ref"], "beginner-ideas-0.1"))
             for x in res]
     cur = [r for r in rows if r["version"] == VERSION]
     out = {"version": VERSION, "ideas": sum(1 for e in lines if e["kind"] == "IDEA"), "scored": len(rows),
            "scored_current_version": len(cur), **_by_kind(cur),
            "by_version": {v: dict(scored=sum(1 for r in rows if r["version"] == v), **_by_kind([r for r in rows if r["version"] == v]))
                           for v in sorted({r["version"] for r in rows})}}
+    out["by_asset"] = {a: dict(scored=sum(1 for r in cur if r["asset"] == a), **_by_kind([r for r in cur if r["asset"] == a]))
+                       for a in ASSETS if any(r["asset"] == a for r in cur)}
     sr = [r for r in cur if r["kind"] == "SELL_REBUY"]
     if sr:
         out["sell_rebuy_rose_no_return"] = round(sum(1 for r in sr if r.get("rose_no_return")) / len(sr), 3)
@@ -454,6 +487,7 @@ def apply(inp: str, repo: str = ".", now: Optional[datetime] = None) -> dict:
                 snaps[a] = json.loads(f.read_text())
             except ValueError:
                 pass
+    keep_bars(snaps, repo_p)
     added = record(snaps, repo_p, now, lines)
     scored = settle(repo_p, now, lines)
     st = stats(lines)
