@@ -60,7 +60,7 @@ object Widgets {
     fun lang(ctx: Context): Context = LanguageStore.wrap(ctx, LanguageStore.resolve(ctx))
 
     fun idea(d: Decision?, a: String, hold: Boolean, p: SharedPreferences? = null): SimpleAdvice.Idea? =
-        d?.let { try { IdeaAlerts.now(it, a, hold, it.quote, p)?.idea } catch (e: Exception) { null } }
+        d?.let { try { IdeaAlerts.now(it, a, hold, it.quote, p, sticky = true)?.idea } catch (e: Exception) { null } }
 
     fun change(ctx: Context, d: Decision?): Pair<String, Int> {
         val pct = d?.quoteChangePct ?: return "" to DIM

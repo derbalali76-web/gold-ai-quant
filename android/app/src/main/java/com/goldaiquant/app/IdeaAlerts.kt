@@ -65,9 +65,9 @@ object IdeaAlerts {
     data class Now(val idea: SimpleAdvice.Idea, val upStop: Double?, val testedUp: Boolean?, val trend: String?)
 
     fun now(d: Decision, asset: String, hold: Boolean, price: Double? = d.quote,
-            prefs: android.content.SharedPreferences? = null): Now? {
+            prefs: android.content.SharedPreferences? = null, sticky: Boolean = false): Now? {
         if (d.isDemo || d.marketClosed || price == null) return null
-        val b = IdeaCtx.build(d, HorizonModel.card(d, "HOURS"), asset, hold, price, prefs)
+        val b = IdeaCtx.build(d, HorizonModel.card(d, "HOURS"), asset, hold, price, prefs, sticky = sticky)
         return Now(b.idea, b.upStop, b.testedUp, b.trend)
     }
 
@@ -102,10 +102,10 @@ object IdeaAlerts {
                 SimpleAdvice.Kind.SELL_REBUY -> i.kind == SimpleAdvice.Kind.SELL_REBUY
                 else -> true
             }
-            if (!offered && !prev.withdrawn) {
-                val w = prev.copy(withdrawn = true)
-                return Step(Msg.WITHDRAWN, w, w, coolUntil)
-            }
+            // 2026-12-04 (owner: «يقول اشتر الان … ثم لحظات يقول لم تعد هناك فرصة … وهذا يغرر بالمتداول»): an announced
+            // plan is no longer withdrawn because the screen's idea flickered; it stands until its target, its cancel
+            // level, a real turn of the trend or 24 h. (`offered` is kept only to mark it, silently.)
+            if (!offered && !prev.withdrawn) return Step(null, null, prev.copy(withdrawn = true), coolUntil)
             val u = update(prev, n, price, nowMs) ?: return Step(null, null, prev, coolUntil)
             return Step(Msg.UPDATED, u, u, coolUntil, prev)
         }
@@ -120,6 +120,23 @@ object IdeaAlerts {
         val a = Active(i.kind, price, i.buyAt, i.sellAt, stop, nowMs)
         return Step(Msg.NEW, a, a, coolUntil)
     }
+
+    /** A new idea is announced only when it is still the idea [CONFIRM_MS] later (2026-12-04: no flicker alerts). */
+    const val CONFIRM_MS = 10L * 60_000
+
+    /** Pending check for a NEW message: returns (send it?, the pending marker to store). [pending] = "KIND|ms". */
+    fun confirm(pending: String?, kind: SimpleAdvice.Kind, nowMs: Long): Pair<Boolean, String?> {
+        val p = pending?.split('|')
+        val same = p != null && p.size == 2 && p[0] == kind.name
+        val since = if (same) p!![1].toLongOrNull() ?: nowMs else nowMs
+        return if (same && nowMs - since >= CONFIRM_MS) true to null else false to "${kind.name}|$since"
+    }
+
+    /** The plan the notifications announced and still follow for this asset and position, if any (shown on the
+     *  screen and the widget instead of a recomputed idea, so all three say the same thing). */
+    fun committed(p: android.content.SharedPreferences, asset: String, hold: Boolean, nowMs: Long = System.currentTimeMillis()): Active? =
+        decode(p.getString("idea_${asset}_" + if (hold) "H" else "C", null))
+            ?.takeIf { it.kind in TRADE && nowMs - it.at < WINDOW_MS }
 
     fun encode(a: Active?): String = a?.let {
         listOf(it.kind.name, it.price, it.buyAt ?: "", it.sellAt ?: "", it.stop ?: "", it.at, it.updAt,

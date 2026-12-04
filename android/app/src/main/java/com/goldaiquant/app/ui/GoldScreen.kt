@@ -2634,7 +2634,7 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
     val price = s.live[s.asset]?.price ?: d.quote
     val prefs = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)
     @Suppress("UNUSED_EXPRESSION") s.ctxAt  // recompose when the context (bitcoin, calendar, record) was refreshed
-    val built = IdeaCtx.build(d, c, s.asset, hold, price, prefs)
+    val built = IdeaCtx.build(d, c, s.asset, hold, price, prefs, sticky = true)
     val idea = built.idea
     val down = SimpleAdvice.trendCodeOf(c.trend?.direction) != "UP"
     DialogFrame(stringResource(R.string.ask), onClose) {
@@ -2723,6 +2723,11 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
                 (d.reasonShortAr ?: d.warningAr)?.takeIf { it.isNotBlank() } else null
             Text(supLine ?: why?.let { stringResource(R.string.sa_l_none_why, it) } ?: stringResource(line),
                 color = TextMain, fontSize = 15.sp, lineHeight = 22.sp)
+            built.committedAt?.let { t ->
+                val hm = java.time.format.DateTimeFormatter.ofPattern("HH:mm").withZone(java.time.ZoneId.systemDefault())
+                    .format(java.time.Instant.ofEpochMilli(t))
+                Text(stringResource(R.string.sa_committed, ltr(hm)), color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
             if (rows.isNotEmpty()) {
                 Divider()
                 (supRows.ifEmpty { rows }).forEach { (k, v) ->

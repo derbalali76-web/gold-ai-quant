@@ -103,8 +103,20 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val n = IdeaAlerts.now(f.decision, asset, hold, price, prefs) ?: return
         val key = "idea_${asset}_" + if (hold) "H" else "C"
         val ck = "idea_cool_$asset"
-        val st = IdeaAlerts.step(IdeaAlerts.decode(prefs.getString(key, null)), prefs.getLong(ck, 0L), n, price,
-            System.currentTimeMillis())
+        val prev = IdeaAlerts.decode(prefs.getString(key, null))
+        val nowMs = System.currentTimeMillis()
+        var st = IdeaAlerts.step(prev, prefs.getLong(ck, 0L), n, price, nowMs)
+        // 2026-12-04: a new idea must still be there CONFIRM_MS later before it is announced (no flicker alerts)
+        val pk = key + "_pend"
+        if (st.msg == IdeaAlerts.Msg.NEW && st.idea != null) {
+            val (send, pend) = IdeaAlerts.confirm(prefs.getString(pk, null), st.idea!!.kind, nowMs)
+            prefs.edit().putString(pk, pend).apply()
+            if (!send) st = IdeaAlerts.Step(null, null, prev, prefs.getLong(ck, 0L))
+        } else if (st.msg == null && prev?.kind != n.idea.kind) {
+            // keep a pending marker only while the same idea is still on screen
+            val pend = prefs.getString(pk, null)
+            if (pend != null && !pend.startsWith(n.idea.kind.name + "|")) prefs.edit().remove(pk).apply()
+        }
         prefs.edit().putString(key, IdeaAlerts.encode(st.state)).putLong(ck, st.coolUntil).apply()
         // automatic test trades (owner 2026-11-27): sell those that reached the target, record a new buy-now
         Journal.closeReached(prefs, asset, price).forEach { t ->

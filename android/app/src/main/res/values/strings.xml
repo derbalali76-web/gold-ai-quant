@@ -1212,4 +1212,5 @@
     <string name="pf_why_stop">loss (support broke)</string>
     <string name="pf_rules">Rules: buys on «buy now» or when the price reaches «buy at the support». Sells half at the target (+0.65%, gold +15$) and trails the rest 1% under the highest price. If the cancel level breaks it sells everything at a loss, then buys again at the next support. Fees included: 0.15% crypto, 2$ gold.</string>
     <string name="pf_disclaimer">Virtual trading, no real orders. Past results do not guarantee the future.</string>
+    <string name="sa_committed">Plan announced at %1$s: it stands until the target, the cancel level or 24 h, and does not change with every small move.</string>
 </resources>
