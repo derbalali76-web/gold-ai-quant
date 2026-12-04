@@ -13,6 +13,10 @@ data class Fetched(val raw: String, val decision: Decision)
 
 class ApiClient(private val baseUrl: String, private val token: String = "") {
     suspend fun decision(mode: String, demoStep: Int, asset: String = "XAU"): Fetched = withContext(Dispatchers.IO) {
+        // 2026-12-04: coins can be analysed on the phone itself; the server stays the fallback
+        if (mode == "LIVE" && asset in Assets.CRYPTO && LocalDecision.enabled) {
+            try { return@withContext LocalDecision.fetch(asset) } catch (e: Exception) { }
+        }
         UrlPolicy.check(baseUrl)?.let { throw ApiException(it) }
         val url = URI(baseUrl.trimEnd('/') + "/decision?mode=" + URLEncoder.encode(mode, "UTF-8") +
             "&demo_step=" + demoStep + "&asset=" + URLEncoder.encode(asset, "UTF-8")).toURL()

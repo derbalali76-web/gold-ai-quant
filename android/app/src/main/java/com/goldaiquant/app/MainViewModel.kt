@@ -79,6 +79,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         refreshCtx()
     }
 
+    /** «الحساب على الهاتف» (2026-12-04): coins analysed on this phone from Binance's public data. */
+    fun setOnPhone(on: Boolean) {
+        prefs.edit().putBoolean(LocalDecision.KEY, on).apply()
+        LocalDecision.enabled = on
+        ask()
+    }
+
     /** «+ إضافة أصل» (2026-12-04): put an asset on the user's list and open it. */
     fun addAsset(a: String) {
         if (a !in Assets.ALL) return
@@ -107,6 +114,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     init {
+        LocalDecision.load(prefs)
         val asset0 = (prefs.getString("asset", "XAU") ?: "XAU").takeIf { it in Assets.ALL } ?: "XAU"
         if (asset0 !in Assets.watched(prefs)) Assets.add(prefs, asset0)
         val cached = prefs.getString(if (asset0 == "XAU") "last_decision" else "last_decision_$asset0", null)?.let {

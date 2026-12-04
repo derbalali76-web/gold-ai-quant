@@ -1127,4 +1127,6 @@
     <string name="watch_remove">Retirer %1$s</string>
     <string name="watch_last">Au moins un actif reste dans la liste.</string>
     <string name="add_hint">Suivez seulement ce que vous tradez : notifications et widgets utilisent cette liste.</string>
+    <string name="set_on_phone">Analyser les cryptos sur ce téléphone (essai)</string>
+    <string name="set_on_phone_note">Le bitcoin et les autres cryptos sont calculés sur votre téléphone à partir des données publiques de Binance ; notre serveur ne voit pas ces prix. L’or vient encore du serveur. Si Binance est injoignable, le serveur prend le relais.</string>
 </resources>
