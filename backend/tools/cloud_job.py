@@ -633,7 +633,7 @@ def public_h1(sym: str, start: datetime = PUBLIC_START) -> pd.DataFrame:
     rows, t = [], int(start.timestamp() * 1000)
     now = datetime.now(timezone.utc)
     while True:
-        got = http.get(PUBLIC_KLINES, params={"symbol": sym, "interval": "1h", "startTime": t, "limit": 1000}).json()
+        got = json.loads(http.get(PUBLIC_KLINES, params={"symbol": sym, "interval": "1h", "startTime": t, "limit": 1000}).text)
         if not got:
             break
         rows += got
