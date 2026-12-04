@@ -1,0 +1,262 @@
+package com.goldaiquant.app
+
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
+
+/**
+ * The analysis computed on the phone (owner 2026-12-04: «اجعل التطبيق هو من يقوم بالحساب في الهاتف»), step A:
+ * the core of the server's crypto engine, line for line —
+ *  - features.py: atr (Wilder, 14), ema (span), efficiency ratio (20);
+ *  - trend.py: market_trend over M15 / M30 / H1 / H4;
+ *  - levels.py: pivots, zones, band features, compute_levels (supports / resistances with tests, timeframes);
+ *  - crypto_engine.py: buy pressure of the last 4 closed hours.
+ * Not ported: the level-strength model (trained on history on the server; the phone shows tests and timeframes,
+ * which is what «اشترِ عند الدعم» uses). Parity with the Python code is checked by LocalEngineParityTest on
+ * fixtures written by backend/tools/engine_fixtures.py.
+ */
+object LocalEngine {
+    /** One bar: open time (epoch seconds), OHLC, volume, taker-buy volume. */
+    data class Bar(val t: Long, val o: Double, val h: Double, val l: Double, val c: Double,
+                   val v: Double = 0.0, val tbv: Double = 0.0)
+
+    data class Pivot(val t: Long, val price: Double, val origin: Int, val knownAt: Long, val tf: String)
+
+    data class Level(val price: Double, val zoneLow: Double, val zoneHigh: Double, val tests: Int,
+                     val timeframes: List<String>, val roleFlip: Boolean, val brokenRecently: Boolean,
+                     val distanceAtr: Double, val lastTest: Long?)
+
+    data class Levels(val supports: List<Level>, val resistances: List<Level>, val atrH1: Double)
+
+    data class Trend(val direction: String, val strength: Int?, val agreement: Double, val perTf: Map<String, String>)
+
+    val TF_MIN = mapOf("M15" to 15, "M30" to 30, "H1" to 60, "H4" to 240)
+    private val PIVOT_K = mapOf("M15" to 4, "H1" to 3, "H4" to 2)
+    private val LOOKBACK_DAYS = mapOf("M15" to 10, "H1" to 60, "H4" to 200)
+    const val ZONE_TOL_ATR = 0.35
+    const val TOUCH_TOL_ATR = 0.10
+    const val REACT_BARS = 8
+    const val BREAK_ATR = 0.5
+    const val ZONE_MAX_WIDTH_TOL = 3.0
+    private val WEIGHTS = mapOf("H4" to 0.35, "H1" to 0.30, "M30" to 0.20, "M15" to 0.15)
+    const val SIDEWAYS_BELOW = 0.20
+    const val RANGE_DAMP = 0.85  // market_trend(..., "RANGE") as the crypto engine calls it
+
+    // ------------------------------------------------------------------ features.py
+    /** pandas ewm(alpha, adjust=False, min_periods=n): NaN before index n-1, recursion from the first value. */
+    private fun ewm(x: DoubleArray, alpha: Double, minPeriods: Int): DoubleArray {
+        val out = DoubleArray(x.size) { Double.NaN }
+        var y = Double.NaN
+        var seen = 0
+        for (i in x.indices) {
+            val xi = x[i]
+            if (xi.isNaN()) { if (seen >= minPeriods) out[i] = y; continue }
+            // pandas' own update: ((1-a)*y + a*x) / ((1-a) + a), bit for bit
+            y = if (y.isNaN()) xi else ((1 - alpha) * y + alpha * xi) / ((1 - alpha) + alpha)
+            seen++
+            if (seen >= minPeriods) out[i] = y
+        }
+        return out
+    }
+
+    fun atr(b: List<Bar>, n: Int = 14): DoubleArray {
+        val tr = DoubleArray(b.size) { i ->
+            val hl = b[i].h - b[i].l
+            if (i == 0) hl else maxOf(hl, abs(b[i].h - b[i - 1].c), abs(b[i].l - b[i - 1].c))
+        }
+        return ewm(tr, 1.0 / n, n)
+    }
+
+    fun ema(x: DoubleArray, n: Int): DoubleArray = ewm(x, 2.0 / (n + 1), n)
+
+    fun efficiencyRatio(c: DoubleArray, n: Int = 20): DoubleArray = DoubleArray(c.size) { i ->
+        if (i < n) Double.NaN else {
+            val net = abs(c[i] - c[i - n])
+            var path = 0.0
+            for (k in i - n + 1..i) path += abs(c[k] - c[k - 1])
+            if (path == 0.0) Double.NaN else (net / path).coerceIn(0.0, 1.0)
+        }
+    }
+
+    // ------------------------------------------------------------------ trend.py
+    private fun clip(x: Double, lo: Double, hi: Double) = if (x.isNaN()) x else x.coerceIn(lo, hi)
+
+    fun tfScore(b: List<Bar>): Double {
+        if (b.isEmpty()) return 0.0
+        val c = DoubleArray(b.size) { b[it].c }
+        val a = atr(b); val e20 = ema(c, 20); val e50 = ema(c, 50); val er = efficiencyRatio(c, 20)
+        val i = b.size - 1
+        val slopeRaw = if (i >= 5) (e50[i] - e50[i - 5]) / a[i] else Double.NaN
+        val distRaw = (c[i] - e20[i]) / a[i]
+        // row.get(...) is NaN when missing: np.clip keeps NaN, raw NaN -> 0.0
+        val slope = clip(slopeRaw / 0.6, -1.0, 1.0)
+        val pos = clip(distRaw / 1.5, -1.0, 1.0)
+        val e = clip(er[i], 0.0, 1.0)
+        val raw = 0.55 * slope + 0.25 * pos
+        return if (raw.isFinite()) clip(raw * (0.6 + 0.8 * e), -1.0, 1.0) else 0.0
+    }
+
+    fun trend(frames: Map<String, List<Bar>>): Trend {
+        val per = frames.filterKeys { it in WEIGHTS }.mapValues { tfScore(it.value) }
+        if (per.isEmpty()) return Trend("UNKNOWN", null, 0.0, emptyMap())
+        val w = per.keys.sumOf { WEIGHTS.getValue(it) }
+        val combined = per.entries.sumOf { WEIGHTS.getValue(it.key) * it.value } / w
+        val signs = per.values.filter { abs(it) > 0.1 }.map { kotlin.math.sign(it) }
+        val agreement = if (signs.isNotEmpty()) abs(signs.sum()) / signs.size else 0.0
+        val strength = abs(combined) * (0.5 + 0.5 * agreement) * RANGE_DAMP
+        val dir = if (abs(combined) < SIDEWAYS_BELOW) "SIDEWAYS" else if (combined > 0) "UP" else "DOWN"
+        return Trend(dir, pyRound(100 * min(1.0, strength)).toInt(), round2(agreement),
+            per.mapValues { (_, v) -> if (v > 0.1) "UP" else if (v < -0.1) "DOWN" else "SIDEWAYS" })
+    }
+
+    // ------------------------------------------------------------------ levels.py
+    fun pivots(b: List<Bar>, tf: String, k: Int = PIVOT_K.getValue(tf)): List<Pivot> {
+        val out = ArrayList<Pivot>()
+        val step = TF_MIN.getValue(tf) * 60L
+        for (i in k until b.size - k) {
+            var mx = Double.NEGATIVE_INFINITY; var mn = Double.POSITIVE_INFINITY
+            for (j in i - k..i + k) { mx = max(mx, b[j].h); mn = min(mn, b[j].l) }
+            val known = b[min(i + k, b.size - 1)].t + step
+            if (b[i].h == mx && (i - k..i + k).count { b[it].h == b[i].h } == 1) out += Pivot(b[i].t, b[i].h, -1, known, tf)
+            if (b[i].l == mn && (i - k..i + k).count { b[it].l == b[i].l } == 1) out += Pivot(b[i].t, b[i].l, +1, known, tf)
+        }
+        return out
+    }
+
+    class Zone(val low: Double, val high: Double, val center: Double, val pivots: Int, val tfs: List<String>,
+               val firstKnown: Long)
+
+    fun buildZones(piv: List<Pivot>, tol: Double): List<Zone> {
+        if (piv.isEmpty()) return emptyList()
+        val p = piv.sortedBy { it.price }
+        val zones = ArrayList<Zone>()
+        var start = 0
+        for (i in 1..p.size) {
+            if (i == p.size || p[i].price - p[i - 1].price > tol || p[i].price - p[start].price > ZONE_MAX_WIDTH_TOL * tol) {
+                val g = p.subList(start, i)
+                zones += Zone(g.minOf { it.price }, g.maxOf { it.price }, npSum(DoubleArray(g.size) { g[it].price }) / g.size, g.size,
+                    g.map { it.tf }.toSortedSet().toList(), g.minOf { it.knownAt })
+                start = i
+            }
+        }
+        return zones
+    }
+
+    /** numpy's pairwise summation (what pandas' mean uses), so a zone centre matches the server to the last bit. */
+    fun npSum(a: DoubleArray, from: Int = 0, n: Int = a.size): Double {
+        if (n < 8) { var s = 0.0; for (i in from until from + n) s += a[i]; return s }
+        if (n <= 128) {
+            val r = DoubleArray(8) { a[from + it] }
+            var i = 8
+            while (i < n - n % 8) { for (j in 0 until 8) r[j] += a[from + i + j]; i += 8 }
+            var res = ((r[0] + r[1]) + (r[2] + r[3])) + ((r[4] + r[5]) + (r[6] + r[7]))
+            while (i < n) { res += a[from + i]; i++ }
+            return res
+        }
+        var n2 = n / 2; n2 -= n2 % 8
+        return npSum(a, from, n2) + npSum(a, from + n2, n - n2)
+    }
+
+    class Band(val tests: Int, val lastTestIdx: Int, val lastBreakIdx: Int, val roleFlip: Boolean)
+
+    private fun nanMean(a: DoubleArray, from: Int, to: Int): Double {
+        var s = 0.0; var n = 0
+        for (i in from until to) if (!a[i].isNaN()) { s += a[i]; n++ }
+        return if (n == 0) Double.NaN else s / n
+    }
+
+    fun bandFeatures(h: DoubleArray, l: DoubleArray, c: DoubleArray, a: DoubleArray, lo: Double, hi: Double,
+                     start: Int, end: Int): Band {
+        if (end - start < 3) return Band(0, -1, -1, false)
+        val mean = nanMean(a, start, end)
+        val fill = if (mean.isFinite()) mean else 0.0
+        val tests = ArrayList<Pair<Int, Int>>()
+        var lastT = -10
+        for (j in start until end) {
+            val tol = TOUCH_TOL_ATR * (if (a[j].isNaN()) fill else a[j])
+            if (!(l[j] <= hi + tol && h[j] >= lo - tol)) continue
+            if (j - lastT >= 4 && j > 0) {
+                val side = if (c[j - 1] > hi) 1 else if (c[j - 1] < lo) -1 else 0
+                tests += j to side
+            }
+            lastT = j
+        }
+        val sides = HashSet<Int>()
+        var lastBreak = -1
+        for ((j, side) in tests) {
+            if (side == 0) continue
+            sides += side
+            val stop = min(end, j + 1 + REACT_BARS)
+            if (stop <= j + 1) continue
+            val aj = if (a[j].isFinite() && a[j] > 0) a[j] else mean
+            var beyond = -1
+            for (k in j until stop) {
+                if (if (side > 0) c[k] < lo - BREAK_ATR * aj else c[k] > hi + BREAK_ATR * aj) { beyond = k - j; break }
+            }
+            if (beyond >= 0) {
+                val b = j + beyond
+                val to = min(end, b + 4)
+                var any = false
+                for (k in b + 1 until to) {
+                    val inside = (c[k] <= hi && c[k] >= lo) || (if (side > 0) c[k] > hi else c[k] < lo)
+                    if (inside) { any = true; break }
+                }
+                if (!(to > b + 1 && any)) lastBreak = b
+            }
+        }
+        return Band(tests.size, tests.lastOrNull()?.first ?: -1, lastBreak, sides.size == 2)
+    }
+
+    /** levels.compute_levels(bars, as_of, price) without a strength model. asOf in epoch seconds. */
+    fun levels(frames: Map<String, List<Bar>>, asOf: Long, price: Double, n: Int = 3): Levels? {
+        val closed = frames.filterKeys { it in PIVOT_K }.mapValues { (tf, b) ->
+            b.filter { it.t + TF_MIN.getValue(tf) * 60L <= asOf } }
+        val h1 = closed["H1"] ?: return null
+        if (h1.isEmpty()) return null
+        val aH1 = atr(h1)
+        val atrNow = aH1.last().takeIf { it.isFinite() }
+            ?: h1.takeLast(50).map { it.h - it.l }.average()
+        val piv = ArrayList<Pivot>()
+        for (tf in listOf("M15", "H1", "H4")) {
+            val b = closed[tf] ?: continue
+            if (b.isEmpty()) continue
+            val since = asOf - LOOKBACK_DAYS.getValue(tf) * 86_400L
+            piv += pivots(b.filter { it.t >= since }, tf).filter { it.knownAt <= asOf }
+        }
+        val zones = buildZones(piv, ZONE_TOL_ATR * atrNow)
+        val h = DoubleArray(h1.size) { h1[it].h }; val l = DoubleArray(h1.size) { h1[it].l }
+        val c = DoubleArray(h1.size) { h1[it].c }
+        val closeT = LongArray(h1.size) { h1[it].t + 3600L }
+        val end = closeT.count { it <= asOf }
+        val sup = ArrayList<Pair<Zone, Level>>(); val res = ArrayList<Pair<Zone, Level>>()
+        for (z in zones) {
+            val pad = 0.5 * ZONE_TOL_ATR * atrNow * 0.5
+            val start = closeT.count { it < z.firstKnown }
+            val f = bandFeatures(h, l, c, aH1, z.low - pad, z.high + pad, start, end)
+            val lv = Level(px(z.center), px(z.low), px(z.high), f.tests, z.tfs, f.roleFlip,
+                f.lastBreakIdx >= 0 && end - f.lastBreakIdx <= 48,
+                if (atrNow > 0) round2((z.center - price) / atrNow) else 0.0,
+                if (f.lastTestIdx >= 0) h1[f.lastTestIdx].t else null)
+            if (z.high < price) sup += z to lv else if (z.low > price) res += z to lv
+        }
+        return Levels(sup.sortedBy { price - it.first.center }.take(n).map { it.second },
+            res.sortedBy { it.first.center - price }.take(n).map { it.second },
+            if (atrNow >= 0.1) round(atrNow, 3) else round(atrNow, 7))
+    }
+
+    /** Share of the last 4 closed hours' volume bought at the market (crypto_engine.py). */
+    fun buyPressure4h(h1: List<Bar>): Double? {
+        val last = h1.takeLast(4)
+        val v = last.sumOf { it.v }
+        return if (last.size == 4 && v > 0) round(last.sumOf { it.tbv } / v, 4) else null
+    }
+
+    // ------------------------------------------------------------------ rounding as Python's round()
+    /** Python rounds half to even on the binary value; BigDecimal of the exact double reproduces it. */
+    fun round(x: Double, d: Int): Double =
+        if (!x.isFinite()) x else java.math.BigDecimal(x).setScale(d, java.math.RoundingMode.HALF_EVEN).toDouble()
+    private fun round2(x: Double) = round(x, 2)
+    private fun pyRound(x: Double): Long = java.math.BigDecimal(x).setScale(0, java.math.RoundingMode.HALF_EVEN).toLong()
+    /** goldquant/px.py */
+    fun px(x: Double): Double = abs(x).let { round(x, if (it >= 10) 2 else if (it >= 1) 4 else 6) }
+}

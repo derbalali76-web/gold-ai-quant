@@ -1,0 +1,53 @@
+package com.goldaiquant.app
+
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/** The phone computes what the server computes (fixtures: backend/tools/engine_fixtures.py). */
+class LocalEngineParityTest {
+    private fun load(name: String) = JSONObject(javaClass.classLoader!!.getResource("fixtures/engine_$name.json")!!.readText())
+
+    private fun bars(a: JSONArray) = (0 until a.length()).map { i ->
+        val r = a.getJSONArray(i)
+        LocalEngine.Bar(r.getLong(0), r.getDouble(1), r.getDouble(2), r.getDouble(3), r.getDouble(4), r.getDouble(5), r.getDouble(6))
+    }
+
+    private fun check(name: String) {
+        val o = load(name)
+        val b = o.getJSONObject("bars")
+        val frames = listOf("M15", "M30", "H1", "H4").associateWith { bars(b.getJSONArray(it)) }
+        val e = o.getJSONObject("expect")
+        val lv = LocalEngine.levels(frames, o.getLong("as_of"), o.getDouble("price"))!!
+        assertEquals("$name atr", e.getDouble("atr_h1"), lv.atrH1, 0.0)
+        for ((key, got) in listOf("supports" to lv.supports, "resistances" to lv.resistances)) {
+            val want = e.getJSONArray(key)
+            assertEquals("$name $key count", want.length(), got.size)
+            for (i in got.indices) {
+                val w = want.getJSONObject(i); val g = got[i]
+                val tag = "$name $key[$i]"
+                assertEquals("$tag price", w.getDouble("price"), g.price, 0.0)
+                assertEquals("$tag low", w.getDouble("zone_low"), g.zoneLow, 0.0)
+                assertEquals("$tag high", w.getDouble("zone_high"), g.zoneHigh, 0.0)
+                assertEquals("$tag tests", w.getInt("tests"), g.tests)
+                assertEquals("$tag tfs", (0 until w.getJSONArray("timeframes").length()).map { w.getJSONArray("timeframes").getString(it) }, g.timeframes)
+                assertEquals("$tag flip", w.getBoolean("role_flip"), g.roleFlip)
+                assertEquals("$tag broken", w.getBoolean("broken_recently"), g.brokenRecently)
+                assertEquals("$tag dist", w.getDouble("distance_atr"), g.distanceAtr, 0.0)
+            }
+        }
+        val t = LocalEngine.trend(frames)
+        val wt = e.getJSONObject("trend")
+        assertEquals("$name trend", wt.getString("direction"), t.direction)
+        assertEquals("$name strength", wt.getInt("strength"), t.strength)
+        assertEquals("$name agreement", wt.getDouble("agreement"), t.agreement, 0.0)
+        val tf = e.getJSONObject("trend_tf")
+        for (k in tf.keys()) assertEquals("$name tf $k", tf.getString(k), t.perTf[k])
+        assertEquals("$name buyers", e.getDouble("buy_pressure_4h"), LocalEngine.buyPressure4h(frames.getValue("H1"))!!, 0.0)
+    }
+
+    @Test fun sol() = check("sol")
+    @Test fun doge() = check("doge")
+    @Test fun gold() = check("gold")
+}
