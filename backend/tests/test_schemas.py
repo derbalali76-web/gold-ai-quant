@@ -82,7 +82,8 @@ def test_shared_fixtures_match_contract():
     from pathlib import Path
     root = Path(__file__).resolve().parents[2]
     a = sorted((root / "schema" / "fixtures").glob("*.json"))
-    b = sorted((root / "android/app/src/test/resources/fixtures").glob("*.json"))
+    b = sorted(p for p in (root / "android/app/src/test/resources/fixtures").glob("*.json")
+               if not p.name.startswith("engine_"))  # engine_*: on-phone engine parity data, not decisions
     assert [p.name for p in a] == [p.name for p in b] and len(a) >= 4
     for p, q in zip(a, b):
         assert p.read_text() == q.read_text()
