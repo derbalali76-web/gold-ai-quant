@@ -12,6 +12,8 @@ Credentials: env FIREBASE_CREDENTIALS = the service-account JSON (never logged, 
 """
 from __future__ import annotations
 
+from .px import px
+
 import json
 import logging
 import os
@@ -23,7 +25,7 @@ from typing import Callable, Optional
 
 log = logging.getLogger("goldquant.push")
 FCM_SCOPE = "https://www.googleapis.com/auth/firebase.messaging"
-ASSETS = ("XAU", "BTC", "ETH", "SOL")
+ASSETS = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
 TICK_MIN_INTERVAL = 45.0
 DEDUPE_HOURS = 30
 
@@ -47,14 +49,15 @@ def zone_update(d) -> Optional[dict]:
                 other = next((x.price for x in opp if (x.price > q if side == "SUPPORT" else x.price < q)), None)
                 if nxt is None or other is None:
                     return None
-                return {"side": side, "name": l.name, "low": round(l.zone_low, 2), "high": round(l.zone_high, 2),
-                        "next": round(nxt, 2), "other": round(other, 2), "price": round(float(q), 2)}
+                return {"side": side, "name": l.name, "low": px(l.zone_low), "high": px(l.zone_high),
+                        "next": px(nxt), "other": px(other), "price": px(float(q))}
     return None
 
 
 
 BINANCE_DATA = "https://data-api.binance.vision/api/v3/klines"
-SYMBOLS = {"BTC": "BTCUSDT", "ETH": "ETHUSDT", "SOL": "SOLUSDT"}
+SYMBOLS = {"BTC": "BTCUSDT", "ETH": "ETHUSDT", "SOL": "SOLUSDT", "XRP": "XRPUSDT", "BNB": "BNBUSDT",
+           "DOGE": "DOGEUSDT"}
 
 
 def recent_extremes(asset: str, since: float, now: float, fetch=None):
@@ -199,7 +202,7 @@ class PushService:
         since = self.prev_tick or (now - 600)
         self.prev_tick = now
         alert_assets = {al["asset"] for d in devs for al in d["alerts"]}
-        ext = {a: self.extremes(a, since, now) for a in alert_assets if a in ("BTC", "ETH", "SOL")}
+        ext = {a: self.extremes(a, since, now) for a in alert_assets if a in SYMBOLS}
         sent = 0
         day = time.strftime("%Y-%m-%d", time.gmtime(now))
         with self._lock, self._db() as c:

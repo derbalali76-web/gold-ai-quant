@@ -1113,4 +1113,18 @@
     <string name="r_fa_rsi" formatted="false">RSI 14 diario = {0}</string>
     <string name="r_fa_mom" formatted="false">Impulso {0}: {1} %</string>
     <string name="r_fa_atr" formatted="false">Rango diario medio (ATR20) = {0}</string>
+    <string name="asset_xrp">XRP</string>
+    <string name="asset_bnb">BNB</string>
+    <string name="asset_doge">Dogecoin</string>
+    <string name="ia_name_xrp">XRP</string>
+    <string name="ia_name_bnb">BNB</string>
+    <string name="ia_name_doge">dogecoin</string>
+    <string name="watch_title">Mis activos</string>
+    <string name="watch_add">+ Añadir activo</string>
+    <string name="add_title">Añadir un activo</string>
+    <string name="add_search">Buscar: nombre o símbolo</string>
+    <string name="add_none">Ya sigues todos los activos disponibles.</string>
+    <string name="watch_remove">Quitar %1$s</string>
+    <string name="watch_last">Al menos un activo queda en la lista.</string>
+    <string name="add_hint">Sigue solo lo que operas: las notificaciones y los widgets usan esta lista.</string>
 </resources>

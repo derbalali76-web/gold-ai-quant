@@ -1225,4 +1225,18 @@
     <string name="tr_h">س</string>
     <string name="tr_m">د</string>
     <string name="tr_rules">القواعد: الشراء بسعر الفكرة لحظة ظهورها، أو عند وصول السعر إلى الدعم في «اشترِ عند الدعم» (إن لم يصل فلا صفقة). البيع عند الهدف أو مستوى الإلغاء، وإلا بسعر الإغلاق بعد 24 ساعة. في «بِع ثم اشترِ» النتيجة هي الكمية الزائدة أو الناقصة عند إعادة الشراء. العمولة محسوبة.</string>
+    <string name="asset_xrp">إكس آر بي</string>
+    <string name="asset_bnb">بي إن بي</string>
+    <string name="asset_doge">دوجكوين</string>
+    <string name="ia_name_xrp">XRP</string>
+    <string name="ia_name_bnb">BNB</string>
+    <string name="ia_name_doge">دوجكوين</string>
+    <string name="watch_title">أصولي</string>
+    <string name="watch_add">+ إضافة أصل</string>
+    <string name="add_title">إضافة أصل</string>
+    <string name="add_search">ابحث: الاسم أو الرمز</string>
+    <string name="add_none">أنت تتابع كل الأصول المتاحة.</string>
+    <string name="watch_remove">إزالة %1$s</string>
+    <string name="watch_last">يبقى أصل واحد على الأقل في القائمة.</string>
+    <string name="add_hint">تابع فقط ما تتداوله: الإشعارات والويدجت تتبع هذه القائمة.</string>
 </resources>

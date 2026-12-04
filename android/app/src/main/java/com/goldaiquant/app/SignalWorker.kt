@@ -128,9 +128,8 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val a = st.idea ?: return
         val ctx = LanguageStore.wrap(applicationContext, LanguageStore.resolve(applicationContext))
         if (!ready(ctx)) return
-        val p = { v: Double? -> v?.let { String.format(java.util.Locale.US, "%.2f", it) } ?: "—" }
-        val name = ctx.getString(when (asset) { "BTC" -> R.string.ia_name_btc; "ETH" -> R.string.ia_name_eth
-            "SOL" -> R.string.ia_name_sol; else -> R.string.ia_name_xau })
+        val p = { v: Double? -> v?.let { Assets.fmt(it) } ?: "—" }
+        val name = ctx.getString(Assets.shortNameRes(asset))
         val title = ctx.getString(if (hold) R.string.ia_t_hold else R.string.ia_t_cash, name)
         val body = when (m) {
             IdeaAlerts.Msg.NEW -> when (a.kind) {
@@ -200,7 +199,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val ctx = LanguageStore.wrap(applicationContext, LanguageStore.resolve(applicationContext))
         if (!ready(ctx)) return
         val label = if (asset == "XAU") "XAU/USD" else "$asset/USD"
-        val p2 = { v: Double -> String.format(java.util.Locale.US, "%.2f", v) }
+        val p2 = { v: Double -> Assets.fmt(v) }
         val open = PendingIntent.getActivity(applicationContext, 5,
             Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE)
@@ -281,7 +280,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val text = ctx.getString(if (sc.kind == "BULL") R.string.notif_level_up else R.string.notif_level_down)
         val n = NotificationCompat.Builder(applicationContext, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_notify_more)
-            .setContentTitle("$label · " + ctx.getString(R.string.notif_level_title, String.format(java.util.Locale.US, "%.2f", sc.trigger), sc.triggerLevel))
+            .setContentTitle("$label · " + ctx.getString(R.string.notif_level_title, Assets.fmt(sc.trigger), sc.triggerLevel))
             .setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
         NotificationManagerCompat.from(applicationContext).notify(("lvl" + label + sc.kind + sc.triggerLevel).hashCode(), n)
@@ -294,7 +293,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val nm = applicationContext.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, ctx.getString(R.string.notif_channel),
             NotificationManager.IMPORTANCE_HIGH))
-        val p2 = { v: Double -> String.format(java.util.Locale.US, "%.2f", v) }
+        val p2 = { v: Double -> Assets.fmt(v) }
         val lines = mutableListOf(ctx.getString(when (b.bias) { "UP" -> R.string.brief_bias_up; "DOWN" -> R.string.brief_bias_down; else -> R.string.brief_bias_side }))
         b.scenarios.take(2).forEach { sc ->
             lines += when {
@@ -331,10 +330,13 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             WorkManager.getInstance(ctx).enqueueUniqueWork("signal-now", androidx.work.ExistingWorkPolicy.KEEP, req)
         }
 
-        /** Assets this trader receives alerts for (default: gold only). Stored on the phone only. */
-        fun alertAssets(prefs: android.content.SharedPreferences): Set<String> =
-            (prefs.getString("alert_assets", "XAU") ?: "XAU").split(',').map { it.trim() }
-                .filter { it in setOf("XAU", "BTC", "ETH", "SOL") }.toSet()
+        /** Assets this trader receives alerts for (default: gold only). Stored on the phone only. 2026-12-04: only
+         *  assets still on the user's list ([Assets.watched]); removing an asset stops its alerts. */
+        fun alertAssets(prefs: android.content.SharedPreferences): Set<String> {
+            val w = Assets.watched(prefs).toSet()
+            return (prefs.getString("alert_assets", "XAU") ?: "XAU").split(',').map { it.trim() }
+                .filter { it in Assets.ALL && it in w }.toSet()
+        }
 
         fun schedule(ctx: Context, on: Boolean) {
             val wm = WorkManager.getInstance(ctx)

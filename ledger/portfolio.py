@@ -32,7 +32,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
-from ideas import ASSETS, BARS, _append, _load, _ts
+from ideas import BARS, _append, _load, _ts
+
+ASSETS = ("XAU", "BTC", "ETH", "SOL")  # pre-registered set (2026-12-02); later assets are not added here
 
 VERSION = "paper-portfolio-0.1"
 START_CASH = 1000.0

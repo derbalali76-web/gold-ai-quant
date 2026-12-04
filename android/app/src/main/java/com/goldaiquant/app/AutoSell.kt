@@ -18,9 +18,8 @@ object AutoSell {
         val prefs = app.getSharedPreferences("gold_ai_quant", Context.MODE_PRIVATE)
         val sell = t.sellPrice ?: return
         val net = Journal.net(t, sell, Journal.costs(prefs))
-        val f = { v: Double -> String.format(java.util.Locale.US, "%.2f", v) }
-        val name = ctx.getString(when (t.asset) { "BTC" -> R.string.ia_name_btc; "ETH" -> R.string.ia_name_eth
-            "SOL" -> R.string.ia_name_sol; else -> R.string.ia_name_xau })
+        val f = { v: Double -> Assets.fmt(v) }
+        val name = ctx.getString(Assets.shortNameRes(t.asset))
         val title = ctx.getString(R.string.j_auto_sold_title, name)
         val body = ctx.getString(R.string.j_auto_sold, f(sell), f(t.buyPrice), (if (net >= 0) "+" else "−") + f(kotlin.math.abs(net)))
         val open = PendingIntent.getActivity(app, 10, Intent(app, MainActivity::class.java)

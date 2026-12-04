@@ -1226,4 +1226,18 @@
     <string name="tr_h">h</string>
     <string name="tr_m">m</string>
     <string name="tr_rules">Rules: bought at the idea price when it appeared, or when the price reached the support for «buy at the support» (no fill, no trade). Sold at the target or the cancel level, else at the close after 24 h. For «sell then buy» the result is the extra or missing units at the buy-back. Fees included.</string>
+    <string name="asset_xrp">XRP</string>
+    <string name="asset_bnb">BNB</string>
+    <string name="asset_doge">Dogecoin</string>
+    <string name="ia_name_xrp">XRP</string>
+    <string name="ia_name_bnb">BNB</string>
+    <string name="ia_name_doge">dogecoin</string>
+    <string name="watch_title">My assets</string>
+    <string name="watch_add">+ Add asset</string>
+    <string name="add_title">Add an asset</string>
+    <string name="add_search">Search: name or symbol</string>
+    <string name="add_none">You already follow every available asset.</string>
+    <string name="watch_remove">Remove %1$s</string>
+    <string name="watch_last">At least one asset stays on the list.</string>
+    <string name="add_hint">Follow only what you trade: notifications and widgets use this list.</string>
 </resources>

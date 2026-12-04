@@ -38,7 +38,7 @@ class FcmService : FirebaseMessagingService() {
         }
         val label = if (asset == "XAU") "XAU/USD" else "$asset/USD"
         val ctx = LanguageStore.wrap(applicationContext, LanguageStore.resolve(applicationContext))
-        val p2 = { s: String? -> s?.toDoubleOrNull()?.let { String.format(java.util.Locale.US, "%.2f", it) } ?: "—" }
+        val p2 = { s: String? -> s?.toDoubleOrNull()?.let { Assets.fmt(it) } ?: "—" }
         val (title, text) = when (d["type"]) {
             "price" -> {
                 // fired once: remove it from the phone's list too (the bell turns off)

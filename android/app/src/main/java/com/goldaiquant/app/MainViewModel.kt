@@ -31,7 +31,8 @@ data class UiState(
     val rangeTracks: Map<String, Map<String, RangeTrack>> = emptyMap(),
     val rangeRows: List<RangeRow> = emptyList(),
     val range: RangeInfo? = null,
-    val asset: String = "XAU",  // XAU | BTC | ETH | SOL
+    val asset: String = "XAU",  // one of Assets.ALL
+    val watched: List<String> = Assets.DEFAULT,  // the user's own list (2026-12-04): the only assets shown
     val positions: Map<String, String> = emptyMap(),  // asset -> CASH | HOLD (stored on the phone only)
     val alertAssets: Set<String> = setOf("XAU"),  // alerts only for the assets this trader follows
     val priceAlerts: List<PriceAlert> = emptyList(),  // one-tap "Alert me" alerts (phone only)
@@ -78,6 +79,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         refreshCtx()
     }
 
+    /** «+ إضافة أصل» (2026-12-04): put an asset on the user's list and open it. */
+    fun addAsset(a: String) {
+        if (a !in Assets.ALL) return
+        Assets.add(prefs, a)
+        _state.update { it.copy(watched = Assets.watched(prefs)) }
+        setAsset(a)
+        try { PriceWidget.refresh(getApplication()) } catch (e: Exception) { }
+    }
+
+    /** Take an asset off the list (never the last one): its alerts stop; the screen moves to the list's first asset. */
+    fun removeAsset(a: String) {
+        Assets.remove(prefs, a)
+        val w = Assets.watched(prefs)
+        _state.update { it.copy(watched = w, alertAssets = SignalWorker.alertAssets(prefs)) }
+        if (_state.value.asset !in w) setAsset(w.first())
+        syncPush()
+        try { PriceWidget.refresh(getApplication()) } catch (e: Exception) { }
+    }
+
     /** How the analysis is phrased for this asset: the user has cash, or already holds it. Display only. */
     fun setPosition(p: String) {
         val a = _state.value.asset
@@ -87,7 +107,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     init {
-        val asset0 = prefs.getString("asset", "XAU") ?: "XAU"
+        val asset0 = (prefs.getString("asset", "XAU") ?: "XAU").takeIf { it in Assets.ALL } ?: "XAU"
+        if (asset0 !in Assets.watched(prefs)) Assets.add(prefs, asset0)
         val cached = prefs.getString(if (asset0 == "XAU") "last_decision" else "last_decision_$asset0", null)?.let {
             try { DecisionParser.parse(it) } catch (e: Exception) { null }
         }
@@ -109,10 +130,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 rangeTracks = Record.rangeTracks(prefs.getString("trust", null)),
                 rangeRows = Record.rangeRows(prefs.getString("trust", null)),
                 asset = asset0,
+                watched = Assets.watched(prefs),
                 alertAssets = SignalWorker.alertAssets(prefs),
                 priceAlerts = PriceAlerts.load(prefs),
                 onboarded = prefs.getBoolean("onboarded", false),
-                positions = listOf("XAU", "BTC", "ETH", "SOL").associateWith { a -> prefs.getString("position_$a", "CASH") ?: "CASH" },
+                positions = Assets.ALL.associateWith { a -> prefs.getString("position_$a", "CASH") ?: "CASH" },
             )
         }
         startPrefetchLoop()

@@ -147,11 +147,14 @@ class PriceWidgetList : BaseWidget() {
             intArrayOf(R.id.wl_n1, R.id.wl_s1, R.id.wl_p1, R.id.wl_c1, R.id.wl_i1, R.id.wl_a1),
             intArrayOf(R.id.wl_n2, R.id.wl_s2, R.id.wl_p2, R.id.wl_c2, R.id.wl_i2, R.id.wl_a2),
             intArrayOf(R.id.wl_n3, R.id.wl_s3, R.id.wl_p3, R.id.wl_c3, R.id.wl_i3, R.id.wl_a3))
+        private val ROW_IDS = intArrayOf(R.id.wl_r0, R.id.wl_r1, R.id.wl_r2, R.id.wl_r3)
 
         fun build(ctx0: Context, ctx: Context, p: SharedPreferences): RemoteViews {
             val v = RemoteViews(ctx0.packageName, R.layout.widget_list)
             var latest: Decision? = null
-            Widgets.ASSETS.forEachIndexed { k, a ->
+            val list = Widgets.listAssets(p)
+            ROW_IDS.forEachIndexed { k, id -> v.setViewVisibility(id, if (k < list.size) android.view.View.VISIBLE else android.view.View.GONE) }
+            list.forEachIndexed { k, a ->
                 val r = ROWS[k]
                 val d = Widgets.decision(p, a)
                 if (d?.quoteTime != null && (latest?.quoteTime == null || d.quoteTime!! > latest!!.quoteTime!!)) latest = d

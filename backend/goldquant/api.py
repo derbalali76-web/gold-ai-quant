@@ -513,7 +513,7 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
         if a != "XAU":
             from .crypto_engine import ASSETS
             if a not in ASSETS:
-                raise HTTPException(422, "asset must be XAU, BTC, ETH or SOL")
+                raise HTTPException(422, "asset must be XAU, BTC, ETH, SOL, XRP, BNB or DOGE")
             return crypto_decision(a)
         if mode == Mode.DEMO:
             d = engine.decide(demo, Mode.DEMO, demo_as_of(demo_step))
@@ -610,7 +610,7 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
             from . import crypto_engine as CE
             from .levels import LevelService
             if a not in CE.ASSETS:
-                raise HTTPException(422, "asset must be XAU, BTC, ETH or SOL")
+                raise HTTPException(422, "asset must be XAU, BTC, ETH, SOL, XRP, BNB or DOGE")
             if crypto_state["feed"] is None:
                 crypto_state["feed"], crypto_state["levels"] = CE.CryptoFeed(), LevelService()
             ASSETS = CE.ASSETS
@@ -661,7 +661,7 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
             from . import crypto_engine as CE
             from .levels import LevelService
             if a not in CE.ASSETS:
-                raise HTTPException(422, "asset must be XAU, BTC, ETH or SOL")
+                raise HTTPException(422, "asset must be XAU, BTC, ETH, SOL, XRP, BNB or DOGE")
             if crypto_state["feed"] is None:
                 crypto_state["feed"], crypto_state["levels"] = CE.CryptoFeed(), LevelService()
             h1 = crypto_state["feed"].bars(CE.ASSETS[a], "H1", now, 1000)
@@ -728,8 +728,9 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
         then withholds it). Experimental: never a direction, a target or a recommendation."""
         from . import price_range as PRG
         a = asset.upper()
-        if a not in ("XAU", "BTC", "ETH", "SOL"):
-            raise HTTPException(422, "asset must be XAU, BTC, ETH or SOL")
+        from .crypto_engine import ASSETS as _CA
+        if a != "XAU" and a not in _CA:
+            raise HTTPException(422, "asset must be XAU, BTC, ETH, SOL, XRP, BNB or DOGE")
         if range_models() is None:
             return {"asset": a, "available": False, "reason": "NO_MODEL_FILE", "display": None, "horizons": {}}
         now = utcnow()
@@ -835,7 +836,7 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
             from . import crypto_engine as CE
             from .levels import LevelService
             if a not in CE.ASSETS:
-                raise HTTPException(422, "asset must be XAU, BTC, ETH or SOL")
+                raise HTTPException(422, "asset must be XAU, BTC, ETH, SOL, XRP, BNB or DOGE")
             d = crypto_decision(a)
             feed = crypto_state["feed"]
             snap = public_snapshot(d, with_bars=False)
@@ -846,8 +847,8 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
                 except Exception:  # noqa: BLE001
                     b = None
                 bars["D1" if tf == "1d" else tf] = [] if b is None else [
-                    [t.isoformat(), round(float(r.open), 4), round(float(r.high), 4), round(float(r.low), 4),
-                     round(float(r.close), 4)] for t, r in b.iterrows()]
+                    [t.isoformat()] + [round(float(v), 4 if float(r.close) >= 1 else 6) for v in (r.open, r.high, r.low, r.close)]
+                    for t, r in b.iterrows()]
             from .planner import ASSET_COST
             snap.update(asset=a, symbol=CE.ASSETS[a], bars=bars,
                         cost=round(float(d.quote or 0) * ASSET_COST.get(CE.ASSETS[a], 0.0022), 4))

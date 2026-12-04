@@ -21,6 +21,7 @@ from typing import Optional
 import numpy as np
 import pandas as pd
 
+from .px import px
 from .msg import M, Msg
 
 OUTLOOK_VERSION = "outlook-1.0"
@@ -226,9 +227,9 @@ def _view(horizon: str, f: pd.DataFrame, sig: pd.Series, stats: RuleStats, synth
                M("fa.mom", M("om.p6"), f"{r['mom126'] * 100:+.1f}"), M("fa.atr", f"{atr:.2f}")]
     if tilt:
         k_sl, k_tp = STOP_ATR[horizon], TARGET_ATR[horizon]
-        v.entry_price = round(price, 2)
-        v.stop_loss = round(price - tilt * k_sl * atr, 2)
-        v.target = round(price + tilt * k_tp * atr, 2)
+        v.entry_price = px(price)
+        v.stop_loss = px(price - tilt * k_sl * atr)
+        v.target = px(price + tilt * k_tp * atr)
         if stats.validated:
             v.action = "BUY" if tilt > 0 else "SELL"
             v.stance_msg = M(("st.buy_dip" if horizon == "WEEK" else "st.buy_trend") if tilt > 0 else
@@ -276,7 +277,7 @@ def daily_levels(daily: pd.DataFrame, price: float, n: int = 3, window: int = 5,
                 tests += 1
             last_t = j
             last_idx = int(j)
-        info = {"price": round(center, 2), "zone_low": round(band_lo, 2), "zone_high": round(band_hi, 2),
+        info = {"price": px(center), "zone_low": px(band_lo), "zone_high": px(band_hi),
                 "tests": tests, "timeframes": ["D1"], "role_flip": False, "broken_recently": False,
                 "last_test_utc": idx[last_idx].to_pydatetime().isoformat().replace("+00:00", "Z") if last_idx >= 0 else None,
                 "distance_atr": round((center - price) / atr, 2) if atr > 0 else 0.0,

@@ -1,8 +1,11 @@
 package com.goldaiquant.app.ui
 
+import com.goldaiquant.app.Assets
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -103,13 +106,15 @@ internal fun JournalDialog(s: UiState, onClose: () -> Unit) {
     if (adding) {
         var asset by remember { mutableStateOf(s.asset) }
         var amount by remember { mutableStateOf("") }
-        var buy by remember { mutableStateOf(price(s.asset)?.let { String.format(Locale.US, "%.2f", it) } ?: "") }
+        var buy by remember { mutableStateOf(price(s.asset)?.let { Assets.fmt(it) } ?: "") }
         DialogFrame(stringResource(R.string.j_add), { adding = false }) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("XAU", "BTC", "ETH", "SOL").forEach { a ->
+            val ctxJ = LocalContext.current
+            val mine = remember { Assets.watched(ctxJ.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)) }
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                (if (s.asset in mine) mine else listOf(s.asset) + mine).forEach { a ->
                     Text(a, color = if (a == asset) Color.Black else TextMain, fontWeight = FontWeight.Bold,
                         modifier = Modifier.background(if (a == asset) Gold else Color(0xFF26262A), RoundedCornerShape(10.dp))
-                            .clickable { asset = a; price(a)?.let { buy = String.format(Locale.US, "%.2f", it) } }
+                            .clickable { asset = a; price(a)?.let { buy = Assets.fmt(it) } }
                             .padding(horizontal = 10.dp, vertical = 6.dp))
                 }
             }
@@ -126,7 +131,7 @@ internal fun JournalDialog(s: UiState, onClose: () -> Unit) {
     }
 
     selling?.let { t ->
-        var sell by remember(t.id) { mutableStateOf(price(t.asset)?.let { String.format(Locale.US, "%.2f", it) } ?: "") }
+        var sell by remember(t.id) { mutableStateOf(price(t.asset)?.let { Assets.fmt(it) } ?: "") }
         DialogFrame(stringResource(R.string.j_sell) + " · " + t.asset, { selling = null }) {
             OutlinedTextField(sell, { sell = it.take(14) }, singleLine = true, label = { Text(stringResource(R.string.j_sell_price)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())

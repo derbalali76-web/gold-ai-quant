@@ -33,7 +33,7 @@ import java.util.Locale
  * (IdeaAlerts.now). Data = the analyses the app and the workers saved; WidgetWorker fetches the widgets' assets.
  */
 object Widgets {
-    val ASSETS = listOf("XAU", "BTC", "ETH", "SOL")
+    val ASSETS get() = Assets.ALL
     const val ACT_NEXT = "com.goldaiquant.app.W_NEXT_ASSET"
     const val ACT_POS = "com.goldaiquant.app.W_TOGGLE_POS"
     const val ACT_REFRESH = "com.goldaiquant.app.W_REFRESH"
@@ -54,9 +54,8 @@ object Widgets {
     fun closes(p: SharedPreferences, a: String): List<Double> =
         p.getString("spark_$a", null)?.split(',')?.mapNotNull { it.toDoubleOrNull() }.orEmpty()
     fun pair(a: String) = if (a == "XAU") "XAU/USD" else "$a/USD"
-    fun p2(v: Double?) = v?.let { String.format(Locale.US, "%,.2f", it) } ?: "—"
-    fun name(ctx: Context, a: String) = ctx.getString(when (a) { "BTC" -> R.string.ia_name_btc; "ETH" -> R.string.ia_name_eth
-        "SOL" -> R.string.ia_name_sol; else -> R.string.ia_name_xau })
+    fun p2(v: Double?) = v?.let { Assets.fmt(it, group = true) } ?: "—"
+    fun name(ctx: Context, a: String) = ctx.getString(Assets.shortNameRes(a))
     fun lang(ctx: Context): Context = LanguageStore.wrap(ctx, LanguageStore.resolve(ctx))
 
     fun idea(d: Decision?, a: String, hold: Boolean, p: SharedPreferences? = null): SimpleAdvice.Idea? =
@@ -65,14 +64,13 @@ object Widgets {
     fun change(ctx: Context, d: Decision?): Pair<String, Int> {
         val pct = d?.quoteChangePct ?: return "" to DIM
         val up = pct >= 0
-        val abs = d.quoteChange?.let { (if (it >= 0) "+" else "−") + String.format(Locale.US, "%,.2f", kotlin.math.abs(it)) + "  " } ?: ""
+        val abs = d.quoteChange?.let { (if (it >= 0) "+" else "−") + Assets.fmt(kotlin.math.abs(it), group = true) + "  " } ?: ""
         return (abs + "(" + (if (up) "+" else "−") + String.format(Locale.US, "%.2f%%", kotlin.math.abs(pct)) + ") " +
             (if (up) "▲" else "▼")) to (if (up) GREEN else RED)
     }
 
     /** Artwork of the asset (owner-supplied, 2026-11-26). */
-    fun art(a: String): Int = when (a) { "BTC" -> R.drawable.wa_btc; "ETH" -> R.drawable.wa_eth; "SOL" -> R.drawable.wa_sol
-        else -> R.drawable.wa_xau }
+    fun art(a: String): Int = Assets.art(a)
 
     fun time(ctx: Context, d: Decision?): String = d?.quoteTime?.let {
         ctx.getString(R.string.updated_at, DateTimeFormatter.ofPattern("HH:mm").format(it.atZone(ZoneId.systemDefault())))
@@ -139,10 +137,20 @@ object Widgets {
     fun ids(ctx: Context, cls: Class<*>): IntArray =
         AppWidgetManager.getInstance(ctx).getAppWidgetIds(ComponentName(ctx, cls))
 
+    /** The list widget has four rows: the first four assets of the user's list (2026-12-04). */
+    fun listAssets(p: SharedPreferences): List<String> = Assets.watched(p).take(4)
+
+    /** «next asset» on a widget walks the user's own list (an asset no longer on it jumps to the list's start). */
+    fun next(p: SharedPreferences, a: String): String {
+        val l = Assets.watched(p)
+        return l[(l.indexOf(a) + 1) % l.size]
+    }
+
     /** Assets shown by any widget on the home screen. */
     fun assetsInUse(ctx: Context): Set<String> {
         val p = prefs(ctx)
-        if (ids(ctx, PriceWidgetList::class.java).isNotEmpty()) return ASSETS.toSet()
+        if (ids(ctx, PriceWidgetList::class.java).isNotEmpty()) return listAssets(p).toSet() +
+            (ids(ctx, PriceWidget::class.java) + ids(ctx, PriceWidgetSmall::class.java)).map { asset(p, it) }
         return (ids(ctx, PriceWidget::class.java) + ids(ctx, PriceWidgetSmall::class.java)).map { asset(p, it) }.toSet()
     }
 
@@ -186,7 +194,7 @@ abstract class BaseWidget : AppWidgetProvider() {
         when (intent.action) {
             Widgets.ACT_NEXT -> {
                 val a = Widgets.asset(p, id)
-                Widgets.setAsset(p, id, Widgets.ASSETS[(Widgets.ASSETS.indexOf(a) + 1) % Widgets.ASSETS.size])
+                Widgets.setAsset(p, id, Widgets.next(p, a))
             }
             Widgets.ACT_POS -> {
                 val a = Widgets.asset(p, id)

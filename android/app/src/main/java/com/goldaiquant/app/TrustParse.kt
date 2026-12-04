@@ -25,7 +25,7 @@ object TrustParser {
 
     /** Every asset's record (gold at the top level, the others under "assets"). */
     fun parseAll(body: String?): Map<String, Trust> =
-        listOf("XAU", "BTC", "ETH", "SOL").mapNotNull { a -> parse(body, a)?.let { a to it } }.toMap()
+        Assets.ALL.mapNotNull { a -> parse(body, a)?.let { a to it } }.toMap()
 
     /** Null when the body is not a ledger stats file (never a reason to fail the screen). */
     fun parse(body: String?, asset: String = "XAU"): Trust? {

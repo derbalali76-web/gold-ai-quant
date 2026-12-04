@@ -40,6 +40,7 @@ from sklearn.metrics import roc_auc_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+from .px import px
 from .features import atr
 
 TF_MIN = {"M15": 15, "H1": 60, "H4": 240}
@@ -386,7 +387,7 @@ def compute_levels(bars: dict, as_of, price: float, model: LevelModel | None = N
         z.broken_recently = bool(lb >= 0 and end - lb <= 48)
     out_s.sort(key=lambda z: price - z.center)
     out_r.sort(key=lambda z: z.center - price)
-    to_d = lambda z, k: {"name": f"{k}", "price": round(z.center, 2), "zone_low": round(z.low, 2), "zone_high": round(z.high, 2),  # noqa
+    to_d = lambda z, k: {"name": f"{k}", "price": px(z.center), "zone_low": px(z.low), "zone_high": px(z.high),  # noqa
                          "strength": z.strength, "strength_label_ar": z.label, "tests": int(z.features.get("tests", 0)),
                          "timeframes": list(z.tfs), "role_flip": bool(z.features.get("role_flip")),
                          "broken_recently": z.broken_recently, "distance_atr": z.distance_atr,
@@ -394,7 +395,7 @@ def compute_levels(bars: dict, as_of, price: float, model: LevelModel | None = N
                          "hold_probability": getattr(z, "hold_p", None)}
     return {"supports": [to_d(z, f"S{i + 1}") for i, z in enumerate(out_s[:n])],
             "resistances": [to_d(z, f"R{i + 1}") for i, z in enumerate(out_r[:n])],
-            "atr_h1": round(atr_now, 3), "validated": bool(model.validation.get("validated")),
+            "atr_h1": round(atr_now, 3 if atr_now >= 0.1 else 7), "validated": bool(model.validation.get("validated")),
             "validation": model.validation,
             "method_note_ar": ("القوة = ترتيب مئيني مقارنة بالمستويات التاريخية، وليست احتمال ارتداد. "
                                "الحجم غير مستخدم لأن الذهب الفوري لا يملك حجماً موحداً حقيقياً.")}

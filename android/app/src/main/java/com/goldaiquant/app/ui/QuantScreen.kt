@@ -1,5 +1,6 @@
 package com.goldaiquant.app.ui
 
+import com.goldaiquant.app.Assets
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -46,7 +47,7 @@ private val Amber = Color(0xFFF0B45A)
 private val Blue = Color(0xFF8FC1EA)
 private val Orange = Color(0xFFF0A46A)
 
-internal fun px(v: Double?): String = v?.let { ltr(String.format(Locale.US, if (it >= 1000) "%,.0f" else "%.2f", it)) } ?: "—"
+internal fun px(v: Double?): String = v?.let { ltr(if (it >= 1000) String.format(Locale.US, "%,.0f", it) else Assets.fmt(it)) } ?: "—"
 
 @Composable
 internal fun whyText(code: String): String = stringResource(when {
