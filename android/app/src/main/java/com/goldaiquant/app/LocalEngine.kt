@@ -1,6 +1,7 @@
 package com.goldaiquant.app
 
 import kotlin.math.abs
+import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.min
 
@@ -242,6 +243,128 @@ object LocalEngine {
         return Levels(sup.sortedBy { price - it.first.center }.take(n).map { it.second },
             res.sortedBy { it.first.center - price }.take(n).map { it.second },
             if (atrNow >= 0.1) round(atrNow, 3) else round(atrNow, 7))
+    }
+
+    // ------------------------------------------------------------------ outlook.py: WEEK / MONTH cards (daily bars)
+    data class DayLevel(val price: Double, val zoneLow: Double, val zoneHigh: Double, val tests: Int, val distanceAtr: Double)
+    data class Card(val horizon: String, val tilt: Int, val trend: Trend, val supports: List<DayLevel>,
+                    val resistances: List<DayLevel>)
+
+    const val MIN_DAILY_BARS = 300
+
+    private fun smaLast(c: DoubleArray, n: Int, i: Int = c.size - 1): Double =
+        if (i + 1 < n) Double.NaN else npSum(c, i - n + 1, n) / n
+
+    private fun rsiLast(c: DoubleArray, n: Int = 14): Double {
+        val up = DoubleArray(c.size) { if (it == 0) Double.NaN else maxOf(c[it] - c[it - 1], 0.0) }
+        val dn = DoubleArray(c.size) { if (it == 0) Double.NaN else maxOf(c[it - 1] - c[it], 0.0) }
+        val u = ewm(up, 1.0 / n, n).last(); val d = ewm(dn, 1.0 / n, n).last()
+        if (d == 0.0 || d.isNaN()) return Double.NaN
+        return 100 - 100 / (1 + u / d)
+    }
+
+    private fun momLast(c: DoubleArray, k: Int): Double = if (c.size <= k) Double.NaN else ln(c.last()) - ln(c[c.size - 1 - k])
+
+    private fun atr20Last(d: List<Bar>): Double {
+        if (d.size < 20) return Double.NaN
+        val tr = DoubleArray(d.size) { i ->
+            val hl = d[i].h - d[i].l
+            if (i == 0) hl else maxOf(hl, abs(d[i].h - d[i - 1].c), abs(d[i].l - d[i - 1].c))
+        }
+        return npSum(tr, d.size - 20, 20) / 20
+    }
+
+    /** outlook.rule_signals, last day only (+1 / -1 / 0). */
+    fun tilt(d: List<Bar>, horizon: String): Int {
+        val c = DoubleArray(d.size) { d[it].c }
+        val close = c.last(); val sma200 = smaLast(c, 200); val mom126 = momLast(c, 126)
+        if (sma200.isNaN() || mom126.isNaN()) return 0
+        return if (horizon == "WEEK") {
+            val sma20 = smaLast(c, 20); val rsi = rsiLast(c)
+            val up = close > sma200 && mom126 > 0; val dn = close < sma200 && mom126 < 0
+            val dip = close < sma20 && rsi < 45; val pop = close > sma20 && rsi > 55
+            if (up && dip) 1 else if (dn && pop) -1 else 0
+        } else {
+            fun sg(x: Double) = if (x.isNaN()) Double.NaN else kotlin.math.sign(x)
+            val votes = sg(momLast(c, 63)) + sg(mom126) + sg(momLast(c, 252))
+            if (votes == 3.0 && close > sma200) 1 else if (votes == -3.0 && close < sma200) -1 else 0
+        }
+    }
+
+    /** outlook.daily_trend_block. */
+    fun dailyTrend(d: List<Bar>, horizon: String): Trend {
+        val c = DoubleArray(d.size) { d[it].c }
+        val close = c.last()
+        val checks = linkedMapOf("SMA20" to (close > smaLast(c, 20)), "SMA50" to (close > smaLast(c, 50)),
+            "SMA200" to (close > smaLast(c, 200)), "MOM3M" to (momLast(c, 63) > 0), "MOM6M" to (momLast(c, 126) > 0),
+            "MOM12M" to (momLast(c, 252) > 0))
+        val names = if (horizon == "WEEK") listOf("SMA20", "SMA50", "SMA200") else listOf("SMA200", "MOM3M", "MOM6M", "MOM12M")
+        val ups = names.count { checks.getValue(it) }
+        val n = names.size
+        val dir = if (ups == n) "UP" else if (ups == 0) "DOWN" else "SIDEWAYS"
+        val agreement = round(maxOf(ups, n - ups).toDouble() / n, 2)
+        val strength = pyRound(if (dir != "SIDEWAYS") 100 * agreement else 50 * agreement).toInt()
+        return Trend(dir, strength, agreement, names.associateWith { if (checks.getValue(it)) "UP" else "DOWN" })
+    }
+
+    /** outlook.daily_levels (all zones, sorted nearest first; the caller keeps n). */
+    fun dailyLevels(daily: List<Bar>, price: Double, window: Int, lookback: Int): Pair<List<DayLevel>, List<DayLevel>> {
+        val d = daily.takeLast(lookback)
+        val a20 = atr20Last(d)
+        val atr = if (a20.isFinite()) a20 else d.map { it.h - it.l }.average()
+        val h = DoubleArray(d.size) { d[it].h }; val l = DoubleArray(d.size) { d[it].l }
+        val piv = ArrayList<Pair<Double, Int>>()
+        for (i in window until d.size - window) {
+            var mx = Double.NEGATIVE_INFINITY; var mn = Double.POSITIVE_INFINITY
+            for (j in i - window..i + window) { mx = max(mx, h[j]); mn = min(mn, l[j]) }
+            if (h[i] == mx) piv += h[i] to i
+            if (l[i] == mn) piv += l[i] to i
+        }
+        piv.sortWith(compareBy<Pair<Double, Int>> { it.first }.thenBy { it.second })
+        val tol = 0.5 * atr
+        val zones = ArrayList<ArrayList<Pair<Double, Int>>>()
+        for (p in piv) {
+            if (zones.isNotEmpty() && p.first - zones.last().last().first <= tol) zones.last() += p else zones += arrayListOf(p)
+        }
+        val s = ArrayList<DayLevel>(); val r = ArrayList<DayLevel>()
+        for (z in zones) {
+            val lo = z.minOf { it.first }; val hi = z.maxOf { it.first }
+            val center = npSum(DoubleArray(z.size) { z[it].first }) / z.size
+            val bLo = lo - 0.15 * atr; val bHi = hi + 0.15 * atr
+            var tests = 0; var lastT = -10
+            for (j in d.indices) {
+                if (!(l[j] <= bHi && h[j] >= bLo)) continue
+                if (j - lastT >= 4) tests++
+                lastT = j
+            }
+            val lv = DayLevel(px(center), px(bLo), px(bHi), tests, if (atr > 0) round((center - price) / atr, 2) else 0.0)
+            if (bHi < price) s += lv else if (bLo > price) r += lv
+        }
+        return s.sortedBy { price - it.price } to r.sortedBy { it.price - price }
+    }
+
+    /** outlook.horizon_levels: WEEK = nearest of recent (90 d) and yearly swings, MONTH = major swings. */
+    fun horizonLevels(daily: List<Bar>, price: Double, hz: String): Pair<List<DayLevel>, List<DayLevel>> {
+        if (hz == "MONTH") return dailyLevels(daily, price, 10, 500).let { it.first.take(3) to it.second.take(3) }
+        val a = dailyLevels(daily, price, 2, 90).let { it.first.take(3) to it.second.take(3) }
+        val b = dailyLevels(daily, price, 5, 250).let { it.first.take(3) to it.second.take(3) }
+        fun merge(x: List<DayLevel>, y: List<DayLevel>): List<DayLevel> {
+            val keep = ArrayList<DayLevel>()
+            for (z in (x + y).sortedBy { abs(it.price - price) }) if (keep.all { abs(z.price - it.price) > 0.005 * price }) keep += z
+            return keep.take(3)
+        }
+        return merge(a.first, b.first) to merge(a.second, b.second)
+    }
+
+    /** WEEK and MONTH cards from closed daily bars (open time + 1 day <= asOf); null when there is too little data. */
+    fun cards(daily: List<Bar>, asOf: Long): List<Card>? {
+        val d = daily.filter { it.t + 86_400L <= asOf }
+        if (d.size < MIN_DAILY_BARS) return null
+        val price = d.last().c
+        return listOf("WEEK", "MONTH").map { hz ->
+            val (s, r) = horizonLevels(d, price, hz)
+            Card(hz, tilt(d, hz), dailyTrend(d, hz), s, r)
+        }
     }
 
     /** Share of the last 4 closed hours' volume bought at the market (crypto_engine.py). */
