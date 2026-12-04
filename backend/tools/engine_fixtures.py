@@ -81,35 +81,67 @@ def rows(df: pd.DataFrame) -> list:
             zip(df.index, df[["open", "high", "low", "close", "volume", "taker_buy_volume"]].to_numpy())]
 
 
-def case(base: float, seed: int, vol: float) -> dict:
-    bars = market(base, seed, vol)
-    price = float(bars["M15"]["close"].iloc[-1])
+def frame(rows_: list, daily: bool = False) -> pd.DataFrame:
+    a = np.array(rows_, dtype=float)
+    idx = pd.to_datetime(a[:, 0].astype("int64"), unit="s", utc=True)
+    return pd.DataFrame({"open": a[:, 1], "high": a[:, 2], "low": a[:, 3], "close": a[:, 4], "volume": a[:, 5],
+                         "taker_buy_volume": a[:, 6]}, index=idx)
+
+
+def expect(bars: dict, daily: pd.DataFrame, price: float) -> dict:
+    """What the server code computes from these exact inputs."""
     lv = compute_levels({k: bars[k] for k in ("M15", "H1", "H4")}, AS_OF.to_pydatetime(), price)
     fe = {tf: frame_features(df).iloc[-1] for tf, df in bars.items()}
     tr = market_trend(fe, "RANGE")
     h = bars["H1"].tail(4)
     bp = round(float(h["taker_buy_volume"].sum()) / float(h["volume"].sum()), 4)
     keep = ("price", "zone_low", "zone_high", "tests", "timeframes", "role_flip", "broken_recently", "distance_atr")
-    daily = daily_bars(base, seed, vol)
-    return {"daily": rows(daily), "cards": [card(daily, hz) for hz in ("WEEK", "MONTH")],
-            "as_of": int(AS_OF.timestamp()), "price": price, "bars": {tf: rows(df) for tf, df in bars.items()},
-            "expect": {"supports": [{k: z[k] for k in keep} for z in lv["supports"]],
+    return {"expect": {"supports": [{k: z[k] for k in keep} for z in lv["supports"]],
                        "resistances": [{k: z[k] for k in keep} for z in lv["resistances"]],
                        "atr_h1": lv["atr_h1"], "trend": {k: tr[k] for k in ("direction", "strength", "agreement")},
-                       "trend_tf": tr["per_timeframe_code"], "buy_pressure_4h": bp}}
+                       "trend_tf": tr["per_timeframe_code"], "buy_pressure_4h": bp},
+            "cards": [card(daily, hz) for hz in ("WEEK", "MONTH")]}
+
+
+def case(base: float, seed: int, vol: float) -> dict:
+    bars = market(base, seed, vol)
+    price = float(bars["M15"]["close"].iloc[-1])
+    daily = daily_bars(base, seed, vol)
+    # round trip through the stored form, so the expectations are computed from exactly what the phone test reads
+    b = {tf: rows(df) for tf, df in bars.items()}
+    d = rows(daily)
+    return {"as_of": int(AS_OF.timestamp()), "price": price, "bars": b, "daily": d,
+            **expect({tf: frame(r) for tf, r in b.items()}, frame(d), price)}
+
+
+def same(a, b, tol: float = 1e-6) -> bool:
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same(a[k], b[k], tol) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(same(x, y, tol) for x, y in zip(a, b))
+    if isinstance(a, float) or isinstance(b, float):
+        return isinstance(a, (int, float)) and isinstance(b, (int, float)) and abs(a - b) <= tol * max(1.0, abs(a))
+    return a == b
 
 
 def main(check: bool) -> int:
     stale = []
     for name, args in CASES.items():
         f = OUT / f"engine_{name}.json"
-        txt = json.dumps(case(*args), separators=(",", ":")) + "\n"
         if check:
-            if not f.exists() or f.read_text() != txt:
+            # recompute the expectations from the COMMITTED inputs: the server code must still give the same results
+            # (the random inputs themselves may differ in the last bits between numpy / pandas versions)
+            if not f.exists():
                 stale.append(f.name)
-        else:
-            f.write_text(txt)
-            print("wrote", f.name, len(txt) // 1024, "KB")
+                continue
+            old = json.loads(f.read_text())
+            new = expect({tf: frame(r) for tf, r in old["bars"].items()}, frame(old["daily"]), old["price"])
+            if not same({k: old.get(k) for k in ("expect", "cards")}, new):
+                stale.append(f.name)
+            continue
+        txt = json.dumps(case(*args), separators=(",", ":")) + "\n"
+        f.write_text(txt)
+        print("wrote", f.name, len(txt) // 1024, "KB")
     if stale:
         print("out of date:", stale, "-> run python tools/engine_fixtures.py")
         return 1
