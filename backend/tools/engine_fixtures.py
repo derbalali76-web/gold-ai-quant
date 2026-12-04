@@ -17,6 +17,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from goldquant.features import frame_features  # noqa: E402
 from goldquant.levels import compute_levels  # noqa: E402
+from goldquant import outlook as OL  # noqa: E402
 from goldquant.trend import market_trend  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / "android/app/src/test/resources/fixtures"
@@ -47,6 +48,34 @@ def market(base: float, seed: int, vol: float) -> dict:
     return out
 
 
+def daily_bars(base: float, seed: int, vol: float) -> pd.DataFrame:
+    """1000 closed daily bars (open time 00:00 UTC), trending then turning, for the WEEK / MONTH cards."""
+    rng = np.random.default_rng(seed + 100)
+    n = 1000
+    idx = pd.date_range(end=AS_OF.floor("D") - pd.Timedelta(days=1), periods=n, freq="D", tz="UTC")
+    dv = vol * 6
+    drift = np.sin(np.arange(n) / 90.0) * dv * 0.25
+    c = base * np.exp(np.cumsum(rng.normal(0, dv, n) + drift - np.mean(drift)))
+    o = np.r_[c[0], c[:-1]]
+    hi = np.maximum(o, c) * (1 + rng.uniform(0, dv, n))
+    lo = np.minimum(o, c) * (1 - rng.uniform(0, dv, n))
+    v = rng.lognormal(8, 0.4, n)
+    return pd.DataFrame({"open": o, "high": hi, "low": lo, "close": c, "volume": v,
+                         "taker_buy_volume": v * 0.5}, index=idx)
+
+
+def card(daily: pd.DataFrame, hz: str) -> dict:
+    f = OL.daily_features(daily)
+    price = float(f["close"].iloc[-1])
+    lv = OL.horizon_levels(daily, price, hz)
+    tr = OL.daily_trend_block(daily, hz)
+    keep = ("price", "zone_low", "zone_high", "tests", "distance_atr")
+    return {"horizon": hz, "tilt": int(OL.rule_signals(f, hz).iloc[-1]),
+            "trend": {k: tr[k] for k in ("direction", "strength", "agreement")}, "trend_tf": tr["per_timeframe_code"],
+            "supports": [{k: z[k] for k in keep} for z in lv["supports"]],
+            "resistances": [{k: z[k] for k in keep} for z in lv["resistances"]]}
+
+
 def rows(df: pd.DataFrame) -> list:
     return [[int(t.timestamp()), *(float(x) for x in r)] for t, r in
             zip(df.index, df[["open", "high", "low", "close", "volume", "taker_buy_volume"]].to_numpy())]
@@ -61,7 +90,9 @@ def case(base: float, seed: int, vol: float) -> dict:
     h = bars["H1"].tail(4)
     bp = round(float(h["taker_buy_volume"].sum()) / float(h["volume"].sum()), 4)
     keep = ("price", "zone_low", "zone_high", "tests", "timeframes", "role_flip", "broken_recently", "distance_atr")
-    return {"as_of": int(AS_OF.timestamp()), "price": price, "bars": {tf: rows(df) for tf, df in bars.items()},
+    daily = daily_bars(base, seed, vol)
+    return {"daily": rows(daily), "cards": [card(daily, hz) for hz in ("WEEK", "MONTH")],
+            "as_of": int(AS_OF.timestamp()), "price": price, "bars": {tf: rows(df) for tf, df in bars.items()},
             "expect": {"supports": [{k: z[k] for k in keep} for z in lv["supports"]],
                        "resistances": [{k: z[k] for k in keep} for z in lv["resistances"]],
                        "atr_h1": lv["atr_h1"], "trend": {k: tr[k] for k in ("direction", "strength", "agreement")},

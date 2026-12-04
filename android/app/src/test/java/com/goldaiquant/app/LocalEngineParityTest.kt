@@ -45,6 +45,34 @@ class LocalEngineParityTest {
         val tf = e.getJSONObject("trend_tf")
         for (k in tf.keys()) assertEquals("$name tf $k", tf.getString(k), t.perTf[k])
         assertEquals("$name buyers", e.getDouble("buy_pressure_4h"), LocalEngine.buyPressure4h(frames.getValue("H1"))!!, 0.0)
+        // WEEK / MONTH cards from the daily bars
+        val cards = LocalEngine.cards(bars(o.getJSONArray("daily")), o.getLong("as_of"))!!
+        val want = o.getJSONArray("cards")
+        assertEquals(want.length(), cards.size)
+        for (i in cards.indices) {
+            val w = want.getJSONObject(i); val c = cards[i]
+            val tag = "$name ${c.horizon}"
+            assertEquals(tag, w.getString("horizon"), c.horizon)
+            assertEquals("$tag tilt", w.getInt("tilt"), c.tilt)
+            val wt2 = w.getJSONObject("trend")
+            assertEquals("$tag trend", wt2.getString("direction"), c.trend.direction)
+            assertEquals("$tag strength", wt2.getInt("strength"), c.trend.strength)
+            assertEquals("$tag agreement", wt2.getDouble("agreement"), c.trend.agreement, 0.0)
+            val wtf = w.getJSONObject("trend_tf")
+            for (k in wtf.keys()) assertEquals("$tag tf $k", wtf.getString(k), c.trend.perTf[k])
+            for ((key, got) in listOf("supports" to c.supports, "resistances" to c.resistances)) {
+                val ws = w.getJSONArray(key)
+                assertEquals("$tag $key count", ws.length(), got.size)
+                for (j in got.indices) {
+                    val x = ws.getJSONObject(j); val g = got[j]
+                    assertEquals("$tag $key[$j] price", x.getDouble("price"), g.price, 0.0)
+                    assertEquals("$tag $key[$j] low", x.getDouble("zone_low"), g.zoneLow, 0.0)
+                    assertEquals("$tag $key[$j] high", x.getDouble("zone_high"), g.zoneHigh, 0.0)
+                    assertEquals("$tag $key[$j] tests", x.getInt("tests"), g.tests)
+                    assertEquals("$tag $key[$j] dist", x.getDouble("distance_atr"), g.distanceAtr, 0.0)
+                }
+            }
+        }
     }
 
     @Test fun sol() = check("sol")
