@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "version": "range-har-0.1.0",
- "updated_at": "2026-12-04T20:12:07.013465+00:00",
+ "updated_at": "2026-12-04T20:17:02.023811+00:00",
  "assets": {
   "XAU": {
    "4h": {
@@ -366,6 +366,285 @@
      "q10": -1.228773467689739,
      "q90": 0.9853238043396577,
      "trained_until": "2026-11-20 20:00:00+00:00"
+    }
+   }
+  },
+  "XRP": {
+   "4h": {
+    "qualified": true,
+    "reason": "qualified",
+    "holdout_coverage": 0.8009,
+    "params": {
+     "version": "range-har-0.1.0",
+     "kind": "crypto",
+     "horizon": "4h",
+     "bars": 4,
+     "cols": [
+      "rv4",
+      "rvd",
+      "rvw",
+      "rvm",
+      "hs",
+      "hc",
+      "wk"
+     ],
+     "beta": [
+      -0.33637405392935393,
+      0.1803500747447587,
+      0.37768536043842366,
+      0.25718439399121445,
+      0.09994592966877186,
+      -0.116984675089749,
+      -0.10163719515292223,
+      -0.28211085393497276
+     ],
+     "q10": -1.541416789513991,
+     "q90": 1.4481946296784145,
+     "trained_until": "2026-12-04 15:00:00+00:00"
+    }
+   },
+   "24h": {
+    "qualified": true,
+    "reason": "qualified",
+    "holdout_coverage": 0.8096,
+    "params": {
+     "version": "range-har-0.1.0",
+     "kind": "crypto",
+     "horizon": "24h",
+     "bars": 24,
+     "cols": [
+      "rv4",
+      "rvd",
+      "rvw",
+      "rvm",
+      "wk"
+     ],
+     "beta": [
+      0.3199165392532215,
+      0.14526072560064265,
+      0.2532081927464183,
+      0.3239362369060831,
+      0.125060181257149,
+      -0.12464799212050606
+     ],
+     "q10": -1.3706208229070995,
+     "q90": 1.1817587174213202,
+     "trained_until": "2026-12-03 19:00:00+00:00"
+    }
+   },
+   "1w": {
+    "qualified": false,
+    "reason": "failed: G1 holdout coverage 77-83%, G2 beats best baseline (99% CI), G3 holdout beats best baseline, G4 coverage >= 72% in every volatility tercile",
+    "holdout_coverage": 0.8301,
+    "params": {
+     "version": "range-har-0.1.0",
+     "kind": "crypto",
+     "horizon": "1w",
+     "bars": 168,
+     "cols": [
+      "rv4",
+      "rvd",
+      "rvw",
+      "rvm",
+      "wk"
+     ],
+     "beta": [
+      1.487471483149685,
+      0.055363701015436556,
+      0.19859179122179543,
+      0.18893130654289206,
+      0.24290735630299445,
+      0.14310254828077779
+     ],
+     "q10": -1.105388010125433,
+     "q90": 0.6582234932060562,
+     "trained_until": "2026-11-27 15:00:00+00:00"
+    }
+   }
+  },
+  "BNB": {
+   "4h": {
+    "qualified": true,
+    "reason": "qualified",
+    "holdout_coverage": 0.7904,
+    "params": {
+     "version": "range-har-0.1.0",
+     "kind": "crypto",
+     "horizon": "4h",
+     "bars": 4,
+     "cols": [
+      "rv4",
+      "rvd",
+      "rvw",
+      "rvm",
+      "hs",
+      "hc",
+      "wk"
+     ],
+     "beta": [
+      -0.3712567366559409,
+      0.1803700493326891,
+      0.38337915919094384,
+      0.30423802736675104,
+      0.09607658301273236,
+      -0.021158733695169088,
+      -0.09313514737320898,
+      -0.23707391724982507
+     ],
+     "q10": -1.6075664446375015,
+     "q90": 1.5046421629044633,
+     "trained_until": "2026-12-04 15:00:00+00:00"
+    }
+   },
+   "24h": {
+    "qualified": true,
+    "reason": "qualified",
+    "holdout_coverage": 0.7951,
+    "params": {
+     "version": "range-har-0.1.0",
+     "kind": "crypto",
+     "horizon": "24h",
+     "bars": 24,
+     "cols": [
+      "rv4",
+      "rvd",
+      "rvw",
+      "rvm",
+      "wk"
+     ],
+     "beta": [
+      0.13618018343526858,
+      0.14521691435442646,
+      0.2773149030899716,
+      0.3568055894186733,
+      0.12704933847786315,
+      -0.11138277830084406
+     ],
+     "q10": -1.390732691724671,
+     "q90": 1.2146952927307522,
+     "trained_until": "2026-12-03 19:00:00+00:00"
+    }
+   },
+   "1w": {
+    "qualified": false,
+    "reason": "failed: G1 holdout coverage 77-83%, G2 beats best baseline (99% CI), G3 holdout beats best baseline, G4 coverage >= 72% in every volatility tercile",
+    "holdout_coverage": 0.7573,
+    "params": {
+     "version": "range-har-0.1.0",
+     "kind": "crypto",
+     "horizon": "1w",
+     "bars": 168,
+     "cols": [
+      "rv4",
+      "rvd",
+      "rvw",
+      "rvm",
+      "wk"
+     ],
+     "beta": [
+      0.9319629495290511,
+      0.054928645468208505,
+      0.26408375641072834,
+      0.1850649981037102,
+      0.27221176750855763,
+      0.19285714375907892
+     ],
+     "q10": -1.0764673575602437,
+     "q90": 0.9412475275934407,
+     "trained_until": "2026-11-27 15:00:00+00:00"
+    }
+   }
+  },
+  "DOGE": {
+   "4h": {
+    "qualified": true,
+    "reason": "qualified",
+    "holdout_coverage": 0.8013,
+    "params": {
+     "version": "range-har-0.1.0",
+     "kind": "crypto",
+     "horizon": "4h",
+     "bars": 4,
+     "cols": [
+      "rv4",
+      "rvd",
+      "rvw",
+      "rvm",
+      "hs",
+      "hc",
+      "wk"
+     ],
+     "beta": [
+      -0.35550697976463685,
+      0.18165232135994833,
+      0.4159935724226595,
+      0.20982683282916084,
+      0.1105515165770024,
+      -0.14271205392042466,
+      -0.12448820116821391,
+      -0.15279866104001727
+     ],
+     "q10": -1.582235733393927,
+     "q90": 1.4302571127889057,
+     "trained_until": "2026-12-04 15:00:00+00:00"
+    }
+   },
+   "24h": {
+    "qualified": false,
+    "reason": "failed: G1 holdout coverage 77-83%",
+    "holdout_coverage": 0.8321,
+    "params": {
+     "version": "range-har-0.1.0",
+     "kind": "crypto",
+     "horizon": "24h",
+     "bars": 24,
+     "cols": [
+      "rv4",
+      "rvd",
+      "rvw",
+      "rvm",
+      "wk"
+     ],
+     "beta": [
+      0.3353771819283988,
+      0.1427648744726342,
+      0.3126068800114746,
+      0.20373381440070057,
+      0.19416722672400477,
+      -0.06065969406051231
+     ],
+     "q10": -1.3586924538408014,
+     "q90": 1.1753977007407406,
+     "trained_until": "2026-12-03 19:00:00+00:00"
+    }
+   },
+   "1w": {
+    "qualified": false,
+    "reason": "failed: G1 holdout coverage 77-83%, G2 beats best baseline (99% CI), G3 holdout beats best baseline, G4 coverage >= 72% in every volatility tercile",
+    "holdout_coverage": 0.8908,
+    "params": {
+     "version": "range-har-0.1.0",
+     "kind": "crypto",
+     "horizon": "1w",
+     "bars": 168,
+     "cols": [
+      "rv4",
+      "rvd",
+      "rvw",
+      "rvm",
+      "wk"
+     ],
+     "beta": [
+      1.3817570858245465,
+      0.07450432263971772,
+      0.18352164407306953,
+      0.05152397679999734,
+      0.4131337359846714,
+      0.12129312670952345
+     ],
+     "q10": -1.1750207797558336,
+     "q90": 0.847839590301287,
+     "trained_until": "2026-11-27 15:00:00+00:00"
     }
    }
   }
