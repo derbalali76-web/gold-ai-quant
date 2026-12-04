@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "version": "range-har-0.1.0",
- "updated_at": "2026-12-04T20:04:26.920314+00:00",
+ "updated_at": "2026-12-04T20:12:07.013465+00:00",
  "events_source": {
   "fomc": 104,
   "bls": "unavailable: HTTP 403 from https://www.bls.gov/schedule/news_release/bls.ics"
