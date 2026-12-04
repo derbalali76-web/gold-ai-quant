@@ -42,7 +42,7 @@ object Trades {
         } catch (e: Exception) { null }
     }
 
-    /** "3س 20د" style duration. */
+    /** "3h 20m" style duration, with the unit letters from the strings. */
     fun dur(minutes: Int, h: String, m: String): String =
         if (minutes >= 60) "${minutes / 60}$h ${minutes % 60}$m" else "$minutes$m"
 }
