@@ -621,6 +621,34 @@ def touch_models(hs) -> dict:
     return out
 
 
+PUBLIC_KLINES = "https://data-api.binance.vision/api/v3/klines"
+PUBLIC_RANGE = {"XRPUSDT": "XRP", "BNBUSDT": "BNB", "DOGEUSDT": "DOGE"}  # 2026-12-04: Binance's public market-data API
+PUBLIC_START = datetime(2021, 1, 1, tzinfo=timezone.utc)                # (not the archive); ~4 years of hourly bars
+
+
+def public_h1(sym: str, start: datetime = PUBLIC_START) -> pd.DataFrame:
+    """Closed hourly bars from Binance's public market-data API, 1000 per request, oldest first."""
+    from goldquant.providers.http import HttpClient, RateLimiter
+    http = HttpClient(limiter=RateLimiter(calls=5, period=2.0))
+    rows, t = [], int(start.timestamp() * 1000)
+    now = datetime.now(timezone.utc)
+    while True:
+        got = http.get(PUBLIC_KLINES, params={"symbol": sym, "interval": "1h", "startTime": t, "limit": 1000}).json()
+        if not got:
+            break
+        rows += got
+        t = int(got[-1][0]) + 3_600_000
+        if len(got) < 1000 or t > now.timestamp() * 1000:
+            break
+    if not rows:
+        return pd.DataFrame()
+    a = np.array([[float(x) for x in r[:6]] + [float(r[9])] for r in rows])
+    df = pd.DataFrame(a[:, 1:], columns=["open", "high", "low", "close", "volume", "taker_buy_volume"],
+                      index=pd.to_datetime(a[:, 0].astype("int64"), unit="ms", utc=True))
+    df = df[~df.index.duplicated(keep="last")].sort_index()
+    return df[df.index + pd.Timedelta(hours=1) <= pd.Timestamp(now)]
+
+
 def range_research(hs) -> dict:
     """Price-range engine (goldquant/price_range.py, pre-registered): each asset and horizon separately.
     Event windows use FOMC decisions + BLS releases fetched now (descriptive only; not a gate)."""
@@ -642,6 +670,12 @@ def range_research(hs) -> dict:
     frames = {"XAU": ("gold", hs.load_bars("Dukascopy", "XAUUSD", "H1", limit=10_000_000))}
     for sym, a in (("BTCUSDT", "BTC"), ("ETHUSDT", "ETH"), ("SOLUSDT", "SOL")):
         frames[a] = ("crypto", CS.load_bars(MD, sym, "1h"))
+    for sym, a in PUBLIC_RANGE.items():
+        try:
+            frames[a] = ("crypto", public_h1(sym))
+        except Exception as exc:  # noqa: BLE001 — one coin's download never stops the others
+            print(a, "public klines failed:", str(exc)[:120], flush=True)
+            frames[a] = ("crypto", None)
     for a, (kind, h1) in frames.items():
         if h1 is None or len(h1) < 8000:
             out["assets"][a] = {"reason": "not enough hourly bars"}

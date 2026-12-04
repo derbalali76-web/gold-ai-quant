@@ -43,7 +43,8 @@ from zoneinfo import ZoneInfo
 
 KLINES = "https://data-api.binance.vision/api/v3/klines"
 MODELS = "https://raw.githubusercontent.com/derbalali76-web/gold-ai-quant/main/models/"
-SYMBOLS = {"BTC": "BTCUSDT", "ETH": "ETHUSDT", "SOL": "SOLUSDT"}
+SYMBOLS = {"BTC": "BTCUSDT", "ETH": "ETHUSDT", "SOL": "SOLUSDT",
+           "XRP": "XRPUSDT", "BNB": "BNBUSDT", "DOGE": "DOGEUSDT"}  # the last three from 2026-12-04 (models permitting)
 HILO_CASES = {"BTC": ("4h", "24h"), "ETH": ("4h", "24h")}  # hilo.LIVE_CASES (pre-registered)
 WINDOWS = {"crypto": (4, 24, 168, 672), "gold": (4, 23, 115, 460)}  # 4 bars / day / week / 4 weeks (gold: trading h)
 LAMBDA = 0.94
@@ -159,7 +160,7 @@ def issue(asset: str, h1: list, d1: list, ranges: dict, hilo: dict, now: datetim
     """Snapshot-shaped record for one asset (no price: never a recommendation or a daily analysis).
     `published`: when each parameter file was exported; a late computation never uses parameters newer than its issue
     time (they could contain information from after it)."""
-    rows = lambda bs: [[iso(b[0]), *(round(v, 4) for v in b[1:])] for b in bs]  # noqa: E731
+    rows = lambda bs: [[iso(b[0]), *(round(v, 4 if v >= 1 else 6) for v in b[1:])] for b in bs]  # noqa: E731 (DOGE < 1 $)
     out = {"schema": 1, "asset": asset, "symbol": SYMBOLS[asset], "as_of": iso(now), "price": None,
            "source": SOURCE, "bars": {"H1": rows(h1[-120:]), "D1": rows(d1[-45:])}, "ranges": [], "hilo": []}
     slot = due_slot(h1, now)

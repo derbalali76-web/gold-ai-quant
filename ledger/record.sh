@@ -17,7 +17,7 @@ for attempt in 1 2 3 4; do
     git fetch -q origin main && git reset -q --hard origin/main || continue
   fi
   python3 ledger.py update "$IN"/issue_*.json "$IN"/snap_XAU.json "$IN"/snap_BTC.json "$IN"/snap_ETH.json \
-    "$IN"/snap_SOL.json || exit 1
+    "$IN"/snap_SOL.json "$IN"/snap_XRP.json "$IN"/snap_BNB.json "$IN"/snap_DOGE.json || exit 1
   python3 ledger.py verify || exit 1
   # trade engine live paper record (own files trade_engine/*; a failure here never blocks the range ledger)
   [ -f "$IN/te_input.json" ] && { python3 te_live.py update "$IN/te_input.json" . || echo "trade engine: update failed"; }

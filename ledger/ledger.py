@@ -68,7 +68,8 @@ def weekend(t: datetime) -> bool:
     return d == 5 or (d == 4 and h >= 17) or (d == 6 and h < 18)
 
 
-ASSETS = ("XAU", "BTC", "ETH", "SOL")
+ASSETS = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")  # XRP / BNB / DOGE from 2026-12-04
+NEW_ASSETS = ("XRP", "BNB", "DOGE")  # their expected issue times start at their first recorded range
 
 
 def asset_of(e: dict) -> str:
@@ -685,6 +686,7 @@ def range_rows(entries: list[dict], keep: int = 400) -> list[dict]:
                      "outcome": r.get("outcome", "PENDING"), "close": r.get("close"), "target_bar": r.get("target_bar")})
     rows.sort(key=lambda x: (x["issued_at"], x["seq"]), reverse=True)
     # 2026-12-04: a quota per horizon, so the many 4-hour rows never push the weekly ones out of the app's page
+    keep = keep * len(ASSETS) // 4  # the same depth per asset with seven assets as with the first four
     quota = {"4h": keep, "24h": keep // 2, "1w": keep // 4}
     seen: dict = {}
     out = []
@@ -697,7 +699,8 @@ def range_rows(entries: list[dict], keep: int = 400) -> list[dict]:
 
 LIVE_START = datetime(2026, 11, 16, 20, tzinfo=timezone.utc)  # first issue time with the independent issuer
 RANGE_HORIZONS = {"XAU": ("4h", "24h", "1w"), "BTC": ("4h", "24h", "1w"), "ETH": ("4h", "24h", "1w"),
-                  "SOL": ("4h", "24h", "1w")}
+                  "SOL": ("4h", "24h", "1w"), "XRP": ("4h", "24h", "1w"), "BNB": ("4h", "24h", "1w"),
+                  "DOGE": ("4h", "24h", "1w")}
 
 
 def gold_open(t: datetime) -> bool:
@@ -730,7 +733,13 @@ def completeness(entries: list[dict], now: datetime) -> dict:
     cases += [("RANGE", a, h) for a, hs in RANGE_HORIZONS.items() for h in hs]
     out = {"since": iso(LIVE_START), "cases": {}}
     for kind, a, h in cases:
-        exp = expected_slots(kind, a, h, now)
+        start = LIVE_START
+        if a in NEW_ASSETS:  # no issue time is expected before the asset's models existed (its first recorded range)
+            first = min((ts(t) for t in have.get((kind, a, h), {})), default=None)
+            if first is None:
+                continue
+            start = first
+        exp = expected_slots(kind, a, h, now, start)
         got = have.get((kind, a, h), {})
         missed = [iso(t) for t in exp if iso(t) not in got]
         day = [t for t in exp if t > now - timedelta(hours=24)]
