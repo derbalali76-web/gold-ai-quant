@@ -121,14 +121,30 @@ class IdeaAlertsWithdrawnTest {
     private val H = 3600_000L
     private fun idea(k: SimpleAdvice.Kind) = SimpleAdvice.Idea(k, 68.52, 76.80, 67.20, 0.3)
 
-    @Test fun buyNowWithdrawnOnceThenStillFollowed() {
+    /** 2026-12-04: a flicker of the screen's idea no longer sends «لم تعد فرصة»; the plan is followed silently. */
+    @Test fun buyNowNotWithdrawnByAFlickerAndStillFollowed() {
         val buy = IdeaAlerts.Now(idea(SimpleAdvice.Kind.BUY_NOW), 80.0, null, "UP")
         val wait = IdeaAlerts.Now(idea(SimpleAdvice.Kind.WAIT), 80.0, null, "SIDEWAYS")
         val a = IdeaAlerts.step(null, 0, buy, 70.8, 0).state!!
         val w = IdeaAlerts.step(a, 0, wait, 70.8, H)
-        assertEquals(IdeaAlerts.Msg.WITHDRAWN, w.msg)
+        assertNull(w.msg)
+        assertEquals(true, w.state!!.withdrawn)
         assertNull(IdeaAlerts.step(w.state, 0, wait, 70.8, 2 * H).msg)          // said once
         assertEquals(IdeaAlerts.Msg.TARGET, IdeaAlerts.step(w.state, 0, wait, 76.9, 3 * H).msg)  // target still followed
         assertEquals(w.state, IdeaAlerts.decode(IdeaAlerts.encode(w.state)))
+    }
+}
+
+class IdeaAlertsConfirmTest {
+    @Test fun announcedOnlyWhenStillThereTenMinutesLater() {
+        val k = SimpleAdvice.Kind.BUY_NOW
+        val (s0, p0) = IdeaAlerts.confirm(null, k, 0)
+        assertEquals(false, s0)
+        val (s1, p1) = IdeaAlerts.confirm(p0, k, 5 * 60_000)
+        assertEquals(false, s1)                                    // too soon
+        val (s2, p2) = IdeaAlerts.confirm(p1, k, 10 * 60_000)
+        assertEquals(true, s2); assertNull(p2)
+        val (s3, _) = IdeaAlerts.confirm(p0, SimpleAdvice.Kind.WAIT_DIP, 20 * 60_000)
+        assertEquals(false, s3)                                    // a different idea restarts the wait
     }
 }
