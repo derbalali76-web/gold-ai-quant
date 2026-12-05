@@ -38,7 +38,9 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         LocalDecision.load(prefs, applicationContext)
         val api = ApiClient(url, prefs.getString("token", "") ?: "")
         try { Push.sync(applicationContext) } catch (e: Exception) { }  // re-registers after a server restart
-        val pushOn = Push.active(applicationContext)  // the server sends price/scenario/signal alerts instantly
+        // owner 2026-12-05: the server only wakes this phone («افحص الآن»); every notification is computed and written
+        // here — price alerts, zones, ideas, signals — whether the wake-up came from the server or the 15-min timer
+        val pushOn = false
         val follow = alertAssets(prefs)
         val alerts = if (pushOn) emptyList() else PriceAlerts.load(prefs)
         // bitcoin trend (altcoin filter), calendar (event filter), crowding and the public record: same inputs as the screen
@@ -48,6 +50,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             if (asset == "BTC") prefs.edit().putString("last_decision_BTC", f.raw).putLong("ctx_btc_at", System.currentTimeMillis()).apply()
             if (asset in follow) check(prefs, asset, f, pushOn)
             if (asset in follow) try { checkIdea(prefs, asset, f) } catch (e: Exception) { }
+            if (asset in follow) try { checkZone(prefs, asset, f) } catch (e: Exception) { }
             if (!pushOn) checkPriceAlerts(prefs, asset, f)
         }
         try { PriceWidget.refresh(applicationContext) } catch (e: Exception) { }
@@ -243,6 +246,40 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         applicationContext.getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(CHANNEL, ctx.getString(R.string.notif_channel), NotificationManager.IMPORTANCE_HIGH))
         return true
+    }
+
+    /** push.zone_update, on the phone: the price is inside a support / resistance zone of the hourly levels — what
+     *  breaks it and what holds it (watch text). Once per zone per day, at most 4 per asset per day. */
+    private fun checkZone(prefs: android.content.SharedPreferences, asset: String, f: Fetched) {
+        val d = f.decision
+        if (d.marketClosed) return
+        val z = Zones.update(d) ?: return
+        val day = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()
+        val k = "zones_$asset"
+        val seen = (prefs.getString(k, "") ?: "").split(';').filter { it.startsWith(day) }
+        val key = "$day|${z.name}|${z.low}"
+        if (key in seen || seen.size >= 4) return
+        prefs.edit().putString(k, (seen + key).joinToString(";")).apply()
+        val ctx = LanguageStore.wrap(applicationContext, LanguageStore.resolve(applicationContext))
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(applicationContext,
+                android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        val label = Assets.pair(asset)
+        val p2 = { v: Double -> Assets.fmt(v) }
+        val title = ctx.getString(R.string.notif_zone_title, label)
+        val text = ctx.getString(if (z.support) R.string.notif_zone_sup_text else R.string.notif_zone_res_text,
+            p2(z.low) + "–" + p2(z.high), p2(z.next), p2(z.other))
+        applicationContext.getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel("signals", ctx.getString(R.string.notif_channel), NotificationManager.IMPORTANCE_HIGH))
+        val open = PendingIntent.getActivity(applicationContext, 7,
+            Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_IMMUTABLE)
+        val n = NotificationCompat.Builder(applicationContext, "signals").setSmallIcon(android.R.drawable.stat_notify_more)
+            .setContentTitle(title).setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(open).setAutoCancel(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setPublicVersion(NotificationCompat.Builder(applicationContext, "signals").setSmallIcon(android.R.drawable.stat_notify_more)
+                .setContentTitle("AI QUANT").setContentText(ctx.getString(R.string.notif_locked)).build())
+            .build()
+        NotificationManagerCompat.from(applicationContext).notify("zone$asset$key".hashCode(), n)
     }
 
     private fun notify(signals: List<SignalWatch.Signal>, label: String) {
