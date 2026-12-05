@@ -381,6 +381,18 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
             return refresh_live() if live_provider is not None else None
         return crypto_decision(a)
 
+    def push_buy_idea(a: str):
+        """Owner 2026-12-05: a buy-now for a trader with cash wakes the phones (the phone writes the notification)."""
+        from .ideas_rule import cash_hours_idea
+        d = push_decision(a)
+        if d is None:
+            return None
+        btc = None
+        if a in ("ETH", "SOL", "XRP", "BNB", "DOGE"):
+            b = push_decision("BTC")
+            btc = public_snapshot(b, with_bars=False) if b is not None else None
+        return cash_hours_idea(a, public_snapshot(d, with_bars=False), btc)
+
     def live_loop():
         time.sleep(20)
         while True:
@@ -389,7 +401,7 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
             except Exception:  # noqa: BLE001 — the next request/loop pass reports the real state
                 pass
             try:  # while the server is awake, phones get their alerts from here
-                push.tick(push_decision)
+                push.tick(push_decision, buy_idea=push_buy_idea)
             except Exception as exc:  # noqa: BLE001
                 logging.getLogger("goldquant.push").warning("push tick failed: %s", type(exc).__name__)
             time.sleep(max(30.0, LIVE_TTL / 2))
@@ -795,7 +807,7 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
     @app.get("/push/tick")
     def push_tick():
         """Public on purpose (wake-up ping from GitHub Actions): throttled, idempotent, returns counts only."""
-        return push.tick(push_decision)
+        return push.tick(push_decision, buy_idea=push_buy_idea)
 
     @app.get("/push/status", dependencies=[Depends(auth)])
     def push_status():

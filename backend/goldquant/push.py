@@ -32,6 +32,10 @@ DEDUPE_HOURS = 30
 
 ZONE_MAX_PER_DAY = 4  # per asset and phone: an update, not a stream
 WAKE_SLOT_S = 900  # wake-only mode: at most one «check» per phone per quarter hour
+# owner 2026-12-05 «كلما ظهرت فرصة للشراء يوقظ الخادم الهاتف»: a buy-now for a trader with cash wakes the phones that
+# follow the asset at once, and again once the phone's 10-minute confirmation has passed (IdeaAlerts.CONFIRM_MS)
+BUY_CONFIRM_S = 11 * 60
+BUY_WAKES_PER_DAY = 8  # per asset and phone (each opportunity = up to two silent wakes)
 
 
 def zone_update(d) -> Optional[dict]:
@@ -95,6 +99,7 @@ class PushService:
         # tests inject a sender: then no network unless they also inject extremes
         self.extremes = extremes or (recent_extremes if sender is None else (lambda a, since, now: (None, None)))
         self.last_sent = 0
+        self._buy_since: dict = {}  # asset -> when its current buy-now was first seen
         self._sender = sender  # tests inject a fake sender
         # owner 2026-12-05: the server only WAKES the phones («افحص الآن»); each phone fetches its own prices, computes
         # and writes its own notifications. No price, level or decision is looked at or sent. PUSH_WAKE_ONLY=0 restores
@@ -186,7 +191,8 @@ class PushService:
         return True
 
     # ---------------------------------------------------------------- the periodic check
-    def tick(self, get_decision: Callable[[str], object], force: bool = False) -> dict:
+    def tick(self, get_decision: Callable[[str], object], force: bool = False,
+             buy_idea: Optional[Callable[[str], Optional[dict]]] = None) -> dict:
         """Check every registered phone once; throttled so outside pings cannot spam the server."""
         now = time.time()
         if not force and self.last_tick and now - self.last_tick < TICK_MIN_INTERVAL:
@@ -195,7 +201,10 @@ class PushService:
         if not self.configured:
             return {"configured": False, "sent": 0}
         if self.wake_only:
-            return self._wake(now)
+            r = self._wake(now)
+            if buy_idea is not None:
+                r["buy_sent"] = self._buy_wake(now, buy_idea)
+            return r
         devs = self.devices()
         need = sorted({a for d in devs for a in d["assets"]} | {al["asset"] for d in devs for al in d["alerts"]})
         decisions = {}
@@ -269,8 +278,7 @@ class PushService:
         """Once per 15-minute slot (bars close on the quarter hour), a data-only «check» to every phone that follows
         something. Gold-only phones are not woken while the gold market is closed (Fri 21:00 - Sun 22:00 UTC)."""
         slot = int(now // WAKE_SLOT_S)
-        t = time.gmtime(now)
-        gold_closed = t.tm_wday == 5 or (t.tm_wday == 6 and t.tm_hour < 22) or (t.tm_wday == 4 and t.tm_hour >= 21)
+        gold_closed = self._gold_closed(now)
         sent = 0
         with self._lock, self._db() as c:
             c.execute("delete from sent where at < ?", (now - DEDUPE_HOURS * 3600,))
@@ -287,6 +295,51 @@ class PushService:
                 else:  # the token is dead: forget the device
                     c.execute("delete from devices where token=?", (dv["token"],))
         return {"configured": True, "mode": "wake", "slot": slot, "sent": sent}
+
+    @staticmethod
+    def _gold_closed(now: float) -> bool:
+        t = time.gmtime(now)
+        return t.tm_wday == 5 or (t.tm_wday == 6 and t.tm_hour < 22) or (t.tm_wday == 4 and t.tm_hour >= 21)
+
+    def _buy_wake(self, now: float, buy_idea: Callable[[str], Optional[dict]]) -> int:
+        """A new buy-now (cash, HOURS card) on an asset: a silent «check» to its followers now and again after
+        BUY_CONFIRM_S if it is still there, so the phone can confirm and announce it. Nothing about it is sent."""
+        devs = self.devices()
+        assets = sorted({a for d in devs for a in d["assets"]} - ({"XAU"} if self._gold_closed(now) else set()))
+        due = {}
+        for a in assets:
+            try:
+                i = buy_idea(a)
+            except Exception as exc:  # noqa: BLE001
+                log.warning("push buy check %s failed (%s)", a, type(exc).__name__)
+                continue
+            if not i or i.get("kind") != "BUY_NOW":
+                self._buy_since.pop(a, None)
+                continue
+            first = self._buy_since.setdefault(a, now)
+            due[a] = [f"buy|{a}|{int(first)}"] + ([f"buy2|{a}|{int(first)}"] if now - first >= BUY_CONFIRM_S else [])
+        sent = 0
+        if not due:
+            return 0
+        day = time.strftime("%Y-%m-%d", time.gmtime(now))
+        with self._lock, self._db() as c:
+            for dv in devs:
+                mark = []  # one wake covers every asset: the phone checks all it follows
+                for a in sorted(set(dv["assets"]) & set(due)):
+                    keys = [k for k in due[a] if not self._seen(c, dv["token"], k)]
+                    n = c.execute("select count(*) from sent where token=? and key like ?",
+                                  (dv["token"], f"buyday|{a}|{day}|%")).fetchone()[0]
+                    if keys and n < BUY_WAKES_PER_DAY:
+                        mark += keys + [f"buyday|{a}|{day}|{keys[-1]}"]
+                if not mark:
+                    continue
+                if not self.send(dv["token"], {"type": "check"}):
+                    c.execute("delete from devices where token=?", (dv["token"],))
+                    continue
+                for k in mark:
+                    c.execute("insert or replace into sent values (?, ?, ?)", (dv["token"], k, now))
+                sent += 1
+        return sent
 
     def status(self) -> dict:
         return {"configured": self.configured, "project": self.project_id, "devices": len(self.devices()),
