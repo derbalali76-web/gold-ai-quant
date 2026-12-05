@@ -258,6 +258,34 @@ class LocalEngineParityTest {
         assertEquals(false, LocalDecision.goldClosed(t("2026-12-07T10:00:00")))  // Monday
     }
 
+    /** context.calendar_status / embargo and checklist «news», on the official calendar files. */
+    @Test fun calendarAndNewsCheck() {
+        fun t(x: String) = java.time.OffsetDateTime.parse(x).toEpochSecond()
+        val auto = JSONObject("""{"updated_at":"2026-12-05T00:53:41Z","events":[
+            {"time_utc":"2026-12-10T13:30:00Z","name":"US CPI","importance":3,"source":"bls.gov"},
+            {"time_utc":"2026-12-08T13:30:00Z","name":"US Productivity and Costs","importance":1,"source":"bls.gov"}]}""")
+        val manual = JSONObject("""{"updated_at":"2026-11-12T00:00:00Z","events":[
+            {"time_utc":"2026-12-10T13:30:00Z","name":"US CPI","importance":3}]}""")
+        val cal = LocalDecision.parseCalendars(listOf(auto, manual))
+        assertEquals(2, cal.events.size)                       // the duplicate is merged
+        assertEquals(t("2026-12-05T00:53:41Z"), cal.updatedAt)  // the freshest update wins
+        assertEquals("NO_EVENTS", cal.state(t("2026-12-06T12:00:00Z")))
+        assertEquals("CONNECTED", cal.state(t("2026-12-09T14:00:00Z")))   // CPI within 24 h
+        assertEquals("STALE", cal.state(t("2026-12-14T12:00:00Z")))       // older than 8 days
+        val at = t("2026-12-10T13:00:00Z")                                 // 30 min before CPI
+        val ck = LocalDecision.checklist("HOURS", "RANGE", "UP", 1.0, 80, emptyList(), null, cal, at)
+        val news = ck.first { it.code == "news" }
+        assertEquals(false, news.ok); assertEquals(listOf("US CPI"), news.args); assertEquals("CONNECTED", news.state)
+        val calm = LocalDecision.checklist("HOURS", "RANGE", "UP", 1.0, 80, emptyList(), null, cal, t("2026-12-10T14:20:00Z"))
+        assertEquals(false, calm.first { it.code == "news" }.ok)  // still within 45 min after
+        val later = LocalDecision.checklist("HOURS", "RANGE", "UP", 1.0, 80, emptyList(), null, cal, t("2026-12-10T14:16:00Z") + 3600)
+        assertEquals(true, later.first { it.code == "news" }.ok)
+        val none = LocalDecision.checklist("HOURS", "RANGE", "UP", 1.0, 80, emptyList(), null, null, at)
+        assertEquals(null, none.first { it.code == "news" }.ok)   // unknown is not «no news»
+        val closed = LocalDecision.checklist("HOURS", "RANGE", "UP", 1.0, 80, emptyList(), null, cal, at, marketClosed = true)
+        assertEquals(false, closed.first { it.code == "session" }.ok)
+    }
+
     @Test fun klinesKeepOnlyClosedBars() {
         val body = "[[1700000000000,\"1.0\",\"2.0\",\"0.5\",\"1.5\",\"10\",0,\"0\",0,\"4\",\"0\",\"0\"]," +
             "[1700003600000,\"1.5\",\"2.5\",\"1.0\",\"2.0\",\"12\",0,\"0\",0,\"6\",\"0\",\"0\"]]"

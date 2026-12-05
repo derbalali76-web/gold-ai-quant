@@ -35,6 +35,17 @@ BLS_RULES = [
 # decision days already published by the Federal Reserve (fallback only; the live page takes precedence)
 FOMC_FALLBACK = ["2026-01-28", "2026-03-18", "2026-04-29", "2026-06-17", "2026-07-29", "2026-09-16",
                  "2026-10-28", "2026-12-09", "2027-01-27", "2027-03-17", "2027-04-28", "2027-06-09", "2027-07-28"]
+# 2026-12-05: BLS refuses GitHub's runners (HTTP 403). Its published schedule for the two releases that move gold
+# and crypto most, Employment Situation (NFP) and CPI, all at 08:30 US Eastern, is kept here as a fallback
+# (source: bls.gov/schedule/news_release/empsit.htm and cpi.htm, as published on 2026-10-09).
+BLS_FALLBACK = {
+    "US Nonfarm Payrolls (Employment Situation)": [
+        "2026-12-04", "2027-01-08", "2027-02-05", "2027-03-05", "2027-04-02", "2027-05-07", "2027-06-04",
+        "2027-07-02", "2027-08-06", "2027-09-03", "2027-10-08", "2027-11-05", "2027-12-03"],
+    "US CPI": [
+        "2026-12-10", "2027-01-13", "2027-02-11", "2027-03-10", "2027-04-13", "2027-05-12", "2027-06-10",
+        "2027-07-14", "2027-08-11", "2027-09-14", "2027-10-14", "2027-11-10", "2027-12-10"],
+}
 MONTHS = {m: i for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july", "august",
                                       "september", "october", "november", "december"], 1)}
 
@@ -119,7 +130,12 @@ def build(now: datetime, http: HttpClient | None = None) -> dict:
         events += parse_bls_ics(http.get(BLS_ICS).text)
         status["bls"] = "ok"
     except (HttpError, ValueError) as exc:
-        status["bls"] = f"error: {str(exc)[:120]}"
+        status["bls"] = f"fallback list (error: {str(exc)[:100]})"
+        for name, days in BLS_FALLBACK.items():
+            for d in days:
+                t = datetime.combine(date.fromisoformat(d), datetime.min.time()).replace(hour=8, minute=30, tzinfo=ET)
+                events.append({"time_utc": t.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"), "name": name,
+                               "importance": 3, "source": "bls.gov", "detail": "published schedule (fallback)"})
     try:
         events += parse_fomc_html(http.get(FOMC_URL).text)
         status["fomc"] = "ok"
