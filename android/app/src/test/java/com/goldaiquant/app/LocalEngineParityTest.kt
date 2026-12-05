@@ -174,6 +174,56 @@ class LocalEngineParityTest {
         }
     }
 
+    private fun same(path: String, w: Any?, g: Any?) {
+        when {
+            w is JSONObject -> {
+                val go = g as JSONObject
+                val keys = w.keys().asSequence().toSet() + go.keys().asSequence().toSet()
+                for (k in keys) same("$path.$k", if (w.has(k)) w.get(k) else JSONObject.NULL, if (go.has(k)) go.get(k) else JSONObject.NULL)
+            }
+            w is JSONArray -> {
+                val ga = g as JSONArray
+                assertEquals("$path length", w.length(), ga.length())
+                for (i in 0 until w.length()) same("$path[$i]", w.get(i), ga.get(i))
+            }
+            w is Number && g is Number -> assertEquals(path, w.toDouble(), g.toDouble(), 1e-9 * maxOf(1.0, kotlin.math.abs(w.toDouble())))
+            else -> assertEquals(path, w.toString(), g.toString())
+        }
+    }
+
+    /** Today's scenarios, the hour's level breaks and the three history statistics, as the server builds them. */
+    @Test fun dailyBrief() {
+        for (name in listOf("sol", "doge", "gold")) {
+            val o = load(name)
+            val e = o.getJSONObject("expect")
+            fun lvs(a: JSONArray, pre: String) = (0 until a.length()).map {
+                val z = a.getJSONObject(it); LocalDecision.Lv("$pre${it + 1}", z.getDouble("price"), z.getDouble("distance_atr")) }
+            val sup = lvs(e.getJSONArray("supports"), "S"); val res = lvs(e.getJSONArray("resistances"), "R")
+            val wk = o.getJSONArray("cards").getJSONObject(0)
+            val (bs, br, src) = if (sup.isNotEmpty() || res.isNotEmpty()) Triple(sup, res, "H1_LEVELS")
+                else Triple(lvs(wk.getJSONArray("supports"), "S"), lvs(wk.getJSONArray("resistances"), "R"), "DAILY_LEVELS")
+            val h1 = bars(o.getJSONObject("bars").getJSONArray("H1"))
+            val q = LocalEngine.px(o.getDouble("price"))
+            val bias = e.getJSONObject("trend").getString("direction")
+            val want = o.getJSONObject("brief")
+            for ((k, tab) in listOf("none" to null, "table" to o.getJSONObject("history"), "forced" to o.getJSONObject("history_forced"))) {
+                val got = LocalDecision.brief("2026-12-04", bias, q, bs, br, src, h1, sup + res, e.getDouble("atr_h1"), tab)
+                val w = want.get(k)
+                if (w == JSONObject.NULL) { assertEquals(null, got); continue }
+                val wo = JSONObject((w as JSONObject).toString())
+                // the server writes every optional field; the phone omits the absent ones
+                for (f in listOf("first_touch", "outcome3")) if (wo.isNull(f)) wo.remove(f)
+                val wev = wo.getJSONArray("events")
+                for (i in 0 until wev.length()) {  // pydantic writes datetimes without a Z suffix
+                    val ev = wev.getJSONObject(i)
+                    ev.put("hour_utc", java.time.LocalDateTime.parse(ev.getString("hour_utc").removeSuffix("Z").substring(0, 19))
+                        .toInstant(java.time.ZoneOffset.UTC).toString())
+                }
+                same("$name $k", wo, got!!)
+            }
+        }
+    }
+
     @Test fun cacheMergeKeepsNewestCopyAndLast1000() {
         val old = (0 until 1000).map { LocalEngine.Bar(it * 60L, 1.0, 1.0, 1.0, 1.0) }
         val new = listOf(LocalEngine.Bar(999 * 60L, 2.0, 2.0, 2.0, 2.0), LocalEngine.Bar(1000 * 60L, 3.0, 3.0, 3.0, 3.0))

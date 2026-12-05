@@ -198,6 +198,55 @@ def strength_and_ranges(bars: dict, price: float, asset_kind: str) -> dict:
     return out
 
 
+def brief_case(bars: dict, price: float, lv: dict, trend_dir: str, week: dict, table: dict | None) -> dict | None:
+    """brief.build + events + the three attach_* on a scenario-history table, as the server does for a coin."""
+    from types import SimpleNamespace as NS
+    from goldquant import brief as BR
+    from goldquant.px import px
+    mk = lambda zs, pre: [NS(name=f"{pre}{i + 1}", price=z["price"]) for i, z in enumerate(zs)]  # noqa: E731
+    levels = NS(supports=mk(lv["supports"], "S"), resistances=mk(lv["resistances"], "R"), atr_h1=lv["atr_h1"])
+    wk = NS(horizon="WEEK", levels=NS(supports=mk(week["supports"], "S"), resistances=mk(week["resistances"], "R")))
+    d = NS(quote=px(price), levels=levels, outlooks=[wk], market_trend=NS(direction=trend_dir),
+           analyzed_at_utc=AS_OF.to_pydatetime())
+    b = BR.build(d)
+    if b is None:
+        return None
+    b.events = BR.events(d, bars["H1"])
+    if table is not None:
+        BR.attach_history(b, table, levels.atr_h1)
+        sc = {x.kind: x.trigger for x in b.scenarios}
+        BR.attach_first_touch(b, table, float(d.quote), sc.get("BEAR"), sc.get("BULL"), levels.atr_h1)
+        BR.attach_outcome3(b, table, float(d.quote), sc.get("BEAR"), sc.get("BULL"), levels.atr_h1)
+    return json.loads(b.model_dump_json())
+
+
+def history_tables(seed: int, price: float, atr: float) -> tuple:
+    """A scenario-history table computed by the server code on a synthetic hourly history at this asset's price
+    scale, and the same table with every cell marked usable (so the attach paths are exercised)."""
+    from goldquant import brief as BR
+    rng = np.random.default_rng(seed + 500)
+    n = 3000
+    idx = pd.date_range(end=AS_OF.floor("h") - pd.Timedelta(hours=1), periods=n, freq="h", tz="UTC")
+    vol = atr / price
+    c = price * np.exp(np.cumsum(rng.normal(0, vol * 0.8, n)))
+    o = np.r_[c[0], c[:-1]]
+    h1 = pd.DataFrame({"open": o, "high": np.maximum(o, c) * (1 + rng.uniform(0, vol * 0.5, n)),
+                       "low": np.minimum(o, c) * (1 - rng.uniform(0, vol * 0.5, n)), "close": c}, index=idx)
+    t = BR.history_table(h1)
+    t["outcome3"] = BR.outcome_table(h1, 24)
+    forced = json.loads(json.dumps(t))
+    for k, v in forced["first_touch"]["cells"].items():
+        v[4] = True
+    for k, v in forced["outcome3"]["cells"].items():
+        if None not in v[:3]:
+            v[8] = True
+    for kind in ("BULL", "BEAR"):
+        for k, v in forced[kind].items():
+            if v[0] is None:
+                forced[kind][k] = [0.5, 40]
+    return t, forced
+
+
 def ranges_from(old: dict) -> list:
     """The ranges recomputed with the parameters stored in the fixture (the weekly model refresh must not matter)."""
     from goldquant import price_range as PRG
@@ -207,6 +256,15 @@ def ranges_from(old: dict) -> list:
         x = PRG.live(r["params"], h1, AS_OF)
         out.append(None if x is None else {k: x[k] for k in ("horizon", "bars", "issued_at", "close_at_issue", "low", "high")})
     return out
+
+
+def briefs_from(o: dict) -> dict:
+    bars = {tf: frame(r) for tf, r in o["bars"].items()}
+    e = o["expect"]
+    lv = {"supports": e["supports"], "resistances": e["resistances"], "atr_h1": e["atr_h1"]}
+    week = o["cards"][0]
+    return {k: brief_case(bars, o["price"], lv, e["trend"]["direction"], week, tab)
+            for k, tab in (("none", None), ("table", o["history"]), ("forced", o["history_forced"]))}
 
 
 def case(base: float, seed: int, vol: float) -> dict:
@@ -219,6 +277,9 @@ def case(base: float, seed: int, vol: float) -> dict:
     out = {"as_of": int(AS_OF.timestamp()), "price": price, "bars": b, "daily": d,
            **expect({tf: frame(r) for tf, r in b.items()}, frame(d), price)}
     out["regime_cases"] = regime_cases(b["M15"])
+    t, forced = history_tables(seed, price, out["expect"]["atr_h1"])
+    out["history"], out["history_forced"] = t, forced
+    out["brief"] = briefs_from(out)
     out.update(strength_and_ranges({tf: frame(r) for tf, r in b.items()}, price, "gold" if base > 1000 else "crypto"))
     return out
 
@@ -246,6 +307,9 @@ def main(check: bool) -> int:
             old = json.loads(f.read_text())
             new = expect({tf: frame(r) for tf, r in old["bars"].items()}, frame(old["daily"]), old["price"])
             new["regime"] = [vreg_of(frame(c["bars"])) for c in old.get("regime_cases", [])]
+            if not same(old.get("brief"), briefs_from(old)):
+                stale.append(f.name)
+                continue
             sr = strength_and_ranges({tf: frame(r) for tf, r in old["bars"].items()}, old["price"],
                                      "gold" if old["price"] > 1000 else "crypto")
             keys = ("strength_model", "strength_levels", "strength_model_v", "strength_levels_v")

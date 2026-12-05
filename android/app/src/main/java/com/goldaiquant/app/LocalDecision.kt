@@ -165,7 +165,8 @@ object LocalDecision {
             val p = async { try { JSONObject(get("$HOST/ticker/price?symbol=$sym", 8_000)).getString("price").toDouble() } catch (e: Exception) { null } }
             Triple(f.mapValues { it.value.await() }, d.await(), p.await())
         }
-        val raw = build(asset, frames, daily, live, now, strengthFor(asset, ns)).toString()
+        val hist = model("scenario_history.json", ns)?.optJSONObject("assets")?.optJSONObject(asset)
+        val raw = build(asset, frames, daily, live, now, strengthFor(asset, ns), hist).toString()
         try { Fetched(raw, DecisionParser.parse(raw)) } catch (e: ParseException) {
             throw ApiException(ErrorKind.INVALID_RESPONSE, "on-phone: " + e.message)
         }
@@ -201,6 +202,85 @@ object LocalDecision {
     /** plans.py: the coins are never BUY / SELL and carry no watch price, so every horizon's plan is WAIT. */
     private fun waitPlan(method: String?) = JSONObject().put("setup", "WAIT").put("recommendation", false)
         .put("invalidation_refs", JSONArray()).put("method", method ?: JSONObject.NULL)
+
+    // ---------------------------------------------------------------- brief.py: today's bias and two scenarios
+    private val K_GRID = (1..32).map { LocalEngine.round(0.25 * it, 2) }
+    private val FT_GRID = (1..12).map { LocalEngine.round(0.5 * it, 1) }
+
+    /** brief.build + events + attach_history / attach_first_touch / attach_outcome3, as JSON (null = no brief). */
+    fun brief(dateIso: String, bias: String, quote: Double, sup0: List<Lv>, res0: List<Lv>, source: String,
+              h1: List<LocalEngine.Bar>, allLevels: List<Lv>, atr: Double?, table: JSONObject?): JSONObject? {
+        val sup = sup0.filter { it.price < quote }.sortedByDescending { it.price }
+        val res = res0.filter { it.price > quote }.sortedBy { it.price }
+        val sc = ArrayList<JSONObject>()
+        fun scen(kind: String, t: Lv, nx: Lv?, inv: Double?) = JSONObject().put("kind", kind).put("trigger", t.price)
+            .put("trigger_level", t.name).put("target", nx?.price ?: JSONObject.NULL).put("target_level", nx?.name ?: JSONObject.NULL)
+            .put("invalidation", inv ?: JSONObject.NULL).put("hist_rate", JSONObject.NULL).put("hist_n", JSONObject.NULL)
+            .put("hist_days", JSONObject.NULL)
+        if (res.isNotEmpty()) sc += scen("BULL", res[0], res.getOrNull(1), sup.firstOrNull()?.price)
+        if (sup.isNotEmpty()) sc += scen("BEAR", sup[0], sup.getOrNull(1), res.firstOrNull()?.price)
+        if (bias == "DOWN") sc.reverse()
+        if (sc.isEmpty()) return null
+        // events: levels the last closed hour closed across
+        val ev = JSONArray()
+        if (h1.size >= 2) {
+            val cp = h1[h1.size - 2].c; val cl = h1.last().c
+            val lv = allLevels.sortedBy { it.price }
+            for ((i, l) in lv.withIndex()) {
+                val (kind, nx) = when {
+                    cp <= l.price && l.price < cl -> "BULL" to lv.getOrNull(i + 1)
+                    cp >= l.price && l.price > cl -> "BEAR" to lv.getOrNull(i - 1)
+                    else -> continue
+                }
+                ev.put(JSONObject().put("kind", kind).put("level", l.price).put("level_name", l.name)
+                    .put("target", nx?.price ?: JSONObject.NULL).put("target_name", nx?.name ?: JSONObject.NULL)
+                    .put("hour_utc", iso(h1.last().t)))
+            }
+        }
+        val b = JSONObject().put("date", dateIso).put("bias", bias).put("price", LocalEngine.px(quote))
+            .put("scenarios", JSONArray(sc)).put("events", ev).put("source", source)
+        if (table != null && atr != null && atr > 0) {
+            for (x in sc) {  // attach_history
+                if (x.isNull("target")) continue
+                val k = kotlin.math.abs(x.getDouble("target") - x.getDouble("trigger")) / atr
+                val kk = K_GRID.minByOrNull { kotlin.math.abs(it - k) }!!
+                if (kotlin.math.abs(kk - k) > 0.25) continue
+                val cell = table.optJSONObject(x.getString("kind"))?.optJSONArray(kk.toString()) ?: continue
+                if (!cell.isNull(0)) x.put("hist_rate", cell.getDouble(0)).put("hist_n", cell.getInt(1))
+                    .put("hist_days", if (table.has("days")) table.get("days") else JSONObject.NULL)
+            }
+            val s1 = sc.firstOrNull { it.getString("kind") == "BEAR" }?.getDouble("trigger")
+            val r1 = sc.firstOrNull { it.getString("kind") == "BULL" }?.getDouble("trigger")
+            if (s1 != null && r1 != null && s1 < quote && quote < r1) {
+                val a = (quote - s1) / atr; val bb = (r1 - quote) / atr
+                val ga = FT_GRID.minByOrNull { kotlin.math.abs(it - a) }!!; val gb = FT_GRID.minByOrNull { kotlin.math.abs(it - bb) }!!
+                if (kotlin.math.abs(ga - a) <= 0.25 && kotlin.math.abs(gb - bb) <= 0.25) {
+                    val key = "$ga|$gb"
+                    table.optJSONObject("first_touch")?.let { ft ->
+                        val c = ft.optJSONObject("cells")?.optJSONArray(key)
+                        if (c != null && c.optBoolean(4)) b.put("first_touch", JSONObject().put("down_first", c.getDouble(0))
+                            .put("up_first", LocalEngine.round(1 - c.getDouble(0), 3)).put("n", c.getInt(1))
+                            .put("days", ft.optInt("days", 0)).put("window_hours", ft.optInt("window_hours", 48))
+                            .put("down_level", LocalEngine.px(s1)).put("up_level", LocalEngine.px(r1)))
+                    }
+                    table.optJSONObject("outcome3")?.let { oc ->
+                        val c = oc.optJSONObject("cells")?.optJSONArray(key)
+                        if (c != null && c.optBoolean(8)) {
+                            val p = listOf("DOWN" to c.getDouble(0), "UP" to c.getDouble(1), "NONE" to c.getDouble(2))
+                            val top = p.sortedByDescending { it.second }
+                            val likely = if (top[0].second - top[1].second >= 0.05) top[0].first else null
+                            b.put("outcome3", JSONObject().put("p_down", c.getDouble(0)).put("p_up", c.getDouble(1))
+                                .put("p_none", c.getDouble(2)).put("likely", likely ?: JSONObject.NULL).put("n", c.getInt(3))
+                                .put("window_hours", oc.optInt("window_hours", 24).takeIf { it != 0 } ?: 24)
+                                .put("down_level", LocalEngine.px(s1)).put("up_level", LocalEngine.px(r1))
+                                .put("version", oc.optString("version").ifBlank { "outcome3-0.1.0" }))
+                        }
+                    }
+                }
+            }
+        }
+        return b
+    }
 
     // ---------------------------------------------------------------- the decision, in the server's format
     private fun ref(code: String, vararg args: Any): JSONObject = JSONObject().put("code", code)
@@ -238,7 +318,7 @@ object LocalDecision {
         .put("validated", false).put("validation_ar", AR["va.crypto_unq"]).put("atr_h1", atr ?: JSONObject.NULL)
 
     fun build(asset: String, frames: Map<String, List<LocalEngine.Bar>>, daily: List<LocalEngine.Bar>, live: Double?,
-              now: Instant, strength: LocalEngine.StrengthModel? = null): JSONObject {
+              now: Instant, strength: LocalEngine.StrengthModel? = null, history: JSONObject? = null): JSONObject {
         val ns = now.epochSecond
         val m15 = frames["M15"].orEmpty()
         val price = live ?: m15.lastOrNull()?.c ?: throw ApiException(ErrorKind.INVALID_RESPONSE, "no bars")
@@ -271,6 +351,15 @@ object LocalDecision {
                     c.supports.mapIndexed { i, l -> Lv("S${i + 1}", l.price, l.distanceAtr) } +
                         c.resistances.mapIndexed { i, l -> Lv("R${i + 1}", l.price, l.distanceAtr) }, LocalEngine.px(price)))))
         }
+        val q = LocalEngine.px(price)
+        val hl = lv.supports.mapIndexed { i, l -> Lv("S${i + 1}", l.price, l.distanceAtr) } +
+            lv.resistances.mapIndexed { i, l -> Lv("R${i + 1}", l.price, l.distanceAtr) }
+        val wk = LocalEngine.cards(daily, ns)?.firstOrNull { it.horizon == "WEEK" }
+        val (bs, br, src) = if (hl.isNotEmpty()) Triple(hl.filter { it.name.startsWith("S") }, hl.filter { it.name.startsWith("R") }, "H1_LEVELS")
+            else Triple(wk?.supports.orEmpty().mapIndexed { i, l -> Lv("S${i + 1}", l.price, l.distanceAtr) },
+                wk?.resistances.orEmpty().mapIndexed { i, l -> Lv("R${i + 1}", l.price, l.distanceAtr) }, "DAILY_LEVELS")
+        val dailyBrief = if (bs.isEmpty() && br.isEmpty()) null else brief(now.atZone(java.time.ZoneOffset.UTC).toLocalDate().toString(),
+            tr.direction, q, bs, br, src, frames["H1"].orEmpty(), hl, lv.atrH1, history)
         val lastClose = (frames["M15"]?.lastOrNull()?.let { it.t + 900 }) ?: ns
         val prevDay = daily.lastOrNull()?.c
         return JSONObject()
@@ -285,6 +374,7 @@ object LocalDecision {
             .put("data_quality", "GOOD").put("snapshot_hash", "local")
             .put("market_trend", trend).put("levels", levels).put("outlooks", outlooks)
             .put("vol_regime", vreg ?: JSONObject.NULL)
+            .put("daily_brief", dailyBrief ?: JSONObject.NULL)
             .put("buy_pressure_4h", LocalEngine.buyPressure4h(frames["H1"].orEmpty()) ?: JSONObject.NULL)
             .put("quote_change", prevDay?.let { LocalEngine.px(price - it) } ?: JSONObject.NULL)
             .put("quote_change_pct", prevDay?.let { LocalEngine.round(100 * (price / it - 1), 2) } ?: JSONObject.NULL)
