@@ -20,6 +20,7 @@ import java.time.Instant
 object LocalDecision {
     const val HOST = "https://data-api.binance.vision/api/v3"
     const val PROVIDER = "binance-public (phone)"
+    const val GOLD_PROVIDER = "twelvedata (phone, your key)"
     const val MODEL = "on-phone-1"
     const val KEY = "on_phone_engine"
 
@@ -28,6 +29,7 @@ object LocalDecision {
     @Volatile var dir: java.io.File? = null
     fun load(p: android.content.SharedPreferences, ctx: android.content.Context? = null) {
         enabled = p.getBoolean(KEY, false)
+        tdKey = p.getString(TD_KEY, null)
         if (ctx != null) dir = java.io.File(ctx.cacheDir, "bars").apply { mkdirs() }
     }
 
@@ -203,6 +205,97 @@ object LocalDecision {
     private fun waitPlan(method: String?) = JSONObject().put("setup", "WAIT").put("recommendation", false)
         .put("invalidation_refs", JSONArray()).put("method", method ?: JSONObject.NULL)
 
+    // ---------------------------------------------------------------- gold: the user's own Twelve Data key
+    const val TD = "https://api.twelvedata.com"
+    const val TD_KEY = "td_key"
+    @Volatile var tdKey: String? = null
+    private val TD_INT = mapOf("M15" to ("15min" to 900L), "M30" to ("30min" to 1800L), "H1" to ("1h" to 3600L),
+        "H4" to ("4h" to 14_400L), "D1" to ("1day" to 86_400L))
+
+    /** Twelve Data time_series JSON (newest first, UTC) -> closed bars, oldest first; throws with the API's message. */
+    fun parseTd(body: String, stepSec: Long, nowSec: Long): List<LocalEngine.Bar> {
+        val o = JSONObject(body)
+        if (o.optString("status") == "error") throw ApiException(
+            if (o.optInt("code") == 401 || o.optInt("code") == 403) ErrorKind.BAD_TOKEN else ErrorKind.SERVER_ERROR,
+            "twelvedata: " + o.optString("message").take(120))
+        val a = o.optJSONArray("values") ?: return emptyList()
+        val out = ArrayList<LocalEngine.Bar>(a.length())
+        for (i in 0 until a.length()) {
+            val v = a.getJSONObject(i)
+            val dt = v.getString("datetime")
+            val t = if (dt.length <= 10) java.time.LocalDate.parse(dt).atStartOfDay(java.time.ZoneOffset.UTC).toEpochSecond()
+                    else java.time.LocalDateTime.parse(dt.replace(' ', 'T')).toEpochSecond(java.time.ZoneOffset.UTC)
+            if (t + stepSec > nowSec) continue
+            out += LocalEngine.Bar(t, v.getString("open").toDouble(), v.getString("high").toDouble(),
+                v.getString("low").toDouble(), v.getString("close").toDouble())
+        }
+        return out.sortedBy { it.t }
+    }
+
+    /** Gold bars, calling Twelve Data only when a new bar has closed since the cached one (credits: 800 / day). */
+    private fun goldBars(key: String, tf: String, ns: Long): List<LocalEngine.Bar> {
+        val (iv, step) = TD_INT.getValue(tf)
+        val ck = "XAU_$iv"
+        val old = readCache(ck)
+        val last = old.lastOrNull()?.t
+        if (last != null && ns < last + 2 * step) return old  // no new closed bar yet: no call
+        val fresh = last != null && ns - last < step * (KEEP - 10)
+        val size = if (fresh) (((ns - last!!) / step) + 3).coerceIn(2, 5000) else KEEP.toLong()
+        val got = parseTd(get("$TD/time_series?symbol=XAU/USD&interval=$iv&outputsize=$size&timezone=UTC&apikey=" +
+            java.net.URLEncoder.encode(key, "UTF-8")), step, ns)
+        val all = if (fresh) merge(old, got) else got
+        if (all.isNotEmpty() && all != old) writeCache(ck, all)
+        return all
+    }
+
+    /** One cheap call that proves the key works (no credit when it fails). */
+    suspend fun checkKey(key: String): Result<Double> = withContext(Dispatchers.IO) {
+        try {
+            val o = JSONObject(get("$TD/price?symbol=XAU/USD&apikey=" + java.net.URLEncoder.encode(key.trim(), "UTF-8"), 10_000))
+            if (o.optString("status") == "error") Result.failure(Exception(o.optString("message").take(160)))
+            else Result.success(o.getString("price").toDouble())
+        } catch (e: Exception) { Result.failure(e) }
+    }
+
+    /** Gold session (features.session_of): closed from Friday 21:00 to Sunday 22:00 UTC. */
+    fun goldClosed(ns: Long): Boolean {
+        val z = Instant.ofEpochSecond(ns).atZone(java.time.ZoneOffset.UTC)
+        val d = z.dayOfWeek.value; val h = z.hour  // Mon = 1 .. Sun = 7
+        return d == 6 || (d == 7 && h < 22) || (d == 5 && h >= 21)
+    }
+
+    suspend fun fetchGold(): Fetched = withContext(Dispatchers.IO) {
+        val key = tdKey?.takeIf { it.isNotBlank() } ?: throw ApiException(ErrorKind.BAD_TOKEN, "no Twelve Data key")
+        val now = Instant.now(); val ns = now.epochSecond
+        val frames = linkedMapOf<String, List<LocalEngine.Bar>>()
+        for (tf in listOf("M15", "M30", "H1", "H4")) frames[tf] = goldBars(key, tf, ns)  // sequential: 8 calls / minute
+        val daily = goldBars(key, "D1", ns)
+        val closed = goldClosed(ns)
+        val live = if (closed) null else try {
+            JSONObject(get("$TD/price?symbol=XAU/USD&apikey=" + java.net.URLEncoder.encode(key, "UTF-8"), 8_000)).optString("price").toDoubleOrNull()
+        } catch (e: Exception) { null }
+        val hist = model("scenario_history.json", ns)?.optJSONObject("assets")?.optJSONObject("XAU")
+        val raw = build("XAU", frames, daily, live, now, strengthFor("XAU", ns), hist, gold = true, marketClosed = closed).toString()
+        try { Fetched(raw, DecisionParser.parse(raw)) } catch (e: ParseException) {
+            throw ApiException(ErrorKind.INVALID_RESPONSE, "on-phone gold: " + e.message)
+        }
+    }
+
+    /** Gold price ranges from the cached hourly bars (no extra Twelve Data call). */
+    suspend fun goldRange(): RangeInfo? = withContext(Dispatchers.IO) {
+        val ns = Instant.now().epochSecond
+        val m = model("range_models.json", ns)?.optJSONObject("assets")?.optJSONObject("XAU") ?: return@withContext null
+        val h1 = readCache("XAU_1h").takeIf { it.isNotEmpty() } ?: return@withContext null
+        val out = linkedMapOf<String, RangeH>()
+        for (hz in listOf("4h", "24h")) {
+            val e = m.optJSONObject(hz) ?: continue
+            if (!e.optBoolean("qualified")) continue
+            val r = rangeOf(e.getJSONObject("params"), h1) ?: continue
+            out[hz] = RangeH(hz, r.low, r.high, r.closeAtIssue, iso(r.issuedAt), null, null)
+        }
+        RangeInfo("XAU", out.isNotEmpty(), listOf("24h", "4h").firstOrNull { it in out }, out)
+    }
+
     // ---------------------------------------------------------------- brief.py: today's bias and two scenarios
     private val K_GRID = (1..32).map { LocalEngine.round(0.25 * it, 2) }
     private val FT_GRID = (1..12).map { LocalEngine.round(0.5 * it, 1) }
@@ -284,13 +377,11 @@ object LocalDecision {
 
     // ---------------------------------------------------------------- the decision, in the server's format
     private fun ref(code: String, vararg args: Any): JSONObject = JSONObject().put("code", code)
-        .put("args", JSONArray().apply { args.forEach { put(it) } }).put("text_ar", AR[code] ?: "")
+        .put("args", JSONArray().apply { args.forEach { put(it) } }).put("text_ar", code)
 
-    private val AR = mapOf(
-        "va.crypto_unq" to "تحليل فقط: لم يُعتمد أي نموذج لهذه العملة بعد — لا توصيات حتى يجتاز اختبار خارج العينة",
-        "st.wait" to "انتظار", "st.wait_lean_buy" to "انتظار (ميل للشراء)", "st.wait_lean_sell" to "انتظار (ميل للبيع)")
-
-    private fun dirAr(d: String) = when (d) { "UP" -> "صاعد"; "DOWN" -> "هابط"; "SIDEWAYS" -> "عرضي"; else -> "غير معروف" }
+    /** The app shows every text from its own translated resources through the *_ref codes; the *_ar fields of the
+     *  server format are only a fallback, so the phone writes language-free codes there (no hard-coded Arabic). */
+    private fun dirAr(d: String) = d
 
     private fun iso(sec: Long) = Instant.ofEpochSecond(sec).toString()
 
@@ -310,42 +401,45 @@ object LocalDecision {
 
     private fun dayLevelJson(name: String, l: LocalEngine.DayLevel) = JSONObject().put("name", name).put("price", l.price)
         .put("zone_low", l.zoneLow).put("zone_high", l.zoneHigh).put("strength", JSONObject.NULL)
-        .put("strength_label_ar", if (l.tests >= 5) "قوي" else if (l.tests >= 3) "متوسط" else "ضعيف")
+        .put("strength_label_ar", if (l.tests >= 5) "STRONG" else if (l.tests >= 3) "MEDIUM" else "WEAK")
         .put("tests", l.tests).put("timeframes", JSONArray(listOf("D1"))).put("role_flip", false)
         .put("broken_recently", false).put("distance_atr", l.distanceAtr).put("hold_probability", JSONObject.NULL)
 
-    private fun levelsJson(s: JSONArray, r: JSONArray, atr: Double?) = JSONObject().put("supports", s).put("resistances", r)
-        .put("validated", false).put("validation_ar", AR["va.crypto_unq"]).put("atr_h1", atr ?: JSONObject.NULL)
+    private fun levelsJson(s: JSONArray, r: JSONArray, atr: Double?, v: String = "va.crypto_unq") = JSONObject()
+        .put("supports", s).put("resistances", r)
+        .put("validated", false).put("validation_ar", v).put("atr_h1", atr ?: JSONObject.NULL)
 
     fun build(asset: String, frames: Map<String, List<LocalEngine.Bar>>, daily: List<LocalEngine.Bar>, live: Double?,
-              now: Instant, strength: LocalEngine.StrengthModel? = null, history: JSONObject? = null): JSONObject {
+              now: Instant, strength: LocalEngine.StrengthModel? = null, history: JSONObject? = null,
+              gold: Boolean = false, marketClosed: Boolean = false): JSONObject {
         val ns = now.epochSecond
         val m15 = frames["M15"].orEmpty()
         val price = live ?: m15.lastOrNull()?.c ?: throw ApiException(ErrorKind.INVALID_RESPONSE, "no bars")
         val lv = LocalEngine.levels(frames, ns, price, model = strength) ?: throw ApiException(ErrorKind.INVALID_RESPONSE, "no hourly bars")
-        val tr = LocalEngine.trend(frames)
         val vreg = LocalEngine.volRegime(frames["M15"].orEmpty())
-        val unq = ref("va.crypto_unq")
+        val tr = LocalEngine.trend(frames, if (gold) vreg else "RANGE")  // the gold engine damps by its own regime
+        val vcode = if (gold) "va.phone_lite" else "va.crypto_unq"
+        val unq = ref(vcode)
         val levels = levelsJson(JSONArray(lv.supports.mapIndexed { i, l -> levelJson("S${i + 1}", l) }),
-            JSONArray(lv.resistances.mapIndexed { i, l -> levelJson("R${i + 1}", l) }), lv.atrH1)
+            JSONArray(lv.resistances.mapIndexed { i, l -> levelJson("R${i + 1}", l) }), lv.atrH1, vcode)
         val trend = trendJson(tr)
         val tilt = if (tr.direction == "UP") 1 else if (tr.direction == "DOWN") -1 else 0
-        val outlooks = JSONArray().put(JSONObject().put("horizon", "HOURS").put("label_ar", "ساعات").put("action", "WAIT")
-            .put("tilt", tilt).put("stance_ar", AR["st.wait"]).put("reason_ar", AR["va.crypto_unq"]).put("validated", false)
-            .put("validation_ar", AR["va.crypto_unq"]).put("stance_ref", ref("st.wait")).put("reason_ref", unq)
+        val outlooks = JSONArray().put(JSONObject().put("horizon", "HOURS").put("label_ar", "HOURS").put("action", "WAIT")
+            .put("tilt", tilt).put("stance_ar", "st.wait").put("reason_ar", vcode).put("validated", false)
+            .put("validation_ar", vcode).put("stance_ref", ref("st.wait")).put("reason_ref", unq)
             .put("validation_ref", unq).put("levels", levels).put("trend", trend).put("plan", waitPlan(null))
             .put("checklist", checksJson(checklist("HOURS", vreg, tr.direction, tr.agreement, tr.strength,
                 lv.supports.mapIndexed { i, l -> Lv("S${i + 1}", l.price, l.distanceAtr) } +
                     lv.resistances.mapIndexed { i, l -> Lv("R${i + 1}", l.price, l.distanceAtr) }, LocalEngine.px(price)))))
         for (c in LocalEngine.cards(daily, ns).orEmpty()) {
             val st = if (c.tilt > 0) "st.wait_lean_buy" else if (c.tilt < 0) "st.wait_lean_sell" else "st.wait"
-            outlooks.put(JSONObject().put("horizon", c.horizon).put("label_ar", if (c.horizon == "WEEK") "أسبوع" else "شهر")
-                .put("action", "WAIT").put("tilt", c.tilt).put("stance_ar", AR[st]).put("reason_ar", AR["va.crypto_unq"])
-                .put("validated", false).put("validation_ar", AR["va.crypto_unq"]).put("stance_ref", ref(st))
+            outlooks.put(JSONObject().put("horizon", c.horizon).put("label_ar", c.horizon)
+                .put("action", "WAIT").put("tilt", c.tilt).put("stance_ar", st).put("reason_ar", vcode)
+                .put("validated", false).put("validation_ar", vcode).put("stance_ref", ref(st))
                 .put("reason_ref", unq).put("validation_ref", unq)
                 .put("horizon_days", if (c.horizon == "WEEK") 5 else 21)
                 .put("levels", levelsJson(JSONArray(c.supports.mapIndexed { i, l -> dayLevelJson("S${i + 1}", l) }),
-                    JSONArray(c.resistances.mapIndexed { i, l -> dayLevelJson("R${i + 1}", l) }), null))
+                    JSONArray(c.resistances.mapIndexed { i, l -> dayLevelJson("R${i + 1}", l) }), null, vcode))
                 .put("trend", trendJson(c.trend)).put("plan", waitPlan("RULE"))
                 .put("checklist", checksJson(checklist(c.horizon, vreg, c.trend.direction, c.trend.agreement, c.trend.strength,
                     c.supports.mapIndexed { i, l -> Lv("S${i + 1}", l.price, l.distanceAtr) } +
@@ -364,12 +458,12 @@ object LocalDecision {
         val prevDay = daily.lastOrNull()?.c
         return JSONObject()
             .put("schema_version", "1.0").put("decision_id", "local-$asset-$ns").put("mode", "LIVE").put("action", "WAIT")
-            .put("instrument", Assets.pair(asset)).put("spot_or_proxy", "SPOT").put("provider", PROVIDER)
+            .put("instrument", Assets.pair(asset)).put("spot_or_proxy", "SPOT").put("provider", if (gold) GOLD_PROVIDER else PROVIDER)
             .put("quote", LocalEngine.px(price)).put("quote_timestamp_utc", now.toString())
             .put("analyzed_at_utc", now.toString()).put("model_version", MODEL)
             .put("probability_method", "none").put("calibration_sample_count", 0)
             .put("data_freshness", JSONObject().put("quote_age_seconds", (ns - lastClose).coerceAtLeast(0).toDouble())
-                .put("max_allowed_seconds", 1800.0).put("is_fresh", ns - lastClose <= 1800)
+                .put("max_allowed_seconds", 1800.0).put("is_fresh", marketClosed || ns - lastClose <= 1800)
                 .put("bars_available", JSONObject().apply { frames.forEach { (k, v) -> put(k, v.size) } }))
             .put("data_quality", "GOOD").put("snapshot_hash", "local")
             .put("market_trend", trend).put("levels", levels).put("outlooks", outlooks)
@@ -378,10 +472,10 @@ object LocalDecision {
             .put("buy_pressure_4h", LocalEngine.buyPressure4h(frames["H1"].orEmpty()) ?: JSONObject.NULL)
             .put("quote_change", prevDay?.let { LocalEngine.px(price - it) } ?: JSONObject.NULL)
             .put("quote_change_pct", prevDay?.let { LocalEngine.round(100 * (price / it - 1), 2) } ?: JSONObject.NULL)
-            .put("reason_short_ar", AR["va.crypto_unq"]).put("warning_ar", AR["va.crypto_unq"])
+            .put("reason_short_ar", vcode).put("warning_ar", vcode)
             .put("reason_short_ref", unq).put("warning_ref", unq)
-            .put("market_closed", false)
-            .put("sources", JSONArray().put(JSONObject().put("source", PROVIDER).put("state", "OK")
+            .put("market_closed", marketClosed)
+            .put("sources", JSONArray().put(JSONObject().put("source", if (gold) GOLD_PROVIDER else PROVIDER).put("state", "OK")
                 .put("last_update_utc", iso(lastClose))))
     }
 }

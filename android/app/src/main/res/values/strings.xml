@@ -1242,4 +1242,15 @@
     <string name="add_hint">Follow only what you trade: notifications and widgets use this list.</string>
     <string name="set_on_phone">Analyse coins on this phone (trial)</string>
     <string name="set_on_phone_note">Bitcoin and the other coins are computed on your phone from Binance\'s public data; our server never sees these prices. Gold still comes from the server. If Binance can\'t be reached, the server is used.</string>
+    <string name="set_td_title">Gold: your Twelve Data key</string>
+    <string name="set_td_note">Gold is computed on your phone with your own free Twelve Data key (free plan: 800 requests a day, enough for the app). The key stays on this phone.</string>
+    <string name="set_td_register">1. Register for free at Twelve Data</string>
+    <string name="set_td_hint">2. Paste your API key here</string>
+    <string name="set_td_save">3. Check and save</string>
+    <string name="set_td_checking">Checking…</string>
+    <string name="set_td_ok">Key works: gold %1$s. Saved.</string>
+    <string name="set_td_bad">Key not accepted: %1$s</string>
+    <string name="set_td_saved">Your key is saved; gold is computed on this phone.</string>
+    <string name="set_td_remove">Remove the key</string>
+    <string name="r_va_phone_lite" formatted="false">Analysis computed on your phone with your key: the advanced gold model\'s signal comes from the server only</string>
 </resources>

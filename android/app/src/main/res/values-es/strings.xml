@@ -1129,4 +1129,15 @@
     <string name="add_hint">Sigue solo lo que operas: las notificaciones y los widgets usan esta lista.</string>
     <string name="set_on_phone">Analizar criptos en este teléfono (prueba)</string>
     <string name="set_on_phone_note">Bitcoin y las demás criptos se calculan en tu teléfono con los datos públicos de Binance; nuestro servidor no ve estos precios. El oro sigue viniendo del servidor. Si no se puede llegar a Binance, se usa el servidor.</string>
+    <string name="set_td_title">Oro: tu clave de Twelve Data</string>
+    <string name="set_td_note">El oro se calcula en tu teléfono con tu propia clave gratuita de Twelve Data (plan gratuito: 800 solicitudes al día, suficiente para la app). La clave se queda en este teléfono.</string>
+    <string name="set_td_register">1. Regístrate gratis en Twelve Data</string>
+    <string name="set_td_hint">2. Pega aquí tu clave API</string>
+    <string name="set_td_save">3. Comprobar y guardar</string>
+    <string name="set_td_checking">Comprobando…</string>
+    <string name="set_td_ok">La clave funciona: oro %1$s. Guardada.</string>
+    <string name="set_td_bad">Clave no aceptada: %1$s</string>
+    <string name="set_td_saved">Tu clave está guardada; el oro se calcula en este teléfono.</string>
+    <string name="set_td_remove">Eliminar la clave</string>
+    <string name="r_va_phone_lite" formatted="false">Análisis calculado en tu teléfono con tu clave: la señal del modelo avanzado del oro viene solo del servidor</string>
 </resources>

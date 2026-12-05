@@ -59,6 +59,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -268,7 +270,7 @@ fun GoldScreen(vm: MainViewModel, lang: Lang, onLanguage: (Lang) -> Unit) {
         onPollLive = { vm.pollLive() }, onTouch = vm::loadTouch, onRange = vm::loadRange,
         onTeNotify = { on -> if (on && android.os.Build.VERSION.SDK_INT >= 33) askTe.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             else vm.setTeNotify(on) }, onAddAsset = vm::addAsset, onRemoveAsset = vm::removeAsset,
-            onOnPhone = vm::setOnPhone) }
+            onOnPhone = vm::setOnPhone, onTdKey = vm::setTdKey) }
 }
 
 private sealed interface Sheet {
@@ -308,7 +310,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                 onCalendar: () -> Unit = {}, onOnboarded: () -> Unit = {}, onPollLive: suspend () -> Unit = {},
                 onTouch: (String, List<Double>) -> Unit = { _, _ -> }, onRange: (String) -> Unit = {},
                 onTeNotify: (Boolean) -> Unit = {}, onAddAsset: (String) -> Unit = {},
-                onRemoveAsset: (String) -> Unit = {}, onOnPhone: (Boolean) -> Unit = {}) {
+                onRemoveAsset: (String) -> Unit = {}, onOnPhone: (Boolean) -> Unit = {}, onTdKey: (String?) -> Unit = {}) {
     var sheet by remember { mutableStateOf<Sheet?>(null) }
     val onBell: (PriceAlert) -> Unit = { a ->
         val adding = !PriceAlerts.isOn(s.priceAlerts, a.asset, a.price)
@@ -398,7 +400,8 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             card?.levels?.supports?.firstOrNull()?.price, card?.levels?.resistances?.firstOrNull()?.price,
             s.position == "HOLD") { sheet = null }
         Sheet.Settings -> SettingsDialog(s, lang, onNextDemo, onSave, onLive, onLanguage, onNotify, onAlertAsset,
-            onHow = { sheet = Sheet.HowSheet }, onNews = { sheet = Sheet.NewsSheet }, onOnPhone = onOnPhone) { sheet = null }
+            onHow = { sheet = Sheet.HowSheet }, onNews = { sheet = Sheet.NewsSheet }, onOnPhone = onOnPhone,
+            onTdKey = onTdKey) { sheet = null }
         Sheet.HowSheet -> HowDialog { sheet = null }
         Sheet.ScalpSheet -> if (d != null) ScalpDialog(d) { sheet = null }
         Sheet.WhatSheet -> if (d != null && card != null) WhatDialog(d, card, s, onPosition) { sheet = null }
@@ -1498,7 +1501,7 @@ private fun DetailsDialog(c: HorizonCard, d: Decision, onClose: () -> Unit) {
 private fun SettingsDialog(s: UiState, lang: Lang, onNextDemo: () -> Unit, onSave: (String, String) -> Unit,
                            onLive: (Boolean) -> Unit, onLanguage: (Lang) -> Unit, onNotify: (Boolean) -> Unit,
                            onAlertAsset: (String) -> Unit = {}, onHow: () -> Unit = {}, onNews: () -> Unit = {},
-                           onOnPhone: (Boolean) -> Unit = {}, onClose: () -> Unit) {
+                           onOnPhone: (Boolean) -> Unit = {}, onTdKey: (String?) -> Unit = {}, onClose: () -> Unit) {
     val askPermission = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted -> onNotify(granted) }
     Dialog(onDismissRequest = onClose, properties = SecureDialog) {
@@ -1561,6 +1564,7 @@ private fun SettingsDialog(s: UiState, lang: Lang, onNextDemo: () -> Unit, onSav
                     Switch(checked = on, onCheckedChange = { v -> on = v; onOnPhone(v) })
                 }
                 Text(stringResource(R.string.set_on_phone_note), color = TextDim, fontSize = 11.sp)
+                if (on) TdKeySection(onTdKey)
             }
             run {  // 2026-12-02: the screenshot switch is in every build (default: allowed)
                 val act = LocalContext.current.findActivity()
@@ -2853,5 +2857,46 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
         Text(stringResource(R.string.sa_foot), color = TextDim, fontSize = 11.sp, lineHeight = 16.sp)
         if (d.isDemo) Text(stringResource(R.string.demo_banner), color = WaitGold, fontSize = 11.sp, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth())
+    }
+}
+
+
+/** Gold on the phone needs the user's own free Twelve Data key: register, paste, check, save (2026-12-05). */
+@Composable
+private fun TdKeySection(onTdKey: (String?) -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var saved by remember { mutableStateOf(!com.goldaiquant.app.LocalDecision.tdKey.isNullOrBlank()) }
+    var key by remember { mutableStateOf("") }
+    var msg by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    val okFmt = stringResource(R.string.set_td_ok); val badFmt = stringResource(R.string.set_td_bad)
+    Column(Modifier.fillMaxWidth().border(1.dp, Track, RoundedCornerShape(12.dp)).padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(R.string.set_td_title), color = TextMain, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.set_td_note), color = TextDim, fontSize = 11.sp)
+        if (saved) {
+            Text(stringResource(R.string.set_td_saved), color = Gold, fontSize = 12.sp)
+            TextButton(onClick = { onTdKey(null); saved = false; msg = null }) {
+                Text(stringResource(R.string.set_td_remove), color = TextDim)
+            }
+        } else {
+            TextButton(onClick = {
+                try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                    android.net.Uri.parse("https://twelvedata.com/register"))) } catch (e: Exception) { }
+            }) { Text(stringResource(R.string.set_td_register), color = Gold) }
+            OutlinedTextField(value = key, onValueChange = { key = it.trim().take(64) }, singleLine = true,
+                placeholder = { Text(stringResource(R.string.set_td_hint)) }, modifier = Modifier.fillMaxWidth())
+            TextButton(enabled = key.length >= 8 && !busy, onClick = {
+                busy = true; msg = null
+                scope.launch {
+                    val r = com.goldaiquant.app.LocalDecision.checkKey(key)
+                    busy = false
+                    r.onSuccess { p -> msg = String.format(okFmt, com.goldaiquant.app.Assets.fmt(p, group = true)); onTdKey(key); saved = true; key = "" }
+                     .onFailure { e -> msg = String.format(badFmt, e.message ?: "") }
+                }
+            }) { Text(stringResource(if (busy) R.string.set_td_checking else R.string.set_td_save), color = Gold) }
+        }
+        msg?.let { Text(it, color = TextDim, fontSize = 11.sp) }
     }
 }

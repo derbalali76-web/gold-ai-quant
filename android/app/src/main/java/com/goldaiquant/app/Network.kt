@@ -17,6 +17,9 @@ class ApiClient(private val baseUrl: String, private val token: String = "") {
         if (mode == "LIVE" && asset in Assets.CRYPTO && LocalDecision.enabled) {
             try { return@withContext LocalDecision.fetch(asset) } catch (e: Exception) { }
         }
+        if (mode == "LIVE" && asset == "XAU" && LocalDecision.enabled && !LocalDecision.tdKey.isNullOrBlank()) {
+            try { return@withContext LocalDecision.fetchGold() } catch (e: Exception) { }  // gold with the user's own key
+        }
         UrlPolicy.check(baseUrl)?.let { throw ApiException(it) }
         val url = URI(baseUrl.trimEnd('/') + "/decision?mode=" + URLEncoder.encode(mode, "UTF-8") +
             "&demo_step=" + demoStep + "&asset=" + URLEncoder.encode(asset, "UTF-8")).toURL()

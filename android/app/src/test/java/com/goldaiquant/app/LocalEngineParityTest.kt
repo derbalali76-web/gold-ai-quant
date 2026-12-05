@@ -38,6 +38,10 @@ class LocalEngineParityTest {
             }
         }
         val t = LocalEngine.trend(frames)
+        val tg = LocalEngine.trend(frames, LocalEngine.volRegime(frames.getValue("M15")))
+        val wg = e.getJSONObject("trend_gold")
+        assertEquals("$name gold trend", wg.getString("direction"), tg.direction)
+        assertEquals("$name gold strength", wg.getInt("strength"), tg.strength)
         val wt = e.getJSONObject("trend")
         assertEquals("$name trend", wt.getString("direction"), t.direction)
         assertEquals("$name strength", wt.getInt("strength"), t.strength)
@@ -146,7 +150,8 @@ class LocalEngineParityTest {
                         val x = w.getJSONObject(i); val tag = "$name$v $key[$i]"
                         assertEquals("$tag price", x.getDouble("price"), got[i].price, 0.0)
                         assertEquals("$tag strength", if (x.isNull("strength")) null else x.getInt("strength"), got[i].strength)
-                        assertEquals("$tag label", x.getString("strength_label_ar"), got[i].label)
+                        val code = mapOf("قوي" to "STRONG", "متوسط" to "MEDIUM", "ضعيف" to "WEAK", "غير مُقيَّم" to "UNRATED")
+                        assertEquals("$tag label", code[x.getString("strength_label_ar")], got[i].label)
                         assertEquals("$tag hold", if (x.isNull("hold_probability")) null else x.getDouble("hold_probability"), got[i].holdP)
                     }
                 }
@@ -231,6 +236,26 @@ class LocalEngineParityTest {
         assertEquals(1000, m.size)
         assertEquals(60L, m.first().t)
         assertEquals(2.0, m[998].c, 0.0); assertEquals(3.0, m.last().c, 0.0)
+    }
+
+    @Test fun twelveDataSeriesAndErrors() {
+        val body = """{"meta":{"symbol":"XAU/USD"},"values":[
+            {"datetime":"2026-12-05 06:15:00","open":"4200.1","high":"4201.0","low":"4199.0","close":"4200.5"},
+            {"datetime":"2026-12-05 06:00:00","open":"4199.0","high":"4200.5","low":"4198.0","close":"4200.1"}],"status":"ok"}"""
+        val now = java.time.LocalDateTime.parse("2026-12-05T06:20:00").toEpochSecond(java.time.ZoneOffset.UTC)
+        val b = LocalDecision.parseTd(body, 900, now)
+        assertEquals(1, b.size)  // 06:15 is still open at 06:20
+        assertEquals(4200.1, b[0].c, 0.0)
+        val d = LocalDecision.parseTd("""{"values":[{"datetime":"2026-12-03","open":"1","high":"2","low":"0.5","close":"1.5"}],"status":"ok"}""", 86_400, now)
+        assertEquals(java.time.LocalDate.parse("2026-12-03").atStartOfDay(java.time.ZoneOffset.UTC).toEpochSecond(), d[0].t)
+        try { LocalDecision.parseTd("""{"code":401,"message":"bad key","status":"error"}""", 900, now); org.junit.Assert.fail() }
+        catch (e: ApiException) { assertEquals(ErrorKind.BAD_TOKEN, e.kind) }
+        // gold market hours: Saturday closed, Sunday 22:00 open
+        fun t(s: String) = java.time.LocalDateTime.parse(s).toEpochSecond(java.time.ZoneOffset.UTC)
+        assertEquals(true, LocalDecision.goldClosed(t("2026-12-05T12:00:00")))   // Saturday
+        assertEquals(true, LocalDecision.goldClosed(t("2026-12-04T21:30:00")))   // Friday after 21:00
+        assertEquals(false, LocalDecision.goldClosed(t("2026-12-06T22:10:00")))  // Sunday after 22:00
+        assertEquals(false, LocalDecision.goldClosed(t("2026-12-07T10:00:00")))  // Monday
     }
 
     @Test fun klinesKeepOnlyClosedBars() {

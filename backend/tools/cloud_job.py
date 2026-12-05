@@ -689,6 +689,14 @@ def level_models() -> dict:
                   m.validation.get("n_events"), "events", flush=True)
         except Exception as exc:  # noqa: BLE001 — one coin never stops the others
             print(a, "level model failed:", str(exc)[:160], flush=True)
+    try:  # gold: the model the daily training already built from its history (levels_model.pkl), same export
+        import pickle
+        pk = MODELS / "levels_model.pkl"
+        if pk.exists():
+            out["assets"]["XAU"] = LV.export_model(pickle.loads(pk.read_bytes()))
+            print("XAU level model exported:", out["assets"]["XAU"]["trained_until"], flush=True)
+    except Exception as exc:  # noqa: BLE001
+        print("XAU level model export failed:", str(exc)[:160], flush=True)
     MODELS.mkdir(parents=True, exist_ok=True)
     (MODELS / "level_models.json").write_text(json.dumps(out, separators=(",", ":")))
     return out

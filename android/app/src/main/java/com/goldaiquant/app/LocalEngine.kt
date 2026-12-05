@@ -27,7 +27,7 @@ object LocalEngine {
     data class Level(val price: Double, val zoneLow: Double, val zoneHigh: Double, val tests: Int,
                      val timeframes: List<String>, val roleFlip: Boolean, val brokenRecently: Boolean,
                      val distanceAtr: Double, val lastTest: Long?, val strength: Int? = null,
-                     val label: String = "غير مُقيَّم", val holdP: Double? = null)
+                     val label: String = "UNRATED", val holdP: Double? = null)
 
     /** levels.export_model: the strength model the weekly / daily job trains (scaler + logistic weights when
      *  validated, the reference scores, the verdict). Without it every level reads «غير مُقيَّم». */
@@ -112,14 +112,17 @@ object LocalEngine {
         return if (raw.isFinite()) clip(raw * (0.6 + 0.8 * e), -1.0, 1.0) else 0.0
     }
 
-    fun trend(frames: Map<String, List<Bar>>): Trend {
+    private val VOL_DAMP = mapOf("STRONG_TREND" to 1.0, "RANGE" to 0.85, "HIGH_VOL" to 0.8, "EXCEPTIONAL" to 0.5)
+
+    /** trend.market_trend; the coins pass "RANGE" (as the server's crypto engine does), gold its own regime. */
+    fun trend(frames: Map<String, List<Bar>>, volRegime: String? = "RANGE"): Trend {
         val per = frames.filterKeys { it in WEIGHTS }.mapValues { tfScore(it.value) }
         if (per.isEmpty()) return Trend("UNKNOWN", null, 0.0, emptyMap())
         val w = per.keys.sumOf { WEIGHTS.getValue(it) }
         val combined = per.entries.sumOf { WEIGHTS.getValue(it.key) * it.value } / w
         val signs = per.values.filter { abs(it) > 0.1 }.map { kotlin.math.sign(it) }
         val agreement = if (signs.isNotEmpty()) abs(signs.sum()) / signs.size else 0.0
-        val strength = abs(combined) * (0.5 + 0.5 * agreement) * RANGE_DAMP
+        val strength = abs(combined) * (0.5 + 0.5 * agreement) * (VOL_DAMP[volRegime] ?: 1.0)
         val dir = if (abs(combined) < SIDEWAYS_BELOW) "SIDEWAYS" else if (combined > 0) "UP" else "DOWN"
         return Trend(dir, pyRound(100 * min(1.0, strength)).toInt(), round2(agreement),
             per.mapValues { (_, v) -> if (v > 0.1) "UP" else if (v < -0.1) "DOWN" else "SIDEWAYS" })
@@ -265,14 +268,14 @@ object LocalEngine {
             val start = closeT.count { it < z.firstKnown }
             val f = bandFeatures(h, l, c, aH1, z.low - pad, z.high + pad, start, end, times)
             // strength: percentile of the zone's score among the model's reference scores (levels.compute_levels)
-            var strength: Int? = null; var label = "غير مُقيَّم"; var holdP: Double? = null
+            var strength: Int? = null; var label = "UNRATED"; var holdP: Double? = null
             if (model != null) {
                 val sc = model.score(f.x(z.pivots, z.tfs.size))
                 val ref = model.reference
                 if (ref.size >= 50) {
                     val pct = ref.count { it <= sc }.toDouble() / ref.size * 100  // numpy: mean of booleans, then x100
                     if (model.validated) strength = pyRound(pct).toInt()
-                    label = if (pct >= 67) "قوي" else if (pct >= 34) "متوسط" else "ضعيف"
+                    label = if (pct >= 67) "STRONG" else if (pct >= 34) "MEDIUM" else "WEAK"
                 }
                 if (model.validated && model.probCalibrated && model.hasModel) holdP = round(1.0 / (1.0 + exp(-sc)), 3)
             }
