@@ -31,6 +31,7 @@ DEDUPE_HOURS = 30
 
 
 ZONE_MAX_PER_DAY = 4  # per asset and phone: an update, not a stream
+WAKE_SLOT_S = 900  # wake-only mode: at most one «check» per phone per quarter hour
 
 
 def zone_update(d) -> Optional[dict]:
@@ -83,7 +84,7 @@ def recent_extremes(asset: str, since: float, now: float, fetch=None):
 
 class PushService:
     def __init__(self, data_dir: Path, creds_json: Optional[str] = None, sender: Optional[Callable] = None,
-                 extremes: Optional[Callable] = None):
+                 extremes: Optional[Callable] = None, wake_only: Optional[bool] = None):
         self.db_path = Path(data_dir) / "push.sqlite"
         self._lock = threading.Lock()
         self._creds = None
@@ -95,6 +96,10 @@ class PushService:
         self.extremes = extremes or (recent_extremes if sender is None else (lambda a, since, now: (None, None)))
         self.last_sent = 0
         self._sender = sender  # tests inject a fake sender
+        # owner 2026-12-05: the server only WAKES the phones («افحص الآن»); each phone fetches its own prices, computes
+        # and writes its own notifications. No price, level or decision is looked at or sent. PUSH_WAKE_ONLY=0 restores
+        # the old server-side checks (tests that inject a sender keep them by default).
+        self.wake_only = (os.getenv("PUSH_WAKE_ONLY", "1") != "0") if wake_only is None and sender is None else bool(wake_only)
         raw = creds_json if creds_json is not None else os.getenv("FIREBASE_CREDENTIALS")
         if raw:
             try:
@@ -189,6 +194,8 @@ class PushService:
         self.last_tick = now
         if not self.configured:
             return {"configured": False, "sent": 0}
+        if self.wake_only:
+            return self._wake(now)
         devs = self.devices()
         need = sorted({a for d in devs for a in d["assets"]} | {al["asset"] for d in devs for al in d["alerts"]})
         decisions = {}
@@ -257,6 +264,29 @@ class PushService:
                         c.execute("update devices set alerts=? where token=?", (json.dumps(dv["alerts"]), tok))
         self.last_sent = sent
         return {"configured": True, "devices": len(devs), "sent": sent}
+
+    def _wake(self, now: float) -> dict:
+        """Once per 15-minute slot (bars close on the quarter hour), a data-only «check» to every phone that follows
+        something. Gold-only phones are not woken while the gold market is closed (Fri 21:00 - Sun 22:00 UTC)."""
+        slot = int(now // WAKE_SLOT_S)
+        t = time.gmtime(now)
+        gold_closed = t.tm_wday == 5 or (t.tm_wday == 6 and t.tm_hour < 22) or (t.tm_wday == 4 and t.tm_hour >= 21)
+        sent = 0
+        with self._lock, self._db() as c:
+            c.execute("delete from sent where at < ?", (now - DEDUPE_HOURS * 3600,))
+            for dv in self.devices():
+                assets = set(dv["assets"]) | {al["asset"] for al in dv["alerts"]}
+                if not assets or (gold_closed and assets <= {"XAU"}):
+                    continue
+                key = f"wake|{slot}"
+                if self._seen(c, dv["token"], key):
+                    continue
+                if self.send(dv["token"], {"type": "check"}):
+                    c.execute("insert or replace into sent values (?, ?, ?)", (dv["token"], key, now))
+                    sent += 1
+                else:  # the token is dead: forget the device
+                    c.execute("delete from devices where token=?", (dv["token"],))
+        return {"configured": True, "mode": "wake", "slot": slot, "sent": sent}
 
     def status(self) -> dict:
         return {"configured": self.configured, "project": self.project_id, "devices": len(self.devices()),
