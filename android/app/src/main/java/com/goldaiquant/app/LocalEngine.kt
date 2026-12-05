@@ -1,6 +1,7 @@
 package com.goldaiquant.app
 
 import kotlin.math.abs
+import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.min
@@ -25,7 +26,21 @@ object LocalEngine {
 
     data class Level(val price: Double, val zoneLow: Double, val zoneHigh: Double, val tests: Int,
                      val timeframes: List<String>, val roleFlip: Boolean, val brokenRecently: Boolean,
-                     val distanceAtr: Double, val lastTest: Long?)
+                     val distanceAtr: Double, val lastTest: Long?, val strength: Int? = null,
+                     val label: String = "غير مُقيَّم", val holdP: Double? = null)
+
+    /** levels.export_model: the strength model the weekly / daily job trains (scaler + logistic weights when
+     *  validated, the reference scores, the verdict). Without it every level reads «غير مُقيَّم». */
+    class StrengthModel(val validated: Boolean, val probCalibrated: Boolean, val reference: DoubleArray,
+                        val heuristic: DoubleArray, val mean: DoubleArray?, val scale: DoubleArray?,
+                        val coef: DoubleArray?, val intercept: Double?, val trainedUntil: Long?) {
+        val hasModel get() = coef != null && mean != null && scale != null && intercept != null
+        fun score(x: DoubleArray): Double = if (validated && hasModel) {
+            var z = intercept!!
+            for (i in x.indices) z += coef!![i] * ((x[i] - mean!![i]) / scale!![i])
+            z
+        } else { var z = 0.0; for (i in x.indices) z += heuristic[i] * x[i]; z }
+    }
 
     data class Levels(val supports: List<Level>, val resistances: List<Level>, val atrH1: Double)
 
@@ -158,7 +173,13 @@ object LocalEngine {
         return npSum(a, from, n2) + npSum(a, from + n2, n - n2)
     }
 
-    class Band(val tests: Int, val lastTestIdx: Int, val lastBreakIdx: Int, val roleFlip: Boolean)
+    class Band(val tests: Int, val lastTestIdx: Int, val lastBreakIdx: Int, val roleFlip: Boolean,
+               val rejection: Double = 0.0, val recency: Double = 0.0, val failedBreaks: Double = 0.0,
+               val cleanBreaks: Double = 0.0) {
+        /** FEATURES order: log_tests, rejection, recency, confluence, tf_count, failed_breaks, clean_breaks, role_flip */
+        fun x(pivotsN: Int, tfCount: Int) = doubleArrayOf(kotlin.math.ln1p(tests.toDouble()), rejection, recency,
+            pivotsN.toDouble(), tfCount.toDouble(), failedBreaks, cleanBreaks, if (roleFlip) 1.0 else 0.0)
+    }
 
     private fun nanMean(a: DoubleArray, from: Int, to: Int): Double {
         var s = 0.0; var n = 0
@@ -167,7 +188,7 @@ object LocalEngine {
     }
 
     fun bandFeatures(h: DoubleArray, l: DoubleArray, c: DoubleArray, a: DoubleArray, lo: Double, hi: Double,
-                     start: Int, end: Int): Band {
+                     start: Int, end: Int, times: LongArray? = null): Band {
         if (end - start < 3) return Band(0, -1, -1, false)
         val mean = nanMean(a, start, end)
         val fill = if (mean.isFinite()) mean else 0.0
@@ -184,12 +205,17 @@ object LocalEngine {
         }
         val sides = HashSet<Int>()
         var lastBreak = -1
+        val rej = ArrayList<Double>()
+        var failed = 0.0; var clean = 0.0
         for ((j, side) in tests) {
             if (side == 0) continue
             sides += side
             val stop = min(end, j + 1 + REACT_BARS)
             if (stop <= j + 1) continue
             val aj = if (a[j].isFinite() && a[j] > 0) a[j] else mean
+            val away = if (side > 0) { var m = Double.NEGATIVE_INFINITY; for (k in j + 1 until stop) m = max(m, h[k]); (m - hi) / aj }
+                       else { var m = Double.POSITIVE_INFINITY; for (k in j + 1 until stop) m = min(m, l[k]); (lo - m) / aj }
+            rej += maxOf(0.0, away)
             var beyond = -1
             for (k in j until stop) {
                 if (if (side > 0) c[k] < lo - BREAK_ATR * aj else c[k] > hi + BREAK_ATR * aj) { beyond = k - j; break }
@@ -202,14 +228,17 @@ object LocalEngine {
                     val inside = (c[k] <= hi && c[k] >= lo) || (if (side > 0) c[k] > hi else c[k] < lo)
                     if (inside) { any = true; break }
                 }
-                if (!(to > b + 1 && any)) lastBreak = b
+                if (to > b + 1 && any) failed += 1 else { clean += 1; lastBreak = b }
             }
         }
-        return Band(tests.size, tests.lastOrNull()?.first ?: -1, lastBreak, sides.size == 2)
+        val lastIdx = tests.lastOrNull()?.first ?: -1
+        val recency = if (lastIdx >= 0 && times != null) exp(-((times[end - 1] - times[lastIdx]) / 86_400.0) / 5.0) else 0.0
+        val rejection = if (rej.isEmpty()) 0.0 else npSum(rej.toDoubleArray()) / rej.size
+        return Band(tests.size, lastIdx, lastBreak, sides.size == 2, rejection, recency, failed, clean)
     }
 
     /** levels.compute_levels(bars, as_of, price) without a strength model. asOf in epoch seconds. */
-    fun levels(frames: Map<String, List<Bar>>, asOf: Long, price: Double, n: Int = 3): Levels? {
+    fun levels(frames: Map<String, List<Bar>>, asOf: Long, price: Double, n: Int = 3, model: StrengthModel? = null): Levels? {
         val closed = frames.filterKeys { it in PIVOT_K }.mapValues { (tf, b) ->
             b.filter { it.t + TF_MIN.getValue(tf) * 60L <= asOf } }
         val h1 = closed["H1"] ?: return null
@@ -228,16 +257,29 @@ object LocalEngine {
         val h = DoubleArray(h1.size) { h1[it].h }; val l = DoubleArray(h1.size) { h1[it].l }
         val c = DoubleArray(h1.size) { h1[it].c }
         val closeT = LongArray(h1.size) { h1[it].t + 3600L }
+        val times = LongArray(h1.size) { h1[it].t }
         val end = closeT.count { it <= asOf }
         val sup = ArrayList<Pair<Zone, Level>>(); val res = ArrayList<Pair<Zone, Level>>()
         for (z in zones) {
             val pad = 0.5 * ZONE_TOL_ATR * atrNow * 0.5
             val start = closeT.count { it < z.firstKnown }
-            val f = bandFeatures(h, l, c, aH1, z.low - pad, z.high + pad, start, end)
+            val f = bandFeatures(h, l, c, aH1, z.low - pad, z.high + pad, start, end, times)
+            // strength: percentile of the zone's score among the model's reference scores (levels.compute_levels)
+            var strength: Int? = null; var label = "غير مُقيَّم"; var holdP: Double? = null
+            if (model != null) {
+                val sc = model.score(f.x(z.pivots, z.tfs.size))
+                val ref = model.reference
+                if (ref.size >= 50) {
+                    val pct = ref.count { it <= sc }.toDouble() / ref.size * 100  // numpy: mean of booleans, then x100
+                    if (model.validated) strength = pyRound(pct).toInt()
+                    label = if (pct >= 67) "قوي" else if (pct >= 34) "متوسط" else "ضعيف"
+                }
+                if (model.validated && model.probCalibrated && model.hasModel) holdP = round(1.0 / (1.0 + exp(-sc)), 3)
+            }
             val lv = Level(px(z.center), px(z.low), px(z.high), f.tests, z.tfs, f.roleFlip,
                 f.lastBreakIdx >= 0 && end - f.lastBreakIdx <= 48,
                 if (atrNow > 0) round2((z.center - price) / atrNow) else 0.0,
-                if (f.lastTestIdx >= 0) h1[f.lastTestIdx].t else null)
+                if (f.lastTestIdx >= 0) h1[f.lastTestIdx].t else null, strength, label, holdP)
             if (z.high < price) sup += z to lv else if (z.low > price) res += z to lv
         }
         return Levels(sup.sortedBy { price - it.first.center }.take(n).map { it.second },
@@ -417,6 +459,37 @@ object LocalEngine {
             strongTrend -> "STRONG_TREND"
             else -> "RANGE"
         }
+    }
+
+    // ------------------------------------------------------------------ price_range.live: 80 % interval of the close
+    data class RangeOut(val horizon: String, val bars: Int, val issuedAt: Long, val closeAtIssue: Double,
+                        val low: Double, val high: Double)
+
+    /** params = one horizon of models/range_models.json; h1 = closed hourly bars. Null without enough data. */
+    fun rangeLive(horizon: String, kind: String, bars: Int, cols: List<String>, beta: DoubleArray, q10: Double,
+                  q90: Double, h1: List<Bar>): RangeOut? {
+        val win = if (kind == "crypto") intArrayOf(4, 24, 168, 672) else intArrayOf(4, 23, 115, 460)
+        val n = h1.size
+        if (n < win[3] + 5) return null
+        val c = DoubleArray(n) { h1[it].c }
+        val r2 = DoubleArray(n) { if (it == 0) Double.NaN else (ln(c[it]) - ln(c[it - 1])).let { d -> d * d } }
+        fun rv(w: Int): Double {
+            var sum = 0.0; var cnt = 0
+            for (i in n - w until n) if (!r2[i].isNaN()) { sum += r2[i]; cnt++ }
+            return if (cnt < maxOf(2, w / 2)) Double.NaN else ln(sum * 1e4 * bars / w + 1e-6)
+        }
+        val t = h1[n - 1].t + 3600
+        val z = java.time.Instant.ofEpochSecond(t).atZone(java.time.ZoneOffset.UTC)
+        val hr = z.hour.toDouble()
+        val f = mapOf("rv4" to rv(win[0]), "rvd" to rv(win[1]), "rvw" to rv(win[2]), "rvm" to rv(win[3]),
+            "hs" to kotlin.math.sin(2 * Math.PI * hr / 24), "hc" to kotlin.math.cos(2 * Math.PI * hr / 24),
+            "wk" to if (z.dayOfWeek.value >= 6) 1.0 else 0.0)
+        val x = DoubleArray(cols.size + 1) { if (it == 0) 1.0 else f[cols[it - 1]] ?: Double.NaN }
+        if (x.any { !it.isFinite() }) return null
+        var dot = 0.0; for (i in x.indices) dot += x[i] * beta[i]
+        val sc = exp(dot / 2)
+        val close = c[n - 1]
+        return RangeOut(horizon, bars, t, close, close * exp(q10 * sc / 100), close * exp(q90 * sc / 100))
     }
 
     /** Share of the last 4 closed hours' volume bought at the market (crypto_engine.py). */

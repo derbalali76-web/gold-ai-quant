@@ -129,6 +129,60 @@ class LocalEngineParityTest {
         }
     }
 
+    /** Level strength with the exported model (both the heuristic path and a validated logistic model). */
+    @Test fun strength() {
+        for (name in listOf("sol", "doge", "gold")) {
+            val o = load(name)
+            val b = o.getJSONObject("bars")
+            val frames = listOf("M15", "M30", "H1", "H4").associateWith { bars(b.getJSONArray(it)) }
+            for (v in listOf("", "_v")) {
+                val m = LocalDecision.strengthModel(o.getJSONObject("strength_model$v"))!!
+                val lv = LocalEngine.levels(frames, o.getLong("as_of"), o.getDouble("price"), model = m)!!
+                val want = o.getJSONObject("strength_levels$v")
+                for ((key, got) in listOf("supports" to lv.supports, "resistances" to lv.resistances)) {
+                    val w = want.getJSONArray(key)
+                    assertEquals("$name$v $key", w.length(), got.size)
+                    for (i in got.indices) {
+                        val x = w.getJSONObject(i); val tag = "$name$v $key[$i]"
+                        assertEquals("$tag price", x.getDouble("price"), got[i].price, 0.0)
+                        assertEquals("$tag strength", if (x.isNull("strength")) null else x.getInt("strength"), got[i].strength)
+                        assertEquals("$tag label", x.getString("strength_label_ar"), got[i].label)
+                        assertEquals("$tag hold", if (x.isNull("hold_probability")) null else x.getDouble("hold_probability"), got[i].holdP)
+                    }
+                }
+            }
+        }
+    }
+
+    /** 80 % price ranges with the published range-model parameters. */
+    @Test fun ranges() {
+        for (name in listOf("sol", "doge", "gold")) {
+            val o = load(name)
+            val h1 = bars(o.getJSONObject("bars").getJSONArray("H1"))
+            val rs = o.getJSONArray("ranges")
+            for (i in 0 until rs.length()) {
+                val r = rs.getJSONObject(i)
+                val got = LocalDecision.rangeOf(r.getJSONObject("params"), h1)
+                if (r.isNull("expect")) { assertEquals(null, got); continue }
+                val w = r.getJSONObject("expect"); val tag = "$name ${w.getString("horizon")}"
+                assertEquals("$tag bars", w.getInt("bars"), got!!.bars)
+                assertEquals("$tag close", w.getDouble("close_at_issue"), got.closeAtIssue, 0.0)
+                assertEquals("$tag low", w.getDouble("low"), got.low, 1e-9 * got.low)
+                assertEquals("$tag high", w.getDouble("high"), got.high, 1e-9 * got.high)
+                assertEquals("$tag issued", java.time.OffsetDateTime.parse(w.getString("issued_at").replace(" ", "T")).toEpochSecond(), got.issuedAt)
+            }
+        }
+    }
+
+    @Test fun cacheMergeKeepsNewestCopyAndLast1000() {
+        val old = (0 until 1000).map { LocalEngine.Bar(it * 60L, 1.0, 1.0, 1.0, 1.0) }
+        val new = listOf(LocalEngine.Bar(999 * 60L, 2.0, 2.0, 2.0, 2.0), LocalEngine.Bar(1000 * 60L, 3.0, 3.0, 3.0, 3.0))
+        val m = LocalDecision.merge(old, new)
+        assertEquals(1000, m.size)
+        assertEquals(60L, m.first().t)
+        assertEquals(2.0, m[998].c, 0.0); assertEquals(3.0, m.last().c, 0.0)
+    }
+
     @Test fun klinesKeepOnlyClosedBars() {
         val body = "[[1700000000000,\"1.0\",\"2.0\",\"0.5\",\"1.5\",\"10\",0,\"0\",0,\"4\",\"0\",\"0\"]," +
             "[1700003600000,\"1.5\",\"2.5\",\"1.0\",\"2.0\",\"12\",0,\"0\",0,\"6\",\"0\",\"0\"]]"

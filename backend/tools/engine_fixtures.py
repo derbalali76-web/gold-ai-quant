@@ -159,6 +159,56 @@ def regime_cases(m15_rows: list) -> list:
     return [{"bars": rows(df), "vol_regime": vreg_of(df)} for df in (base, shock, trend, wild)]
 
 
+RANGE_MODELS = Path(__file__).resolve().parents[2] / "models/range_models.json"
+
+
+def strength_and_ranges(bars: dict, price: float, asset_kind: str) -> dict:
+    """Strength model trained as the server trains it (once per UTC day, data known at 00:00), exported for the phone;
+    the levels it scores; the same with a forced validated logistic model (to exercise that path); price ranges."""
+    from goldquant import levels as LV
+    from goldquant import price_range as PRG
+    day = AS_OF.floor("D")
+    piv = pd.concat([LV.pivots(bars[tf], tf) for tf in ("M15", "H1", "H4")])
+    piv = piv[piv["known_at"] <= day]
+    h1 = bars["H1"]
+    m = LV.train_level_model(h1[h1.index + pd.Timedelta(minutes=60) <= day], piv, day.to_pydatetime())
+    keep = ("price", "strength", "strength_label_ar", "hold_probability")
+    lv3 = {k: bars[k] for k in ("M15", "H1", "H4")}
+
+    def scored(model):
+        r = LV.compute_levels(lv3, AS_OF.to_pydatetime(), price, model)
+        return {k: [{x: z[x] for x in keep} for z in r[k]] for k in ("supports", "resistances")}
+    out = {"strength_model": LV.export_model(m), "strength_levels": scored(m)}
+    ev = LV.level_events(h1[h1.index + pd.Timedelta(minutes=60) <= day], piv)
+    ev = ev[ev["label_known_at"] <= day]
+    fit = LV._model().fit(ev[LV.FEATURES].to_numpy(), ev["hold"].to_numpy())
+    mv = LV.LevelModel(fit, fit.decision_function(ev[LV.FEATURES].to_numpy()),
+                       {"validated": True, "prob_calibrated": True, "n_events": len(ev)}, day.to_pydatetime())
+    out["strength_model_v"] = LV.export_model(mv)
+    out["strength_levels_v"] = scored(mv)
+    models = json.loads(RANGE_MODELS.read_text())["assets"]
+    src = "XAU" if asset_kind == "gold" else "SOL"
+    rng_out = []
+    for hz in ("4h", "24h", "1w"):
+        prm = models[src][hz]["params"]
+        r = PRG.live(prm, h1, AS_OF)
+        rng_out.append({"params": prm, "expect": None if r is None else
+                        {k: r[k] for k in ("horizon", "bars", "issued_at", "close_at_issue", "low", "high")}})
+    out["ranges"] = rng_out
+    return out
+
+
+def ranges_from(old: dict) -> list:
+    """The ranges recomputed with the parameters stored in the fixture (the weekly model refresh must not matter)."""
+    from goldquant import price_range as PRG
+    h1 = frame(old["bars"]["H1"])
+    out = []
+    for r in old.get("ranges", []):
+        x = PRG.live(r["params"], h1, AS_OF)
+        out.append(None if x is None else {k: x[k] for k in ("horizon", "bars", "issued_at", "close_at_issue", "low", "high")})
+    return out
+
+
 def case(base: float, seed: int, vol: float) -> dict:
     bars = market(base, seed, vol)
     price = float(bars["M15"]["close"].iloc[-1])
@@ -169,6 +219,7 @@ def case(base: float, seed: int, vol: float) -> dict:
     out = {"as_of": int(AS_OF.timestamp()), "price": price, "bars": b, "daily": d,
            **expect({tf: frame(r) for tf, r in b.items()}, frame(d), price)}
     out["regime_cases"] = regime_cases(b["M15"])
+    out.update(strength_and_ranges({tf: frame(r) for tf, r in b.items()}, price, "gold" if base > 1000 else "crypto"))
     return out
 
 
@@ -195,6 +246,13 @@ def main(check: bool) -> int:
             old = json.loads(f.read_text())
             new = expect({tf: frame(r) for tf, r in old["bars"].items()}, frame(old["daily"]), old["price"])
             new["regime"] = [vreg_of(frame(c["bars"])) for c in old.get("regime_cases", [])]
+            sr = strength_and_ranges({tf: frame(r) for tf, r in old["bars"].items()}, old["price"],
+                                     "gold" if old["price"] > 1000 else "crypto")
+            keys = ("strength_model", "strength_levels", "strength_model_v", "strength_levels_v")
+            if not same({k: old.get(k) for k in keys}, {k: sr[k] for k in keys}, 1e-4) or \
+                    not same([r["expect"] for r in old.get("ranges", [])], ranges_from(old)):
+                stale.append(f.name)
+                continue
             if not same({k: old.get(k) for k in ("expect", "cards", "checklist")},
                         {k: new[k] for k in ("expect", "cards", "checklist")}) \
                     or new["regime"] != [c["vol_regime"] for c in old.get("regime_cases", [])]:
