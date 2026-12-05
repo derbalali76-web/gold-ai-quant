@@ -1,8 +1,8 @@
 {
- "trained_at": "2026-12-04T05:26:22.285288+00:00",
+ "trained_at": "2026-12-05T06:10:03.845095+00:00",
  "dataset": "LIVE HISTORY (Dukascopy)",
- "trained_until": "2026-12-03T00:00:00+00:00",
+ "trained_until": "2026-12-04T22:00:00+00:00",
  "qualified": true,
  "reason": "مؤهل",
- "n_oos": 95796
+ "n_oos": 95792
 }
