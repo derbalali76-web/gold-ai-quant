@@ -1,7 +1,7 @@
 {
- "updated_at": "2026-12-05T00:53:41.191969Z",
+ "updated_at": "2026-12-05T20:21:28.569693Z",
  "sources": {
-  "bls": "error: HTTP 403 from https://www.bls.gov/schedule/news_release/bls.ics — kept previous events",
+  "bls": "fallback list (error: HTTP 403 from https://www.bls.gov/schedule/news_release/bls.ics) — kept previous events",
   "fomc": "ok"
  },
  "events": [
