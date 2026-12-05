@@ -584,12 +584,17 @@ def pooled_research(hs: HistoryStore) -> dict:
 
 def scenario_history(hs) -> dict:
     """Daily: descriptive history of scenario breaks (goldquant/brief.py) over the last two years of H1 bars."""
-    from goldquant import brief as BR, crypto_store as CS
+    from goldquant import brief as BR
     out = {"updated_at": datetime.now(timezone.utc).isoformat(), "assets": {}}
     two_years = pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=730)
     frames = {"XAU": hs.load_bars("Dukascopy", "XAUUSD", "H1", limit=10_000_000) if hs is not None else None}
-    for sym, a in (("BTCUSDT", "BTC"), ("ETHUSDT", "ETH"), ("SOLUSDT", "SOL")):
-        frames[a] = CS.load_bars(MD, sym, "1h")
+    # 2026-12-05: the coins come from Binance's public market-data API (not the archive), all six of them
+    for a, sym in LEVEL_COINS.items():
+        try:
+            frames[a] = public_h1(sym, (two_years - pd.Timedelta(days=2)).to_pydatetime())
+        except Exception as exc:  # noqa: BLE001
+            print(a, "scenario history: public klines failed:", str(exc)[:120], flush=True)
+            frames[a] = None
     for a, h1 in frames.items():
         if h1 is None or len(h1) < 2000:
             continue
