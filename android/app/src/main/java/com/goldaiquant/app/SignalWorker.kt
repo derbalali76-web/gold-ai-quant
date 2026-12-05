@@ -35,7 +35,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         if (prefs.getBoolean("te_notify", false)) try { checkTrade(prefs) } catch (e: Exception) { }
         if (!prefs.getBoolean("notify", false)) return Result.success()
         val url = prefs.getString("server_url", null) ?: return Result.success()
-        LocalDecision.load(prefs)
+        LocalDecision.load(prefs, applicationContext)
         val api = ApiClient(url, prefs.getString("token", "") ?: "")
         try { Push.sync(applicationContext) } catch (e: Exception) { }  // re-registers after a server restart
         val pushOn = Push.active(applicationContext)  // the server sends price/scenario/signal alerts instantly

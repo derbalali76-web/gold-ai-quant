@@ -650,6 +650,45 @@ def public_h1(sym: str, start: datetime = PUBLIC_START) -> pd.DataFrame:
     return df[df.index + pd.Timedelta(hours=1) <= pd.Timestamp(now)]
 
 
+LEVEL_COINS = {"BTC": "BTCUSDT", "ETH": "ETHUSDT", "SOL": "SOLUSDT", "XRP": "XRPUSDT", "BNB": "BNBUSDT", "DOGE": "DOGEUSDT"}
+
+
+def public_bars(sym: str, interval: str, step_s: int, limit: int = 1000) -> pd.DataFrame:
+    """The last `limit` closed bars of one interval from Binance's public market-data API."""
+    import numpy as np
+    from goldquant.providers.http import HttpClient, RateLimiter
+    http = HttpClient(limiter=RateLimiter(calls=5, period=2.0))
+    got = json.loads(http.get(PUBLIC_KLINES, params={"symbol": sym, "interval": interval, "limit": limit}).text)
+    a = np.array([[float(x) for x in r[:6]] + [float(r[9])] for r in got])
+    df = pd.DataFrame(a[:, 1:], columns=["open", "high", "low", "close", "volume", "taker_buy_volume"],
+                      index=pd.to_datetime(a[:, 0].astype("int64"), unit="ms", utc=True))
+    return df[df.index + pd.Timedelta(seconds=step_s) <= pd.Timestamp.now(tz="UTC")]
+
+
+def level_models() -> dict:
+    """Daily (2026-12-05, on-phone engine): each coin's level-strength model, trained exactly as the server's
+    LevelService trains it (data known at 00:00 UTC today), exported as numbers for the phone. Data: Binance's public
+    market-data API; nothing but model parameters and reference scores is written."""
+    from goldquant import levels as LV
+    day = pd.Timestamp.now(tz="UTC").floor("D")
+    out = {"version": 1, "updated_at": datetime.now(timezone.utc).isoformat(), "assets": {}}
+    for a, sym in LEVEL_COINS.items():
+        try:
+            bars = {tf: public_bars(sym, iv, st) for tf, iv, st in (("M15", "15m", 900), ("H1", "1h", 3600), ("H4", "4h", 14400))}
+            piv = pd.concat([LV.pivots(bars[tf], tf) for tf in ("M15", "H1", "H4") if len(bars[tf])])
+            piv = piv[piv["known_at"] <= day]
+            h1 = bars["H1"]
+            m = LV.train_level_model(h1[h1.index + pd.Timedelta(minutes=60) <= day], piv, day.to_pydatetime())
+            out["assets"][a] = LV.export_model(m)
+            print(a, "level model:", "validated" if m.validation.get("validated") else "not validated",
+                  m.validation.get("n_events"), "events", flush=True)
+        except Exception as exc:  # noqa: BLE001 — one coin never stops the others
+            print(a, "level model failed:", str(exc)[:160], flush=True)
+    MODELS.mkdir(parents=True, exist_ok=True)
+    (MODELS / "level_models.json").write_text(json.dumps(out, separators=(",", ":")))
+    return out
+
+
 def range_research(hs) -> dict:
     """Price-range engine (goldquant/price_range.py, pre-registered): each asset and horizon separately.
     Event windows use FOMC decisions + BLS releases fetched now (descriptive only; not a gate)."""
@@ -1150,7 +1189,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["collect", "train", "research", "backfill", "report", "crypto", "crypto_research",
                                     "crypto_weekly", "scalp1m", "pooled", "scalp_feasibility", "scalp_ml", "scalp_book",
-                                    "touch", "range", "paxg", "paxg_study", "hilo"])
+                                    "touch", "range", "paxg", "paxg_study", "hilo", "levels"])
     ap.add_argument("--years", type=float, default=3.0)
     ap.add_argument("--first", type=date.fromisoformat, default=None, help="backfill range start (YYYY-MM-DD)")
     ap.add_argument("--last", type=date.fromisoformat, default=None, help="backfill range end (YYYY-MM-DD)")
@@ -1161,6 +1200,9 @@ if __name__ == "__main__":
         MODELS.mkdir(parents=True, exist_ok=True)
         {"scalp1m": scalp1m, "scalp_feasibility": scalp_feasibility, "scalp_ml": scalp_ml,
          "scalp_book": scalp_book}[a.cmd](a.budget_min or 75)
+        raise SystemExit(0)
+    if a.cmd == "levels":
+        level_models()
         raise SystemExit(0)
     if a.cmd.startswith("crypto"):  # crypto lives in its own files; no HistoryStore import needed
         MODELS.mkdir(parents=True, exist_ok=True)
@@ -1178,6 +1220,10 @@ if __name__ == "__main__":
         save(hs)
     elif a.cmd == "train":
         train(hs)
+        try:
+            level_models()  # the phone's strength models, daily with the training
+        except Exception as exc:  # noqa: BLE001
+            print("level models failed:", str(exc)[:200], flush=True)
     elif a.cmd == "report":
         report(hs)
     elif a.cmd == "touch":

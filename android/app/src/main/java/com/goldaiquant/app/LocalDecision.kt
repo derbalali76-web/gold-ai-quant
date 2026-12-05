@@ -25,7 +25,105 @@ object LocalDecision {
 
     /** Settings switch «الحساب على الهاتف» (off by default while it is tried). Read by every [ApiClient]. */
     @Volatile var enabled = false
-    fun load(p: android.content.SharedPreferences) { enabled = p.getBoolean(KEY, false) }
+    @Volatile var dir: java.io.File? = null
+    fun load(p: android.content.SharedPreferences, ctx: android.content.Context? = null) {
+        enabled = p.getBoolean(KEY, false)
+        if (ctx != null) dir = java.io.File(ctx.cacheDir, "bars").apply { mkdirs() }
+    }
+
+    // ---------------------------------------------------------------- bar cache: only new bars are downloaded
+    private val mem = java.util.concurrent.ConcurrentHashMap<String, List<LocalEngine.Bar>>()
+    private const val KEEP = 1000
+
+    private fun readCache(key: String): List<LocalEngine.Bar> = mem[key] ?: try {
+        dir?.let { java.io.File(it, "$key.csv") }?.takeIf { it.exists() }?.readLines()?.mapNotNull { line ->
+            val v = line.split(','); if (v.size != 7) null
+            else LocalEngine.Bar(v[0].toLong(), v[1].toDouble(), v[2].toDouble(), v[3].toDouble(), v[4].toDouble(), v[5].toDouble(), v[6].toDouble())
+        }.orEmpty()
+    } catch (e: Exception) { emptyList() }
+
+    private fun writeCache(key: String, b: List<LocalEngine.Bar>) {
+        mem[key] = b
+        try {
+            dir?.let { java.io.File(it, "$key.csv").writeText(b.joinToString("\n") { x -> "${x.t},${x.o},${x.h},${x.l},${x.c},${x.v},${x.tbv}" }) }
+        } catch (e: Exception) { }
+    }
+
+    /** Merge newly fetched bars into the cached ones (a newer copy of the same open time wins); keep the last 1000. */
+    fun merge(old: List<LocalEngine.Bar>, new: List<LocalEngine.Bar>): List<LocalEngine.Bar> {
+        val m = java.util.TreeMap<Long, LocalEngine.Bar>()
+        old.forEach { m[it.t] = it }; new.forEach { m[it.t] = it }
+        return m.values.toList().takeLast(KEEP)
+    }
+
+    /** Closed bars: the cached ones plus only what is new since the last cached bar (1000 on the first run). */
+    private fun bars(sym: String, interval: String, step: Long, ns: Long): List<LocalEngine.Bar> {
+        val key = "${sym}_$interval"
+        val old = readCache(key)
+        val last = old.lastOrNull()?.t
+        val fresh = last != null && ns - last < step * (KEEP - 10)
+        val url = if (fresh) "$HOST/klines?symbol=$sym&interval=$interval&startTime=${(last!! + step) * 1000}&limit=1000"
+                  else "$HOST/klines?symbol=$sym&interval=$interval&limit=1000"
+        val got = parseKlines(get(url), step, ns)
+        val all = if (fresh) merge(old, got) else got
+        if (all.isNotEmpty() && all != old) writeCache(key, all)
+        return all
+    }
+
+    /** Strength models and range models, published by the daily / weekly job (numbers only, no prices). */
+    private const val MODELS = "https://raw.githubusercontent.com/derbalali76-web/gold-ai-quant/main/models/"
+    private val modelCache = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, JSONObject>>()
+    private fun model(name: String, ns: Long): JSONObject? {
+        modelCache[name]?.let { (t, o) -> if (ns - t < 6 * 3600) return o }
+        val o = try { JSONObject(get(MODELS + name, 10_000)) } catch (e: Exception) {
+            try { dir?.let { java.io.File(it, name) }?.takeIf { it.exists() }?.readText()?.let(::JSONObject) } catch (x: Exception) { null }
+        } ?: return modelCache[name]?.second
+        modelCache[name] = ns to o
+        try { dir?.let { java.io.File(it, name).writeText(o.toString()) } } catch (e: Exception) { }
+        return o
+    }
+
+    fun strengthModel(o: JSONObject?): LocalEngine.StrengthModel? {
+        if (o == null) return null
+        fun arr(k: String) = o.optJSONArray(k)?.let { a -> DoubleArray(a.length()) { a.getDouble(it) } }
+        val h = o.optJSONObject("heuristic") ?: return null
+        val feats = o.optJSONArray("features") ?: return null
+        val hw = DoubleArray(feats.length()) { h.getDouble(feats.getString(it)) }
+        val tu = o.optString("trained_until").takeIf { it.isNotBlank() && it != "null" }?.let {
+            try { java.time.OffsetDateTime.parse(it).toEpochSecond() } catch (e: Exception) { null } }
+        return LocalEngine.StrengthModel(o.optBoolean("validated"), o.optBoolean("prob_calibrated"),
+            arr("reference") ?: DoubleArray(0), hw, arr("mean"), arr("scale"), arr("coef"),
+            if (o.has("intercept") && !o.isNull("intercept")) o.getDouble("intercept") else null, tu)
+    }
+
+    /** The asset's strength model when it is recent enough (the server reuses a model for up to a day). */
+    private fun strengthFor(asset: String, ns: Long): LocalEngine.StrengthModel? =
+        strengthModel(model("level_models.json", ns)?.optJSONObject("assets")?.optJSONObject(asset))
+            ?.takeIf { it.trainedUntil != null && ns - it.trainedUntil in 0..(2 * 86_400L) }
+
+    /** 4 h / 1 day price ranges on the phone (price_range.live), qualified horizons only, as the server's /range. */
+    suspend fun range(asset: String): RangeInfo? = withContext(Dispatchers.IO) {
+        val sym = Assets.symbol(asset) ?: return@withContext null
+        val ns = Instant.now().epochSecond
+        val m = model("range_models.json", ns)?.optJSONObject("assets")?.optJSONObject(asset) ?: return@withContext null
+        val h1 = try { bars(sym, "1h", 3600, ns) } catch (e: Exception) { return@withContext null }
+        val out = linkedMapOf<String, RangeH>()
+        for (hz in listOf("4h", "24h")) {
+            val e = m.optJSONObject(hz) ?: continue
+            if (!e.optBoolean("qualified")) continue
+            val r = rangeOf(e.getJSONObject("params"), h1) ?: continue
+            out[hz] = RangeH(hz, r.low, r.high, r.closeAtIssue, iso(r.issuedAt), null, null)
+        }
+        val disp = listOf("24h", "4h").firstOrNull { it in out }
+        RangeInfo(asset, out.isNotEmpty(), disp, out)
+    }
+
+    fun rangeOf(p: JSONObject, h1: List<LocalEngine.Bar>): LocalEngine.RangeOut? {
+        val cols = p.getJSONArray("cols").let { a -> (0 until a.length()).map { a.getString(it) } }
+        val beta = p.getJSONArray("beta").let { a -> DoubleArray(a.length()) { a.getDouble(it) } }
+        return LocalEngine.rangeLive(p.getString("horizon"), p.getString("kind"), p.getInt("bars"), cols, beta,
+            p.getDouble("q10"), p.getDouble("q90"), h1)
+    }
 
     /** Closed bars only (open time + bar length <= now), oldest first. */
     fun parseKlines(body: String, stepSec: Long, nowSec: Long): List<LocalEngine.Bar> {
@@ -62,12 +160,12 @@ object LocalDecision {
         val now = Instant.now()
         val ns = now.epochSecond
         val (frames, daily, live) = coroutineScope {
-            val f = INTERVALS.mapValues { (_, v) -> async { parseKlines(get("$HOST/klines?symbol=$sym&interval=${v.first}&limit=1000"), v.second, ns) } }
-            val d = async { parseKlines(get("$HOST/klines?symbol=$sym&interval=1d&limit=1000"), 86_400L, ns) }
+            val f = INTERVALS.mapValues { (_, v) -> async { bars(sym, v.first, v.second, ns) } }
+            val d = async { bars(sym, "1d", 86_400L, ns) }
             val p = async { try { JSONObject(get("$HOST/ticker/price?symbol=$sym", 8_000)).getString("price").toDouble() } catch (e: Exception) { null } }
             Triple(f.mapValues { it.value.await() }, d.await(), p.await())
         }
-        val raw = build(asset, frames, daily, live, now).toString()
+        val raw = build(asset, frames, daily, live, now, strengthFor(asset, ns)).toString()
         try { Fetched(raw, DecisionParser.parse(raw)) } catch (e: ParseException) {
             throw ApiException(ErrorKind.INVALID_RESPONSE, "on-phone: " + e.message)
         }
@@ -125,10 +223,10 @@ object LocalDecision {
     }
 
     private fun levelJson(name: String, l: LocalEngine.Level) = JSONObject().put("name", name).put("price", l.price)
-        .put("zone_low", l.zoneLow).put("zone_high", l.zoneHigh).put("strength", JSONObject.NULL)
-        .put("strength_label_ar", "غير مُقيَّم").put("tests", l.tests).put("timeframes", JSONArray(l.timeframes))
+        .put("zone_low", l.zoneLow).put("zone_high", l.zoneHigh).put("strength", l.strength ?: JSONObject.NULL)
+        .put("strength_label_ar", l.label).put("tests", l.tests).put("timeframes", JSONArray(l.timeframes))
         .put("role_flip", l.roleFlip).put("broken_recently", l.brokenRecently).put("distance_atr", l.distanceAtr)
-        .put("last_test_utc", l.lastTest?.let { iso(it) } ?: JSONObject.NULL).put("hold_probability", JSONObject.NULL)
+        .put("last_test_utc", l.lastTest?.let { iso(it) } ?: JSONObject.NULL).put("hold_probability", l.holdP ?: JSONObject.NULL)
 
     private fun dayLevelJson(name: String, l: LocalEngine.DayLevel) = JSONObject().put("name", name).put("price", l.price)
         .put("zone_low", l.zoneLow).put("zone_high", l.zoneHigh).put("strength", JSONObject.NULL)
@@ -140,11 +238,11 @@ object LocalDecision {
         .put("validated", false).put("validation_ar", AR["va.crypto_unq"]).put("atr_h1", atr ?: JSONObject.NULL)
 
     fun build(asset: String, frames: Map<String, List<LocalEngine.Bar>>, daily: List<LocalEngine.Bar>, live: Double?,
-              now: Instant): JSONObject {
+              now: Instant, strength: LocalEngine.StrengthModel? = null): JSONObject {
         val ns = now.epochSecond
         val m15 = frames["M15"].orEmpty()
         val price = live ?: m15.lastOrNull()?.c ?: throw ApiException(ErrorKind.INVALID_RESPONSE, "no bars")
-        val lv = LocalEngine.levels(frames, ns, price) ?: throw ApiException(ErrorKind.INVALID_RESPONSE, "no hourly bars")
+        val lv = LocalEngine.levels(frames, ns, price, model = strength) ?: throw ApiException(ErrorKind.INVALID_RESPONSE, "no hourly bars")
         val tr = LocalEngine.trend(frames)
         val vreg = LocalEngine.volRegime(frames["M15"].orEmpty())
         val unq = ref("va.crypto_unq")

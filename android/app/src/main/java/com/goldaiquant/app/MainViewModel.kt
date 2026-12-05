@@ -114,7 +114,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     init {
-        LocalDecision.load(prefs)
+        LocalDecision.load(prefs, getApplication())
         val asset0 = (prefs.getString("asset", "XAU") ?: "XAU").takeIf { it in Assets.ALL } ?: "XAU"
         if (asset0 !in Assets.watched(prefs)) Assets.add(prefs, asset0)
         val cached = prefs.getString(if (asset0 == "XAU") "last_decision" else "last_decision_$asset0", null)?.let {

@@ -114,6 +114,7 @@ class MarketClient(private val baseUrl: String, private val token: String = "") 
     }
 
     suspend fun range(asset: String): RangeInfo? = withContext(Dispatchers.IO) {
+        if (LocalDecision.enabled && asset in Assets.CRYPTO) LocalDecision.range(asset)?.let { return@withContext it }
         if (UrlPolicy.check(baseUrl) != null) return@withContext null
         get(baseUrl.trimEnd('/') + "/range?asset=" + URLEncoder.encode(asset, "UTF-8"), true, 90_000)?.let(MarketParser::range)
     }

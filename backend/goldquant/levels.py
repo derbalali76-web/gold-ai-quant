@@ -333,6 +333,21 @@ def train_level_model(h1: pd.DataFrame, piv: pd.DataFrame, as_of) -> LevelModel:
     return LevelModel(None, np.array([]), val, as_of)
 
 
+def export_model(m: LevelModel) -> dict:
+    """The strength model as plain numbers, for the phone (2026-12-05): scaler + logistic weights when validated, the
+    reference scores the percentile is taken against, and the validation verdict. No price data inside."""
+    out = {"trained_until": pd.Timestamp(m.trained_until).isoformat() if m.trained_until is not None else None,
+           "validated": bool(m.validation.get("validated")), "prob_calibrated": bool(m.validation.get("prob_calibrated")),
+           "n_events": int(m.validation.get("n_events", 0)), "features": list(FEATURES),
+           "heuristic": {k: HEURISTIC_W[k] for k in FEATURES},
+           "reference": [float(x) for x in np.sort(np.asarray(m.reference_scores, dtype=float))]}
+    if m.model is not None:
+        sc, lr = m.model.steps[0][1], m.model.steps[-1][1]
+        out.update(mean=[float(x) for x in sc.mean_], scale=[float(x) for x in sc.scale_],
+                   coef=[float(x) for x in lr.coef_[0]], intercept=float(lr.intercept_[0]))
+    return out
+
+
 def compute_levels(bars: dict, as_of, price: float, model: LevelModel | None = None, n: int = 3) -> dict:
     """Zones as of `as_of` (only pivots already confirmed), strength scored with `model`.
     Every window is anchored to as_of and bars not closed by as_of are dropped, so later data cannot leak in."""
