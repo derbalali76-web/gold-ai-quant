@@ -22,6 +22,7 @@ EN = {
     "un.closed": "The spot gold market is closed (weekend)",
     "va.live_disabled": "Switched off automatically: its live public record is negative ({0} trades) — back only after a new validation",
     "va.crypto_unq": "Analysis only: no model is validated for this coin yet — no recommendations until one passes out-of-sample testing",
+    "va.phone_lite": "Analysis computed on your phone with your key: the advanced gold model's signal comes from the server only",
     "un.dq_fail": "Data quality check failed ({0}) — no decision on faulty data", "un.stale": "Price is stale ({0} s) — not relied upon",
     "un.firewall": "Data-quality firewall: {0}", "un.insufficient": "Not enough historical data for analysis",
     "fw.future_ts": "Price timestamp is in the future — provider or server clock out of sync", "fw.bad_price": "Invalid price",

@@ -1129,4 +1129,15 @@
     <string name="add_hint">Suivez seulement ce que vous tradez : notifications et widgets utilisent cette liste.</string>
     <string name="set_on_phone">Analyser les cryptos sur ce téléphone (essai)</string>
     <string name="set_on_phone_note">Le bitcoin et les autres cryptos sont calculés sur votre téléphone à partir des données publiques de Binance ; notre serveur ne voit pas ces prix. L’or vient encore du serveur. Si Binance est injoignable, le serveur prend le relais.</string>
+    <string name="set_td_title">Or : votre clé Twelve Data</string>
+    <string name="set_td_note">L’or est calculé sur votre téléphone avec votre propre clé gratuite Twelve Data (offre gratuite : 800 requêtes par jour, suffisant pour l’app). La clé reste sur ce téléphone.</string>
+    <string name="set_td_register">1. Inscrivez-vous gratuitement sur Twelve Data</string>
+    <string name="set_td_hint">2. Collez votre clé API ici</string>
+    <string name="set_td_save">3. Vérifier et enregistrer</string>
+    <string name="set_td_checking">Vérification…</string>
+    <string name="set_td_ok">La clé fonctionne : or %1$s. Enregistrée.</string>
+    <string name="set_td_bad">Clé refusée : %1$s</string>
+    <string name="set_td_saved">Votre clé est enregistrée ; l’or est calculé sur ce téléphone.</string>
+    <string name="set_td_remove">Supprimer la clé</string>
+    <string name="r_va_phone_lite" formatted="false">Analyse calculée sur votre téléphone avec votre clé : le signal du modèle avancé de l’or vient uniquement du serveur</string>
 </resources>

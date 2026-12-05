@@ -122,7 +122,7 @@ def expect(bars: dict, daily: pd.DataFrame, price: float) -> dict:
                        "resistances": [{k: z[k] for k in keep} for z in lv["resistances"]],
                        "atr_h1": lv["atr_h1"], "trend": {k: tr[k] for k in ("direction", "strength", "agreement")},
                        "trend_tf": tr["per_timeframe_code"], "buy_pressure_4h": bp,
-                       "vol_regime": vreg},
+                       "vol_regime": vreg, "trend_gold": {k: market_trend(fe, vreg)[k] for k in ("direction", "strength", "agreement")}},
             "cards": [card(daily, hz) for hz in ("WEEK", "MONTH")]}
 
 

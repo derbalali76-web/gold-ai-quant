@@ -86,6 +86,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         ask()
     }
 
+    /** The user's own Twelve Data key for gold (kept on this phone only); null removes it. */
+    fun setTdKey(key: String?) {
+        val k = key?.trim()?.takeIf { it.isNotEmpty() }
+        prefs.edit().apply { if (k == null) remove(LocalDecision.TD_KEY) else putString(LocalDecision.TD_KEY, k) }.apply()
+        LocalDecision.tdKey = k
+        if (_state.value.asset == "XAU") ask()
+    }
+
     /** «+ إضافة أصل» (2026-12-04): put an asset on the user's list and open it. */
     fun addAsset(a: String) {
         if (a !in Assets.ALL) return

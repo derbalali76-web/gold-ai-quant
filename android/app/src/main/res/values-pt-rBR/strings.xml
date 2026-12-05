@@ -1129,4 +1129,15 @@
     <string name="add_hint">Siga só o que você negocia: notificações e widgets usam esta lista.</string>
     <string name="set_on_phone">Analisar criptos neste celular (teste)</string>
     <string name="set_on_phone_note">Bitcoin e as outras criptos são calculadas no seu celular com os dados públicos da Binance; nosso servidor não vê esses preços. O ouro ainda vem do servidor. Se a Binance não responder, o servidor é usado.</string>
+    <string name="set_td_title">Ouro: sua chave Twelve Data</string>
+    <string name="set_td_note">O ouro é calculado no seu celular com sua própria chave gratuita da Twelve Data (plano gratuito: 800 solicitações por dia, suficiente para o app). A chave fica neste celular.</string>
+    <string name="set_td_register">1. Cadastre-se grátis na Twelve Data</string>
+    <string name="set_td_hint">2. Cole sua chave API aqui</string>
+    <string name="set_td_save">3. Verificar e salvar</string>
+    <string name="set_td_checking">Verificando…</string>
+    <string name="set_td_ok">A chave funciona: ouro %1$s. Salva.</string>
+    <string name="set_td_bad">Chave não aceita: %1$s</string>
+    <string name="set_td_saved">Sua chave está salva; o ouro é calculado neste celular.</string>
+    <string name="set_td_remove">Remover a chave</string>
+    <string name="r_va_phone_lite" formatted="false">Análise calculada no seu celular com sua chave: o sinal do modelo avançado do ouro vem só do servidor</string>
 </resources>
