@@ -75,9 +75,10 @@ object LocalDecision {
     /** Strength models and range models, published by the daily / weekly job (numbers only, no prices). */
     private const val MODELS = "https://raw.githubusercontent.com/derbalali76-web/gold-ai-quant/main/models/"
     private val modelCache = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, JSONObject>>()
-    private fun model(name: String, ns: Long): JSONObject? {
+    private fun model(name: String, ns: Long): JSONObject? = modelAt(MODELS, name, ns)
+    private fun modelAt(base: String, name: String, ns: Long): JSONObject? {
         modelCache[name]?.let { (t, o) -> if (ns - t < 6 * 3600) return o }
-        val o = try { JSONObject(get(MODELS + name, 10_000)) } catch (e: Exception) {
+        val o = try { JSONObject(get(base + name, 10_000)) } catch (e: Exception) {
             try { dir?.let { java.io.File(it, name) }?.takeIf { it.exists() }?.readText()?.let(::JSONObject) } catch (x: Exception) { null }
         } ?: return modelCache[name]?.second
         modelCache[name] = ns to o
@@ -114,10 +115,17 @@ object LocalDecision {
             val e = m.optJSONObject(hz) ?: continue
             if (!e.optBoolean("qualified")) continue
             val r = rangeOf(e.getJSONObject("params"), h1) ?: continue
-            out[hz] = RangeH(hz, r.low, r.high, r.closeAtIssue, iso(r.issuedAt), null, null)
+            out[hz] = withEvent(RangeH(hz, r.low, r.high, r.closeAtIssue, iso(r.issuedAt), null, null), r.issuedAt, ns)
         }
         val disp = listOf("24h", "4h").firstOrNull { it in out }
         RangeInfo(asset, out.isNotEmpty(), disp, out)
+    }
+
+    /** A 4 h range with a high-impact event inside its window carries that event (the app then withholds it). */
+    private fun withEvent(r: RangeH, issued: Long, ns: Long): RangeH {
+        if (r.horizon != "4h") return r
+        val e = try { calendar(ns).events.firstOrNull { it.importance >= 3 && it.t > issued && it.t <= issued + 4 * 3600 } } catch (x: Exception) { null }
+        return if (e == null) r else r.copy(eventName = e.name, eventTime = iso(e.t))
     }
 
     fun rangeOf(p: JSONObject, h1: List<LocalEngine.Bar>): LocalEngine.RangeOut? {
@@ -168,20 +176,27 @@ object LocalDecision {
             Triple(f.mapValues { it.value.await() }, d.await(), p.await())
         }
         val hist = model("scenario_history.json", ns)?.optJSONObject("assets")?.optJSONObject(asset)
-        val raw = build(asset, frames, daily, live, now, strengthFor(asset, ns), hist).toString()
+        val raw = build(asset, frames, daily, live, now, strengthFor(asset, ns), hist, cal = calendar(ns)).toString()
         try { Fetched(raw, DecisionParser.parse(raw)) } catch (e: ParseException) {
             throw ApiException(ErrorKind.INVALID_RESPONSE, "on-phone: " + e.message)
         }
     }
 
     // ---------------------------------------------------------------- checklist.py and plans.py
-    data class Chk(val code: String, val ok: Boolean?, val args: List<String> = emptyList(), val state: String? = null)
+    data class Chk(val code: String, val ok: Boolean?, val args: List<String> = emptyList(), val state: String? = null,
+                   val updatedAt: String? = null)
     data class Lv(val name: String, val price: Double, val distanceAtr: Double)
 
     /** checklist.build for the phone: no economic calendar here yet, so «news» is unknown (never «no news»). */
     fun checklist(horizon: String, volRegime: String?, direction: String?, agreement: Double?, strength: Int?,
-                  levels: List<Lv>, quote: Double?): List<Chk> {
-        val out = arrayListOf(Chk("session", true), Chk("news", null, state = "NOT_CONFIGURED"))
+                  levels: List<Lv>, quote: Double?, cal: Cal? = null, ns: Long = 0, marketClosed: Boolean = false): List<Chk> {
+        val out = arrayListOf(Chk("session", !marketClosed))
+        val st = cal?.state(ns) ?: "NOT_CONFIGURED"
+        val upd = cal?.updatedAt?.let { iso(it) }
+        out += if (cal != null && cal.connected(ns)) {
+            val ev = cal.embargo(ns)
+            Chk("news", ev.isEmpty(), if (ev.isEmpty()) emptyList() else listOf(ev[0].name.take(40)), st, upd)
+        } else Chk("news", null, state = st, updatedAt = upd)  // unknown is NOT «no news»
         if (horizon == "HOURS") {
             out += Chk("volatility", volRegime?.let { it !in setOf("HIGH_VOL", "EXCEPTIONAL") })
             out += Chk("trend", direction?.let { it in setOf("UP", "DOWN") && (agreement ?: 0.0) >= 0.67 })
@@ -198,12 +213,48 @@ object LocalDecision {
 
     private fun checksJson(l: List<Chk>) = JSONArray(l.map { c ->
         JSONObject().put("code", c.code).put("ok", c.ok ?: JSONObject.NULL).put("args", JSONArray(c.args))
-            .put("state", c.state ?: JSONObject.NULL).put("updated_at", JSONObject.NULL)
+            .put("state", c.state ?: JSONObject.NULL).put("updated_at", c.updatedAt ?: JSONObject.NULL)
     })
 
     /** plans.py: the coins are never BUY / SELL and carry no watch price, so every horizon's plan is WAIT. */
     private fun waitPlan(method: String?) = JSONObject().put("setup", "WAIT").put("recommendation", false)
         .put("invalidation_refs", JSONArray()).put("method", method ?: JSONObject.NULL)
+
+    // ---------------------------------------------------------------- economic calendar (official US sources)
+    data class CalEvent(val t: Long, val name: String, val importance: Int)
+    class Cal(val events: List<CalEvent>, val updatedAt: Long?) {
+        /** context.calendar_status: fresh (<= 8 days) with a future event = connected (CONNECTED / NO_EVENTS). */
+        fun state(ns: Long): String = when {
+            updatedAt == null && events.isEmpty() -> "NOT_CONFIGURED"
+            updatedAt != null && ns - updatedAt <= 8 * 86_400L && events.any { it.t > ns } ->
+                if (events.any { it.importance >= 3 && it.t > ns && it.t <= ns + 24 * 3600 }) "CONNECTED" else "NO_EVENTS"
+            else -> "STALE"
+        }
+        fun connected(ns: Long) = state(ns) in setOf("CONNECTED", "NO_EVENTS")
+        /** High-impact events from 60 min before to 45 min after now (context.EMBARGO_*). */
+        fun embargo(ns: Long) = events.filter { it.importance >= 3 && (ns - it.t) in -3600L..2700L }
+    }
+
+    fun parseCalendars(files: List<JSONObject>): Cal {
+        val seen = HashSet<Pair<Long, String>>(); val ev = ArrayList<CalEvent>(); var up: Long? = null
+        for (o in files) {
+            o.optString("updated_at").takeIf { it.isNotBlank() && it != "null" }?.let {
+                try { java.time.OffsetDateTime.parse(it).toEpochSecond() } catch (e: Exception) { null } }
+                ?.let { u -> up = maxOf(up ?: u, u) }
+            val a = o.optJSONArray("events") ?: continue
+            for (i in 0 until a.length()) {
+                val e = a.optJSONObject(i) ?: continue
+                val t = try { java.time.OffsetDateTime.parse(e.getString("time_utc")).toEpochSecond() } catch (x: Exception) { continue }
+                val k = t to e.optString("name")
+                if (seen.add(k)) ev += CalEvent(t, e.optString("name"), e.optInt("importance", 1))
+            }
+        }
+        return Cal(ev.sortedBy { it.t }, up)
+    }
+
+    private const val CONFIG = "https://raw.githubusercontent.com/derbalali76-web/gold-ai-quant/main/config/"
+    fun calendar(ns: Long): Cal = parseCalendars(listOfNotNull(model("calendar_auto.json", ns),
+        try { modelAt(CONFIG, "calendar.json", ns) } catch (e: Exception) { null }))
 
     // ---------------------------------------------------------------- gold: the user's own Twelve Data key
     const val TD = "https://api.twelvedata.com"
@@ -275,7 +326,8 @@ object LocalDecision {
             JSONObject(get("$TD/price?symbol=XAU/USD&apikey=" + java.net.URLEncoder.encode(key, "UTF-8"), 8_000)).optString("price").toDoubleOrNull()
         } catch (e: Exception) { null }
         val hist = model("scenario_history.json", ns)?.optJSONObject("assets")?.optJSONObject("XAU")
-        val raw = build("XAU", frames, daily, live, now, strengthFor("XAU", ns), hist, gold = true, marketClosed = closed).toString()
+        val raw = build("XAU", frames, daily, live, now, strengthFor("XAU", ns), hist, gold = true, marketClosed = closed,
+            cal = calendar(ns)).toString()
         try { Fetched(raw, DecisionParser.parse(raw)) } catch (e: ParseException) {
             throw ApiException(ErrorKind.INVALID_RESPONSE, "on-phone gold: " + e.message)
         }
@@ -291,7 +343,7 @@ object LocalDecision {
             val e = m.optJSONObject(hz) ?: continue
             if (!e.optBoolean("qualified")) continue
             val r = rangeOf(e.getJSONObject("params"), h1) ?: continue
-            out[hz] = RangeH(hz, r.low, r.high, r.closeAtIssue, iso(r.issuedAt), null, null)
+            out[hz] = withEvent(RangeH(hz, r.low, r.high, r.closeAtIssue, iso(r.issuedAt), null, null), r.issuedAt, ns)
         }
         RangeInfo("XAU", out.isNotEmpty(), listOf("24h", "4h").firstOrNull { it in out }, out)
     }
@@ -411,7 +463,7 @@ object LocalDecision {
 
     fun build(asset: String, frames: Map<String, List<LocalEngine.Bar>>, daily: List<LocalEngine.Bar>, live: Double?,
               now: Instant, strength: LocalEngine.StrengthModel? = null, history: JSONObject? = null,
-              gold: Boolean = false, marketClosed: Boolean = false): JSONObject {
+              gold: Boolean = false, marketClosed: Boolean = false, cal: Cal? = null): JSONObject {
         val ns = now.epochSecond
         val m15 = frames["M15"].orEmpty()
         val price = live ?: m15.lastOrNull()?.c ?: throw ApiException(ErrorKind.INVALID_RESPONSE, "no bars")
@@ -430,7 +482,7 @@ object LocalDecision {
             .put("validation_ref", unq).put("levels", levels).put("trend", trend).put("plan", waitPlan(null))
             .put("checklist", checksJson(checklist("HOURS", vreg, tr.direction, tr.agreement, tr.strength,
                 lv.supports.mapIndexed { i, l -> Lv("S${i + 1}", l.price, l.distanceAtr) } +
-                    lv.resistances.mapIndexed { i, l -> Lv("R${i + 1}", l.price, l.distanceAtr) }, LocalEngine.px(price)))))
+                    lv.resistances.mapIndexed { i, l -> Lv("R${i + 1}", l.price, l.distanceAtr) }, LocalEngine.px(price), cal, ns, marketClosed))))
         for (c in LocalEngine.cards(daily, ns).orEmpty()) {
             val st = if (c.tilt > 0) "st.wait_lean_buy" else if (c.tilt < 0) "st.wait_lean_sell" else "st.wait"
             outlooks.put(JSONObject().put("horizon", c.horizon).put("label_ar", c.horizon)
@@ -443,7 +495,7 @@ object LocalDecision {
                 .put("trend", trendJson(c.trend)).put("plan", waitPlan("RULE"))
                 .put("checklist", checksJson(checklist(c.horizon, vreg, c.trend.direction, c.trend.agreement, c.trend.strength,
                     c.supports.mapIndexed { i, l -> Lv("S${i + 1}", l.price, l.distanceAtr) } +
-                        c.resistances.mapIndexed { i, l -> Lv("R${i + 1}", l.price, l.distanceAtr) }, LocalEngine.px(price)))))
+                        c.resistances.mapIndexed { i, l -> Lv("R${i + 1}", l.price, l.distanceAtr) }, LocalEngine.px(price), cal, ns, marketClosed))))
         }
         val q = LocalEngine.px(price)
         val hl = lv.supports.mapIndexed { i, l -> Lv("S${i + 1}", l.price, l.distanceAtr) } +
