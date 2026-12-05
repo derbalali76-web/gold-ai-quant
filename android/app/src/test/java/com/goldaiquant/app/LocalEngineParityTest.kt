@@ -98,6 +98,37 @@ class LocalEngineParityTest {
         }
     }
 
+    /** Volatility regime and each horizon's entry checklist, as the server computes them. */
+    @Test fun regimeAndChecklist() {
+        for (name in listOf("sol", "doge", "gold")) {
+            val o = load(name)
+            val cases = o.getJSONArray("regime_cases")
+            for (i in 0 until cases.length()) {
+                val c = cases.getJSONObject(i)
+                assertEquals("$name regime case $i", c.getString("vol_regime"), LocalEngine.volRegime(bars(c.getJSONArray("bars"))))
+            }
+            if (name == "gold") continue  // checklist through the coin decision builder
+            val b = o.getJSONObject("bars")
+            val frames = listOf("M15", "M30", "H1", "H4").associateWith { bars(b.getJSONArray(it)) }
+            val d = DecisionParser.parse(LocalDecision.build(if (name == "sol") "SOL" else "DOGE", frames,
+                bars(o.getJSONArray("daily")), o.getDouble("price"), java.time.Instant.ofEpochSecond(o.getLong("as_of"))).toString())
+            val want = o.getJSONObject("checklist")
+            for (out in d.outlooks) {
+                val w = want.getJSONArray(out.horizon)
+                assertEquals("$name ${out.horizon} checks", w.length(), out.checklist.size)
+                for (j in 0 until w.length()) {
+                    val x = w.getJSONObject(j); val g = out.checklist[j]
+                    val tag = "$name ${out.horizon} ${x.getString("code")}"
+                    assertEquals(tag, x.getString("code"), g.code)
+                    assertEquals("$tag ok", if (x.isNull("ok")) null else x.getBoolean("ok"), g.ok)
+                    assertEquals("$tag args", (0 until x.getJSONArray("args").length()).map { x.getJSONArray("args").getString(it) }, g.args)
+                    assertEquals("$tag state", if (x.isNull("state")) null else x.getString("state"), g.state)
+                }
+                assertEquals("WAIT", out.plan!!.setup)
+            }
+        }
+    }
+
     @Test fun klinesKeepOnlyClosedBars() {
         val body = "[[1700000000000,\"1.0\",\"2.0\",\"0.5\",\"1.5\",\"10\",0,\"0\",0,\"4\",\"0\",\"0\"]," +
             "[1700003600000,\"1.5\",\"2.5\",\"1.0\",\"2.0\",\"12\",0,\"0\",0,\"6\",\"0\",\"0\"]]"

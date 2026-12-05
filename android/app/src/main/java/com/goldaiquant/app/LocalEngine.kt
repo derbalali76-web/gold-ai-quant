@@ -367,6 +367,58 @@ object LocalEngine {
         }
     }
 
+    // ------------------------------------------------------------------ regime.py: descriptive volatility regime
+    private fun median(v: DoubleArray): Double {
+        if (v.isEmpty()) return Double.NaN
+        val s = v.sortedArray(); val n = s.size
+        return if (n % 2 == 1) s[n / 2] else (s[n / 2 - 1] + s[n / 2]) / 2
+    }
+
+    private fun std(x: DoubleArray, from: Int, n: Int): Double {  // ddof = 1
+        var m = 0.0; for (i in from until from + n) m += x[i]; m /= n
+        var v = 0.0; for (i in from until from + n) v += (x[i] - m) * (x[i] - m)
+        return kotlin.math.sqrt(v / (n - 1))
+    }
+
+    /** regime.volatility_regime(classify(M15 features), last ret_z): STRONG_TREND | RANGE | HIGH_VOL | EXCEPTIONAL. */
+    fun volRegime(b: List<Bar>): String? {
+        val n = b.size
+        if (n < 120) return null
+        val c = DoubleArray(n) { b[it].c }
+        val lr = DoubleArray(n) { if (it == 0) Double.NaN else ln(c[it]) - ln(c[it - 1]) }
+        // rv16: rolling std of log returns over 16 bars
+        val rv = DoubleArray(n) { i -> if (i < 16) Double.NaN else std(lr, i - 15, 16) }
+        val hist = rv.filter { !it.isNaN() }.takeLast(500)
+        val last = rv[n - 1]
+        val pct = if (hist.size > 50 && !last.isNaN()) hist.count { it <= last }.toDouble() / hist.size else Double.NaN
+        val vol = when { pct.isNaN() -> "NORMAL"; pct >= 0.97 -> "EXTREME"; pct >= 0.80 -> "HIGH"; pct <= 0.20 -> "LOW"; else -> "NORMAL" }
+        val er = efficiencyRatio(c, 20)[n - 1]
+        // vr4: variance ratio over 96 bars
+        val rq = DoubleArray(n) { if (it < 4) Double.NaN else ln(c[it]) - ln(c[it - 4]) }
+        fun varLast(x: DoubleArray): Double { val s = std(x, n - 96, 96); return s * s }
+        val v1 = varLast(lr); val vq = varLast(rq)
+        val vr = if (v1 == 0.0 || n < 101) Double.NaN else vq / (4 * v1)
+        val a = atr(b); val e50 = ema(c, 50)
+        val slope = (e50[n - 1] - e50[n - 6]) / a[n - 1]
+        val strongTrend = er >= 0.30 && vr >= 1.0 && abs(slope) >= 0.15  // RANGE and TRANSITION both read RANGE below
+        // ret_z: robust z of the last log return over 200 bars (rolling median / MAD, min 100 values)
+        fun rollMed(x: DoubleArray, i: Int): Double {
+            val w = (maxOf(0, i - 199)..i).map { x[it] }.filter { !it.isNaN() }
+            return if (w.size >= 100) median(w.toDoubleArray()) else Double.NaN
+        }
+        val med = rollMed(lr, n - 1)
+        val dev = DoubleArray(n) { Double.NaN }
+        for (i in maxOf(0, n - 200) until n) { val m = rollMed(lr, i); if (!m.isNaN() && !lr[i].isNaN()) dev[i] = abs(lr[i] - m) }
+        val mad = rollMed(dev, n - 1)
+        val z = if (mad.isNaN() || mad == 0.0 || med.isNaN()) 0.0 else (lr[n - 1] - med) / (1.4826 * mad)
+        return when {
+            vol == "EXTREME" || abs(z) > 6 -> "EXCEPTIONAL"
+            vol == "HIGH" -> "HIGH_VOL"
+            strongTrend -> "STRONG_TREND"
+            else -> "RANGE"
+        }
+    }
+
     /** Share of the last 4 closed hours' volume bought at the market (crypto_engine.py). */
     fun buyPressure4h(h1: List<Bar>): Double? {
         val last = h1.takeLast(4)

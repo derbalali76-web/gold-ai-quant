@@ -73,6 +73,37 @@ object LocalDecision {
         }
     }
 
+    // ---------------------------------------------------------------- checklist.py and plans.py
+    data class Chk(val code: String, val ok: Boolean?, val args: List<String> = emptyList(), val state: String? = null)
+    data class Lv(val name: String, val price: Double, val distanceAtr: Double)
+
+    /** checklist.build for the phone: no economic calendar here yet, so «news» is unknown (never «no news»). */
+    fun checklist(horizon: String, volRegime: String?, direction: String?, agreement: Double?, strength: Int?,
+                  levels: List<Lv>, quote: Double?): List<Chk> {
+        val out = arrayListOf(Chk("session", true), Chk("news", null, state = "NOT_CONFIGURED"))
+        if (horizon == "HOURS") {
+            out += Chk("volatility", volRegime?.let { it !in setOf("HIGH_VOL", "EXCEPTIONAL") })
+            out += Chk("trend", direction?.let { it in setOf("UP", "DOWN") && (agreement ?: 0.0) >= 0.67 })
+        } else out += Chk("trend", direction?.let { it in setOf("UP", "DOWN") && (strength ?: 0) >= 50 })
+        if (quote != null && levels.isNotEmpty()) {
+            var n = levels[0]
+            for (l in levels) if (kotlin.math.abs(l.price - quote) < kotlin.math.abs(n.price - quote)) n = l
+            out += Chk("level", kotlin.math.abs(n.distanceAtr) <= 0.5,
+                listOf(n.name, String.format(java.util.Locale.US, "%.2f", kotlin.math.abs(n.price - quote))))
+        } else out += Chk("level", null)
+        out += Chk("model", false)  // no model is validated for the coins (va.crypto_unq)
+        return out
+    }
+
+    private fun checksJson(l: List<Chk>) = JSONArray(l.map { c ->
+        JSONObject().put("code", c.code).put("ok", c.ok ?: JSONObject.NULL).put("args", JSONArray(c.args))
+            .put("state", c.state ?: JSONObject.NULL).put("updated_at", JSONObject.NULL)
+    })
+
+    /** plans.py: the coins are never BUY / SELL and carry no watch price, so every horizon's plan is WAIT. */
+    private fun waitPlan(method: String?) = JSONObject().put("setup", "WAIT").put("recommendation", false)
+        .put("invalidation_refs", JSONArray()).put("method", method ?: JSONObject.NULL)
+
     // ---------------------------------------------------------------- the decision, in the server's format
     private fun ref(code: String, vararg args: Any): JSONObject = JSONObject().put("code", code)
         .put("args", JSONArray().apply { args.forEach { put(it) } }).put("text_ar", AR[code] ?: "")
@@ -115,6 +146,7 @@ object LocalDecision {
         val price = live ?: m15.lastOrNull()?.c ?: throw ApiException(ErrorKind.INVALID_RESPONSE, "no bars")
         val lv = LocalEngine.levels(frames, ns, price) ?: throw ApiException(ErrorKind.INVALID_RESPONSE, "no hourly bars")
         val tr = LocalEngine.trend(frames)
+        val vreg = LocalEngine.volRegime(frames["M15"].orEmpty())
         val unq = ref("va.crypto_unq")
         val levels = levelsJson(JSONArray(lv.supports.mapIndexed { i, l -> levelJson("S${i + 1}", l) }),
             JSONArray(lv.resistances.mapIndexed { i, l -> levelJson("R${i + 1}", l) }), lv.atrH1)
@@ -123,7 +155,10 @@ object LocalDecision {
         val outlooks = JSONArray().put(JSONObject().put("horizon", "HOURS").put("label_ar", "ساعات").put("action", "WAIT")
             .put("tilt", tilt).put("stance_ar", AR["st.wait"]).put("reason_ar", AR["va.crypto_unq"]).put("validated", false)
             .put("validation_ar", AR["va.crypto_unq"]).put("stance_ref", ref("st.wait")).put("reason_ref", unq)
-            .put("validation_ref", unq).put("levels", levels).put("trend", trend))
+            .put("validation_ref", unq).put("levels", levels).put("trend", trend).put("plan", waitPlan(null))
+            .put("checklist", checksJson(checklist("HOURS", vreg, tr.direction, tr.agreement, tr.strength,
+                lv.supports.mapIndexed { i, l -> Lv("S${i + 1}", l.price, l.distanceAtr) } +
+                    lv.resistances.mapIndexed { i, l -> Lv("R${i + 1}", l.price, l.distanceAtr) }, LocalEngine.px(price)))))
         for (c in LocalEngine.cards(daily, ns).orEmpty()) {
             val st = if (c.tilt > 0) "st.wait_lean_buy" else if (c.tilt < 0) "st.wait_lean_sell" else "st.wait"
             outlooks.put(JSONObject().put("horizon", c.horizon).put("label_ar", if (c.horizon == "WEEK") "أسبوع" else "شهر")
@@ -133,7 +168,10 @@ object LocalDecision {
                 .put("horizon_days", if (c.horizon == "WEEK") 5 else 21)
                 .put("levels", levelsJson(JSONArray(c.supports.mapIndexed { i, l -> dayLevelJson("S${i + 1}", l) }),
                     JSONArray(c.resistances.mapIndexed { i, l -> dayLevelJson("R${i + 1}", l) }), null))
-                .put("trend", trendJson(c.trend)))
+                .put("trend", trendJson(c.trend)).put("plan", waitPlan("RULE"))
+                .put("checklist", checksJson(checklist(c.horizon, vreg, c.trend.direction, c.trend.agreement, c.trend.strength,
+                    c.supports.mapIndexed { i, l -> Lv("S${i + 1}", l.price, l.distanceAtr) } +
+                        c.resistances.mapIndexed { i, l -> Lv("R${i + 1}", l.price, l.distanceAtr) }, LocalEngine.px(price)))))
         }
         val lastClose = (frames["M15"]?.lastOrNull()?.let { it.t + 900 }) ?: ns
         val prevDay = daily.lastOrNull()?.c
@@ -148,6 +186,7 @@ object LocalDecision {
                 .put("bars_available", JSONObject().apply { frames.forEach { (k, v) -> put(k, v.size) } }))
             .put("data_quality", "GOOD").put("snapshot_hash", "local")
             .put("market_trend", trend).put("levels", levels).put("outlooks", outlooks)
+            .put("vol_regime", vreg ?: JSONObject.NULL)
             .put("buy_pressure_4h", LocalEngine.buyPressure4h(frames["H1"].orEmpty()) ?: JSONObject.NULL)
             .put("quote_change", prevDay?.let { LocalEngine.px(price - it) } ?: JSONObject.NULL)
             .put("quote_change_pct", prevDay?.let { LocalEngine.round(100 * (price / it - 1), 2) } ?: JSONObject.NULL)
