@@ -93,14 +93,70 @@ def expect(bars: dict, daily: pd.DataFrame, price: float) -> dict:
     lv = compute_levels({k: bars[k] for k in ("M15", "H1", "H4")}, AS_OF.to_pydatetime(), price)
     fe = {tf: frame_features(df).iloc[-1] for tf, df in bars.items()}
     tr = market_trend(fe, "RANGE")
+    from goldquant.regime import classify, volatility_regime
+    f15 = frame_features(bars["M15"])
+    z = f15["ret_z"].iloc[-1]
+    vreg = volatility_regime(classify(f15), float(z) if z == z else 0.0)
     h = bars["H1"].tail(4)
     bp = round(float(h["taker_buy_volume"].sum()) / float(h["volume"].sum()), 4)
     keep = ("price", "zone_low", "zone_high", "tests", "timeframes", "role_flip", "broken_recently", "distance_atr")
-    return {"expect": {"supports": [{k: z[k] for k in keep} for z in lv["supports"]],
+    from types import SimpleNamespace as NS
+    from goldquant import checklist as CK
+
+    def lvns(sup, res):
+        mk = lambda zs, pre: [NS(name=f"{pre}{i + 1}", price=z["price"], distance_atr=z["distance_atr"]) for i, z in enumerate(zs)]
+        return NS(supports=mk(sup, "S"), resistances=mk(res, "R"))
+    from goldquant.px import px
+    d_ns = NS(market_closed=False, vol_regime=vreg_of(bars["M15"]), quote=px(price),
+              market_trend=NS(direction=tr["direction"], agreement=tr["agreement"]),
+              levels=lvns(lv["supports"], lv["resistances"]))
+    cks = {"HOURS": CK.build(d_ns, NS(horizon="HOURS", plan=NS(reward_risk=None, stop_loss=None), validated=False))}
+    for hz in ("WEEK", "MONTH"):
+        c = card(daily, hz)
+        o = NS(horizon=hz, trend=NS(direction=c["trend"]["direction"], strength=c["trend"]["strength"]),
+               levels=lvns(c["supports"], c["resistances"]), plan=NS(reward_risk=None, stop_loss=None), validated=False)
+        cks[hz] = CK.build(d_ns, o)
+    checklist = {hz: [{"code": k.code, "ok": k.ok, "args": list(k.args), "state": k.state} for k in v]
+                 for hz, v in cks.items()}
+    return {"checklist": checklist, "expect": {"supports": [{k: z[k] for k in keep} for z in lv["supports"]],
                        "resistances": [{k: z[k] for k in keep} for z in lv["resistances"]],
                        "atr_h1": lv["atr_h1"], "trend": {k: tr[k] for k in ("direction", "strength", "agreement")},
-                       "trend_tf": tr["per_timeframe_code"], "buy_pressure_4h": bp},
+                       "trend_tf": tr["per_timeframe_code"], "buy_pressure_4h": bp,
+                       "vol_regime": vreg},
             "cards": [card(daily, hz) for hz in ("WEEK", "MONTH")]}
+
+
+def vreg_of(m15: pd.DataFrame) -> str:
+    from goldquant.regime import classify, volatility_regime
+    f = frame_features(m15)
+    z = f["ret_z"].iloc[-1]
+    return volatility_regime(classify(f), float(z) if z == z else 0.0)
+
+
+def regime_cases(m15_rows: list) -> list:
+    """Three shapes of the last bars, so every volatility state is exercised: as is, a shock, a steady trend."""
+    base = frame(m15_rows).tail(700)
+    shock = base.copy()
+    shock.iloc[-1, shock.columns.get_loc("close")] *= 1.08
+    shock.iloc[-1, shock.columns.get_loc("high")] = shock["close"].iloc[-1] * 1.001
+    rng = np.random.default_rng(5)
+
+    def reshaped(k: int, drift: float, sd: float, ar: float) -> pd.DataFrame:
+        t = base.copy()
+        c0 = float(t["close"].iloc[-k - 1])
+        e = np.zeros(k)
+        for i in range(k):
+            e[i] = (ar * e[i - 1] if i else 0.0) + rng.normal(0, sd)
+        path = c0 * np.exp(np.cumsum(drift + e))
+        o = np.r_[c0, path[:-1]]
+        t.iloc[-k:, t.columns.get_loc("close")] = path
+        t.iloc[-k:, t.columns.get_loc("open")] = o
+        t.iloc[-k:, t.columns.get_loc("high")] = np.maximum(o, path) * 1.0005
+        t.iloc[-k:, t.columns.get_loc("low")] = np.minimum(o, path) * 0.9995
+        return t
+    trend = reshaped(150, 0.002, 0.001, 0.5)   # persistent drift -> STRONG_TREND
+    wild = reshaped(60, 0.0, 0.02, 0.0)        # large swings without direction -> HIGH_VOL
+    return [{"bars": rows(df), "vol_regime": vreg_of(df)} for df in (base, shock, trend, wild)]
 
 
 def case(base: float, seed: int, vol: float) -> dict:
@@ -110,8 +166,10 @@ def case(base: float, seed: int, vol: float) -> dict:
     # round trip through the stored form, so the expectations are computed from exactly what the phone test reads
     b = {tf: rows(df) for tf, df in bars.items()}
     d = rows(daily)
-    return {"as_of": int(AS_OF.timestamp()), "price": price, "bars": b, "daily": d,
-            **expect({tf: frame(r) for tf, r in b.items()}, frame(d), price)}
+    out = {"as_of": int(AS_OF.timestamp()), "price": price, "bars": b, "daily": d,
+           **expect({tf: frame(r) for tf, r in b.items()}, frame(d), price)}
+    out["regime_cases"] = regime_cases(b["M15"])
+    return out
 
 
 def same(a, b, tol: float = 1e-6) -> bool:
@@ -136,7 +194,10 @@ def main(check: bool) -> int:
                 continue
             old = json.loads(f.read_text())
             new = expect({tf: frame(r) for tf, r in old["bars"].items()}, frame(old["daily"]), old["price"])
-            if not same({k: old.get(k) for k in ("expect", "cards")}, new):
+            new["regime"] = [vreg_of(frame(c["bars"])) for c in old.get("regime_cases", [])]
+            if not same({k: old.get(k) for k in ("expect", "cards", "checklist")},
+                        {k: new[k] for k in ("expect", "cards", "checklist")}) \
+                    or new["regime"] != [c["vol_regime"] for c in old.get("regime_cases", [])]:
                 stale.append(f.name)
             continue
         txt = json.dumps(case(*args), separators=(",", ":")) + "\n"
