@@ -1127,8 +1127,8 @@
     <string name="watch_remove">Retirer %1$s</string>
     <string name="watch_last">Au moins un actif reste dans la liste.</string>
     <string name="add_hint">Suivez seulement ce que vous tradez : notifications et widgets utilisent cette liste.</string>
-    <string name="set_on_phone">Analyser les cryptos sur ce téléphone (essai)</string>
-    <string name="set_on_phone_note">Le bitcoin et les autres cryptos sont calculés sur votre téléphone à partir des données publiques de Binance ; notre serveur ne voit pas ces prix. L’or vient encore du serveur. Si Binance est injoignable, le serveur prend le relais.</string>
+    <string name="set_on_phone">Analyse sur ce téléphone</string>
+    <string name="set_on_phone_note">Les cryptos sont calculées sur votre téléphone à partir des données publiques de Binance (OKX si Binance est inaccessible) ; notre serveur ne voit pas ces prix. L\'or aussi si vous ajoutez votre clé Twelve Data, sinon il vient du serveur. Si les deux échouent, le serveur est utilisé.</string>
     <string name="set_td_title">Or : votre clé Twelve Data</string>
     <string name="set_td_note">L’or est calculé sur votre téléphone avec votre propre clé gratuite Twelve Data (offre gratuite : 800 requêtes par jour, suffisant pour l’app). La clé reste sur ce téléphone.</string>
     <string name="set_td_register">1. Inscrivez-vous gratuitement sur Twelve Data</string>
@@ -1140,4 +1140,16 @@
     <string name="set_td_saved">Votre clé est enregistrée ; l’or est calculé sur ce téléphone.</string>
     <string name="set_td_remove">Supprimer la clé</string>
     <string name="r_va_phone_lite" formatted="false">Analyse calculée sur votre téléphone avec votre clé : le signal du modèle avancé de l’or vient uniquement du serveur</string>
+    <string name="cost_title">Mon prix d\'achat</string>
+    <string formatted="false" name="cost_hint_coin">Saisissez le prix payé. L\'app affiche votre résultat après frais (0,15 % achat + vente) et vous alerte à l\'objectif de vente (+0,65 %).</string>
+    <string formatted="false" name="cost_hint_gold">Saisissez le prix payé. L\'app affiche votre résultat après frais (2 USD achat + vente) et vous alerte à l\'objectif de vente (+15 USD).</string>
+    <string name="cost_field">Prix payé (USD)</string>
+    <string name="cost_target_line">Objectif de vente : %1$s</string>
+    <string name="cost_now_line">Votre résultat après frais : %1$s</string>
+    <string name="cost_remove">Supprimer</string>
+    <string name="cost_save">Enregistrer</string>
+    <string name="cost_add">+ Ajoutez votre prix d\'achat pour voir résultat et objectif</string>
+    <string name="cost_short">Acheté à %1$s</string>
+    <string name="cost_target_short">Objectif %1$s</string>
+    <string name="cost_alert_label">Votre objectif de vente</string>
 </resources>

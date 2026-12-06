@@ -1127,8 +1127,8 @@
     <string name="watch_remove">Remover %1$s</string>
     <string name="watch_last">Pelo menos um ativo fica na lista.</string>
     <string name="add_hint">Siga só o que você negocia: notificações e widgets usam esta lista.</string>
-    <string name="set_on_phone">Analisar criptos neste celular (teste)</string>
-    <string name="set_on_phone_note">Bitcoin e as outras criptos são calculadas no seu celular com os dados públicos da Binance; nosso servidor não vê esses preços. O ouro ainda vem do servidor. Se a Binance não responder, o servidor é usado.</string>
+    <string name="set_on_phone">Análise neste celular</string>
+    <string name="set_on_phone_note">As criptos são calculadas no seu celular com os dados públicos da Binance (OKX se a Binance não responder); nosso servidor não vê esses preços. O ouro também se você adicionar sua chave Twelve Data; senão vem do servidor. Se ambos falharem, o servidor é usado.</string>
     <string name="set_td_title">Ouro: sua chave Twelve Data</string>
     <string name="set_td_note">O ouro é calculado no seu celular com sua própria chave gratuita da Twelve Data (plano gratuito: 800 solicitações por dia, suficiente para o app). A chave fica neste celular.</string>
     <string name="set_td_register">1. Cadastre-se grátis na Twelve Data</string>
@@ -1140,4 +1140,16 @@
     <string name="set_td_saved">Sua chave está salva; o ouro é calculado neste celular.</string>
     <string name="set_td_remove">Remover a chave</string>
     <string name="r_va_phone_lite" formatted="false">Análise calculada no seu celular com sua chave: o sinal do modelo avançado do ouro vem só do servidor</string>
+    <string name="cost_title">Meu preço de compra</string>
+    <string formatted="false" name="cost_hint_coin">Digite o preço que você pagou. O app mostra seu resultado após taxas (0,15% compra + venda) e avisa no alvo de venda (+0,65%).</string>
+    <string formatted="false" name="cost_hint_gold">Digite o preço que você pagou. O app mostra seu resultado após taxas (2 USD compra + venda) e avisa no alvo de venda (+15 USD).</string>
+    <string name="cost_field">Preço pago (USD)</string>
+    <string name="cost_target_line">Alvo de venda: %1$s</string>
+    <string name="cost_now_line">Seu resultado agora após taxas: %1$s</string>
+    <string name="cost_remove">Remover</string>
+    <string name="cost_save">Salvar</string>
+    <string name="cost_add">+ Adicione seu preço de compra para ver resultado e alvo</string>
+    <string name="cost_short">Comprado a %1$s</string>
+    <string name="cost_target_short">Alvo %1$s</string>
+    <string name="cost_alert_label">Seu alvo de venda</string>
 </resources>

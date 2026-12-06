@@ -36,6 +36,7 @@ data class UiState(
     val positions: Map<String, String> = emptyMap(),  // asset -> CASH | HOLD (stored on the phone only)
     val alertAssets: Set<String> = setOf("XAU"),  // alerts only for the assets this trader follows
     val priceAlerts: List<PriceAlert> = emptyList(),  // one-tap "Alert me" alerts (phone only)
+    val costs: Map<String, Double> = emptyMap(),  // «سعر شرائي» per held asset (phone only)
     val candles: Map<String, Candles> = emptyMap(),  // "ASSET/TF" -> closed candles for the chart
     val calendar: CalendarInfo? = null,
     val touch: TouchInfo? = null,
@@ -151,6 +152,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 priceAlerts = PriceAlerts.load(prefs),
                 onboarded = prefs.getBoolean("onboarded", false),
                 positions = Assets.ALL.associateWith { a -> prefs.getString("position_$a", "CASH") ?: "CASH" },
+                costs = CostBasis.all(prefs),
             )
         }
         startPrefetchLoop()
@@ -316,6 +318,28 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Keep the server's copy of this phone's alerts current (Firebase push); silent, best effort. */
     fun syncPush() {
         viewModelScope.launch { try { Push.sync(getApplication()) } catch (e: Exception) { } }
+    }
+
+    /** «سعر شرائي» (2026-12-06): save or clear the price paid for the current asset; one alert at the sell target. */
+    fun setCost(v: Double?, current: Double?) {
+        val a = _state.value.asset
+        CostBasis.set(prefs, a, v)
+        var alerts = _state.value.priceAlerts
+        CostBasis.alertKey(prefs, a)?.let { k -> alerts = alerts.filter { it.key != k } }
+        CostBasis.setAlertKey(prefs, a, null)
+        if (v != null) {
+            val label = getApplication<Application>().getString(R.string.cost_alert_label)
+            val al = PriceAlerts.make(a, CostBasis.target(a, v), current, label)
+            alerts = alerts.filter { it.key != al.key } + al
+            CostBasis.setAlertKey(prefs, a, al.key)
+        }
+        PriceAlerts.save(prefs, alerts)
+        // the target alert needs alerts on for this asset: a price typed in asks for it
+        val aa = _state.value.alertAssets.let { if (v != null) it + a else it }
+        if (aa != _state.value.alertAssets) prefs.edit().putString("alert_assets", aa.joinToString(",")).apply()
+        _state.update { st -> st.copy(costs = if (v != null) st.costs + (a to v) else st.costs - a, priceAlerts = alerts,
+            alertAssets = aa) }
+        syncPush()
     }
 
     /** "Alert me": add or remove a one-shot price alert; alerts need notifications on (asked by the screen). */
