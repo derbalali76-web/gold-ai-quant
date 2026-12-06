@@ -197,7 +197,15 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val price = f.decision.quote ?: return
         if (f.decision.marketClosed) return
         val all = PriceAlerts.load(prefs)
-        val hit = all.filter { it.asset == asset && PriceAlerts.reached(it, price) }
+        val mine = all.filter { it.asset == asset }
+        if (mine.isEmpty()) return
+        val ns = System.currentTimeMillis() / 1000
+        val lk = "alert_last_$asset"
+        val last = prefs.getLong(lk, 0L)
+        val since = mine.minOf { maxOf(last, it.at) }
+        val bars = if (since > 0 && mine.any { !PriceAlerts.reached(it, price) }) LocalDecision.alertBars(asset, since, ns) else emptyList()
+        prefs.edit().putLong(lk, ns).apply()
+        val hit = PriceAlerts.hits(mine, price, bars, last)
         if (hit.isEmpty()) return
         PriceAlerts.save(prefs, all - hit.toSet())
         val ctx = LanguageStore.wrap(applicationContext, LanguageStore.resolve(applicationContext))

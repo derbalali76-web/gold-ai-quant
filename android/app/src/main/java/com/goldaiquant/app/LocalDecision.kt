@@ -299,6 +299,17 @@ object LocalDecision {
         return all
     }
 
+    /** Recent short bars for price alerts (2026-12-06): crypto 1-minute bars from [since] (the current minute
+     *  included, one public call), gold the cached Twelve Data bars (no extra credit). Empty when unavailable. */
+    fun alertBars(asset: String, since: Long, ns: Long): List<LocalEngine.Bar> = try {
+        val from = maxOf(since, ns - 900 * 60)
+        if (asset == "XAU") listOf("M15", "H1").map { readCache("XAU_" + TD_INT.getValue(it).first) }
+            .firstOrNull { it.isNotEmpty() }.orEmpty().filter { it.t >= from }
+        else Assets.symbol(asset)?.let { sym ->
+            parseKlines(get("$HOST/klines?symbol=$sym&interval=1m&startTime=${from * 1000}&limit=1000", 8_000), 0L, Long.MAX_VALUE)
+        }.orEmpty()
+    } catch (e: Exception) { emptyList() }
+
     /** One cheap call that proves the key works (no credit when it fails). */
     suspend fun checkKey(key: String): Result<Double> = withContext(Dispatchers.IO) {
         try {
