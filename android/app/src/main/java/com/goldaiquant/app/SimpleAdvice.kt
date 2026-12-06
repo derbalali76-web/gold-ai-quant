@@ -122,6 +122,11 @@ object SimpleAdvice {
     val CRYPTO = Assets.CRYPTO
     const val BUYERS_MIN = 0.5
 
+    /** 2026-12-06 (owner «نعم»): the WEEK and MONTH cards scale their gaps and cancel levels with a DAILY range, not an
+     *  hourly one: ATR(H1) × √24 (a typical day's range from the hourly one). HOURS keeps ATR(H1). Same in the ledger. */
+    val DAY_K = kotlin.math.sqrt(24.0)
+    fun atrFor(horizon: String, atrH1: Double?): Double? = atrH1?.let { if (horizon == "HOURS") it else it * DAY_K }
+
     fun minGap(asset: String, price: Double, atr: Double? = null): Double =
         maxOf(if (asset == "XAU") GOLD_MIN_GAP_USD else price * CRYPTO_MIN_GAP_PCT, (atr ?: 0.0) * ATR_GAP_K)
 
