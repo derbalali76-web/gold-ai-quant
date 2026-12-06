@@ -76,6 +76,11 @@ ADDENDUM 2026-12-04 (owner: «أضف XRP وBNB وDOGE»): same rule, same versio
   server snapshot (closed bars only) and are kept in bars_<asset>_H1.json by keep_bars() below, the same file format as
   the other coins. The overall figures include them from now on; «by_asset» in the stats shows every asset alone,
   so the four original assets' own figures can still be read unchanged. The paper portfolio keeps its four assets.
+
+ADDENDUM 2026-12-06 (owner: «نعم» to «WEEK / MONTH use the hourly ATR for the minimum gap»): beginner-ideas-0.6.
+  WEEK and MONTH ideas scale the minimum gap and the cancel level with a daily range, ATR(H1) × √24, instead of
+  ATR(H1) (the app does the same: SimpleAdvice.atrFor). HOURS ideas are unchanged. 0.5.1 ideas keep their rule and are
+  reported under their own version; nothing is recomputed.
 """
 from __future__ import annotations
 
@@ -85,7 +90,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
-VERSION = "beginner-ideas-0.5.1"  # 0.5.1 (2026-12-03): no target / support on the wrong side of the price; 0.4 (2026-11-27): buyers filter; 0.5 (2026-11-29): buy at support; 0.2 (2026-11-24): sell-and-rebuy gap 15 USD / 0.65 %; 0.3 (2026-11-26): ATR, BTC filter
+VERSION = "beginner-ideas-0.6"  # 0.6 (2026-12-06): WEEK / MONTH gaps from a daily range; 0.5.1 (2026-12-03): no target / support on the wrong side of the price; 0.4 (2026-11-27): buyers filter; 0.5 (2026-11-29): buy at support; 0.2 (2026-11-24): sell-and-rebuy gap 15 USD / 0.65 %; 0.3 (2026-11-26): ATR, BTC filter
 GOLD_MIN_GAP_USD, CRYPTO_MIN_GAP_PCT = 15.0, 0.0065
 ATR_GAP_K, ATR_INV_K = 1.0, 1.5
 FOLLOWS_BTC = ("ETH", "SOL", "XRP", "BNB", "DOGE")
@@ -94,6 +99,7 @@ BUYERS_MIN = 0.5
 ASSETS = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
 OWN_BARS = ("XRP", "BNB", "DOGE")  # 2026-12-04: bars kept here from the snapshot (ledger.py keeps the other four)
 KEEP_H1 = 900
+DAY_K = 24 ** 0.5  # 0.6: WEEK / MONTH use ATR(H1) × √24
 HORIZONS = {"HOURS": 24, "WEEK": 168, "MONTH": 720}
 FEE = {"XAU": 0.0005, "BTC": 0.0016, "ETH": 0.0016, "SOL": 0.0022, "XRP": 0.0022, "BNB": 0.0016, "DOGE": 0.0022}
 BARS = {"XAU": "bars_H1.json", "BTC": "bars_BTC_H1.json", "ETH": "bars_ETH_H1.json", "SOL": "bars_SOL_H1.json",
@@ -377,12 +383,13 @@ def record(snaps: dict, repo: Path, now: datetime, lines: list) -> int:
                 bp = s.get("buy_pressure_4h") if h == "HOURS" else None
                 bp = float(bp) if isinstance(bp, (int, float)) else None
                 zones = o.get("support_zones") if h == "HOURS" else None
-                i = decide(o.get("trend"), s["price"], sup, res, mode == "holder", a, atr, btc_trend, bp, zones)
+                atr_h = atr if h == "HOURS" or atr is None else atr * DAY_K
+                i = decide(o.get("trend"), s["price"], sup, res, mode == "holder", a, atr_h, btc_trend, bp, zones)
                 if i["kind"] == "NONE":
                     continue
-                extra = {"atr_h1": atr, "btc_trend": btc_trend, "buy_pressure_4h": bp}
+                extra = {"atr_h1": atr, "atr_used": atr_h, "btc_trend": btc_trend, "buy_pressure_4h": bp}
                 if i.get("note") in ("BTC_DOWN", "SELLERS"):
-                    sh = decide(o.get("trend"), s["price"], sup, res, mode == "holder", a, atr, None, None, zones)
+                    sh = decide(o.get("trend"), s["price"], sup, res, mode == "holder", a, atr_h, None, None, zones)
                     extra["shadow"] = {k: sh[k] for k in ("kind", "buy_at", "sell_at", "invalid")}
                 data = {"version": VERSION, "asset": a, "horizon": h, "mode": mode, "price": float(s["price"]),
                         "trend": o.get("trend"), "supports": sup, "resistances": res, **i, **extra,
