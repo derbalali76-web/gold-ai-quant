@@ -481,15 +481,15 @@
   "primary_raw_p_tp": {
    "verdict": {
     "n": 24146,
-    "ece": 0.04140157068574903,
-    "spiegelhalter_z": 17.92314056657422,
-    "spiegelhalter_p": 7.780882207632246e-72,
+    "ece": 0.041401570685737354,
+    "spiegelhalter_z": 17.923140566568566,
+    "spiegelhalter_p": 7.780882208423069e-72,
     "passed": false,
     "reason_ar": "خطأ المعايرة ECE=0.041 أكبر من 0.03"
    },
    "decomposition": {
-    "brier": 0.22534116321432027,
-    "reliability": 0.0023670481009287732,
+    "brier": 0.22534116321431844,
+    "reliability": 0.002367048100927584,
     "resolution": 0.011292772732897362,
     "uncertainty": 0.23488075855177068
    },
@@ -549,63 +549,63 @@
   "primary_calibrated_p_tp": {
    "verdict": {
     "n": 24146,
-    "ece": 0.03511761691856892,
-    "spiegelhalter_z": 9.881109813636588,
-    "spiegelhalter_p": 5.027300581558252e-23,
+    "ece": 0.034951958010257064,
+    "spiegelhalter_z": 9.881109813640613,
+    "spiegelhalter_p": 5.027300581356276e-23,
     "passed": false,
     "reason_ar": "خطأ المعايرة ECE=0.035 أكبر من 0.03"
    },
    "decomposition": {
-    "brier": 0.22435762646485674,
-    "reliability": 0.0016595514305336283,
-    "resolution": 0.011976818112231034,
+    "brier": 0.22435762646485988,
+    "reliability": 0.001679019652786528,
+    "resolution": 0.01210423433870949,
     "uncertainty": 0.23488075855177068
    },
    "reliability": [
     {
      "n": 2415,
      "mean_pred": 0.1052,
-     "observed": 0.1557
+     "observed": 0.1561
     },
     {
      "n": 2415,
      "mean_pred": 0.1561,
-     "observed": 0.1797
+     "observed": 0.1752
     },
     {
      "n": 2415,
      "mean_pred": 0.3136,
-     "observed": 0.3437
+     "observed": 0.3487
     },
     {
      "n": 2415,
      "mean_pred": 0.4009,
-     "observed": 0.4605
+     "observed": 0.46
     },
     {
      "n": 2415,
      "mean_pred": 0.4207,
-     "observed": 0.4489
+     "observed": 0.4493
     },
     {
      "n": 2415,
      "mean_pred": 0.4342,
-     "observed": 0.4493
+     "observed": 0.4476
     },
     {
      "n": 2414,
      "mean_pred": 0.451,
-     "observed": 0.4437
+     "observed": 0.4445
     },
     {
      "n": 2414,
      "mean_pred": 0.4626,
-     "observed": 0.4499
+     "observed": 0.4511
     },
     {
      "n": 2414,
      "mean_pred": 0.4739,
-     "observed": 0.4188
+     "observed": 0.4176
     },
     {
      "n": 2414,
@@ -617,63 +617,63 @@
   "meta_calibrated_p_profit": {
    "verdict": {
     "n": 24146,
-    "ece": 0.03573788832481201,
+    "ece": 0.03542589346261396,
     "spiegelhalter_z": 15.208102516888239,
     "spiegelhalter_p": 3.12469343717457e-52,
     "passed": false,
-    "reason_ar": "خطأ المعايرة ECE=0.036 أكبر من 0.03"
+    "reason_ar": "خطأ المعايرة ECE=0.035 أكبر من 0.03"
    },
    "decomposition": {
     "brier": 0.2516914827079091,
-    "reliability": 0.0017229067238029498,
-    "resolution": 0.00030915129399901157,
+    "reliability": 0.0015802219108063003,
+    "resolution": 0.00011074080787732373,
     "uncertainty": 0.24980172523606
    },
    "reliability": [
     {
      "n": 2415,
      "mean_pred": 0.437,
-     "observed": 0.501
+     "observed": 0.5035
     },
     {
      "n": 2415,
      "mean_pred": 0.46,
-     "observed": 0.5077
-    },
-    {
-     "n": 2415,
-     "mean_pred": 0.4696,
      "observed": 0.5043
     },
     {
      "n": 2415,
+     "mean_pred": 0.4696,
+     "observed": 0.5089
+    },
+    {
+     "n": 2415,
      "mean_pred": 0.4744,
-     "observed": 0.5193
+     "observed": 0.5135
     },
     {
      "n": 2415,
      "mean_pred": 0.4997,
-     "observed": 0.4973
+     "observed": 0.5259
     },
     {
      "n": 2415,
      "mean_pred": 0.5047,
-     "observed": 0.5234
+     "observed": 0.5217
     },
     {
      "n": 2414,
      "mean_pred": 0.5079,
-     "observed": 0.5617
+     "observed": 0.5377
     },
     {
      "n": 2414,
      "mean_pred": 0.516,
-     "observed": 0.5087
+     "observed": 0.5104
     },
     {
      "n": 2414,
      "mean_pred": 0.5346,
-     "observed": 0.5128
+     "observed": 0.5104
     },
     {
      "n": 2414,

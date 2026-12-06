@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "version": "hilo-har-0.1.0",
- "updated_at": "2026-12-06T12:47:34.588518+00:00",
+ "updated_at": "2026-12-06T15:46:06.216331+00:00",
  "prereg": "PRE-REGISTERED 2026-11-16 (live validation of hilo-har-0.1.0), written before any live forecast exists.\nCases: exactly the four that qualified in the backtest — BTC 4h, BTC 24h, ETH 4h, ETH 24h. Nothing else is recorded.\nIssue: every 4 hours (00, 04, 08, 12, 16, 20 UTC) for BOTH horizons, from the last closed hourly bar; the public\n  ledger records it within 75 minutes of issue (before any outcome): issue and expiry time, model version, close,\n  model upper / lower, and both baselines at the same moment (B1 = 90 % / 10 % of U / D over the 365 days before the\n  weekly export; B2 = +/- 1.645 * EWMA sigma * sqrt(H) from the live bars).\nResult: from the next H hourly bars: actual highest high and lowest low, each side exceeded or not, whole path inside or\n  not, and the pinball losses and path score of the model and of both baselines on the same window.\nEvaluation: not before 30 days AND 150 settled forecasts per case (until then the app shows nothing). Per case:\n  L1 each side exceeded between 5 % and 15 % of the time\n  L2 mean path score below the better baseline ON THE SAME WINDOWS (the better one chosen after the fact = the\n     conservative choice); one-sided p-value from a day-block bootstrap of the paired differences (blocks of whole\n     days, at least the horizon long, because 24 h windows issued every 4 h overlap); Holm-Bonferroni across the four\n     cases at family alpha 0.05\n  L3 mean pinball loss below the better baseline on BOTH sides (point estimates)\nA case is approved only if L1, L2 and L3 hold. Failing cases stay experimental; the thresholds are not changed.",
  "assets": {
   "BTC": {
@@ -22,20 +22,20 @@
       "wk"
      ],
      "beta": [
-      -0.49143165706993996,
-      0.15013771303884996,
-      0.30681717642651274,
-      0.4033753598499332,
-      0.1178393227516057,
-      -0.1740561280992733,
-      -0.19109822566113582,
-      -0.4136419689331993
+      -0.4783385098803172,
+      0.17657491974432776,
+      0.29019415782202457,
+      0.39224432416731814,
+      0.11671289400648828,
+      -0.17030471487079504,
+      -0.18925717406264822,
+      -0.37284194651008506
      ],
-     "qu": 2.1895019761946695,
-     "qd": -2.43918660858705,
-     "b1_up": 1.3893646318634154,
-     "b1_down": -1.533214166155622,
-     "trained_until": "2026-12-04 17:00:00+00:00"
+     "qu": 2.2971243330968063,
+     "qd": -2.403181919104516,
+     "b1_up": 1.4618830768284579,
+     "b1_down": -1.5472581732377888,
+     "trained_until": "2026-12-05 19:00:00+00:00"
     }
    },
    "24h": {
@@ -53,18 +53,18 @@
       "wk"
      ],
      "beta": [
-      0.10486270433765549,
-      0.13136873661197293,
-      0.15848289481264502,
-      0.4370735933984104,
-      0.17580978827549046,
-      -0.2669368059958919
+      0.09506738561276758,
+      0.14320512186463874,
+      0.15521907326716877,
+      0.42861068509858324,
+      0.1762168898412178,
+      -0.21026313936102808
      ],
-     "qu": 1.7849624126533024,
-     "qd": -2.0880754999288773,
-     "b1_up": 3.3910311313053128,
-     "b1_down": -3.9007417403539693,
-     "trained_until": "2026-12-03 21:00:00+00:00"
+     "qu": 1.820077117653216,
+     "qd": -2.0610180778547242,
+     "b1_up": 3.50570299199593,
+     "b1_down": -3.9583399119135785,
+     "trained_until": "2026-12-04 23:00:00+00:00"
     }
    }
   },
@@ -86,24 +86,24 @@
       "wk"
      ],
      "beta": [
-      -0.4769827871375061,
-      0.10512816768062333,
-      0.3933724654748578,
-      0.36820339556167064,
-      0.11950395002918884,
-      -0.18204690422512043,
-      -0.1625684935917732,
-      -0.28830466483681394
+      -0.46714380316604565,
+      0.12967396759411692,
+      0.37931162033105603,
+      0.35847467220690676,
+      0.11684159730160287,
+      -0.17919935453800667,
+      -0.16800019263403387,
+      -0.24512445973626246
      ],
-     "qu": 2.2065143257825017,
-     "qd": -2.4619812687864817,
-     "b1_up": 1.8710657049379646,
-     "b1_down": -2.07550973486239,
-     "trained_until": "2026-12-04 17:00:00+00:00"
+     "qu": 2.293179659047299,
+     "qd": -2.4579322633307505,
+     "b1_up": 1.9112688455344597,
+     "b1_down": -2.095337643634177,
+     "trained_until": "2026-12-05 19:00:00+00:00"
     }
    },
    "24h": {
-    "backtest_qualified": true,
+    "backtest_qualified": false,
     "params": {
      "version": "hilo-har-0.1.0",
      "kind": "crypto",
@@ -117,18 +117,18 @@
       "wk"
      ],
      "beta": [
-      0.22583671421786,
-      0.11541040798350813,
-      0.22572250370819985,
-      0.39467070892457756,
-      0.1435896306185803,
-      -0.16433412776781733
+      0.214387128123093,
+      0.11988687516475749,
+      0.22736471622504034,
+      0.3892320271183406,
+      0.14401475592069202,
+      -0.12452940610770266
      ],
-     "qu": 1.809767664072212,
-     "qd": -2.130245173988704,
-     "b1_up": 4.587569270931919,
-     "b1_down": -5.504927634451876,
-     "trained_until": "2026-12-03 21:00:00+00:00"
+     "qu": 1.8392226478845455,
+     "qd": -2.1600340887834526,
+     "b1_up": 4.902669932735834,
+     "b1_down": -5.594190853939119,
+     "trained_until": "2026-12-04 23:00:00+00:00"
     }
    }
   }
