@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "version": "hilo-har-0.1.0",
- "updated_at": "2026-11-29T12:44:21.389819+00:00",
+ "updated_at": "2026-12-06T12:47:34.588518+00:00",
  "prereg": "PRE-REGISTERED 2026-11-16 (live validation of hilo-har-0.1.0), written before any live forecast exists.\nCases: exactly the four that qualified in the backtest — BTC 4h, BTC 24h, ETH 4h, ETH 24h. Nothing else is recorded.\nIssue: every 4 hours (00, 04, 08, 12, 16, 20 UTC) for BOTH horizons, from the last closed hourly bar; the public\n  ledger records it within 75 minutes of issue (before any outcome): issue and expiry time, model version, close,\n  model upper / lower, and both baselines at the same moment (B1 = 90 % / 10 % of U / D over the 365 days before the\n  weekly export; B2 = +/- 1.645 * EWMA sigma * sqrt(H) from the live bars).\nResult: from the next H hourly bars: actual highest high and lowest low, each side exceeded or not, whole path inside or\n  not, and the pinball losses and path score of the model and of both baselines on the same window.\nEvaluation: not before 30 days AND 150 settled forecasts per case (until then the app shows nothing). Per case:\n  L1 each side exceeded between 5 % and 15 % of the time\n  L2 mean path score below the better baseline ON THE SAME WINDOWS (the better one chosen after the fact = the\n     conservative choice); one-sided p-value from a day-block bootstrap of the paired differences (blocks of whole\n     days, at least the horizon long, because 24 h windows issued every 4 h overlap); Holm-Bonferroni across the four\n     cases at family alpha 0.05\n  L3 mean pinball loss below the better baseline on BOTH sides (point estimates)\nA case is approved only if L1, L2 and L3 hold. Failing cases stay experimental; the thresholds are not changed.",
  "assets": {
   "BTC": {
@@ -22,20 +22,20 @@
       "wk"
      ],
      "beta": [
-      -0.4911884485036482,
-      0.1498592476895202,
-      0.3075472581708664,
-      0.40327371552934516,
-      0.1174575533242049,
-      -0.17357980993159847,
-      -0.1908419764691714,
-      -0.41361448330875533
+      -0.49143165706993996,
+      0.15013771303884996,
+      0.30681717642651274,
+      0.4033753598499332,
+      0.1178393227516057,
+      -0.1740561280992733,
+      -0.19109822566113582,
+      -0.4136419689331993
      ],
-     "qu": 2.189718105887227,
-     "qd": -2.424703359044476,
-     "b1_up": 1.3875462667966936,
-     "b1_down": -1.5192141032129807,
-     "trained_until": "2026-11-27 17:00:00+00:00"
+     "qu": 2.1895019761946695,
+     "qd": -2.43918660858705,
+     "b1_up": 1.3893646318634154,
+     "b1_down": -1.533214166155622,
+     "trained_until": "2026-12-04 17:00:00+00:00"
     }
    },
    "24h": {
@@ -53,18 +53,18 @@
       "wk"
      ],
      "beta": [
-      0.10538316284839068,
-      0.13141764569979855,
-      0.15936683704515972,
-      0.4370722479082024,
-      0.17498152330869243,
-      -0.2683549845293591
+      0.10486270433765549,
+      0.13136873661197293,
+      0.15848289481264502,
+      0.4370735933984104,
+      0.17580978827549046,
+      -0.2669368059958919
      ],
-     "qu": 1.7965079185501955,
-     "qd": -2.0540819960962615,
-     "b1_up": 3.4251101929549774,
-     "b1_down": -3.8242220474890223,
-     "trained_until": "2026-11-26 21:00:00+00:00"
+     "qu": 1.7849624126533024,
+     "qd": -2.0880754999288773,
+     "b1_up": 3.3910311313053128,
+     "b1_down": -3.9007417403539693,
+     "trained_until": "2026-12-03 21:00:00+00:00"
     }
    }
   },
@@ -86,20 +86,20 @@
       "wk"
      ],
      "beta": [
-      -0.4757659123076942,
-      0.10546391687944905,
-      0.3946234850450815,
-      0.3666483263360427,
-      0.11964796791491315,
-      -0.18147244210931135,
-      -0.16250954303915555,
-      -0.28848366116194785
+      -0.4769827871375061,
+      0.10512816768062333,
+      0.3933724654748578,
+      0.36820339556167064,
+      0.11950395002918884,
+      -0.18204690422512043,
+      -0.1625684935917732,
+      -0.28830466483681394
      ],
-     "qu": 2.207648599006204,
-     "qd": -2.4496597690784254,
-     "b1_up": 1.8748925661045583,
-     "b1_down": -2.0546975446826745,
-     "trained_until": "2026-11-27 17:00:00+00:00"
+     "qu": 2.2065143257825017,
+     "qd": -2.4619812687864817,
+     "b1_up": 1.8710657049379646,
+     "b1_down": -2.07550973486239,
+     "trained_until": "2026-12-04 17:00:00+00:00"
     }
    },
    "24h": {
@@ -117,18 +117,18 @@
       "wk"
      ],
      "beta": [
-      0.22666347190474015,
-      0.11621551050100919,
-      0.2257867175318455,
-      0.3946055762798621,
-      0.14284426203511125,
-      -0.16568104213670992
+      0.22583671421786,
+      0.11541040798350813,
+      0.22572250370819985,
+      0.39467070892457756,
+      0.1435896306185803,
+      -0.16433412776781733
      ],
-     "qu": 1.8192794747919359,
-     "qd": -2.1199591941130413,
-     "b1_up": 4.804438095262322,
-     "b1_down": -5.471379609043106,
-     "trained_until": "2026-11-26 21:00:00+00:00"
+     "qu": 1.809767664072212,
+     "qd": -2.130245173988704,
+     "b1_up": 4.587569270931919,
+     "b1_down": -5.504927634451876,
+     "trained_until": "2026-12-03 21:00:00+00:00"
     }
    }
   }
