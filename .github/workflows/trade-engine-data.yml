@@ -1,9 +1,7 @@
 name: trade-engine-data
-# Trade-engine-only funding collector (writes trade_engine/data/ only). Manual, plus monthly on the 10th.
+# Trade-engine-only funding collector — DISABLED 2026-12-06 (Binance Vision datasets are non-commercial).
 on:
   workflow_dispatch: {}
-  schedule:
-    - cron: "41 5 10 * *"
 concurrency: { group: trade-engine-data, cancel-in-progress: false }
 permissions: { contents: write }
 jobs:

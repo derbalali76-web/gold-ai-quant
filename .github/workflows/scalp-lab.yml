@@ -1,9 +1,8 @@
 name: scalp-lab-1m
-# Independent 1-minute crypto scalping engine (backend/goldquant/scalp1m.py): weekly re-validation.
+# Independent 1-minute crypto scalping engine (backend/goldquant/scalp1m.py): manual runs only since 2026-12-06
+# (1-minute history now from the public API; the old Vision-archive cache is never restored: key prefix m1api-).
 # 1-minute data (~hundreds of MB) is kept in the Actions cache, never committed; only models/scalp1m_report.json is.
 on:
-  schedule:
-    - cron: "41 4 * * 6"   # Saturday, after the crypto job
   workflow_dispatch:
     inputs:
       job:
@@ -26,8 +25,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: cache_1m
-          key: m1-${{ steps.stamp.outputs.w }}
-          restore-keys: m1-
+          key: m1api-${{ steps.stamp.outputs.w }}
+          restore-keys: m1api-
       - name: run
         env:
           GOLDQUANT_REPO_ROOT: ${{ github.workspace }}
@@ -38,7 +37,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: cache_1m
-          key: m1-${{ steps.stamp.outputs.w }}-${{ github.run_id }}
+          key: m1api-${{ steps.stamp.outputs.w }}-${{ github.run_id }}
       - name: commit report
         if: ${{ always() }}
         run: |
