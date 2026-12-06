@@ -20,6 +20,8 @@ import java.time.Instant
 object LocalDecision {
     const val HOST = "https://data-api.binance.vision/api/v3"
     const val PROVIDER = "binance-public (phone)"
+    const val OKX_PROVIDER = "okx-public (phone)"
+    const val OKX = "https://www.okx.com/api/v5/market"
     const val GOLD_PROVIDER = "twelvedata (phone, your key)"
     const val MODEL = "on-phone-1"
     const val KEY = "on_phone_engine"
@@ -58,19 +60,79 @@ object LocalDecision {
         return m.values.toList().takeLast(KEEP)
     }
 
-    /** Closed bars: the cached ones plus only what is new since the last cached bar (1000 on the first run). */
+    /** Closed bars: the cached ones plus only what is new since the last cached bar (1000 on the first run).
+     *  2026-12-06: where Binance cannot be reached (blocked country, outage) the same bars come from OKX's public
+     *  market data (same USDT spot pairs, no key); Binance is tried again after [RETRY_S]. */
     private fun bars(sym: String, interval: String, step: Long, ns: Long): List<LocalEngine.Bar> {
         val key = "${sym}_$interval"
         val old = readCache(key)
         val last = old.lastOrNull()?.t
         val fresh = last != null && ns - last < step * (KEEP - 10)
-        val url = if (fresh) "$HOST/klines?symbol=$sym&interval=$interval&startTime=${(last!! + step) * 1000}&limit=1000"
-                  else "$HOST/klines?symbol=$sym&interval=$interval&limit=1000"
-        val got = parseKlines(get(url), step, ns)
+        val got = viaFallback { useOkx ->
+            if (useOkx) okxBars(sym, interval, step, ns, if (fresh) last!! + step else null)
+            else parseKlines(get(if (fresh) "$HOST/klines?symbol=$sym&interval=$interval&startTime=${(last!! + step) * 1000}&limit=1000"
+                                 else "$HOST/klines?symbol=$sym&interval=$interval&limit=1000"), step, ns)
+        }
         val all = if (fresh) merge(old, got) else got
         if (all.isNotEmpty() && all != old) writeCache(key, all)
         return all
     }
+
+    // ---------------------------------------------------------------- second source: OKX public market data
+    const val RETRY_S = 3600L
+    @Volatile var binanceDownUntil = 0L
+    /** Which source gave the last coin data (shown as the decision's provider). */
+    @Volatile var lastSource = PROVIDER
+
+    /** Run [f] on Binance, or on OKX when Binance failed within the last hour or fails now. */
+    fun <T> viaFallback(nowSec: Long = System.currentTimeMillis() / 1000, f: (useOkx: Boolean) -> T): T {
+        if (nowSec >= binanceDownUntil) {
+            try { return f(false).also { lastSource = PROVIDER } } catch (e: ApiException) { binanceDownUntil = nowSec + RETRY_S }
+        }
+        return f(true).also { lastSource = OKX_PROVIDER }
+    }
+
+    private val OKX_BAR = mapOf("15m" to "15m", "30m" to "30m", "1h" to "1H", "4h" to "4H", "1d" to "1Dutc", "1m" to "1m")
+    fun okxInst(sym: String) = sym.removeSuffix("USDT") + "-USDT"
+
+    /** OKX candles JSON ({"code":"0","data":[[ts,o,h,l,c,vol,...,confirm]]}, newest first) -> closed bars, oldest
+     *  first. OKX gives no taker-buy volume: tbv = -1 marks it, so the buyers filter is off on these bars. */
+    fun parseOkx(body: String, stepSec: Long, nowSec: Long): List<LocalEngine.Bar> {
+        val o = JSONObject(body)
+        if (o.optString("code") != "0") throw ApiException(ErrorKind.SERVER_ERROR, "okx " + o.optString("code"))
+        val a = o.getJSONArray("data")
+        val out = ArrayList<LocalEngine.Bar>(a.length())
+        for (i in 0 until a.length()) {
+            val r = a.getJSONArray(i)
+            val t = r.getString(0).toLong() / 1000
+            if (t + stepSec > nowSec || (r.length() > 8 && r.getString(8) == "0" && stepSec > 0)) continue
+            out += LocalEngine.Bar(t, r.getString(1).toDouble(), r.getString(2).toDouble(), r.getString(3).toDouble(),
+                r.getString(4).toDouble(), r.getString(5).toDouble(), -1.0)
+        }
+        return out.sortedBy { it.t }
+    }
+
+    /** Up to [KEEP] closed bars from OKX (300 per call, then older pages of 100), or only those from [from]. */
+    private fun okxBars(sym: String, interval: String, step: Long, ns: Long, from: Long?): List<LocalEngine.Bar> {
+        val base = "instId=${okxInst(sym)}&bar=${OKX_BAR.getValue(interval)}"
+        val out = java.util.TreeMap<Long, LocalEngine.Bar>()
+        parseOkx(get("$OKX/candles?$base&limit=300"), step, ns).forEach { out[it.t] = it }
+        var calls = 0
+        while (out.isNotEmpty() && calls < 8 && out.size < KEEP && (from == null || out.firstKey() > from)) {
+            val page = parseOkx(get("$OKX/history-candles?$base&limit=100&after=${out.firstKey() * 1000}"), step, ns)
+            if (page.isEmpty()) break
+            page.forEach { out[it.t] = it }; calls++
+        }
+        return out.values.filter { from == null || it.t >= from }.takeLast(KEEP)
+    }
+
+    /** Last traded price: Binance, else OKX. */
+    fun livePrice(sym: String): Double? = try {
+        viaFallback { okx ->
+            if (okx) JSONObject(get("$OKX/ticker?instId=${okxInst(sym)}", 8_000)).getJSONArray("data").getJSONObject(0).getString("last").toDouble()
+            else JSONObject(get("$HOST/ticker/price?symbol=$sym", 8_000)).getString("price").toDouble()
+        }
+    } catch (e: Exception) { null }
 
     /** Strength models and range models, published by the daily / weekly job (numbers only, no prices). */
     private const val MODELS = "https://raw.githubusercontent.com/derbalali76-web/gold-ai-quant/main/models/"
@@ -154,10 +216,10 @@ object LocalDecision {
             connectTimeout = timeoutMs; readTimeout = timeoutMs; setRequestProperty("Accept", "application/json")
         }
         try {
-            if (conn.responseCode != 200) throw ApiException(ErrorKind.SERVER_ERROR, "binance ${conn.responseCode}")
+            if (conn.responseCode != 200) throw ApiException(ErrorKind.SERVER_ERROR, "market ${conn.responseCode}")
             return conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
         } catch (e: ApiException) { throw e } catch (e: Exception) {
-            throw ApiException(ErrorKind.NO_CONNECTION, "binance")
+            throw ApiException(ErrorKind.NO_CONNECTION, "market")
         } finally { conn.disconnect() }
     }
 
@@ -172,7 +234,7 @@ object LocalDecision {
         val (frames, daily, live) = coroutineScope {
             val f = INTERVALS.mapValues { (_, v) -> async { bars(sym, v.first, v.second, ns) } }
             val d = async { bars(sym, "1d", 86_400L, ns) }
-            val p = async { try { JSONObject(get("$HOST/ticker/price?symbol=$sym", 8_000)).getString("price").toDouble() } catch (e: Exception) { null } }
+            val p = async { livePrice(sym) }
             Triple(f.mapValues { it.value.await() }, d.await(), p.await())
         }
         val hist = model("scenario_history.json", ns)?.optJSONObject("assets")?.optJSONObject(asset)
@@ -306,7 +368,10 @@ object LocalDecision {
         if (asset == "XAU") listOf("M15", "H1").map { readCache("XAU_" + TD_INT.getValue(it).first) }
             .firstOrNull { it.isNotEmpty() }.orEmpty().filter { it.t >= from }
         else Assets.symbol(asset)?.let { sym ->
-            parseKlines(get("$HOST/klines?symbol=$sym&interval=1m&startTime=${from * 1000}&limit=1000", 8_000), 0L, Long.MAX_VALUE)
+            viaFallback { okx ->
+                if (okx) parseOkx(get("$OKX/candles?instId=${okxInst(sym)}&bar=1m&limit=300", 8_000), 0L, Long.MAX_VALUE).filter { it.t >= from }
+                else parseKlines(get("$HOST/klines?symbol=$sym&interval=1m&startTime=${from * 1000}&limit=1000", 8_000), 0L, Long.MAX_VALUE)
+            }
         }.orEmpty()
     } catch (e: Exception) { emptyList() }
 
@@ -521,7 +586,7 @@ object LocalDecision {
         val prevDay = daily.lastOrNull()?.c
         return JSONObject()
             .put("schema_version", "1.0").put("decision_id", "local-$asset-$ns").put("mode", "LIVE").put("action", "WAIT")
-            .put("instrument", Assets.pair(asset)).put("spot_or_proxy", "SPOT").put("provider", if (gold) GOLD_PROVIDER else PROVIDER)
+            .put("instrument", Assets.pair(asset)).put("spot_or_proxy", "SPOT").put("provider", if (gold) GOLD_PROVIDER else lastSource)
             .put("quote", LocalEngine.px(price)).put("quote_timestamp_utc", now.toString())
             .put("analyzed_at_utc", now.toString()).put("model_version", MODEL)
             .put("probability_method", "none").put("calibration_sample_count", 0)
@@ -538,7 +603,7 @@ object LocalDecision {
             .put("reason_short_ar", vcode).put("warning_ar", vcode)
             .put("reason_short_ref", unq).put("warning_ref", unq)
             .put("market_closed", marketClosed)
-            .put("sources", JSONArray().put(JSONObject().put("source", if (gold) GOLD_PROVIDER else PROVIDER).put("state", "OK")
+            .put("sources", JSONArray().put(JSONObject().put("source", if (gold) GOLD_PROVIDER else lastSource).put("state", "OK")
                 .put("last_update_utc", iso(lastClose))))
     }
 }

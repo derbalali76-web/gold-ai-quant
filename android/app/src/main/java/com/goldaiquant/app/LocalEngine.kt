@@ -499,7 +499,8 @@ object LocalEngine {
     fun buyPressure4h(h1: List<Bar>): Double? {
         val last = h1.takeLast(4)
         val v = last.sumOf { it.v }
-        return if (last.size == 4 && v > 0) round(last.sumOf { it.tbv } / v, 4) else null
+        // tbv < 0: the bar came from a source without taker-buy volume (OKX fallback): no buyers figure
+        return if (last.size == 4 && v > 0 && last.all { it.tbv >= 0 }) round(last.sumOf { it.tbv } / v, 4) else null
     }
 
     // ------------------------------------------------------------------ rounding as Python's round()
