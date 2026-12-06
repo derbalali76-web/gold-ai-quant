@@ -1,6 +1,7 @@
 package com.goldaiquant.app.ui
 
 import com.goldaiquant.app.Assets
+import com.goldaiquant.app.CostBasis
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image

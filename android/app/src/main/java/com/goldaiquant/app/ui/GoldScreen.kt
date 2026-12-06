@@ -3,6 +3,7 @@ package com.goldaiquant.app.ui
 import com.goldaiquant.app.Assets
 import androidx.lifecycle.repeatOnLifecycle
 import com.goldaiquant.app.CalendarInfo
+import com.goldaiquant.app.CostBasis
 import com.goldaiquant.app.Candles
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.text.drawText
