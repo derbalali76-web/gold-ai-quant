@@ -26,11 +26,12 @@ object LocalDecision {
     const val MODEL = "on-phone-1"
     const val KEY = "on_phone_engine"
 
-    /** Settings switch «الحساب على الهاتف» (off by default while it is tried). Read by every [ApiClient]. */
-    @Volatile var enabled = false
+    /** Settings switch «الحساب على الهاتف»: ON by default since 2026-12-06 (owner); a user who turned it off keeps it
+     *  off. Gold without the user's own Twelve Data key, and any failure, still go to the server. */
+    @Volatile var enabled = true
     @Volatile var dir: java.io.File? = null
     fun load(p: android.content.SharedPreferences, ctx: android.content.Context? = null) {
-        enabled = p.getBoolean(KEY, false)
+        enabled = p.getBoolean(KEY, true)
         tdKey = p.getString(TD_KEY, null)
         if (ctx != null) dir = java.io.File(ctx.cacheDir, "bars").apply { mkdirs() }
     }

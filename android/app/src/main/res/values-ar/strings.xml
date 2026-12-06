@@ -1239,8 +1239,8 @@
     <string name="watch_remove">إزالة %1$s</string>
     <string name="watch_last">يبقى أصل واحد على الأقل في القائمة.</string>
     <string name="add_hint">تابع فقط ما تتداوله: الإشعارات والويدجت تتبع هذه القائمة.</string>
-    <string name="set_on_phone">حساب العملات على الهاتف (تجريبي)</string>
-    <string name="set_on_phone_note">تُحسب بيتكوين وبقية العملات على هاتفك من بيانات Binance العامة، ولا يرى خادمنا هذه الأسعار. الذهب ما زال من الخادم. إن تعذّر الوصول إلى Binance يُستعمل الخادم.</string>
+    <string name="set_on_phone">الحساب على الهاتف</string>
+    <string name="set_on_phone_note">تُحسب العملات على هاتفك من بيانات Binance العامة (أو OKX إن تعذّرت Binance)، ولا يرى خادمنا هذه الأسعار. والذهب أيضاً إذا أضفت مفتاح Twelve Data الخاص بك، وإلا فمن الخادم. إن تعذّر الاثنان يُستعمل الخادم.</string>
     <string name="set_td_title">الذهب: مفتاحك في Twelve Data</string>
     <string name="set_td_note">يُحسب الذهب على هاتفك بمفتاحك المجاني من Twelve Data (الخطة المجانية 800 طلب يومياً، تكفي التطبيق). المفتاح يبقى على هذا الهاتف فقط.</string>
     <string name="set_td_register">1. سجّل مجاناً في Twelve Data</string>
@@ -1252,4 +1252,16 @@
     <string name="set_td_saved">مفتاحك محفوظ، والذهب يُحسب على هذا الهاتف.</string>
     <string name="set_td_remove">احذف المفتاح</string>
     <string name="r_va_phone_lite" formatted="false">تحليل محسوب على هاتفك بمفتاحك: إشارة النموذج المتقدم للذهب تأتي من الخادم فقط</string>
+    <string name="cost_title">سعر شرائي</string>
+    <string formatted="false" name="cost_hint_coin">اكتب السعر الذي اشتريت به. يعرض التطبيق ربحك بعد الرسوم (0.15% شراء وبيع) وينبّهك عند هدف البيع (+0.65%).</string>
+    <string formatted="false" name="cost_hint_gold">اكتب السعر الذي اشتريت به. يعرض التطبيق ربحك بعد الرسوم (2 دولار شراء وبيع) وينبّهك عند هدف البيع (+15 دولار).</string>
+    <string name="cost_field">سعر الشراء (دولار)</string>
+    <string name="cost_target_line">هدف البيع: %1$s</string>
+    <string name="cost_now_line">نتيجتك الآن بعد الرسوم: %1$s</string>
+    <string name="cost_remove">حذف</string>
+    <string name="cost_save">حفظ</string>
+    <string name="cost_add">+ أدخل سعر شرائك لترى ربحك وهدف البيع</string>
+    <string name="cost_short">اشتريت بـ %1$s</string>
+    <string name="cost_target_short">الهدف %1$s</string>
+    <string name="cost_alert_label">هدف بيعك</string>
 </resources>

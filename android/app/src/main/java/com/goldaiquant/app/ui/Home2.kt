@@ -1,6 +1,7 @@
 package com.goldaiquant.app.ui
 
 import com.goldaiquant.app.Assets
+import com.goldaiquant.app.CostBasis
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -146,6 +147,31 @@ internal fun H2Header(s: UiState, onSettings: () -> Unit, onCalendar: () -> Unit
 }
 
 internal fun coinRes(a: String): Int = Assets.coin(a)
+
+/** «سعر شرائي» row under «أملك أصلاً» (2026-12-06): result now after fees and the sell target, or an invitation. */
+@Composable
+internal fun H2CostRow(s: UiState, price: Double?, onClick: () -> Unit) {
+    val cost = s.costs[s.asset]
+    GlowCard(Modifier.fillMaxWidth(), RoundedCornerShape(16.dp), onClick = onClick) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (cost == null) {
+                Text(stringResource(R.string.cost_add), color = H2Gold, fontFamily = Cairo, fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            } else {
+                Text(stringResource(R.string.cost_short, ltr(Assets.fmt(cost))), color = Color.White, fontFamily = Cairo,
+                    fontSize = 12.sp, maxLines = 1, modifier = Modifier.weight(1f))
+                if (price != null) {
+                    val n = CostBasis.netPct(s.asset, cost, price)
+                    Text(ltr(pct2(n)), color = if (n >= 0) H2Green else H2Red, fontFamily = Cairo, fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp, maxLines = 1)
+                    Spacer(Modifier.width(10.dp))
+                }
+                Text(stringResource(R.string.cost_target_short, ltr(Assets.fmt(CostBasis.target(s.asset, cost)))), color = H2Gold,
+                    fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1)
+            }
+        }
+    }
+}
 
 @Composable
 internal fun H2PositionAndAsset(s: UiState, onPosition: (String) -> Unit, onAsset: () -> Unit) {

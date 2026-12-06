@@ -3,6 +3,7 @@ package com.goldaiquant.app.ui
 import com.goldaiquant.app.Assets
 import androidx.lifecycle.repeatOnLifecycle
 import com.goldaiquant.app.CalendarInfo
+import com.goldaiquant.app.CostBasis
 import com.goldaiquant.app.Candles
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.text.drawText
@@ -270,7 +271,7 @@ fun GoldScreen(vm: MainViewModel, lang: Lang, onLanguage: (Lang) -> Unit) {
         onPollLive = { vm.pollLive() }, onTouch = vm::loadTouch, onRange = vm::loadRange,
         onTeNotify = { on -> if (on && android.os.Build.VERSION.SDK_INT >= 33) askTe.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             else vm.setTeNotify(on) }, onAddAsset = vm::addAsset, onRemoveAsset = vm::removeAsset,
-            onOnPhone = vm::setOnPhone, onTdKey = vm::setTdKey) }
+            onOnPhone = vm::setOnPhone, onTdKey = vm::setTdKey, onCost = vm::setCost) }
 }
 
 private sealed interface Sheet {
@@ -298,6 +299,7 @@ private sealed interface Sheet {
     data object RangeSheet : Sheet
     data object PositionSheet : Sheet
     data object WhatSheet : Sheet
+    data object CostSheet : Sheet
 }
 
 /** Stateless screen (also used by the UI tests on several screen sizes). */
@@ -310,7 +312,8 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                 onCalendar: () -> Unit = {}, onOnboarded: () -> Unit = {}, onPollLive: suspend () -> Unit = {},
                 onTouch: (String, List<Double>) -> Unit = { _, _ -> }, onRange: (String) -> Unit = {},
                 onTeNotify: (Boolean) -> Unit = {}, onAddAsset: (String) -> Unit = {},
-                onRemoveAsset: (String) -> Unit = {}, onOnPhone: (Boolean) -> Unit = {}, onTdKey: (String?) -> Unit = {}) {
+                onRemoveAsset: (String) -> Unit = {}, onOnPhone: (Boolean) -> Unit = {}, onTdKey: (String?) -> Unit = {},
+                onCost: (Double?, Double?) -> Unit = { _, _ -> }) {
     var sheet by remember { mutableStateOf<Sheet?>(null) }
     val onBell: (PriceAlert) -> Unit = { a ->
         val adding = !PriceAlerts.isOn(s.priceAlerts, a.asset, a.price)
@@ -335,6 +338,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             // home v2 (owner design 2026-11-26): one screen, no scrolling; the levels card opens all levels
             H2Header(s, onSettings = { sheet = Sheet.Settings }, onCalendar = { onCalendar(); sheet = Sheet.CalendarSheet })
             H2PositionAndAsset(s, onPosition, onAsset = { sheet = Sheet.AssetSheet })
+            if (s.position == "HOLD") H2CostRow(s, shownPrice(s, d)) { sheet = Sheet.CostSheet }
             H2PriceCard(d, s, Modifier.fillMaxWidth()) { onBars(s.asset, "H1"); sheet = Sheet.ChartSheet }
             if (d?.isDemo == true) Text(stringResource(R.string.demo_banner),
                 color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
@@ -390,6 +394,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
         Sheet.Details -> if (card != null && d != null) DetailsDialog(card, d) { sheet = null }
         Sheet.AssetSheet -> AssetDialog(s, { a -> sheet = null; onAssetPick(a) }, onRemove = onRemoveAsset,
             onAdd = { sheet = Sheet.AddAsset }) { sheet = null }
+        Sheet.CostSheet -> CostDialog(s, shownPrice(s, d), onSave = { v -> onCost(v, shownPrice(s, d)); sheet = null }) { sheet = null }
         Sheet.AddAsset -> AddAssetDialog(s, { a -> sheet = null; onAddAsset(a) }) { sheet = Sheet.AssetSheet }
         Sheet.TrustSheet -> RecordPage(s.briefs, s.rangeRows, onMore = { sheet = Sheet.TrustDetails },
             onVirtual = { sheet = Sheet.TradeSheet }) { sheet = null }
@@ -568,6 +573,39 @@ private fun AssetDialog(s: UiState, onPick: (String) -> Unit, onRemove: (String)
 }
 
 /** «إضافة أصل»: a search over the assets not yet on the list; a tap adds the asset and opens it. */
+/** «سعر شرائي» (2026-12-06): type the price paid; the app shows the result after fees and the sell target. */
+@Composable
+private fun CostDialog(s: UiState, price: Double?, onSave: (Double?) -> Unit, onClose: () -> Unit) {
+    val cur = s.costs[s.asset]
+    var t by remember { mutableStateOf(cur?.let { Assets.fmt(it).replace(",", "") } ?: "") }
+    val v = CostBasis.parse(t)
+    DialogFrame(stringResource(R.string.cost_title), onClose) {
+        Body(stringResource(if (s.asset == "XAU") R.string.cost_hint_gold else R.string.cost_hint_coin), TextDim, 12.sp)
+        OutlinedTextField(value = t, onValueChange = { t = it.take(16) }, singleLine = true,
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
+            label = { Text(stringResource(R.string.cost_field)) }, modifier = Modifier.fillMaxWidth())
+        if (v != null) {
+            Body(stringResource(R.string.cost_target_line, Assets.fmt(CostBasis.target(s.asset, v))), Gold, 13.sp)
+            if (price != null) Body(stringResource(R.string.cost_now_line, pct2(CostBasis.netPct(s.asset, v, price))),
+                if (CostBasis.netPct(s.asset, v, price) >= 0) BuyGreen else SellRed, 13.sp)
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            if (cur != null) TextButton(onClick = { onSave(null) }) { Text(stringResource(R.string.cost_remove), color = TextDim) }
+            else Spacer(Modifier.width(1.dp))
+            TextButton(enabled = v != null, onClick = { onSave(v) }) {
+                Text(stringResource(R.string.cost_save), color = if (v != null) Gold else TextDim, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+internal fun pct2(x: Double): String = (if (x >= 0) "+" else "−") + String.format(java.util.Locale.US, "%.2f", kotlin.math.abs(x)) + "%"
+
+/** The price the screen shows: a fresh live tick, else the decision's quote. */
+internal fun shownPrice(s: UiState, d: Decision?): Double? =
+    s.live[s.asset]?.takeIf { System.currentTimeMillis() - it.at < 15_000 && d?.marketClosed != true }?.price ?: d?.quote
+
 @Composable
 private fun AddAssetDialog(s: UiState, onAdd: (String) -> Unit, onClose: () -> Unit) {
     var q by remember { mutableStateOf("") }

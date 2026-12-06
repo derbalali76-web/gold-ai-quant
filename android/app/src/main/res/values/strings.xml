@@ -1240,8 +1240,8 @@
     <string name="watch_remove">Remove %1$s</string>
     <string name="watch_last">At least one asset stays on the list.</string>
     <string name="add_hint">Follow only what you trade: notifications and widgets use this list.</string>
-    <string name="set_on_phone">Analyse coins on this phone (trial)</string>
-    <string name="set_on_phone_note">Bitcoin and the other coins are computed on your phone from Binance\'s public data; our server never sees these prices. Gold still comes from the server. If Binance can\'t be reached, the server is used.</string>
+    <string name="set_on_phone">Analyse on this phone</string>
+    <string name="set_on_phone_note">Coins are computed on your phone from Binance\'s public data (OKX if Binance can\'t be reached); our server never sees these prices. Gold too when you add your own Twelve Data key, otherwise gold comes from the server. If both fail, the server is used.</string>
     <string name="set_td_title">Gold: your Twelve Data key</string>
     <string name="set_td_note">Gold is computed on your phone with your own free Twelve Data key (free plan: 800 requests a day, enough for the app). The key stays on this phone.</string>
     <string name="set_td_register">1. Register for free at Twelve Data</string>
@@ -1253,4 +1253,16 @@
     <string name="set_td_saved">Your key is saved; gold is computed on this phone.</string>
     <string name="set_td_remove">Remove the key</string>
     <string name="r_va_phone_lite" formatted="false">Analysis computed on your phone with your key: the advanced gold model\'s signal comes from the server only</string>
+    <string name="cost_title">My buy price</string>
+    <string formatted="false" name="cost_hint_coin">Type the price you paid. The app shows your result after fees (0.15% buy + sell) and alerts you at the sell target (+0.65%).</string>
+    <string formatted="false" name="cost_hint_gold">Type the price you paid. The app shows your result after fees (2 USD buy + sell) and alerts you at the sell target (+15 USD).</string>
+    <string name="cost_field">Price paid (USD)</string>
+    <string name="cost_target_line">Sell target: %1$s</string>
+    <string name="cost_now_line">Your result now after fees: %1$s</string>
+    <string name="cost_remove">Remove</string>
+    <string name="cost_save">Save</string>
+    <string name="cost_add">+ Add your buy price to see your result and sell target</string>
+    <string name="cost_short">Bought at %1$s</string>
+    <string name="cost_target_short">Target %1$s</string>
+    <string name="cost_alert_label">Your sell target</string>
 </resources>
