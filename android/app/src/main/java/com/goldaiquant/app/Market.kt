@@ -137,8 +137,7 @@ class MarketClient(private val baseUrl: String, private val token: String = "") 
         /** Live crypto price straight from Binance's public market-data host (no key, no account). */
         suspend fun livePrice(asset: String): Double? = withContext(Dispatchers.IO) {
             val sym = Assets.symbol(asset) ?: return@withContext null
-            MarketClient("", "").get("https://data-api.binance.vision/api/v3/ticker/price?symbol=$sym", false, 8_000)
-                ?.let(MarketParser::tickerPrice)
+            LocalDecision.livePrice(sym)  // 2026-12-06: Binance, else OKX
         }
     }
 }
