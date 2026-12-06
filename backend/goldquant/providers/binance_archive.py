@@ -1,4 +1,8 @@
-"""Binance public data archive (data.binance.vision): free monthly ZIP files, no key, no throttling.
+"""Binance spot history for research and models — since 2026-12-06 from the PUBLIC MARKET-DATA API only.
+
+The Binance Vision datasets (data.binance.vision ZIP files) are licensed for non-commercial use only, so the app no
+longer downloads them (owner's decision): BinanceArchive keeps its interface but fetches /api/v3/klines. The ZIP
+parsers below are kept only for reading old files in tests.
 
 Spot klines carry REAL exchange volume and taker-buy volume (who initiated the trades) — what spot gold lacks.
 USD-M perpetual funding-rate history is published the same way.
@@ -16,7 +20,6 @@ import pandas as pd
 
 from .http import HttpClient, HttpError, RateLimiter
 
-BASE = "https://data.binance.vision/data"
 LIVE = "https://data-api.binance.vision/api/v3"
 CRYPTO = {"BTCUSDT": "BTC/USD", "ETHUSDT": "ETH/USD", "SOLUSDT": "SOL/USD"}
 KLINE_COLS = ["open_time", "open", "high", "low", "close", "volume", "close_time", "quote_volume", "trades",
@@ -111,36 +114,66 @@ def parse_book_depth_zip(payload: bytes) -> pd.DataFrame:
     return o
 
 
+PUBLIC = "https://data-api.binance.vision/api/v3/klines"  # Binance's public market-data API (not the Vision datasets)
+STEP_MS = {"1m": 60_000, "15m": 900_000, "30m": 1_800_000, "1h": 3_600_000, "4h": 14_400_000, "1d": 86_400_000}
+
+
+def parse_api_klines(rows: list) -> pd.DataFrame:
+    """/api/v3/klines rows -> the same frame parse_klines_zip gives (open_time index, OHLC, volume, taker-buy)."""
+    if not rows:
+        return pd.DataFrame()
+    out = pd.DataFrame([[float(r[1]), float(r[2]), float(r[3]), float(r[4]), float(r[5]), float(r[9])] for r in rows],
+                       columns=["open", "high", "low", "close", "volume", "taker_buy_volume"])
+    out.index = pd.to_datetime([int(r[0]) for r in rows], unit="ms", utc=True)
+    out.index.name = "open_time"
+    return out[~out.index.duplicated()].sort_index()
+
+
 class BinanceArchive:
+    """2026-12-06 (owner): the Binance Vision datasets (data.binance.vision ZIP files) exclude commercial use, so
+    nothing of the app may be built on them any more. Same interface, now served by the public market-data API
+    (spot klines only, with taker-buy volume). Futures-only datasets (funding, metrics, order-book depth) have no
+    equivalent there and return nothing: the research that used them is off."""
+
     def __init__(self, http: Optional[HttpClient] = None):
-        self.http = http or HttpClient(limiter=RateLimiter(calls=120, period=60.0), retries=3, backoff=2.0, timeout=60.0)
+        self.http = http or HttpClient(limiter=RateLimiter(calls=5, period=2.0), retries=3, backoff=2.0, timeout=60.0)
         self.errors: list[str] = []
 
-    def _get(self, url: str) -> Optional[bytes]:
-        try:
-            return self.http.get(url).content
-        except HttpError as exc:
-            if exc.status == 404:  # month not published (yet) / symbol not listed then
-                return None
-            self.errors.append(f"{url}: {exc}")
-            return None
+    def _range(self, symbol: str, interval: str, start: pd.Timestamp, end: pd.Timestamp) -> pd.DataFrame:
+        """Closed bars with open time in [start, end), 1000 per call."""
+        import json
+        step = STEP_MS[interval]
+        t, stop = int(start.timestamp() * 1000), int(end.timestamp() * 1000)
+        now = int(pd.Timestamp.now(tz="UTC").timestamp() * 1000)
+        rows: list = []
+        while t < stop:
+            try:
+                got = json.loads(self.http.get(PUBLIC, params={"symbol": symbol, "interval": interval, "startTime": t,
+                                                               "endTime": stop - 1, "limit": 1000}).text)
+            except HttpError as exc:
+                self.errors.append(f"{symbol} {interval} {t}: {exc}")
+                break
+            if not got:
+                break
+            rows += [r for r in got if int(r[0]) + step <= now]
+            t = int(got[-1][0]) + step
+            if len(got) < 1000:
+                break
+        return parse_api_klines(rows)
 
     def klines_month(self, symbol: str, interval: str, y: int, m: int) -> pd.DataFrame:
-        p = self._get(f"{BASE}/spot/monthly/klines/{symbol}/{interval}/{symbol}-{interval}-{y:04d}-{m:02d}.zip")
-        return parse_klines_zip(p) if p else pd.DataFrame()
+        s = pd.Timestamp(y, m, 1, tz="UTC")
+        return self._range(symbol, interval, s, s + pd.DateOffset(months=1))
 
     def klines_day(self, symbol: str, interval: str, d: date) -> pd.DataFrame:
-        p = self._get(f"{BASE}/spot/daily/klines/{symbol}/{interval}/{symbol}-{interval}-{d.isoformat()}.zip")
-        return parse_klines_zip(p) if p else pd.DataFrame()
+        s = pd.Timestamp(d, tz="UTC")
+        return self._range(symbol, interval, s, s + pd.Timedelta(days=1))
 
     def metrics_day(self, symbol: str, d: date) -> pd.DataFrame:
-        p = self._get(f"{BASE}/futures/um/daily/metrics/{symbol}/{symbol}-metrics-{d.isoformat()}.zip")
-        return parse_metrics_zip(p) if p else pd.DataFrame()
+        return pd.DataFrame()
 
     def book_depth_day(self, symbol: str, d: date) -> pd.DataFrame:
-        p = self._get(f"{BASE}/futures/um/daily/bookDepth/{symbol}/{symbol}-bookDepth-{d.isoformat()}.zip")
-        return parse_book_depth_zip(p) if p else pd.DataFrame()
+        return pd.DataFrame()
 
     def funding_month(self, symbol: str, y: int, m: int) -> pd.DataFrame:
-        p = self._get(f"{BASE}/futures/um/monthly/fundingRate/{symbol}/{symbol}-fundingRate-{y:04d}-{m:02d}.zip")
-        return parse_funding_zip(p) if p else pd.DataFrame()
+        return pd.DataFrame()

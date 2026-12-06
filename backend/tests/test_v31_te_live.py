@@ -18,6 +18,11 @@ UNTIL = pd.Timestamp("2025-11-15", tz="UTC")
 
 @pytest.fixture(scope="module")
 def stores():
+    # 2026-12-06: the research stores were built from the Binance Vision datasets (non-commercial) and were removed;
+    # this parity check needs them, so it only runs where they exist (te_live itself uses the public API).
+    if not list((ROOT / "trade_engine" / "data").glob("BTCUSDT/funding/*.csv")) or \
+            not list((ROOT / "market_data" / "crypto" / "BTCUSDT" / "15m").glob("*.csv.gz")):
+        pytest.skip("trade-engine research data removed (Binance Vision licence)")
     h1 = data.load("BTCUSDT", "1h"); h1 = h1[h1.index < UNTIL]
     q = data.load("BTCUSDT", "15m"); q = q[q.index < UNTIL]
     f = R.features("BTCUSDT", h1, UNTIL)

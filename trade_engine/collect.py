@@ -57,6 +57,14 @@ def parse(blob: bytes) -> list[tuple[int, float]]:
 
 
 def main(argv) -> int:
+    # 2026-12-06 (owner): the Binance Vision datasets exclude commercial use; this collector is off and its files
+    # were removed. Funding history has no public-API source reachable from GitHub runners.
+    print("trade_engine.collect is disabled (Binance Vision datasets: non-commercial licence)")
+    return 0
+    return _main_disabled(argv)
+
+
+def _main_disabled(argv) -> int:
     today = datetime.now(timezone.utc).date()
     last_full = (today.year, today.month - 1) if today.month > 1 else (today.year - 1, 12)
     man_p = DATA / "manifest.json"

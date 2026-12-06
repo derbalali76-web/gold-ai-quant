@@ -218,7 +218,8 @@ CRYPTO_START = {"BTCUSDT": (2018, 1), "ETHUSDT": (2018, 1), "SOLUSDT": (2020, 9)
 
 
 def crypto(budget_min: float | None = None) -> None:
-    """Binance public archive -> market_data/crypto: 1h + 1d klines (real + taker-buy volume) and perp funding.
+    """Binance public market-data API -> market_data/crypto: 1h + 1d + 15m klines (real + taker-buy volume).
+    (2026-12-06: no more Vision archive, so no perp funding / metrics either.)
     Already complete months are skipped; the current month comes from the daily files."""
     import time
     from goldquant import crypto_store as CS
@@ -245,27 +246,7 @@ def crypto(budget_min: float | None = None) -> None:
             parts = [p for p in parts if len(p)]
             if parts:
                 CS.save_bars(MD, sym, tf, pd.concat(parts))
-        for y, m in months(date(max(y0, 2019), m0 if y0 >= 2019 else 9, 1), last_full):
-            p = MD / "crypto" / sym / "funding" / f"{y:04d}.csv.gz"
-            if p.exists() and (y < today.year) and len(CS.read(p)) >= 1000:
-                continue
-            CS.save_funding(MD, sym, arc.funding_month(sym, y, m))
-    # USD-M futures metrics (open interest, top-trader and taker long/short ratios): daily files, kept hourly
-    import calendar
-    for sym in CRYPTO_START:
-        for y, m in months(date(2022, 1, 1), today):
-            if budget_min and time.monotonic() - t0 > budget_min * 60:
-                print("crypto: time budget reached (metrics)")
-                return
-            ndays = calendar.monthrange(y, m)[1]
-            last_day = min(ndays, (today - timedelta(days=1)).day) if (y, m) == (today.year, today.month) else ndays
-            if CS.metrics_days_have(MD, sym, y, m) >= last_day * 24 * 0.95:
-                continue
-            parts = [arc.metrics_day(sym, date(y, m, dd)) for dd in range(1, last_day + 1)]
-            parts = [p for p in parts if len(p)]
-            if parts:
-                print(sym, "metrics", f"{y}-{m:02d}", CS.save_metrics(MD, sym, pd.concat(parts)), flush=True)
-    print("crypto archive errors:", len(arc.errors), arc.errors[-3:])
+    print("crypto public-API errors:", len(arc.errors), arc.errors[-3:])
 
 
 def crypto_research() -> dict:
@@ -290,16 +271,19 @@ def crypto_research() -> dict:
         a["HOURS"] = a["HOURS_perp"] = asdict(rp)  # perpetual cost (the cheaper realistic venue) is the reference
         print(sym, "HOURS perp", rp.trades, rp.expectancy_pct, rp.baseline_expectancy_pct, rp.reason, flush=True)
         met = CS.load_metrics(MD, sym)
+        if len(fund) == 0:  # 2026-12-06: no funding data any more (Vision archive dropped): A/B not run
+            met = pd.DataFrame()
         starts = [h1.index[0]] + ([fund.index[0]] if len(fund) else []) + ([met.index[0]] if len(met) else [])
         since = str(max(starts) + pd.Timedelta(days=30))[:10]
         hx = h1.join(met, how="left") if len(met) else h1
-        cb = PLN.walk_forward(hx, "HOURS", cols=base_cols, asset=sym + "_PERP", since=since, **fast)
-        extra = PLN.FLOW + (PLN.METRICS if len(met) else [])
-        cf = PLN.walk_forward(hx, "HOURS", cols=base_cols + extra, asset=sym + "_PERP", since=since,
-                              funding=fund if len(fund) else None, **fast)
-        a["HOURS_flow_ab"] = {"since": since, "cost": "perp", "features": extra, "base": asdict(cb), "flow": asdict(cf)}
-        print(sym, "HOURS perp A/B", since, "| base", cb.expectancy_pct, cb.direction_accuracy, cb.reason,
-              "| flow+metrics", cf.expectancy_pct, cf.direction_accuracy, cf.reason, flush=True)
+        if len(fund):
+            cb = PLN.walk_forward(hx, "HOURS", cols=base_cols, asset=sym + "_PERP", since=since, **fast)
+            extra = PLN.FLOW + (PLN.METRICS if len(met) else [])
+            cf = PLN.walk_forward(hx, "HOURS", cols=base_cols + extra, asset=sym + "_PERP", since=since,
+                                  funding=fund, **fast)
+            a["HOURS_flow_ab"] = {"since": since, "cost": "perp", "features": extra, "base": asdict(cb), "flow": asdict(cf)}
+            print(sym, "HOURS perp A/B", since, "| base", cb.expectancy_pct, cb.direction_accuracy, cb.reason,
+                  "| flow+metrics", cf.expectancy_pct, cf.direction_accuracy, cf.reason, flush=True)
         # ETH / SOL: Bitcoin's own recent moves as a leading market (same period, same cost as the reference)
         if sym != "BTCUSDT":
             btc = CS.load_bars(MD, "BTCUSDT", "1h")
