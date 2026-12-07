@@ -52,6 +52,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             if (asset in follow) try { checkIdea(prefs, asset, f) } catch (e: Exception) { }
             if (asset in follow) try { checkZone(prefs, asset, f) } catch (e: Exception) { }
             if (!pushOn) checkPriceAlerts(prefs, asset, f)
+            try { checkCostNear(prefs, asset, f) } catch (e: Exception) { }
         }
         try { PriceWidget.refresh(applicationContext) } catch (e: Exception) { }
         return Result.success()
@@ -258,6 +259,38 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
 
     /** push.zone_update, on the phone: the price is inside a support / resistance zone of the hourly levels — what
      *  breaks it and what holds it (watch text). Once per zone per day, at most 4 per asset per day. */
+    /** 2026-12-07: «سعر شرائي» set and the price already covered 80 % of the way to the sell target: one notice
+     *  per buy price (a new price starts again). The target itself keeps its own price alert. */
+    private fun checkCostNear(prefs: android.content.SharedPreferences, asset: String, f: Fetched) {
+        val d = f.decision
+        if (d.marketClosed) return
+        val cost = CostBasis.get(prefs, asset) ?: return
+        val px = d.quote ?: return
+        val tgt = CostBasis.target(asset, cost)
+        if (!CostBasis.near(cost, tgt, px)) return
+        val k = "cost_near_$asset"
+        if (prefs.getString(k, null) == cost.toString()) return
+        prefs.edit().putString(k, cost.toString()).apply()
+        val ctx = LanguageStore.wrap(applicationContext, LanguageStore.resolve(applicationContext))
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(applicationContext,
+                android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        val title = ctx.getString(R.string.notif_cost_near_title, Assets.pair(asset))
+        val text = ctx.getString(R.string.notif_cost_near_text, Assets.fmt(px), Assets.fmt(tgt),
+            String.format(java.util.Locale.US, "%+.2f%%", CostBasis.netPct(asset, cost, px)))
+        applicationContext.getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel("signals", ctx.getString(R.string.notif_channel), NotificationManager.IMPORTANCE_HIGH))
+        val open = PendingIntent.getActivity(applicationContext, 8,
+            Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_IMMUTABLE)
+        val n = NotificationCompat.Builder(applicationContext, "signals").setSmallIcon(android.R.drawable.stat_notify_more)
+            .setContentTitle(title).setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(open).setAutoCancel(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setPublicVersion(NotificationCompat.Builder(applicationContext, "signals").setSmallIcon(android.R.drawable.stat_notify_more)
+                .setContentTitle("AI QUANT").setContentText(ctx.getString(R.string.notif_locked)).build())
+            .build()
+        NotificationManagerCompat.from(applicationContext).notify("costnear$asset".hashCode(), n)
+    }
+
     private fun checkZone(prefs: android.content.SharedPreferences, asset: String, f: Fetched) {
         val d = f.decision
         if (d.marketClosed) return
