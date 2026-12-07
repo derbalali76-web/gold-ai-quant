@@ -31,6 +31,17 @@ object DaysOutcome {
         return Outcome3(c.getDouble(0), c.getDouble(1), c.getDouble(2), likely, table.optInt("window_hours", 0), down, up)
     }
 
+    /** The usable cell nearest to (a, b) within 0.25 ATR: [p_down, p_up, p_none], else null (ledger/chances.py). */
+    fun cell(table: JSONObject?, a: Double, b: Double): DoubleArray? {
+        if (table == null || !(a > 0 && b > 0)) return null
+        val ga = GRID.minByOrNull { abs(it - a) }!!
+        val gb = GRID.minByOrNull { abs(it - b) }!!
+        if (abs(ga - a) > 0.25 || abs(gb - b) > 0.25) return null
+        val c = table.optJSONObject("cells")?.optJSONArray("$ga|$gb") ?: return null
+        if (c.length() < 9 || !c.optBoolean(8)) return null
+        return doubleArrayOf(c.getDouble(0), c.getDouble(1), c.getDouble(2))
+    }
+
     /** ATR(14) of the last closed daily bars (the same true range as the tables). */
     fun atr14(d1: List<LocalEngine.Bar>): Double? {
         if (d1.size < 15) return null
