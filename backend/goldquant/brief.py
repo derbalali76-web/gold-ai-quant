@@ -222,17 +222,51 @@ outcome leads the second by >= 5 points; otherwise the app says there is no clea
 Nothing is tuned after seeing results; if few cells pass, few are shown."""
 
 
-def outcome_table(h1, window: int) -> dict:
-    """Three-outcome table (OC_PREREG). cells['a|b'] = [p_down, p_up, p_none, n, p_down_h, p_up_h, p_none_h, n_h, usable]."""
+OD_VERSION = "outcome3-days-0.1.0"
+OD_WINDOW = {"WEEK": {"crypto": 7, "gold": 5}, "MONTH": {"crypto": 30, "gold": 22}}  # daily bars (gold: trading days)
+OD_STRIDE = {"WEEK": 1, "MONTH": 3}
+OD_YEARS, OD_MIN_BARS = 6, 1000
+OD_PREREG = """PRE-REGISTERED 2026-12-07, committed before any result was computed (owner: «نعم» to «a tested table for the
+week and the month, the same way as the hours one»).
+Question: on the WEEK (MONTH) card, with the price `a` ATR(14, D1) above the nearest support shown and `b` ATR below the
+nearest resistance shown, what happens next: DOWN = the support is reached first, UP = the resistance is reached first,
+NONE = neither, within WEEK = 7 daily bars (gold 5 trading days), MONTH = 30 daily bars (gold 22 trading days).
+Same three outcomes, same grid (0.5 .. 6.0 ATR, step 0.5), same ATR formula, same thresholds and same 'most likely'
+rule as OC_PREREG (outcome3-0.1.0): a cell is usable only with >= 300 cases, >= 80 of them in the last 20 % of the
+period, and each of the three rates within 5 points between the first 80 % and the last 20 %; 'most likely' only when
+the top outcome leads the second by >= 5 points. Data: daily UTC bars of the last 6 years (coins: Binance public
+market-data API; gold: the same hourly gold history as the hours table, grouped by UTC day, days with >= 10 hourly bars),
+at least 1000 daily bars. One case every day (WEEK) / every 3 days (MONTH). Live: ATR(14) of the last closed daily bars
+on the phone, levels = the card's nearest support and resistance. Nothing is tuned after seeing results; a cell that
+fails stays «غير مختبر»."""
+
+
+def daily_from_hourly(h1, min_hours: int = 10):
+    """UTC daily bars from hourly ones (OD_PREREG gold): days with >= `min_hours` hourly bars."""
+    g = h1.groupby(h1.index.floor("D"))
+    d = g.agg({"open": "first", "high": "max", "low": "min", "close": "last"})
+    return d[g.size() >= min_hours]
+
+
+def outcome_days_tables(d1, kind: str) -> dict:
+    """OD_PREREG tables for one asset: {'WEEK': table, 'MONTH': table} from its daily bars."""
+    cut = d1.index[-1] - __import__("pandas").Timedelta(days=365 * OD_YEARS) if len(d1) else None
+    d = d1[d1.index >= cut] if cut is not None else d1
+    return {h: outcome_table(d, OD_WINDOW[h][kind], OD_STRIDE[h], OD_MIN_BARS, OD_VERSION) for h in ("WEEK", "MONTH")}
+
+
+def outcome_table(h1, window: int, stride: int = FT_STRIDE, min_bars: int = 2000, version: str = OC_VERSION) -> dict:
+    """Three-outcome table (OC_PREREG; with daily bars OD_PREREG). cells['a|b'] = [p_down, p_up, p_none, n, p_down_h,
+    p_up_h, p_none_h, n_h, usable]. `window` and `stride` count bars of the frame given (hourly or daily)."""
     import numpy as np
     from numpy.lib.stride_tricks import sliding_window_view as win
-    if h1 is None or len(h1) < 2000:
-        return {"version": OC_VERSION, "window_hours": window, "cells": {}}
+    if h1 is None or len(h1) < min_bars:
+        return {"version": version, "window_hours": window, "cells": {}}
     h, lo, c = (h1[x].to_numpy(float) for x in ("high", "low", "close"))
     pc = np.r_[c[0], c[:-1]]
     tr = np.maximum(h - lo, np.maximum(np.abs(h - pc), np.abs(lo - pc)))
     atr = pd_rolling_mean(tr, 14)
-    idx = np.arange(20, len(c) - window - 1, FT_STRIDE)
+    idx = np.arange(20, len(c) - window - 1, stride)
     idx = idx[np.isfinite(atr[idx]) & (atr[idx] > 0)]
     H = win(h[1:], window)[idx]
     L = win(lo[1:], window)[idx]
