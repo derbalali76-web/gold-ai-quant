@@ -1156,4 +1156,6 @@
     <string name="err_add_key">Añadir clave</string>
     <string name="od_line_week">Semana (historial probado): soporte primero %1$d %% · resistencia primero %2$d %% · ninguno %3$d %%</string>
     <string name="od_line_month">Mes (historial probado): soporte primero %1$d %% · resistencia primero %2$d %% · ninguno %3$d %%</string>
+    <string name="set_crash">Enviar informes de fallos</string>
+    <string name="set_crash_note">Anónimos: solo el error, la versión de la app, el modelo del teléfono y la versión de Android. Sin cuenta, precios ni claves.</string>
 </resources>
