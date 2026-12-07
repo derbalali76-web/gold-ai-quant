@@ -78,6 +78,9 @@ def compute(root: Path) -> dict:
     b = {"all": part(rows),
          "strong": part([r for r in rows if r[0].get("strong") is True]),
          "weak": part([r for r in rows if r[0].get("strong") is False]),
+         # 0.7: the tested chances (outcome3 table) vs the old constants
+         "by_bounce_source": {src: part([r for r in rows if ((r[0].get("chance_src") or {}).get("bounce") or "support-0.1") == src])
+                              for src in ("outcome3", "support-0.1")},
          "by_asset": {a_: part([r for r in rows if r[0].get("asset") == a_])
                       for a_ in sorted({r[0].get("asset") for r in rows if r[0].get("asset")})}}
     t = b["all"]

@@ -22,4 +22,4 @@ def test_week_uses_daily_range_hours_unchanged(tmp_path):
     for h in ("WEEK", "MONTH"):
         d = got[(h, "holder")]
         assert d["kind"] == "HOLD_SELL_ABOVE" and abs(d["atr_used"] - 0.5 * 24 ** 0.5) < 1e-12
-        assert d["version"] == "beginner-ideas-0.6" and d["atr_h1"] == 0.5
+        assert d["version"] == I.VERSION and d["atr_h1"] == 0.5
