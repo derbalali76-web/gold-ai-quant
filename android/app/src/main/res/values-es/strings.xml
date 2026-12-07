@@ -1177,6 +1177,8 @@
     <string name="share_counts">%1$s operaciones cerradas · %2$s ganadoras · peor caída %3$s</string>
     <string name="share_note">Cuenta virtual, cada operación en un registro público que no se puede editar</string>
     <string name="share_text">Si hubieras seguido AI QUANT desde %1$s: %2$s → %3$s (%4$s), %5$s operaciones, %6$s ganadoras. Todas, ganadoras y perdedoras, están en el registro público: %7$s</string>
+    <string name="set_crash">Enviar informes de fallos</string>
+    <string name="set_crash_note">Anónimos: solo el error, la versión de la app, el modelo del teléfono y la versión de Android. Sin cuenta, precios ni claves.</string>
     <string name="notif_cost_near_title">%1$s: cerca de tu objetivo de venta</string>
     <string name="notif_cost_near_text">Precio %1$s, tu objetivo %2$s. Tu resultado ahora tras comisiones: %3$s.</string>
 </resources>

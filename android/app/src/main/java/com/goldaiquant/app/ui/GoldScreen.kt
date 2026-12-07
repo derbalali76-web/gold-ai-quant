@@ -1627,6 +1627,15 @@ private fun SettingsDialog(s: UiState, lang: Lang, onNextDemo: () -> Unit, onSav
                 TdKeySection(onTdKey)  // 2026-12-07: gold needs the user's key whatever the switch says
                 BinanceSection()
             }
+            run {  // 2026-12-07: anonymous crash reports
+                val ctx = LocalContext.current
+                var on by remember { mutableStateOf(com.goldaiquant.app.CrashReports.enabled(ctx)) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.set_crash), color = TextMain, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    Switch(checked = on, onCheckedChange = { v -> on = v; com.goldaiquant.app.CrashReports.set(ctx, v) })
+                }
+                Text(stringResource(R.string.set_crash_note), color = TextDim, fontSize = 11.sp)
+            }
             run {  // 2026-12-02: the screenshot switch is in every build (default: allowed)
                 val act = LocalContext.current.findActivity()
                 var allow by remember { mutableStateOf(act?.let { com.goldaiquant.app.Protection.screenshotsAllowed(it) } ?: false) }

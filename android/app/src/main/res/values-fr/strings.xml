@@ -1177,6 +1177,8 @@
     <string name="share_counts">%1$s trades clôturés · %2$s gagnants · pire baisse %3$s</string>
     <string name="share_note">Compte virtuel, chaque trade dans un registre public non modifiable</string>
     <string name="share_text">Si vous aviez suivi AI QUANT depuis le %1$s : %2$s → %3$s (%4$s), %5$s trades, %6$s gagnants. Tous les trades, gains et pertes, sont dans le registre public : %7$s</string>
+    <string name="set_crash">Envoyer les rapports de plantage</string>
+    <string name="set_crash_note">Anonymes : seulement l\'erreur, la version de l\'app, le modèle du téléphone et la version d\'Android. Ni compte, ni prix, ni clés.</string>
     <string name="notif_cost_near_title">%1$s : proche de votre objectif de vente</string>
     <string name="notif_cost_near_text">Prix %1$s, votre objectif %2$s. Votre résultat après frais : %3$s.</string>
 </resources>
