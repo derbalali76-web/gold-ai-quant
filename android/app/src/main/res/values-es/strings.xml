@@ -1154,4 +1154,6 @@
     <string name="cost_alert_label">Tu objetivo de venta</string>
     <string name="err_needs_gold_key">El oro funciona con tu propia clave gratuita de Twelve Data: añádela en Ajustes (1 minuto).</string>
     <string name="err_add_key">Añadir clave</string>
+    <string name="od_line_week">Semana (historial probado): soporte primero %1$d %% · resistencia primero %2$d %% · ninguno %3$d %%</string>
+    <string name="od_line_month">Mes (historial probado): soporte primero %1$d %% · resistencia primero %2$d %% · ninguno %3$d %%</string>
 </resources>

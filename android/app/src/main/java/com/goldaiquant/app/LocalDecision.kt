@@ -390,6 +390,16 @@ object LocalDecision {
         return TouchModel.info(model("touch_models.json", ns), asset, h1, px, prices)
     }
 
+    /** OD_PREREG inputs (2026-12-07): the asset's week / month table and its cached daily bars; null when missing. */
+    fun daysInputs(asset: String, horizon: String): Pair<JSONObject, List<LocalEngine.Bar>>? {
+        val ns = System.currentTimeMillis() / 1000
+        val t = model("scenario_history.json", ns)?.optJSONObject("assets")?.optJSONObject(asset)
+            ?.optJSONObject("horizons")?.optJSONObject(horizon) ?: return null
+        val key = if (asset == "XAU") "XAU_" + TD_INT.getValue("D1").first else (Assets.symbol(asset) ?: return null) + "_1d"
+        val d1 = readCache(key)
+        return if (d1.size < 15) null else t to d1
+    }
+
     /** Gold bars for the chart from this phone's cache (filled with the user's own key); no call, no server. */
     fun goldCandles(tf: String, limit: Int): Candles? {
         if (tdKey.isNullOrBlank()) return null

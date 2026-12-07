@@ -585,6 +585,23 @@ def scenario_history(hs) -> dict:
         out["assets"][a] = BR.history_table(h1[h1.index >= two_years])
         out["assets"][a]["outcome3"] = BR.outcome_table(h1[h1.index >= two_years],
                                                         BR.OC_WINDOW["gold" if a == "XAU" else "crypto"])
+    # 2026-12-07 OD_PREREG (outcome3-days-0.1.0): the week / month tables from daily bars of the last 6 years
+    since = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=365 * BR.OD_YEARS + 30)).to_pydatetime()
+    days = {}
+    if frames.get("XAU") is not None:
+        days["XAU"] = BR.daily_from_hourly(frames["XAU"])
+    for a, sym in LEVEL_COINS.items():
+        try:
+            days[a] = public_klines(sym, "1d", 86_400, since)
+        except Exception as exc:  # noqa: BLE001
+            print(a, "week/month table: public daily klines failed:", str(exc)[:120], flush=True)
+    for a, d1 in days.items():
+        if a not in out["assets"] or d1 is None:
+            continue
+        out["assets"][a]["horizons"] = BR.outcome_days_tables(d1, "gold" if a == "XAU" else "crypto")
+        h = out["assets"][a]["horizons"]
+        print(a, "week/month table:", len(d1), "days;", {k: sum(1 for c in v["cells"].values() if c[8])
+                                                         for k, v in h.items()}, "usable cells of 144", flush=True)
     (MODELS / "scenario_history.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
     print("scenario history:", {a: v["days"] for a, v in out["assets"].items()}, flush=True)
     return out
@@ -640,6 +657,28 @@ def public_h1(sym: str, start: datetime = PUBLIC_START) -> pd.DataFrame:
 
 
 LEVEL_COINS = {"BTC": "BTCUSDT", "ETH": "ETHUSDT", "SOL": "SOLUSDT", "XRP": "XRPUSDT", "BNB": "BNBUSDT", "DOGE": "DOGEUSDT"}
+
+
+def public_klines(sym: str, interval: str, step_s: int, start: datetime) -> pd.DataFrame:
+    """All closed bars of one interval since `start` from Binance's public market-data API (1000 per request)."""
+    import numpy as np
+    from goldquant.providers.http import HttpClient, RateLimiter
+    http = HttpClient(limiter=RateLimiter(calls=5, period=2.0))
+    rows, t = [], int(start.timestamp() * 1000)
+    while True:
+        got = json.loads(http.get(PUBLIC_KLINES, params={"symbol": sym, "interval": interval, "startTime": t,
+                                                         "limit": 1000}).text)
+        if not got:
+            break
+        rows += got
+        t = int(got[-1][0]) + step_s * 1000
+        if len(got) < 1000:
+            break
+    a = np.array([[float(x) for x in r[:6]] for r in rows])
+    df = pd.DataFrame(a[:, 1:], columns=["open", "high", "low", "close", "volume"],
+                      index=pd.to_datetime(a[:, 0].astype("int64"), unit="ms", utc=True))
+    df = df[~df.index.duplicated()]
+    return df[df.index + pd.Timedelta(seconds=step_s) <= pd.Timestamp.now(tz="UTC")]
 
 
 def public_bars(sym: str, interval: str, step_s: int, limit: int = 1000) -> pd.DataFrame:

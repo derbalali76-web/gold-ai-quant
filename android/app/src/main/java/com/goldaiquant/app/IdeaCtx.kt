@@ -72,7 +72,8 @@ object IdeaCtx {
     fun build(d: Decision, c: HorizonCard, asset: String, hold: Boolean, price: Double?, p: SharedPreferences?,
               now: java.time.Instant = java.time.Instant.now(), sticky: Boolean = false): Built {
         val lvl = LiveLevels.reanchor(c.levels, price)
-        val tested = HorizonScenarios.of(c.copy(levels = lvl), d.brief.takeIf { LiveLevels.briefConsistent(it, price) }, d.isDemo).likely
+        val tested = HorizonScenarios.of(c.copy(levels = lvl), d.brief.takeIf { LiveLevels.briefConsistent(it, price) }, d.isDemo,
+            asset, price).likely
         val testedUp = when (tested) { HorizonScenarios.Likely.UP -> true; HorizonScenarios.Likely.DOWN -> false; else -> null }
         val sup = lvl?.supports.orEmpty().map { it.price }
         val res = lvl?.resistances.orEmpty().map { it.price }

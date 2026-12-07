@@ -323,7 +323,7 @@ internal data class H2View(val c: HorizonCard, val v: HorizonScenarios.View, val
 internal fun h2View(c0: HorizonCard, s: UiState, d: Decision): H2View {
     val px = s.live[s.asset]?.price ?: d.quote
     val c = c0.copy(levels = LiveLevels.reanchor(c0.levels, px))
-    val ev = HorizonScenarios.of(c, d.brief.takeIf { LiveLevels.briefConsistent(it, px) }, d.isDemo)
+    val ev = HorizonScenarios.of(c, d.brief.takeIf { LiveLevels.briefConsistent(it, px) }, d.isDemo, s.asset, px)
     val v = looseLikely(ev, c.trend?.direction)
     return H2View(c, v, ev.likely != HorizonScenarios.Likely.NONE)
 }

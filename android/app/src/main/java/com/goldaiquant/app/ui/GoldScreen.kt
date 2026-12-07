@@ -2627,7 +2627,7 @@ private fun ScenarioCard(c0: HorizonCard, s: UiState, d: Decision, compact: Bool
     // levels the live price already crossed change role (2026-11-24); stale hours triggers are dropped
     val px = s.live[s.asset]?.price ?: d.quote
     val c = c0.copy(levels = LiveLevels.reanchor(c0.levels, px))
-    val ev = HorizonScenarios.of(c, d.brief.takeIf { LiveLevels.briefConsistent(it, px) }, d.isDemo)
+    val ev = HorizonScenarios.of(c, d.brief.takeIf { LiveLevels.briefConsistent(it, px) }, d.isDemo, s.asset, px)
     val v = looseLikely(ev, c.trend?.direction)
     val byTrend = ev.likely == HorizonScenarios.Likely.NONE && v.likely != HorizonScenarios.Likely.NONE
     Panel(modifier) {
@@ -2646,6 +2646,12 @@ private fun ScenarioCard(c0: HorizonCard, s: UiState, d: Decision, compact: Bool
             note?.let {
                 Text(it, color = TextMain, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
                     .background(Color(0xFF1D1A12), RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 5.dp))
+            }
+            ev.odds?.let { o ->  // 2026-12-07: the tested week / month table, as percentages (always add up to 100)
+                val pc = o.percents()
+                Text(stringResource(if (c.horizon == "MONTH") R.string.od_line_month else R.string.od_line_week,
+                    pc["DOWN"] ?: 0, pc["UP"] ?: 0, pc["NONE"] ?: 0), color = TextDim, fontSize = 11.sp,
+                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             }
             // «الأرجح» badge only for tested evidence; a trend-only lean shows «الاتجاه الحالي» in the note (2026-11-23)
             val lk = if (byTrend) HorizonScenarios.Likely.NONE else v.likely
