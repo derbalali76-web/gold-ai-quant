@@ -73,5 +73,13 @@
         </service>
         <!-- no Firebase Analytics: only Cloud Messaging is used -->
         <meta-data android:name="firebase_analytics_collection_deactivated" android:value="true" />
-    </application>
+            <!-- 2026-12-07: share the public account card (image in cache/share only) -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.share"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/share_paths" />
+        </provider>
+</application>
 </manifest>

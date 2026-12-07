@@ -64,7 +64,10 @@ jobs:
           done
           for a in XAU BTC ETH SOL; do [ -s "$IN/snap_$a.json" ] || { echo "$a: server not reached"; echo '{}' > "$IN/snap_$a.json"; }; done
       - name: record, verify, monitor, anchor, commit (retries from the fresh head if a push is rejected)
-        env: { DRY_RUN: "${{ inputs.dry_run || 'false' }}" }
+        env:
+          DRY_RUN: "${{ inputs.dry_run || 'false' }}"
+          TELEGRAM_BOT_TOKEN: "${{ secrets.TELEGRAM_BOT_TOKEN }}"
+          TELEGRAM_CHAT_ID: "${{ secrets.TELEGRAM_CHAT_ID }}"
         run: cp record.sh "$RUNNER_TEMP/record.sh" && bash "$RUNNER_TEMP/record.sh" "$RUNNER_TEMP/in" "$GITHUB_WORKSPACE"
       - name: keep the working bars for the next hour (private cache)
         if: ${{ always() && inputs.dry_run != 'true' }}
