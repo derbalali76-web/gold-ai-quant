@@ -1266,4 +1266,6 @@
     <string name="cost_alert_label">هدف بيعك</string>
     <string name="err_needs_gold_key">الذهب يعمل بمفتاحك المجاني من Twelve Data: أضفه من الإعدادات (دقيقة واحدة).</string>
     <string name="err_add_key">أضف المفتاح</string>
+    <string name="od_line_week">الأسبوع (تاريخ مختبر): الدعم أولاً %1$d%% · المقاومة أولاً %2$d%% · لا هذا ولا ذاك %3$d%%</string>
+    <string name="od_line_month">الشهر (تاريخ مختبر): الدعم أولاً %1$d%% · المقاومة أولاً %2$d%% · لا هذا ولا ذاك %3$d%%</string>
 </resources>

@@ -9,7 +9,9 @@ package com.goldaiquant.app
  *  1. a validated trade plan of this horizon (plan.recommendation, not demo): its side;
  *  2. HOURS only: the pre-registered next-24h table (outcome3-0.1.0) when its cell passed the usable test and its
  *     two levels are exactly today's two scenario triggers: DOWN / UP, or NONE = «stays between»;
- *  3. the card's own action when it is a validated BUY / SELL (WEEK / MONTH rules, HOURS court).
+ *  3. WEEK / MONTH (2026-12-07): the pre-registered week / month table (outcome3-days-0.1.0, DaysOutcome) when its
+ *     cell passed the same usable test for today's nearest support / resistance and daily ATR;
+ *  4. the card's own action when it is a validated BUY / SELL (WEEK / MONTH rules, HOURS court).
  * A WAIT, a tilt, a bias or an unvalidated odds number never marks a side.
  */
 object HorizonScenarios {
@@ -17,13 +19,13 @@ object HorizonScenarios {
 
     data class Side(val trigger: Double, val target: Double?)
 
-    data class View(val down: Side?, val up: Side?, val likely: Likely)
+    data class View(val down: Side?, val up: Side?, val likely: Likely, val odds: Outcome3? = null)
 
     enum class Advice { SELL_NOW, WAIT_BUY_LOWER, KEEP_SELL_HIGHER, BUY_NOW, DONT_BUY, NOTHING }
 
     private fun same(a: Double, b: Double) = kotlin.math.abs(a - b) <= maxOf(0.011, kotlin.math.abs(b) * 1e-7)
 
-    fun of(c: HorizonCard, brief: Brief?, demo: Boolean): View {
+    fun of(c: HorizonCard, brief: Brief?, demo: Boolean, asset: String? = null, price: Double? = null): View {
         var down: Side? = null
         var up: Side? = null
         if (c.horizon == "HOURS" && brief != null) {
@@ -38,10 +40,15 @@ object HorizonScenarios {
         if (up == null && res.isNotEmpty()) up = Side(res[0].price, res.getOrNull(1)?.price)
 
         val plan = c.plan
+        // 2026-12-07 OD_PREREG: the tested week / month table (only with its usable cell)
+        val od = if (!demo && (c.horizon == "WEEK" || c.horizon == "MONTH") && down != null && up != null)
+            DaysOutcome.get(asset, c.horizon, price, down.trigger, up.trigger) else null
+        val odLikely = when (od?.likely) { "DOWN" -> Likely.DOWN; "UP" -> Likely.UP; "NONE" -> Likely.BETWEEN; else -> null }
         val likely = when {
             plan?.recommendation == true && !demo && plan.side == "SELL" -> Likely.DOWN
             plan?.recommendation == true && !demo && plan.side == "BUY" -> Likely.UP
             c.horizon == "HOURS" && outcome(brief, down, up) != null -> outcome(brief, down, up)!!
+            odLikely != null -> odLikely
             c.action == Action.SELL -> Likely.DOWN
             c.action == Action.BUY -> Likely.UP
             else -> Likely.NONE
@@ -51,7 +58,7 @@ object HorizonScenarios {
             Likely.DOWN -> down != null; Likely.UP -> up != null; Likely.BETWEEN -> down != null && up != null
             Likely.NONE -> true
         }
-        return View(down, up, if (ok) likely else Likely.NONE)
+        return View(down, up, if (ok) likely else Likely.NONE, od)
     }
 
     private fun outcome(b: Brief?, down: Side?, up: Side?): Likely? {

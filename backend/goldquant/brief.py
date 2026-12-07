@@ -300,7 +300,7 @@ def outcome_table(h1, window: int, stride: int = FT_STRIDE, min_bars: int = 2000
             usable = (n >= OC_MIN_N and n_h >= OC_MIN_N_HOLD and None not in r_tr and None not in r_h
                       and all(abs(x - y) <= OC_MAX_GAP for x, y in zip(r_tr, r_h)))
             cells[f"{a}|{b}"] = r + [n] + r_h + [n_h, usable]
-    return {"version": OC_VERSION, "window_hours": window, "days": int((h1.index[-1] - h1.index[0]).days),
+    return {"version": version, "window_hours": window, "days": int((h1.index[-1] - h1.index[0]).days),
             "cells": cells}
 
 
