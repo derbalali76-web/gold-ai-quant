@@ -1283,4 +1283,6 @@
     <string name="bn_none">لا تملك من هذه العملة شيئاً في حساب Binance الفوري.</string>
     <string name="bn_incomplete">تاريخ صفقاتك في هذه العملة أطول من آخر 1000 صفقة: اكتب سعرك بنفسك.</string>
     <string name="bn_filled">تم ملء متوسط سعر شرائك من Binance. تحقّق منه ثم اضغط حفظ.</string>
+    <string name="notif_cost_near_title">%1$s: اقترب هدف بيعك</string>
+    <string name="notif_cost_near_text">السعر %1$s وهدفك %2$s. نتيجتك الآن بعد الرسوم: %3$s.</string>
 </resources>

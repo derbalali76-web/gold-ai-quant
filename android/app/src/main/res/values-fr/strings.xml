@@ -1171,4 +1171,6 @@
     <string name="bn_none">Vous ne détenez pas cette crypto sur Binance spot.</string>
     <string name="bn_incomplete">Votre historique sur cette crypto dépasse les 1000 derniers trades : saisissez votre prix vous-même.</string>
     <string name="bn_filled">Votre prix d\'achat moyen Binance a été rempli. Vérifiez-le puis Enregistrez.</string>
+    <string name="notif_cost_near_title">%1$s : proche de votre objectif de vente</string>
+    <string name="notif_cost_near_text">Prix %1$s, votre objectif %2$s. Votre résultat après frais : %3$s.</string>
 </resources>

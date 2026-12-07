@@ -1171,4 +1171,6 @@
     <string name="bn_none">No tienes esta cripto en Binance spot.</string>
     <string name="bn_incomplete">Tu historial en esta cripto supera las últimas 1000 operaciones: escribe tu precio.</string>
     <string name="bn_filled">Se rellenó tu precio medio de compra de Binance. Revísalo y pulsa Guardar.</string>
+    <string name="notif_cost_near_title">%1$s: cerca de tu objetivo de venta</string>
+    <string name="notif_cost_near_text">Precio %1$s, tu objetivo %2$s. Tu resultado ahora tras comisiones: %3$s.</string>
 </resources>

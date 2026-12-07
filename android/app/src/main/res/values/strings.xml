@@ -1284,4 +1284,6 @@
     <string name="bn_none">You hold none of this coin on Binance spot.</string>
     <string name="bn_incomplete">Your trade history for this coin is longer than the last 1000 trades: type your price yourself.</string>
     <string name="bn_filled">Filled with your average buy price from Binance. Check it, then Save.</string>
+    <string name="notif_cost_near_title">%1$s: close to your sell target</string>
+    <string name="notif_cost_near_text">Price %1$s, your target %2$s. Your result now after fees: %3$s.</string>
 </resources>
