@@ -1156,4 +1156,19 @@
     <string name="err_add_key">Ajouter la clé</string>
     <string name="od_line_week">Semaine (historique testé) : support d\'abord %1$d %% · résistance d\'abord %2$d %% · aucun %3$d %%</string>
     <string name="od_line_month">Mois (historique testé) : support d\'abord %1$d %% · résistance d\'abord %2$d %% · aucun %3$d %%</string>
+    <string name="bn_title">Binance (lecture seule)</string>
+    <string name="bn_note">Facultatif : l\'app lit vos trades spot pour remplir « Mon prix d\'achat » seule. Créez une clé Binance avec UNIQUEMENT « Enable Reading ». Une clé qui peut trader ou retirer est refusée. La clé reste chiffrée sur ce téléphone.</string>
+    <string name="bn_key">Clé API</string>
+    <string name="bn_secret">Clé secrète</string>
+    <string name="bn_save">Vérifier et lier</string>
+    <string name="bn_linked">Lié (lecture seule).</string>
+    <string name="bn_remove">Délier</string>
+    <string name="bn_ok">Lié : la clé peut seulement lire.</string>
+    <string name="bn_not_read_only">Refusé : cette clé peut trader ou retirer. Créez-en une avec seulement « Enable Reading ».</string>
+    <string name="bn_bad">Binance a refusé la clé. Vérifiez-la et réessayez.</string>
+    <string name="bn_unreachable">Binance est injoignable d\'ici pour le moment.</string>
+    <string name="bn_fill">Remplir depuis Binance</string>
+    <string name="bn_none">Vous ne détenez pas cette crypto sur Binance spot.</string>
+    <string name="bn_incomplete">Votre historique sur cette crypto dépasse les 1000 derniers trades : saisissez votre prix vous-même.</string>
+    <string name="bn_filled">Votre prix d\'achat moyen Binance a été rempli. Vérifiez-le puis Enregistrez.</string>
 </resources>

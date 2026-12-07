@@ -1156,4 +1156,19 @@
     <string name="err_add_key">Añadir clave</string>
     <string name="od_line_week">Semana (historial probado): soporte primero %1$d %% · resistencia primero %2$d %% · ninguno %3$d %%</string>
     <string name="od_line_month">Mes (historial probado): soporte primero %1$d %% · resistencia primero %2$d %% · ninguno %3$d %%</string>
+    <string name="bn_title">Binance (solo lectura)</string>
+    <string name="bn_note">Opcional: la app lee tus operaciones spot para rellenar «Mi precio de compra» sola. Crea una clave en Binance con SOLO «Enable Reading». Una clave que puede operar o retirar se rechaza. La clave queda cifrada en este teléfono.</string>
+    <string name="bn_key">Clave API</string>
+    <string name="bn_secret">Clave secreta</string>
+    <string name="bn_save">Comprobar y vincular</string>
+    <string name="bn_linked">Vinculado (solo lectura).</string>
+    <string name="bn_remove">Desvincular</string>
+    <string name="bn_ok">Vinculado: la clave solo puede leer.</string>
+    <string name="bn_not_read_only">Rechazado: esta clave puede operar o retirar. Crea una con solo «Enable Reading».</string>
+    <string name="bn_bad">Binance rechazó la clave. Revísala e inténtalo de nuevo.</string>
+    <string name="bn_unreachable">No se puede llegar a Binance desde aquí ahora.</string>
+    <string name="bn_fill">Rellenar desde Binance</string>
+    <string name="bn_none">No tienes esta cripto en Binance spot.</string>
+    <string name="bn_incomplete">Tu historial en esta cripto supera las últimas 1000 operaciones: escribe tu precio.</string>
+    <string name="bn_filled">Se rellenó tu precio medio de compra de Binance. Revísalo y pulsa Guardar.</string>
 </resources>
