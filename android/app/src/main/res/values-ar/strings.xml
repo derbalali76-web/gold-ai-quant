@@ -1240,7 +1240,7 @@
     <string name="watch_last">يبقى أصل واحد على الأقل في القائمة.</string>
     <string name="add_hint">تابع فقط ما تتداوله: الإشعارات والويدجت تتبع هذه القائمة.</string>
     <string name="set_on_phone">الحساب على الهاتف</string>
-    <string name="set_on_phone_note">تُحسب العملات على هاتفك من بيانات Binance العامة (أو OKX إن تعذّرت Binance)، ولا يرى خادمنا هذه الأسعار. والذهب أيضاً إذا أضفت مفتاح Twelve Data الخاص بك، وإلا فمن الخادم. إن تعذّر الاثنان يُستعمل الخادم.</string>
+    <string name="set_on_phone_note">تُحسب العملات على هاتفك من بيانات Binance العامة (أو OKX إن تعذّرت Binance)، ولا يرى خادمنا هذه الأسعار. والذهب يُحسب على هاتفك أيضاً ويحتاج مفتاحك المجاني من Twelve Data (في الأسفل). إن تعذّر حساب عملة على الهاتف يُستعمل الخادم.</string>
     <string name="set_td_title">الذهب: مفتاحك في Twelve Data</string>
     <string name="set_td_note">يُحسب الذهب على هاتفك بمفتاحك المجاني من Twelve Data (الخطة المجانية 800 طلب يومياً، تكفي التطبيق). المفتاح يبقى على هذا الهاتف فقط.</string>
     <string name="set_td_register">1. سجّل مجاناً في Twelve Data</string>
@@ -1264,4 +1264,6 @@
     <string name="cost_short">اشتريت بـ %1$s</string>
     <string name="cost_target_short">الهدف %1$s</string>
     <string name="cost_alert_label">هدف بيعك</string>
+    <string name="err_needs_gold_key">الذهب يعمل بمفتاحك المجاني من Twelve Data: أضفه من الإعدادات (دقيقة واحدة).</string>
+    <string name="err_add_key">أضف المفتاح</string>
 </resources>

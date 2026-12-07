@@ -214,6 +214,7 @@ private fun errorText(e: ApiException): String {
         ErrorKind.TIMEOUT_WAKING -> R.string.err_timeout_waking
         ErrorKind.NO_CONNECTION -> R.string.err_no_connection
         ErrorKind.BAD_TOKEN -> R.string.err_bad_token
+        ErrorKind.NEEDS_GOLD_KEY -> R.string.err_needs_gold_key
         ErrorKind.SERVER_STARTING -> R.string.err_server_starting
         ErrorKind.SERVER_ERROR -> R.string.err_server_error
         ErrorKind.TOO_LARGE -> R.string.err_too_large
@@ -344,7 +345,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                 color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().background(WaitGold, RoundedCornerShape(8.dp)).padding(vertical = 4.dp))
             val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
-            s.error?.let { ErrorStrip(it, onAsk) }
+            s.error?.let { ErrorStrip(it, onAsk, onKey = { sheet = Sheet.Settings }) }
             val card = d?.let { HorizonModel.card(it, selected) }
             if (d != null && card != null) {
                 H2Tabs(selected, onHorizon)
@@ -770,11 +771,13 @@ private fun AskButton(loading: Boolean, compact: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-internal fun ErrorStrip(e: ApiException, onRetry: () -> Unit) {
-    Row(Modifier.fillMaxWidth().background(SellRed.copy(alpha = 0.22f), RoundedCornerShape(10.dp)).padding(8.dp),
+internal fun ErrorStrip(e: ApiException, onRetry: () -> Unit, onKey: () -> Unit = {}) {
+    val key = e.kind == ErrorKind.NEEDS_GOLD_KEY
+    Row(Modifier.fillMaxWidth().background((if (key) Gold else SellRed).copy(alpha = 0.18f), RoundedCornerShape(10.dp)).padding(8.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Text(errorText(e), color = TextMain, fontSize = 13.sp, modifier = Modifier.weight(1f))
-        TextButton(onClick = onRetry) { Text(stringResource(R.string.err_retry), color = Gold) }
+        if (key) TextButton(onClick = onKey) { Text(stringResource(R.string.err_add_key), color = Gold, fontWeight = FontWeight.Bold) }
+        else TextButton(onClick = onRetry) { Text(stringResource(R.string.err_retry), color = Gold) }
     }
 }
 

@@ -1241,7 +1241,7 @@
     <string name="watch_last">At least one asset stays on the list.</string>
     <string name="add_hint">Follow only what you trade: notifications and widgets use this list.</string>
     <string name="set_on_phone">Analyse on this phone</string>
-    <string name="set_on_phone_note">Coins are computed on your phone from Binance\'s public data (OKX if Binance can\'t be reached); our server never sees these prices. Gold too when you add your own Twelve Data key, otherwise gold comes from the server. If both fail, the server is used.</string>
+    <string name="set_on_phone_note">Coins are computed on your phone from Binance\'s public data (OKX if Binance can\'t be reached); our server never sees these prices. Gold is computed on your phone too and needs your own free Twelve Data key (below). If a coin can\'t be computed on the phone, the server is used.</string>
     <string name="set_td_title">Gold: your Twelve Data key</string>
     <string name="set_td_note">Gold is computed on your phone with your own free Twelve Data key (free plan: 800 requests a day, enough for the app). The key stays on this phone.</string>
     <string name="set_td_register">1. Register for free at Twelve Data</string>
@@ -1265,4 +1265,6 @@
     <string name="cost_short">Bought at %1$s</string>
     <string name="cost_target_short">Target %1$s</string>
     <string name="cost_alert_label">Your sell target</string>
+    <string name="err_needs_gold_key">Gold works with your own free Twelve Data key: add it in Settings (1 minute).</string>
+    <string name="err_add_key">Add key</string>
 </resources>

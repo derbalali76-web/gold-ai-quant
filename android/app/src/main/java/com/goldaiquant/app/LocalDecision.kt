@@ -376,6 +376,15 @@ object LocalDecision {
         }.orEmpty()
     } catch (e: Exception) { emptyList() }
 
+    /** Gold bars for the chart from this phone's cache (filled with the user's own key); no call, no server. */
+    fun goldCandles(tf: String, limit: Int): Candles? {
+        if (tdKey.isNullOrBlank()) return null
+        val iv = TD_INT[tf] ?: return null
+        val b = readCache("XAU_" + iv.first).takeLast(limit)
+        if (b.size < 2) return null
+        return Candles(tf, b.map { it.t * 1000 }, b.map { it.o }, b.map { it.h }, b.map { it.l }, b.map { it.c })
+    }
+
     /** One cheap call that proves the key works (no credit when it fails). */
     suspend fun checkKey(key: String): Result<Double> = withContext(Dispatchers.IO) {
         try {
