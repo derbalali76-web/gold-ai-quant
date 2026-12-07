@@ -17,6 +17,13 @@ class CostBasisTest {
         assertEquals(13.0 / 4000 * 100, CostBasis.netPct("XAU", 4000.0, 4015.0), 1e-9)  // 15 − 2 USD
     }
 
+    @Test fun nearTheTarget() {
+        val t = CostBasis.target("SOL", 100.0)  // 100.65
+        assertEquals(false, CostBasis.near(100.0, t, 100.5))   // 77 %
+        assertEquals(true, CostBasis.near(100.0, t, 100.53))   // 81 %
+        assertEquals(false, CostBasis.near(100.0, t, 100.7))   // reached: its own alert
+    }
+
     @Test fun typedPrices() {
         assertEquals(2105.5, CostBasis.parse(" 2 105,5 ")!!, 0.0)
         assertEquals(0.1234, CostBasis.parse("0.1234")!!, 0.0)

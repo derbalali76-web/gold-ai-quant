@@ -1275,4 +1275,6 @@
     <string name="share_counts">%1$s closed trades · %2$s won · worst drop %3$s</string>
     <string name="share_note">Virtual account, every trade in a public record that cannot be edited</string>
     <string name="share_text">If you had followed AI QUANT since %1$s: %2$s → %3$s (%4$s), %5$s trades, %6$s won. Every trade, wins and losses, is in the public record: %7$s</string>
+    <string name="notif_cost_near_title">%1$s: close to your sell target</string>
+    <string name="notif_cost_near_text">Price %1$s, your target %2$s. Your result now after fees: %3$s.</string>
 </resources>

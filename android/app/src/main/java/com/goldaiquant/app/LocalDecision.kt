@@ -390,6 +390,16 @@ object LocalDecision {
         return TouchModel.info(model("touch_models.json", ns), asset, h1, px, prices)
     }
 
+    /** beginner-ideas-0.7 inputs: the asset's 24 h touch model, its scenario-history entry and its cached hourly bars. */
+    fun chanceInputs(asset: String): Triple<JSONObject?, JSONObject?, List<LocalEngine.Bar>> {
+        val ns = System.currentTimeMillis() / 1000
+        val touch = model("touch_models.json", ns)?.optJSONObject("assets")?.optJSONObject(asset)?.optJSONObject("24")
+        val hist = model("scenario_history.json", ns)?.optJSONObject("assets")?.optJSONObject(asset)
+        val key = if (asset == "XAU") "XAU_" + TD_INT.getValue("H1").first else (Assets.symbol(asset) ?: "") + "_1h"
+        val h1 = if (asset == "XAU" && tdKey.isNullOrBlank()) emptyList() else readCache(key)
+        return Triple(touch, hist, h1)
+    }
+
     /** OD_PREREG inputs (2026-12-07): the asset's week / month table and its cached daily bars; null when missing. */
     fun daysInputs(asset: String, horizon: String): Pair<JSONObject, List<LocalEngine.Bar>>? {
         val ns = System.currentTimeMillis() / 1000
