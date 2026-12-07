@@ -124,7 +124,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         LocalDecision.load(prefs, getApplication())
-        val asset0 = (prefs.getString("asset", "XAU") ?: "XAU").takeIf { it in Assets.ALL } ?: "XAU"
+        // 2026-12-07: a user who never picked an asset starts on BTC unless he already added his own gold key
+        // (gold needs it): no «add your key» strip as the very first screen
+        val first = if (prefs.getString("td_key", null).isNullOrBlank()) "BTC" else "XAU"
+        val asset0 = (prefs.getString("asset", first) ?: first).takeIf { it in Assets.ALL } ?: first
         if (asset0 !in Assets.watched(prefs)) Assets.add(prefs, asset0)
         val cached = prefs.getString(if (asset0 == "XAU") "last_decision" else "last_decision_$asset0", null)?.let {
             try { DecisionParser.parse(it) } catch (e: Exception) { null }
