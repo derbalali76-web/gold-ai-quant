@@ -1268,4 +1268,10 @@
     <string name="err_add_key">أضف المفتاح</string>
     <string name="od_line_week">الأسبوع (تاريخ مختبر): الدعم أولاً %1$d%% · المقاومة أولاً %2$d%% · لا هذا ولا ذاك %3$d%%</string>
     <string name="od_line_month">الشهر (تاريخ مختبر): الدعم أولاً %1$d%% · المقاومة أولاً %2$d%% · لا هذا ولا ذاك %3$d%%</string>
+    <string name="share_button">شارك النتيجة</string>
+    <string name="share_title">لو اتبعت التطبيق</string>
+    <string name="share_since">منذ %1$s، برأس مال %2$s</string>
+    <string name="share_counts">%1$s صفقة مغلقة · %2$s رابحة · أسوأ نزول %3$s</string>
+    <string name="share_note">حساب افتراضي، كل صفقاته في سجل عام لا يُعدّل</string>
+    <string name="share_text">لو اتبعت AI QUANT منذ %1$s: %2$s ← %3$s (%4$s)، %5$s صفقة، %6$s رابحة. كل الصفقات، الرابحة والخاسرة، في السجل العام: %7$s</string>
 </resources>

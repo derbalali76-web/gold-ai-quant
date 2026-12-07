@@ -2,6 +2,7 @@ package com.goldaiquant.app.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,6 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.goldaiquant.app.Portfolio
+import com.goldaiquant.app.ShareCard
 import com.goldaiquant.app.R
 
 private val Up = Color(0xFF3FE08A)
@@ -81,6 +83,10 @@ internal fun PortfolioPanel() {
             tile(if (s.trades > 0) ltr("${Math.round(100.0 * s.wins / s.trades)}%") else "—", R.string.pf_winrate, Modifier.weight(1f))
             tile(ltr(pct(s.maxDd)), R.string.pf_maxdd, Modifier.weight(1f))
         }
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        Text("↗ " + stringResource(R.string.share_button), color = Color.Black, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().background(WaitGold, RoundedCornerShape(14.dp))
+                .clickable { ShareCard.share(ctx, s) }.padding(vertical = 10.dp))
         Text(stringResource(R.string.pf_by_asset), color = TextMain, fontSize = 16.sp, fontWeight = FontWeight.Black)
         Column(Modifier.fillMaxWidth().background(Color(0xFF0C0C0F), RoundedCornerShape(18.dp))
             .border(1.dp, Track, RoundedCornerShape(18.dp)).padding(horizontal = 12.dp, vertical = 6.dp)) {
