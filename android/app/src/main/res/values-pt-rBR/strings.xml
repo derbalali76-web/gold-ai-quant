@@ -1139,7 +1139,7 @@
     <string name="set_td_bad">Chave não aceita: %1$s</string>
     <string name="set_td_saved">Sua chave está salva; o ouro é calculado neste celular.</string>
     <string name="set_td_remove">Remover a chave</string>
-    <string name="r_va_phone_lite" formatted="false">Análise calculada no seu celular com sua chave: o sinal do modelo avançado do ouro vem só do servidor</string>
+    <string name="r_va_phone_lite" formatted="false">Análise calculada no seu celular com sua chave (sem o sinal avançado do ouro: o lucro dele não foi comprovado nos testes)</string>
     <string name="cost_title">Meu preço de compra</string>
     <string formatted="false" name="cost_hint_coin">Digite o preço que você pagou. O app mostra seu resultado após taxas (0,15% compra + venda) e avisa no alvo de venda (+0,65%).</string>
     <string formatted="false" name="cost_hint_gold">Digite o preço que você pagou. O app mostra seu resultado após taxas (2 USD compra + venda) e avisa no alvo de venda (+15 USD).</string>

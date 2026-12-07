@@ -1252,7 +1252,7 @@
     <string name="set_td_bad">Key not accepted: %1$s</string>
     <string name="set_td_saved">Your key is saved; gold is computed on this phone.</string>
     <string name="set_td_remove">Remove the key</string>
-    <string name="r_va_phone_lite" formatted="false">Analysis computed on your phone with your key: the advanced gold model\'s signal comes from the server only</string>
+    <string name="r_va_phone_lite" formatted="false">Analysis computed on your phone with your own key (no advanced gold signal: its profit was not proven in testing)</string>
     <string name="cost_title">My buy price</string>
     <string formatted="false" name="cost_hint_coin">Type the price you paid. The app shows your result after fees (0.15% buy + sell) and alerts you at the sell target (+0.65%).</string>
     <string formatted="false" name="cost_hint_gold">Type the price you paid. The app shows your result after fees (2 USD buy + sell) and alerts you at the sell target (+15 USD).</string>

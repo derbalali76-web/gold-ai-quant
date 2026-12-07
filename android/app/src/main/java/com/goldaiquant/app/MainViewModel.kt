@@ -286,7 +286,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val s = _state.value
         _state.update { it.copy(touchLoading = true) }
         viewModelScope.launch {
-            val t = MarketClient(s.serverUrl, s.token).touch(asset, prices.distinct())
+            val now = s.live[asset]?.takeIf { System.currentTimeMillis() - it.at < 60_000 }?.price
+                ?: s.decision?.takeIf { s.asset == asset }?.quote
+            val t = MarketClient(s.serverUrl, s.token).touch(asset, prices.distinct(), now)
             // a failed request (server asleep, updating or old) is not "not available": the dialog says which
             _state.update { it.copy(touch = t ?: it.touch, touchLoading = false, touchFailed = t == null) }
         }
