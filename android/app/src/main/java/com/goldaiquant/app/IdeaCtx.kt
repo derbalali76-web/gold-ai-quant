@@ -84,7 +84,8 @@ object IdeaCtx {
         val sups = if (c.horizon == "HOURS") lvl?.supports.orEmpty().map(SimpleAdvice::supOf) else null
         val raw = SimpleAdvice.decide(c.trend?.direction, price, sup, res, hold, asset,
             SimpleAdvice.atrFor(c.horizon, d.levels?.atrH1), btcTrend, bp, sups)
-        val fresh = SimpleAdvice.withEvent(SimpleAdvice.resolve(raw, testedUp), ev)
+        val chanced = if (c.horizon == "HOURS" && !hold) TestedChances.apply(asset, raw, price, d.levels?.atrH1) else raw
+        val fresh = SimpleAdvice.withEvent(SimpleAdvice.resolve(chanced, testedUp), ev)
         // 2026-12-04: once a plan was announced it is what the screen and the widget show until it ends
         val com = if (sticky && p != null && c.horizon == "HOURS") IdeaAlerts.committed(p, asset, hold, now.toEpochMilli()) else null
         val idea = com?.let {

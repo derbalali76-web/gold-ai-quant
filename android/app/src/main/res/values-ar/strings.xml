@@ -1270,4 +1270,6 @@
     <string name="od_line_month">الشهر (تاريخ مختبر): الدعم أولاً %1$d%% · المقاومة أولاً %2$d%% · لا هذا ولا ذاك %3$d%%</string>
     <string name="set_crash">إرسال تقارير الأعطال</string>
     <string name="set_crash_note">مجهولة الهوية: الخطأ نفسه، ونسخة التطبيق، وطراز الهاتف، ونسخة أندرويد فقط. بلا حساب ولا أسعار ولا مفاتيح.</string>
+    <string name="notif_cost_near_title">%1$s: اقترب هدف بيعك</string>
+    <string name="notif_cost_near_text">السعر %1$s وهدفك %2$s. نتيجتك الآن بعد الرسوم: %3$s.</string>
 </resources>

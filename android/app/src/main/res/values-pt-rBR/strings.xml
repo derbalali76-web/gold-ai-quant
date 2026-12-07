@@ -1158,4 +1158,6 @@
     <string name="od_line_month">Mês (histórico testado): suporte primeiro %1$d%% · resistência primeiro %2$d%% · nenhum %3$d%%</string>
     <string name="set_crash">Enviar relatórios de falhas</string>
     <string name="set_crash_note">Anônimos: só o erro, a versão do app, o modelo do celular e a versão do Android. Sem conta, preços ou chaves.</string>
+    <string name="notif_cost_near_title">%1$s: perto do seu alvo de venda</string>
+    <string name="notif_cost_near_text">Preço %1$s, seu alvo %2$s. Seu resultado agora após taxas: %3$s.</string>
 </resources>
