@@ -2928,8 +2928,6 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
 }
 
 
-/** Gold on the phone needs the user's own free Twelve Data key: register, paste, check, save (2026-12-05). */
-@Composable
 /** Binance READ-ONLY link (2026-12-07): fills «سعر شرائي»; a key that can trade or withdraw is refused. */
 @Composable
 private fun BinanceSection() {
@@ -2975,6 +2973,7 @@ private fun BinanceSection() {
     }
 }
 
+/** Gold on the phone needs the user's own free Twelve Data key: register, paste, check, save (2026-12-05). */
 @Composable
 private fun TdKeySection(onTdKey: (String?) -> Unit) {
     val ctx = LocalContext.current
