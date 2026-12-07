@@ -36,6 +36,11 @@ object CostBasis {
     fun netPct(a: String, cost: Double, price: Double): Double =
         if (a == "XAU") (price - cost - GOLD_FEE_USD) / cost * 100 else (price / cost - 1) * 100 - CRYPTO_FEE_PCT
 
+    /** 80 % of the way from the buy price to the target, not there yet (the target has its own alert). */
+    const val NEAR_SHARE = 0.8
+    fun near(cost: Double, target: Double, price: Double): Boolean =
+        target > cost && price >= cost + NEAR_SHARE * (target - cost) && price < target
+
     /** Typed text -> price (comma or point as decimal mark, spaces ignored); null when not a positive number. */
     fun parse(t: String): Double? = t.trim().replace(" ", "").replace("\u00a0", "").replace(',', '.')
         .toDoubleOrNull()?.takeIf { it > 0 && it.isFinite() }

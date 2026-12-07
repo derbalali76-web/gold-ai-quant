@@ -1156,4 +1156,6 @@
     <string name="err_add_key">Ajouter la clé</string>
     <string name="od_line_week">Semaine (historique testé) : support d\'abord %1$d %% · résistance d\'abord %2$d %% · aucun %3$d %%</string>
     <string name="od_line_month">Mois (historique testé) : support d\'abord %1$d %% · résistance d\'abord %2$d %% · aucun %3$d %%</string>
+    <string name="notif_cost_near_title">%1$s : proche de votre objectif de vente</string>
+    <string name="notif_cost_near_text">Prix %1$s, votre objectif %2$s. Votre résultat après frais : %3$s.</string>
 </resources>

@@ -81,6 +81,15 @@ ADDENDUM 2026-12-06 (owner: «نعم» to «WEEK / MONTH use the hourly ATR for 
   WEEK and MONTH ideas scale the minimum gap and the cancel level with a daily range, ATR(H1) × √24, instead of
   ATR(H1) (the app does the same: SimpleAdvice.atrFor). HOURS ideas are unchanged. 0.5.1 ideas keep their rule and are
   reported under their own version; nothing is recomputed.
+
+ADDENDUM 2026-12-07 (owner: «نعم» to «replace the fixed chances shown with «اشترِ عند الدعم» by tested ones»; the
+  live record had shown p_bounce ≈ 0.57 against 2 targets in 9 trades): beginner-ideas-0.7. The support picked and
+  every kind / price / target / cancel level stay exactly as in 0.6; only the three chances recorded and shown with a
+  cash HOURS idea of at_support change, when tested evidence exists (chances.py, copied on the phone):
+  p_reach  = the app's validated touch model (24 h, qualified assets only: today XAU and ETH) for the buy price, else
+             the reach-0.1 curve as before; p_bounce / p_break = the pre-registered next-day table (outcome3-0.1.0,
+             usable cells only) for the trade's own stop and target distances in ATR(H1), else the support-0.1
+             constants as before. Each idea stores chance_src {reach, bounce} so «support_buy» can be split by source.
 """
 from __future__ import annotations
 
@@ -90,7 +99,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
-VERSION = "beginner-ideas-0.6"  # 0.6 (2026-12-06): WEEK / MONTH gaps from a daily range; 0.5.1 (2026-12-03): no target / support on the wrong side of the price; 0.4 (2026-11-27): buyers filter; 0.5 (2026-11-29): buy at support; 0.2 (2026-11-24): sell-and-rebuy gap 15 USD / 0.65 %; 0.3 (2026-11-26): ATR, BTC filter
+VERSION = "beginner-ideas-0.7"  # 0.7 (2026-12-07): tested chances; 0.6 (2026-12-06): WEEK / MONTH gaps from a daily range; 0.5.1 (2026-12-03): no target / support on the wrong side of the price; 0.4 (2026-11-27): buyers filter; 0.5 (2026-11-29): buy at support; 0.2 (2026-11-24): sell-and-rebuy gap 15 USD / 0.65 %; 0.3 (2026-11-26): ATR, BTC filter
 GOLD_MIN_GAP_USD, CRYPTO_MIN_GAP_PCT = 15.0, 0.0065
 ATR_GAP_K, ATR_INV_K = 1.0, 1.5
 FOLLOWS_BTC = ("ETH", "SOL", "XRP", "BNB", "DOGE")
@@ -387,6 +396,14 @@ def record(snaps: dict, repo: Path, now: datetime, lines: list) -> int:
                 i = decide(o.get("trend"), s["price"], sup, res, mode == "holder", a, atr_h, btc_trend, bp, zones)
                 if i["kind"] == "NONE":
                     continue
+                if h == "HOURS" and mode == "cash" and "support_price" in i:  # 0.7: tested chances
+                    try:
+                        import chances
+                        f = repo / BARS[a]
+                        bars = json.loads(f.read_text()) if f.exists() else None
+                        i.update(chances.tested(a, i, float(s["price"]), atr, bars))
+                    except Exception:  # noqa: BLE001 — the 0.6 numbers stay
+                        pass
                 extra = {"atr_h1": atr, "atr_used": atr_h, "btc_trend": btc_trend, "buy_pressure_4h": bp}
                 if i.get("note") in ("BTC_DOWN", "SELLERS"):
                     sh = decide(o.get("trend"), s["price"], sup, res, mode == "holder", a, atr_h, None, None, zones)
