@@ -17,8 +17,12 @@ class ApiClient(private val baseUrl: String, private val token: String = "") {
         if (mode == "LIVE" && asset in Assets.CRYPTO && LocalDecision.enabled) {
             try { return@withContext LocalDecision.fetch(asset) } catch (e: Exception) { }
         }
-        if (mode == "LIVE" && asset == "XAU" && LocalDecision.enabled && !LocalDecision.tdKey.isNullOrBlank()) {
-            try { return@withContext LocalDecision.fetchGold() } catch (e: Exception) { }  // gold with the user's own key
+        // 2026-12-07 (owner): live gold ONLY with the user's own Twelve Data key, computed on the phone. The server no
+        // longer serves gold to the app (its key is a free one: not licensed to serve other people).
+        if (mode == "LIVE" && asset == "XAU") {
+            if (LocalDecision.tdKey.isNullOrBlank()) throw ApiException(ErrorKind.NEEDS_GOLD_KEY)
+            return@withContext try { LocalDecision.fetchGold() } catch (e: ApiException) { throw e }
+                catch (e: Exception) { throw ApiException(ErrorKind.UNEXPECTED, e.message?.take(120)) }
         }
         UrlPolicy.check(baseUrl)?.let { throw ApiException(it) }
         val url = URI(baseUrl.trimEnd('/') + "/decision?mode=" + URLEncoder.encode(mode, "UTF-8") +

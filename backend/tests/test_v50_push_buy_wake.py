@@ -65,14 +65,14 @@ def test_daily_cap_and_failing_rule(tmp_path, monkeypatch):
     assert n == PU.BUY_WAKES_PER_DAY
 
 
-def test_gold_buy_not_checked_while_gold_closed(tmp_path, monkeypatch):
+def test_gold_buy_never_checked_on_the_server(tmp_path, monkeypatch):  # 2026-12-07: gold only on the phone
     sent = []
     s = _svc(tmp_path, sent)
     s.register("g" * 40, ["XAU"], [], "ar")
-    monkeypatch.setattr(PU.time, "time", lambda: SATURDAY)
+    monkeypatch.setattr(PU.time, "time", lambda: MONDAY)
     asked = []
     s.tick(lambda a: None, force=True, buy_idea=lambda a: (asked.append(a), {"kind": "BUY_NOW"})[1])
-    assert asked == [] and sent == []
+    assert asked == [] and all(p == {"type": "check"} for _, p in sent)  # only the quarter-hour wake
 
 
 def test_rule_is_the_ledger_copy():

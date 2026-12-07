@@ -1128,7 +1128,7 @@
     <string name="watch_last">Pelo menos um ativo fica na lista.</string>
     <string name="add_hint">Siga só o que você negocia: notificações e widgets usam esta lista.</string>
     <string name="set_on_phone">Análise neste celular</string>
-    <string name="set_on_phone_note">As criptos são calculadas no seu celular com os dados públicos da Binance (OKX se a Binance não responder); nosso servidor não vê esses preços. O ouro também se você adicionar sua chave Twelve Data; senão vem do servidor. Se ambos falharem, o servidor é usado.</string>
+    <string name="set_on_phone_note">As criptos são calculadas no seu celular com os dados públicos da Binance (OKX se a Binance não responder); nosso servidor não vê esses preços. O ouro também é calculado no seu celular e precisa da sua própria chave gratuita da Twelve Data (abaixo). Se uma cripto não puder ser calculada no celular, o servidor é usado.</string>
     <string name="set_td_title">Ouro: sua chave Twelve Data</string>
     <string name="set_td_note">O ouro é calculado no seu celular com sua própria chave gratuita da Twelve Data (plano gratuito: 800 solicitações por dia, suficiente para o app). A chave fica neste celular.</string>
     <string name="set_td_register">1. Cadastre-se grátis na Twelve Data</string>
@@ -1152,4 +1152,6 @@
     <string name="cost_short">Comprado a %1$s</string>
     <string name="cost_target_short">Alvo %1$s</string>
     <string name="cost_alert_label">Seu alvo de venda</string>
+    <string name="err_needs_gold_key">O ouro funciona com sua própria chave gratuita da Twelve Data: adicione-a em Configurações (1 minuto).</string>
+    <string name="err_add_key">Adicionar chave</string>
 </resources>

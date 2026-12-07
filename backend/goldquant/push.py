@@ -305,7 +305,9 @@ class PushService:
         """A new buy-now (cash, HOURS card) on an asset: a silent «check» to its followers now and again after
         BUY_CONFIRM_S if it is still there, so the phone can confirm and announce it. Nothing about it is sent."""
         devs = self.devices()
-        assets = sorted({a for d in devs for a in d["assets"]} - ({"XAU"} if self._gold_closed(now) else set()))
+        # 2026-12-07: never XAU — gold is analysed only on the phones, with each user's own key (the server's key is a
+        # free one and may not serve other people); gold followers still get the quarter-hour wake.
+        assets = sorted({a for d in devs for a in d["assets"]} - {"XAU"})
         due = {}
         for a in assets:
             try:

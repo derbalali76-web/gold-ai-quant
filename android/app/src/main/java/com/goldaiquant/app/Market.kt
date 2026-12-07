@@ -108,6 +108,7 @@ class MarketClient(private val baseUrl: String, private val token: String = "") 
     }
 
     suspend fun bars(asset: String, tf: String, limit: Int = 120): Candles? = withContext(Dispatchers.IO) {
+        if (asset == "XAU") return@withContext LocalDecision.goldCandles(tf, limit)  // 2026-12-07: own key only
         if (UrlPolicy.check(baseUrl) != null) return@withContext null
         get(baseUrl.trimEnd('/') + "/bars?asset=" + URLEncoder.encode(asset, "UTF-8") + "&tf=" + tf + "&limit=" + limit,
             true, 90_000)?.let(MarketParser::candles)
@@ -115,14 +116,15 @@ class MarketClient(private val baseUrl: String, private val token: String = "") 
 
     suspend fun range(asset: String): RangeInfo? = withContext(Dispatchers.IO) {
         if (LocalDecision.enabled && asset in Assets.CRYPTO) LocalDecision.range(asset)?.let { return@withContext it }
-        if (LocalDecision.enabled && asset == "XAU" && !LocalDecision.tdKey.isNullOrBlank())
-            LocalDecision.goldRange()?.let { return@withContext it }
+        if (asset == "XAU")  // 2026-12-07: gold only with the user's own key, never from the server
+            return@withContext if (LocalDecision.tdKey.isNullOrBlank()) null else LocalDecision.goldRange()
         if (UrlPolicy.check(baseUrl) != null) return@withContext null
         get(baseUrl.trimEnd('/') + "/range?asset=" + URLEncoder.encode(asset, "UTF-8"), true, 90_000)?.let(MarketParser::range)
     }
 
     suspend fun touch(asset: String, prices: List<Double>): TouchInfo? = withContext(Dispatchers.IO) {
-        if (UrlPolicy.check(baseUrl) != null || prices.isEmpty()) return@withContext null
+        // 2026-12-07: the server's gold probabilities come from its own key: not for gold any more
+        if (asset == "XAU" || UrlPolicy.check(baseUrl) != null || prices.isEmpty()) return@withContext null
         val list = prices.take(8).joinToString(",") { String.format(java.util.Locale.US, "%.6f", it) }
         get(baseUrl.trimEnd('/') + "/touch?asset=" + URLEncoder.encode(asset, "UTF-8") + "&prices=" +
             URLEncoder.encode(list, "UTF-8"), true, 90_000)?.let(MarketParser::touch)

@@ -1128,7 +1128,7 @@
     <string name="watch_last">Au moins un actif reste dans la liste.</string>
     <string name="add_hint">Suivez seulement ce que vous tradez : notifications et widgets utilisent cette liste.</string>
     <string name="set_on_phone">Analyse sur ce téléphone</string>
-    <string name="set_on_phone_note">Les cryptos sont calculées sur votre téléphone à partir des données publiques de Binance (OKX si Binance est inaccessible) ; notre serveur ne voit pas ces prix. L\'or aussi si vous ajoutez votre clé Twelve Data, sinon il vient du serveur. Si les deux échouent, le serveur est utilisé.</string>
+    <string name="set_on_phone_note">Les cryptos sont calculées sur votre téléphone à partir des données publiques de Binance (OKX si Binance est inaccessible) ; notre serveur ne voit pas ces prix. L\'or est aussi calculé sur votre téléphone et nécessite votre propre clé gratuite Twelve Data (ci-dessous). Si une crypto ne peut pas être calculée sur le téléphone, le serveur est utilisé.</string>
     <string name="set_td_title">Or : votre clé Twelve Data</string>
     <string name="set_td_note">L’or est calculé sur votre téléphone avec votre propre clé gratuite Twelve Data (offre gratuite : 800 requêtes par jour, suffisant pour l’app). La clé reste sur ce téléphone.</string>
     <string name="set_td_register">1. Inscrivez-vous gratuitement sur Twelve Data</string>
@@ -1152,4 +1152,6 @@
     <string name="cost_short">Acheté à %1$s</string>
     <string name="cost_target_short">Objectif %1$s</string>
     <string name="cost_alert_label">Votre objectif de vente</string>
+    <string name="err_needs_gold_key">L\'or fonctionne avec votre propre clé gratuite Twelve Data : ajoutez-la dans Réglages (1 minute).</string>
+    <string name="err_add_key">Ajouter la clé</string>
 </resources>

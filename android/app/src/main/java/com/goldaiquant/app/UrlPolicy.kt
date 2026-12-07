@@ -6,6 +6,7 @@ import java.net.URI
 enum class ErrorKind {
     INVALID_URL, HTTP_NOT_LOCAL, BAD_SCHEME, TIMEOUT_WAKING, NO_CONNECTION, BAD_TOKEN, SERVER_STARTING,
     SERVER_ERROR, TOO_LARGE, INVALID_RESPONSE, UNEXPECTED,
+    NEEDS_GOLD_KEY,  // 2026-12-07: gold only with the user's own Twelve Data key
 }
 
 /** Enforces ADR-003: https anywhere; plain http only to private/LAN/loopback addresses. null = allowed. */
