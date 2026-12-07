@@ -21,7 +21,7 @@ object ShareCard {
 
     /** The message that goes with the image (also used alone when no image can be made). */
     fun text(ctx: Context, s: Portfolio.Stats): String = ctx.getString(R.string.share_text, s.since ?: "—", money(s.start),
-        money(s.equity), pct(s.returnPct), s.trades.toString(), s.wins.toString(), Trust.REPO_URL)
+        money(s.equity), pct(s.returnPct), s.trades.toString(), s.wins.toString(), TrustLedger.REPO_URL)
 
     fun bitmap(ctx: Context, s: Portfolio.Stats): Bitmap {
         val w = 1080; val h = 1080
