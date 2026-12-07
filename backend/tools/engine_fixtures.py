@@ -247,6 +247,22 @@ def history_tables(seed: int, price: float, atr: float) -> tuple:
     return t, forced
 
 
+TOUCH_MODELS = Path(__file__).resolve().parents[2] / "models" / "touch_models.json"
+
+
+def touch_case(h1: pd.DataFrame, price: float, asset_kind: str, params: dict | None = None) -> dict:
+    """2026-12-07: touch probabilities on the phone. The stored parameters (gold: XAU, coins: ETH) are reused on --check
+    so the weekly model refresh does not matter; prices cover every status (OK / AT_LEAST / AT_MOST / OUT_OF_RANGE)."""
+    from goldquant import touch as TO
+    if params is None:
+        src = "XAU" if asset_kind == "gold" else "ETH"
+        params = {h: x["model"] for h, x in json.loads(TOUCH_MODELS.read_text())["assets"][src].items() if x.get("model")}
+    atr = float(TO.origin_features(h1)["atr"].iloc[-1])
+    prices = [price + k * atr for k in (-30.0, -9.0, -2.5, -0.7, -0.2, 0.3, 1.2, 3.3, 7.5, 40.0)]
+    return {"params": params, "prices": prices,
+            "expect": {h: [TO.live(prm, h1, v, price) for v in prices] for h, prm in params.items()}}
+
+
 def ranges_from(old: dict) -> list:
     """The ranges recomputed with the parameters stored in the fixture (the weekly model refresh must not matter)."""
     from goldquant import price_range as PRG
@@ -281,6 +297,7 @@ def case(base: float, seed: int, vol: float) -> dict:
     out["history"], out["history_forced"] = t, forced
     out["brief"] = briefs_from(out)
     out.update(strength_and_ranges({tf: frame(r) for tf, r in b.items()}, price, "gold" if base > 1000 else "crypto"))
+    out["touch"] = touch_case(frame(b["H1"]), price, "gold" if base > 1000 else "crypto")
     return out
 
 
@@ -315,6 +332,10 @@ def main(check: bool) -> int:
             keys = ("strength_model", "strength_levels", "strength_model_v", "strength_levels_v")
             if not same({k: old.get(k) for k in keys}, {k: sr[k] for k in keys}, 1e-4) or \
                     not same([r["expect"] for r in old.get("ranges", [])], ranges_from(old)):
+                stale.append(f.name)
+                continue
+            t = old.get("touch")
+            if t is None or not same(t["expect"], touch_case(frame(old["bars"]["H1"]), old["price"], "", t["params"])["expect"]):
                 stale.append(f.name)
                 continue
             if not same({k: old.get(k) for k in ("expect", "cards", "checklist")},

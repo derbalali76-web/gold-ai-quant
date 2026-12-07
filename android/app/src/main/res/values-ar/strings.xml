@@ -1251,7 +1251,7 @@
     <string name="set_td_bad">المفتاح غير مقبول: %1$s</string>
     <string name="set_td_saved">مفتاحك محفوظ، والذهب يُحسب على هذا الهاتف.</string>
     <string name="set_td_remove">احذف المفتاح</string>
-    <string name="r_va_phone_lite" formatted="false">تحليل محسوب على هاتفك بمفتاحك: إشارة النموذج المتقدم للذهب تأتي من الخادم فقط</string>
+    <string name="r_va_phone_lite" formatted="false">تحليل محسوب على هاتفك بمفتاحك (بلا إشارة النموذج المتقدم للذهب: لم يثبت ربحها في الاختبار)</string>
     <string name="cost_title">سعر شرائي</string>
     <string formatted="false" name="cost_hint_coin">اكتب السعر الذي اشتريت به. يعرض التطبيق ربحك بعد الرسوم (0.15% شراء وبيع) وينبّهك عند هدف البيع (+0.65%).</string>
     <string formatted="false" name="cost_hint_gold">اكتب السعر الذي اشتريت به. يعرض التطبيق ربحك بعد الرسوم (2 دولار شراء وبيع) وينبّهك عند هدف البيع (+15 دولار).</string>

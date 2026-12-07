@@ -1139,7 +1139,7 @@
     <string name="set_td_bad">Clave no aceptada: %1$s</string>
     <string name="set_td_saved">Tu clave está guardada; el oro se calcula en este teléfono.</string>
     <string name="set_td_remove">Eliminar la clave</string>
-    <string name="r_va_phone_lite" formatted="false">Análisis calculado en tu teléfono con tu clave: la señal del modelo avanzado del oro viene solo del servidor</string>
+    <string name="r_va_phone_lite" formatted="false">Análisis calculado en tu teléfono con tu clave (sin la señal avanzada del oro: su ganancia no se demostró en las pruebas)</string>
     <string name="cost_title">Mi precio de compra</string>
     <string formatted="false" name="cost_hint_coin">Escribe el precio que pagaste. La app muestra tu resultado tras comisiones (0,15 % compra + venta) y te avisa en el objetivo de venta (+0,65 %).</string>
     <string formatted="false" name="cost_hint_gold">Escribe el precio que pagaste. La app muestra tu resultado tras comisiones (2 USD compra + venta) y te avisa en el objetivo de venta (+15 USD).</string>

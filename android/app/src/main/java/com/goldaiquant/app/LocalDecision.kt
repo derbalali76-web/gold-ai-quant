@@ -376,6 +376,20 @@ object LocalDecision {
         }.orEmpty()
     } catch (e: Exception) { emptyList() }
 
+    /** Touch probabilities computed here (2026-12-07): gold with the user's key, coins when the phone engine is on,
+     *  from the cached hourly bars and models/touch_models.json. null = not possible here (no bars / model / key). */
+    fun touchInfo(asset: String, prices: List<Double>, now: Double?): TouchInfo? {
+        val gold = asset == "XAU"
+        if (gold && tdKey.isNullOrBlank()) return null
+        if (!gold && !enabled) return null
+        val key = if (gold) "XAU_" + TD_INT.getValue("H1").first else (Assets.symbol(asset) ?: return null) + "_1h"
+        val h1 = readCache(key)
+        if (h1.size < 300) return null
+        val ns = System.currentTimeMillis() / 1000
+        val px = now ?: h1.last().c
+        return TouchModel.info(model("touch_models.json", ns), asset, h1, px, prices)
+    }
+
     /** Gold bars for the chart from this phone's cache (filled with the user's own key); no call, no server. */
     fun goldCandles(tf: String, limit: Int): Candles? {
         if (tdKey.isNullOrBlank()) return null

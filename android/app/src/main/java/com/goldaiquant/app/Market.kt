@@ -122,7 +122,9 @@ class MarketClient(private val baseUrl: String, private val token: String = "") 
         get(baseUrl.trimEnd('/') + "/range?asset=" + URLEncoder.encode(asset, "UTF-8"), true, 90_000)?.let(MarketParser::range)
     }
 
-    suspend fun touch(asset: String, prices: List<Double>): TouchInfo? = withContext(Dispatchers.IO) {
+    suspend fun touch(asset: String, prices: List<Double>, now: Double? = null): TouchInfo? = withContext(Dispatchers.IO) {
+        // 2026-12-07: computed on the phone (gold with the user's key; coins with the phone engine on)
+        if (prices.isNotEmpty()) LocalDecision.touchInfo(asset, prices, now)?.let { return@withContext it }
         // 2026-12-07: the server's gold probabilities come from its own key: not for gold any more
         if (asset == "XAU" || UrlPolicy.check(baseUrl) != null || prices.isEmpty()) return@withContext null
         val list = prices.take(8).joinToString(",") { String.format(java.util.Locale.US, "%.6f", it) }

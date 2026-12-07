@@ -1139,7 +1139,7 @@
     <string name="set_td_bad">Clé refusée : %1$s</string>
     <string name="set_td_saved">Votre clé est enregistrée ; l’or est calculé sur ce téléphone.</string>
     <string name="set_td_remove">Supprimer la clé</string>
-    <string name="r_va_phone_lite" formatted="false">Analyse calculée sur votre téléphone avec votre clé : le signal du modèle avancé de l’or vient uniquement du serveur</string>
+    <string name="r_va_phone_lite" formatted="false">Analyse calculée sur votre téléphone avec votre clé (sans le signal avancé de l’or : son gain n’a pas été prouvé en test)</string>
     <string name="cost_title">Mon prix d\'achat</string>
     <string formatted="false" name="cost_hint_coin">Saisissez le prix payé. L\'app affiche votre résultat après frais (0,15 % achat + vente) et vous alerte à l\'objectif de vente (+0,65 %).</string>
     <string formatted="false" name="cost_hint_gold">Saisissez le prix payé. L\'app affiche votre résultat après frais (2 USD achat + vente) et vous alerte à l\'objectif de vente (+15 USD).</string>
