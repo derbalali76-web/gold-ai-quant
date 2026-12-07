@@ -33,6 +33,7 @@ for attempt in 1 2 3 4; do
   [ -f ideas.py ] && { python3 ideas.py "$IN" . || true; }
   # lean-targets-0.1 (pre-registered 2026-11-26): does «صعود / هبوط نحو X» come true, and how fast?
   [ -f weekly_check.py ] && { python3 weekly_check.py . || true; }
+  [ -f telegram_post.py ] && [ "${DRY_RUN:-false}" != "true" ] && { python3 telegram_post.py . || true; }
   [ -f lean.py ] && { python3 lean.py "$IN" . || true; }
   # forecast-0.1 (pre-registered 2026-11-28): multi-horizon direction forecasts that learn from their own results
   [ -f forecast.py ] && { python3 forecast.py . || true; }

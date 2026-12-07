@@ -1171,6 +1171,12 @@
     <string name="bn_none">Você não tem esta cripto na Binance spot.</string>
     <string name="bn_incomplete">Seu histórico nesta cripto passa das últimas 1000 operações: digite seu preço.</string>
     <string name="bn_filled">Seu preço médio de compra da Binance foi preenchido. Confira e toque em Salvar.</string>
+    <string name="share_button">Compartilhar o resultado</string>
+    <string name="share_title">Se você tivesse seguido o app</string>
+    <string name="share_since">Desde %1$s, começando com %2$s</string>
+    <string name="share_counts">%1$s operações fechadas · %2$s vencedoras · pior queda %3$s</string>
+    <string name="share_note">Conta virtual, cada operação num registro público que não pode ser editado</string>
+    <string name="share_text">Se você tivesse seguido o AI QUANT desde %1$s: %2$s → %3$s (%4$s), %5$s operações, %6$s vencedoras. Todas, ganhas e perdidas, estão no registro público: %7$s</string>
     <string name="notif_cost_near_title">%1$s: perto do seu alvo de venda</string>
     <string name="notif_cost_near_text">Preço %1$s, seu alvo %2$s. Seu resultado agora após taxas: %3$s.</string>
 </resources>
