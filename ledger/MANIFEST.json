@@ -19,6 +19,7 @@
   "te_live.py": "f5588563b7d72bc383be4ad3ad8df9be5686e217681d9504a3afa4a18515e5a7",
   "trades.py": "883bf3aa71403f28d70deb6c610c8069555a586de8dd4b7fdee11a04c9b3a83d",
   "verify_copy.py": "c9c710b1bc0b4d78f55d33f507f3dfaa3398161cfaf74d0d31c07a80abfb9e72",
+  "weekly_check.py": "dcc0d96991089ecc0625b44e3b3d9c097c5a2cbafc9f226f7604dd39eba1eaa1",
   ".github/workflows/record.yml": "4bdabfd5797c584d569f354b6e14d3f42136f9f5bb0bdb1c6d31e63f632d0cc6"
  }
 }
