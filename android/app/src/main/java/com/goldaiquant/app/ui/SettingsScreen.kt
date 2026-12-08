@@ -69,6 +69,7 @@ private val RowBg = Color(0xFF0E0D0B)
 
 /** Settings (owner 2026-12-08, from his own picture): notifications · preferences · about, advanced folded away.
  *  Removed from the user's view: server address, secret token, live / demo mode, the phone-engine switch, «what's new». */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun SettingsScreen(s: UiState, lang: Lang, onLanguage: (Lang) -> Unit, onNotify: (Boolean) -> Unit,
                             onAlertAsset: (String) -> Unit, onHow: () -> Unit, onTdKey: (String?) -> Unit,

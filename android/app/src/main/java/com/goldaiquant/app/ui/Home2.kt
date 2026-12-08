@@ -1,5 +1,6 @@
 package com.goldaiquant.app.ui
 
+import androidx.compose.material.icons.outlined.Newspaper
 import com.goldaiquant.app.Assets
 import com.goldaiquant.app.CostBasis
 import androidx.compose.animation.core.tween
