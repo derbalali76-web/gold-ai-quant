@@ -245,7 +245,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val n = NotificationCompat.Builder(applicationContext, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_notify_more).setContentTitle(ctx.getString(R.string.te_notif_title))
             .setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .coin(applicationContext, asset).setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
+            .coin(applicationContext, "BTC").setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
         NotificationManagerCompat.from(applicationContext).notify(("te" + o.seq).hashCode(), n)
     }
 
