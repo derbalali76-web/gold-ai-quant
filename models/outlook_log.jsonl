@@ -32,3 +32,5 @@
 {"bar": "2026-12-03T00:00:00+00:00", "recorded_at": "2026-12-04T07:07:16.531670+00:00", "horizon": "MONTH", "version": "outlook-1.0", "action": "WAIT", "tilt": -1, "validated": false, "close": 3761.17}
 {"bar": "2026-12-04T00:00:00+00:00", "recorded_at": "2026-12-05T01:05:03.382285+00:00", "horizon": "WEEK", "version": "outlook-1.0", "action": "WAIT", "tilt": 0, "validated": false, "close": 3784.24}
 {"bar": "2026-12-04T00:00:00+00:00", "recorded_at": "2026-12-05T01:05:03.382347+00:00", "horizon": "MONTH", "version": "outlook-1.0", "action": "WAIT", "tilt": -1, "validated": false, "close": 3784.24}
+{"bar": "2026-12-07T00:00:00+00:00", "recorded_at": "2026-12-08T05:11:46.562370+00:00", "horizon": "WEEK", "version": "outlook-1.0", "action": "WAIT", "tilt": 0, "validated": false, "close": 3767.99}
+{"bar": "2026-12-07T00:00:00+00:00", "recorded_at": "2026-12-08T05:11:46.562422+00:00", "horizon": "MONTH", "version": "outlook-1.0", "action": "WAIT", "tilt": -1, "validated": false, "close": 3767.99}
