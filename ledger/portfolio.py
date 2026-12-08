@@ -4,6 +4,8 @@ Changes from 0.1 (whose lines stay frozen in studies/portfolio.jsonl, final stat
   * sell EVERYTHING at the target (no half + trailing) — the way the owner trades (+0.65 % crypto, +15 USD gold);
   * stop = the idea's cancel level, but never further than −1.5 % (crypto) / −25 USD (gold) from the entry;
   * no time limit (owner, 2026-12-08 12:10, before 0.2 made any trade): a trade ends only at the target or the stop;
+  * rule 2 (owner, 2026-12-08 18:36): a trade is also sold (FLIP) at the open of the first bar after a holder plan
+    «بِع ثم اشترِ» (SELL_REBUY) is recorded for the asset after the entry — the analysis says the price turns down;
   * all seven assets start together with the first 0.2 run; no backfill. Lines: studies/portfolio_02.jsonl.
 
 (0.1 text, kept for the history:) paper-portfolio-0.1 — a virtual 1000 USD per asset that trades the app's own hours-horizon ideas, in public.
@@ -124,9 +126,24 @@ def _sell(repo, lines, st, a, units, price, why, t, now):
         st["pos"] = None
 
 
-def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now: datetime) -> None:
+def _flipped(pos: dict, holder: list, t: datetime) -> bool:
+    """Rule 2 (owner 2026-12-08: «يبيع اذا تحقق ان السعر سينزل»): the analysis for a holder of this asset says «بِع الآن»
+    (SELL_REBUY) in a plan recorded AFTER the entry and active at bar t."""
+    opened = _ts(pos["opened"])
+    act = None
+    for i in holder:
+        if i["at"] <= t:
+            act = i
+    return act is not None and act["at"] > opened and act["kind"] == "SELL_REBUY" and act["exp"] > t
+
+
+def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now: datetime,
+         holder: Optional[list] = None) -> None:
     t = _ts(bar[0]); o, h, lo = float(bar[1]), float(bar[2]), float(bar[3])
     pos = st["pos"]
+    if pos is not None and pos.get("entered_bar") != bar[0] and holder and _flipped(pos, holder, t):
+        _sell(repo, lines, st, a, pos["units"], o, "FLIP", t, now)   # at the open of the first bar after the turn
+        return
     if pos is not None and pos.get("entered_bar") != bar[0]:
         if lo <= pos["cancel"]:                                   # stop first (a bar touching both counts as the stop)
             _sell(repo, lines, st, a, pos["units"], min(o, pos["cancel"]), "STOP", t, now)
@@ -332,6 +349,7 @@ def apply(repo: str = ".", now: Optional[datetime] = None) -> dict:
     for a in ASSETS:  # an asset added later starts fresh, from its own first run
         state.setdefault(a, _fresh_one())
     ideas = _ideas(rp)
+    hold_ideas = _ideas(rp, "holder")
     last_close = {}
     allbars = {}
     for a in ASSETS:
@@ -349,12 +367,11 @@ def apply(repo: str = ".", now: Optional[datetime] = None) -> dict:
             continue
         for b in bars:
             if b[0] > st["last_bar"]:
-                step(rp, lines, st, a, b, ideas[a], now)
+                step(rp, lines, st, a, b, ideas[a], now, hold_ideas[a])
                 st["last_bar"] = b[0]
     sp.write_text(json.dumps(state, sort_keys=True) + "\n")
     out = stats(rp, lines, state, last_close)
     taken = {e["data"]["idea"] for e in lines if e["kind"] == "BUY"}
-    hold_ideas = _ideas(rp, "holder")
     for a in ASSETS:
         if a in out["assets"]:
             start = max(state[a].get("start_bar") or OPPS_FROM, OPPS_FROM)

@@ -1330,7 +1330,7 @@
     <string name="fl_started">We started on %1$s</string>
     <string name="fl_wait">The first trade appears here when the app says «buy» on %1$s.</string>
     <string name="fl_how">How does it work?</string>
-    <string name="fl_how_body">• It buys only when the app says «buy».\n• It sells everything at the target: +$15 for gold, +0.65% for coins.\n• If the price falls it sells to protect the money, never losing more than $25 an ounce (1.5% for coins).\n• One trade at a time per coin, $1000 each.\n• Fees included. Every trade is in the public record and never changed.</string>
+    <string name="fl_how_body">• It buys only when the app says «buy».\n• It sells everything at the target: +$15 for gold, +0.65% for coins.\n• If the price falls it sells to protect the money, never losing more than $25 an ounce (1.5% for coins).\n• If the analysis turns down («sell» for holders) it sells at once, without waiting for the stop.\n• One trade at a time per coin, $1000 each.\n• Fees included. Every trade is in the public record and never changed.</string>
     <string name="rec_trades_sub">What if you followed the app with $1000 on each coin?</string>
     <string name="rec_trades_go">See ←</string>
     <string name="fl_tab_account">💵 $1000 account</string>
@@ -1358,4 +1358,5 @@
     <string name="op_rose">✕ Price rose</string>
     <string name="op_open_rebuy">⏳ Open — waiting for %1$s</string>
     <string name="op_holder">For holders of %1$s</string>
+    <string name="fl_flip">↘ The analysis turned down — sold</string>
 </resources>

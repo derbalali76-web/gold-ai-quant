@@ -1219,7 +1219,7 @@
     <string name="fl_started">Début le %1$s</string>
     <string name="fl_wait">Le premier trade apparaîtra ici quand l\'app dira «acheter» sur %1$s.</string>
     <string name="fl_how">Comment ça marche ?</string>
-    <string name="fl_how_body">• Il achète seulement quand l\'app dit «acheter».\n• Il vend tout à l\'objectif : +15 $ pour l\'or, +0,65 % pour les cryptos.\n• Si le prix baisse il vend pour protéger l\'argent, jamais plus de 25 $ par once (1,5 % pour les cryptos).\n• Un trade à la fois par actif, 1000 $ chacun.\n• Frais inclus. Chaque trade est dans le registre public et n\'est jamais modifié.</string>
+    <string name="fl_how_body">• Il achète seulement quand l\'app dit «acheter».\n• Il vend tout à l\'objectif : +15 $ pour l\'or, +0,65 % pour les cryptos.\n• Si le prix baisse il vend pour protéger l\'argent, jamais plus de 25 $ par once (1,5 % pour les cryptos).\n• Si l\'analyse se retourne à la baisse («vendre» pour qui détient), il vend aussitôt.\n• Un trade à la fois par actif, 1000 $ chacun.\n• Frais inclus. Chaque trade est dans le registre public et n\'est jamais modifié.</string>
     <string name="rec_trades_sub">Et si vous suiviez l\'app avec 1000 $ par actif ?</string>
     <string name="rec_trades_go">Voir ←</string>
     <string name="fl_tab_account">💵 Compte 1000 $</string>
@@ -1247,4 +1247,5 @@
     <string name="op_rose">✕ Le prix a monté</string>
     <string name="op_open_rebuy">⏳ Ouverte — attend %1$s</string>
     <string name="op_holder">Pour qui détient %1$s</string>
+    <string name="fl_flip">↘ L\'analyse s\'est retournée — vendu</string>
 </resources>

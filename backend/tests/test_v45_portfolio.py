@@ -218,3 +218,20 @@ def test_sell_opportunities_for_holders():
     got = {o["side"]: o for o in out}
     assert got["SELL_REBUY"]["why"] == "TARGET" and got["SELL_REBUY"]["holder"] is True
     assert got["HOLD_SELL_ABOVE"]["why"] == "STOP"
+
+
+def test_flip_sells_when_the_holder_plan_says_sell(tmp_path):
+    bars = [bar(0, 100, 100, 100, 100)]
+    setup(tmp_path, bars, [(1, {"kind": "BUY_NOW", "price": 100, "sell_at": 103.0, "invalid": 99.0})])
+    # a holder «بِع ثم اشترِ» recorded at h3, after the entry at h2
+    lines = I._load(tmp_path / I.FILE)
+    I._append(tmp_path / I.FILE, lines, "IDEA", {"version": I.VERSION, "asset": "SOL", "horizon": "HOURS", "mode": "holder",
+              "kind": "SELL_REBUY", "price": 100.4, "buy_at": 99.6, "sell_at": 100.4, "invalid": None,
+              "expires": ts(27)}, datetime.fromisoformat(ts(3).replace("Z", "+00:00")))
+    run(tmp_path, 1)
+    bars += [bar(1, 100, 100.2, 99.9, 100.1), bar(2, 100.1, 100.5, 100.0, 100.4), bar(3, 100.4, 100.6, 100.2, 100.3),
+             bar(4, 100.3, 100.4, 100.1, 100.2)]
+    (tmp_path / I.BARS["SOL"]).write_text(json.dumps(bars))
+    run(tmp_path, 5)
+    sells = [e["data"] for e in I._load(tmp_path / P.FILE) if e["kind"] == "SELL"]
+    assert sells and sells[0]["why"] == "FLIP" and sells[0]["price"] == 100.4

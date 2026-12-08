@@ -1219,7 +1219,7 @@
     <string name="fl_started">Empezamos el %1$s</string>
     <string name="fl_wait">La primera operación aparecerá aquí cuando la app diga «compra» en %1$s.</string>
     <string name="fl_how">¿Cómo funciona?</string>
-    <string name="fl_how_body">• Compra solo cuando la app dice «compra».\n• Vende todo en el objetivo: +15 $ en oro, +0,65 % en cripto.\n• Si el precio baja vende para proteger el dinero, nunca más de 25 $ por onza (1,5 % en cripto).\n• Una operación a la vez por moneda, 1000 $ cada una.\n• Comisiones incluidas. Cada operación está en el registro público y nunca se cambia.</string>
+    <string name="fl_how_body">• Compra solo cuando la app dice «compra».\n• Vende todo en el objetivo: +15 $ en oro, +0,65 % en cripto.\n• Si el precio baja vende para proteger el dinero, nunca más de 25 $ por onza (1,5 % en cripto).\n• Si el análisis gira a la baja («vende» para quien tiene) vende enseguida.\n• Una operación a la vez por moneda, 1000 $ cada una.\n• Comisiones incluidas. Cada operación está en el registro público y nunca se cambia.</string>
     <string name="rec_trades_sub">¿Y si siguieras la app con 1000 $ en cada moneda?</string>
     <string name="rec_trades_go">Ver ←</string>
     <string name="fl_tab_account">💵 Cuenta 1000 $</string>
@@ -1247,4 +1247,5 @@
     <string name="op_rose">✕ El precio subió</string>
     <string name="op_open_rebuy">⏳ Abierta — espera %1$s</string>
     <string name="op_holder">Para quien tiene %1$s</string>
+    <string name="fl_flip">↘ El análisis giró a la baja — vendió</string>
 </resources>
