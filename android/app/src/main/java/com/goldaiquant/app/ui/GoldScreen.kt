@@ -580,27 +580,8 @@ private fun CostDialog(s: UiState, price: Double?, onSave: (Double?) -> Unit, on
     val cur = s.costs[s.asset]
     var t by remember { mutableStateOf(cur?.let { Assets.fmt(it).replace(",", "") } ?: "") }
     val v = CostBasis.parse(t)
-    val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var bnMsg by remember { mutableStateOf<Int?>(null) }
-    val prefs = remember { ctx.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE) }
     DialogFrame(stringResource(R.string.cost_title), onClose) {
         Body(stringResource(if (s.asset == "XAU") R.string.cost_hint_gold else R.string.cost_hint_coin), TextDim, 12.sp)
-        if (s.asset != "XAU" && com.goldaiquant.app.BinanceLink.linked(prefs)) {
-            TextButton(onClick = {
-                bnMsg = R.string.set_td_checking
-                scope.launch {
-                    val h = com.goldaiquant.app.BinanceLink.fetch(prefs, s.asset)
-                    bnMsg = when {
-                        h == null -> R.string.bn_unreachable
-                        h.qty <= 0 -> R.string.bn_none
-                        !h.complete || h.avgCost == null -> R.string.bn_incomplete
-                        else -> { t = Assets.fmt(h.avgCost).replace(",", ""); R.string.bn_filled }
-                    }
-                }
-            }) { Text(stringResource(R.string.bn_fill), color = Gold, fontWeight = FontWeight.Bold) }
-            bnMsg?.let { Body(stringResource(it), TextDim, 11.sp) }
-        }
         OutlinedTextField(value = t, onValueChange = { t = it.take(16) }, singleLine = true,
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                 keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
@@ -1625,7 +1606,6 @@ private fun SettingsDialog(s: UiState, lang: Lang, onNextDemo: () -> Unit, onSav
                 }
                 Text(stringResource(R.string.set_on_phone_note), color = TextDim, fontSize = 11.sp)
                 TdKeySection(onTdKey)  // 2026-12-07: gold needs the user's key whatever the switch says
-                BinanceSection()
             }
             run {  // 2026-12-07: anonymous crash reports
                 val ctx = LocalContext.current
@@ -2936,51 +2916,6 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
     }
 }
 
-
-/** Binance READ-ONLY link (2026-12-07): fills «سعر شرائي»; a key that can trade or withdraw is refused. */
-@Composable
-private fun BinanceSection() {
-    val ctx = LocalContext.current
-    val prefs = remember { ctx.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE) }
-    val scope = rememberCoroutineScope()
-    var linked by remember { mutableStateOf(com.goldaiquant.app.BinanceLink.linked(prefs)) }
-    var key by remember { mutableStateOf("") }
-    var secret by remember { mutableStateOf("") }
-    var msg by remember { mutableStateOf<Int?>(null) }
-    var busy by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().border(1.dp, Track, RoundedCornerShape(12.dp)).padding(10.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(R.string.bn_title), color = TextMain, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-        Text(stringResource(R.string.bn_note), color = TextDim, fontSize = 11.sp)
-        if (linked) {
-            Text(stringResource(R.string.bn_linked), color = Gold, fontSize = 12.sp)
-            TextButton(onClick = { com.goldaiquant.app.BinanceLink.clear(prefs); linked = false; msg = null }) {
-                Text(stringResource(R.string.bn_remove), color = TextDim)
-            }
-        } else {
-            OutlinedTextField(value = key, onValueChange = { key = it.trim().take(128) }, singleLine = true,
-                placeholder = { Text(stringResource(R.string.bn_key)) }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = secret, onValueChange = { secret = it.trim().take(128) }, singleLine = true,
-                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                placeholder = { Text(stringResource(R.string.bn_secret)) }, modifier = Modifier.fillMaxWidth())
-            TextButton(enabled = key.length >= 16 && secret.length >= 16 && !busy, onClick = {
-                busy = true; msg = null
-                scope.launch {
-                    val r = com.goldaiquant.app.BinanceLink.link(prefs, key, secret)
-                    busy = false
-                    msg = when (r) {
-                        com.goldaiquant.app.BinanceLink.Check.OK -> R.string.bn_ok
-                        com.goldaiquant.app.BinanceLink.Check.NOT_READ_ONLY -> R.string.bn_not_read_only
-                        com.goldaiquant.app.BinanceLink.Check.BAD_KEY -> R.string.bn_bad
-                        com.goldaiquant.app.BinanceLink.Check.UNREACHABLE -> R.string.bn_unreachable
-                    }
-                    if (r == com.goldaiquant.app.BinanceLink.Check.OK) { linked = true; key = ""; secret = "" }
-                }
-            }) { Text(stringResource(if (busy) R.string.set_td_checking else R.string.bn_save), color = Gold) }
-        }
-        msg?.let { Text(stringResource(it), color = TextDim, fontSize = 11.sp) }
-    }
-}
 
 /** Gold on the phone needs the user's own free Twelve Data key: register, paste, check, save (2026-12-05). */
 @Composable
