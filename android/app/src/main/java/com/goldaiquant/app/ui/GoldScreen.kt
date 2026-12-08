@@ -2701,6 +2701,11 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
                         .padding(vertical = 11.dp))
             }
         }
+        // 2026-12-08 (owner): the trend method — a short card, no probabilities or scenarios
+        built.plan?.takeIf { it.trend }?.let { pl ->
+            TrendCard(pl, s.asset, hold, price, prefs, built.committedAt)
+            return@DialogFrame
+        }
         val (title, color) = when (idea.kind) {
             SimpleAdvice.Kind.BUY_NOW -> R.string.sa_buy_now to BuyGreen
             SimpleAdvice.Kind.WAIT_DIP -> R.string.sa_wait_dip to WaitGold

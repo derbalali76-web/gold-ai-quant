@@ -67,7 +67,8 @@ object IdeaCtx {
 
     /** The idea for one card, with every filter: live levels, ATR gaps, bitcoin filter, tested side, events. */
     data class Built(val idea: SimpleAdvice.Idea, val testedUp: Boolean?, val upStop: Double?, val trend: String?,
-                     val event: CalEvent?, val committedAt: Long? = null, val recorded: Boolean = false)
+                     val event: CalEvent?, val committedAt: Long? = null, val recorded: Boolean = false,
+                     val plan: LedgerPlans.Plan? = null)
 
     fun build(d: Decision, c: HorizonCard, asset: String, hold: Boolean, price: Double?, p: SharedPreferences?,
               now: java.time.Instant = java.time.Instant.now(), sticky: Boolean = false): Built {
@@ -95,7 +96,7 @@ object IdeaCtx {
                 fresh.position, null, fresh.support, fresh.pReach, fresh.pBounce, fresh.pBreak)
             val up = if (led.kind == SimpleAdvice.Kind.SELL_REBUY && led.sellAt != null)
                 (if (asset == "XAU") led.sellAt + 25.0 else led.sellAt * 1.015) else price?.let { px -> res.filter { it > px }.minOrNull() }
-            return Built(li, testedUp, up, SimpleAdvice.trendCodeOf(c.trend?.direction), ev, led.at, recorded = true)
+            return Built(li, testedUp, up, SimpleAdvice.trendCodeOf(c.trend?.direction), ev, led.at, recorded = true, plan = led)
         }
         val com = if (sticky && p != null && c.horizon == "HOURS") IdeaAlerts.committed(p, asset, hold, now.toEpochMilli()) else null
         val idea = com?.let {
