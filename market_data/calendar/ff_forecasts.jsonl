@@ -48,3 +48,4 @@
 {"actual": null, "forecast": "-0.1%", "impact": "High", "key": "2026-12-10T08:30:00-05:00|CPI m/m", "previous": "0.4%", "seen_at": "2026-12-06T21:48:32.840701+00:00", "time": "2026-12-10T08:30:00-05:00", "title": "CPI m/m"}
 {"actual": null, "forecast": "3.7%", "impact": "High", "key": "2026-12-10T08:30:00-05:00|CPI y/y", "previous": "3.7%", "seen_at": "2026-12-06T21:48:32.840701+00:00", "time": "2026-12-10T08:30:00-05:00", "title": "CPI y/y"}
 {"actual": null, "forecast": null, "impact": "Medium", "key": "2026-12-11T14:00:00-05:00|FOMC Member Waller Speaks", "previous": null, "seen_at": "2026-12-06T21:48:32.840701+00:00", "time": "2026-12-11T14:00:00-05:00", "title": "FOMC Member Waller Speaks"}
+{"actual": null, "forecast": null, "impact": "Medium", "key": "2026-12-08T09:30:00-05:00|Treasury Sec Bessent Speaks", "previous": null, "seen_at": "2026-12-08T18:08:25.916722+00:00", "time": "2026-12-08T09:30:00-05:00", "title": "Treasury Sec Bessent Speaks"}
