@@ -1,0 +1,758 @@
+{
+ "dev": {
+  "BASE": {
+   "XAU": {
+    "trades": 845,
+    "win_rate": 47.3,
+    "return_pct": -44.95,
+    "max_dd_pct": -45.72,
+    "exits": {
+     "TARGET": 400,
+     "STOP": 445,
+     "FLIP": 0
+    }
+   },
+   "BTC": {
+    "trades": 1216,
+    "win_rate": 52.8,
+    "return_pct": -87.2,
+    "max_dd_pct": -87.23,
+    "exits": {
+     "TARGET": 643,
+     "STOP": 573,
+     "FLIP": 0
+    }
+   },
+   "ETH": {
+    "trades": 1346,
+    "win_rate": 58.1,
+    "return_pct": -94.04,
+    "max_dd_pct": -94.13,
+    "exits": {
+     "TARGET": 784,
+     "STOP": 562,
+     "FLIP": 0
+    }
+   },
+   "SOL": {
+    "trades": 1363,
+    "win_rate": 59.6,
+    "return_pct": -96.47,
+    "max_dd_pct": -96.47,
+    "exits": {
+     "TARGET": 814,
+     "STOP": 549,
+     "FLIP": 0
+    }
+   },
+   "ALL_return_pct_avg": -80.67
+  },
+  "FLIP": {
+   "XAU": {
+    "trades": 849,
+    "win_rate": 46.8,
+    "return_pct": -44.11,
+    "max_dd_pct": -44.89,
+    "exits": {
+     "TARGET": 385,
+     "STOP": 430,
+     "FLIP": 34
+    }
+   },
+   "BTC": {
+    "trades": 1241,
+    "win_rate": 50.6,
+    "return_pct": -87.58,
+    "max_dd_pct": -87.66,
+    "exits": {
+     "TARGET": 608,
+     "STOP": 533,
+     "FLIP": 100
+    }
+   },
+   "ETH": {
+    "trades": 1362,
+    "win_rate": 56.2,
+    "return_pct": -92.62,
+    "max_dd_pct": -92.73,
+    "exits": {
+     "TARGET": 754,
+     "STOP": 511,
+     "FLIP": 97
+    }
+   },
+   "SOL": {
+    "trades": 1375,
+    "win_rate": 56.7,
+    "return_pct": -96.56,
+    "max_dd_pct": -96.57,
+    "exits": {
+     "TARGET": 760,
+     "STOP": 503,
+     "FLIP": 112
+    }
+   },
+   "ALL_return_pct_avg": -80.22
+  },
+  "SOFT-0.45": {
+   "XAU": {
+    "trades": 845,
+    "win_rate": 47.3,
+    "return_pct": -44.95,
+    "max_dd_pct": -45.72,
+    "exits": {
+     "TARGET": 400,
+     "STOP": 445,
+     "FLIP": 0
+    }
+   },
+   "BTC": {
+    "trades": 1042,
+    "win_rate": 56.3,
+    "return_pct": -80.32,
+    "max_dd_pct": -80.49,
+    "exits": {
+     "TARGET": 590,
+     "STOP": 452,
+     "FLIP": 0
+    }
+   },
+   "ETH": {
+    "trades": 1303,
+    "win_rate": 59.3,
+    "return_pct": -92.7,
+    "max_dd_pct": -92.89,
+    "exits": {
+     "TARGET": 775,
+     "STOP": 528,
+     "FLIP": 0
+    }
+   },
+   "SOL": {
+    "trades": 1350,
+    "win_rate": 60.1,
+    "return_pct": -96.23,
+    "max_dd_pct": -96.24,
+    "exits": {
+     "TARGET": 812,
+     "STOP": 538,
+     "FLIP": 0
+    }
+   },
+   "ALL_return_pct_avg": -78.55
+  },
+  "SOFT-0.45+FLIP": {
+   "XAU": {
+    "trades": 849,
+    "win_rate": 46.8,
+    "return_pct": -44.11,
+    "max_dd_pct": -44.89,
+    "exits": {
+     "TARGET": 385,
+     "STOP": 430,
+     "FLIP": 34
+    }
+   },
+   "BTC": {
+    "trades": 1068,
+    "win_rate": 53.8,
+    "return_pct": -80.56,
+    "max_dd_pct": -80.76,
+    "exits": {
+     "TARGET": 557,
+     "STOP": 414,
+     "FLIP": 97
+    }
+   },
+   "ETH": {
+    "trades": 1318,
+    "win_rate": 57.2,
+    "return_pct": -91.27,
+    "max_dd_pct": -91.49,
+    "exits": {
+     "TARGET": 744,
+     "STOP": 481,
+     "FLIP": 93
+    }
+   },
+   "SOL": {
+    "trades": 1363,
+    "win_rate": 57.0,
+    "return_pct": -96.31,
+    "max_dd_pct": -96.32,
+    "exits": {
+     "TARGET": 758,
+     "STOP": 493,
+     "FLIP": 112
+    }
+   },
+   "ALL_return_pct_avg": -78.06
+  },
+  "SOFT-0.5": {
+   "XAU": {
+    "trades": 845,
+    "win_rate": 47.3,
+    "return_pct": -44.95,
+    "max_dd_pct": -45.72,
+    "exits": {
+     "TARGET": 400,
+     "STOP": 445,
+     "FLIP": 0
+    }
+   },
+   "BTC": {
+    "trades": 821,
+    "win_rate": 59.2,
+    "return_pct": -66.57,
+    "max_dd_pct": -68.38,
+    "exits": {
+     "TARGET": 494,
+     "STOP": 327,
+     "FLIP": 0
+    }
+   },
+   "ETH": {
+    "trades": 1197,
+    "win_rate": 59.7,
+    "return_pct": -91.48,
+    "max_dd_pct": -91.7,
+    "exits": {
+     "TARGET": 719,
+     "STOP": 478,
+     "FLIP": 0
+    }
+   },
+   "SOL": {
+    "trades": 1269,
+    "win_rate": 60.8,
+    "return_pct": -94.52,
+    "max_dd_pct": -94.56,
+    "exits": {
+     "TARGET": 773,
+     "STOP": 496,
+     "FLIP": 0
+    }
+   },
+   "ALL_return_pct_avg": -74.38
+  },
+  "SOFT-0.5+FLIP": {
+   "XAU": {
+    "trades": 849,
+    "win_rate": 46.8,
+    "return_pct": -44.11,
+    "max_dd_pct": -44.89,
+    "exits": {
+     "TARGET": 385,
+     "STOP": 430,
+     "FLIP": 34
+    }
+   },
+   "BTC": {
+    "trades": 840,
+    "win_rate": 56.5,
+    "return_pct": -65.94,
+    "max_dd_pct": -67.18,
+    "exits": {
+     "TARGET": 464,
+     "STOP": 292,
+     "FLIP": 84
+    }
+   },
+   "ETH": {
+    "trades": 1211,
+    "win_rate": 57.5,
+    "return_pct": -89.9,
+    "max_dd_pct": -90.16,
+    "exits": {
+     "TARGET": 687,
+     "STOP": 432,
+     "FLIP": 92
+    }
+   },
+   "SOL": {
+    "trades": 1283,
+    "win_rate": 57.6,
+    "return_pct": -94.65,
+    "max_dd_pct": -94.69,
+    "exits": {
+     "TARGET": 718,
+     "STOP": 453,
+     "FLIP": 112
+    }
+   },
+   "ALL_return_pct_avg": -73.65
+  },
+  "SOFT-0.55": {
+   "XAU": {
+    "trades": 803,
+    "win_rate": 46.6,
+    "return_pct": -43.94,
+    "max_dd_pct": -44.72,
+    "exits": {
+     "TARGET": 374,
+     "STOP": 429,
+     "FLIP": 0
+    }
+   },
+   "BTC": {
+    "trades": 810,
+    "win_rate": 59.6,
+    "return_pct": -64.9,
+    "max_dd_pct": -66.9,
+    "exits": {
+     "TARGET": 491,
+     "STOP": 319,
+     "FLIP": 0
+    }
+   },
+   "ETH": {
+    "trades": 1195,
+    "win_rate": 59.7,
+    "return_pct": -91.57,
+    "max_dd_pct": -91.76,
+    "exits": {
+     "TARGET": 717,
+     "STOP": 478,
+     "FLIP": 0
+    }
+   },
+   "SOL": {
+    "trades": 1267,
+    "win_rate": 60.9,
+    "return_pct": -94.49,
+    "max_dd_pct": -94.59,
+    "exits": {
+     "TARGET": 772,
+     "STOP": 495,
+     "FLIP": 0
+    }
+   },
+   "ALL_return_pct_avg": -73.72
+  },
+  "SOFT-0.55+FLIP": {
+   "XAU": {
+    "trades": 807,
+    "win_rate": 46.0,
+    "return_pct": -43.02,
+    "max_dd_pct": -43.82,
+    "exits": {
+     "TARGET": 358,
+     "STOP": 414,
+     "FLIP": 35
+    }
+   },
+   "BTC": {
+    "trades": 827,
+    "win_rate": 56.8,
+    "return_pct": -64.53,
+    "max_dd_pct": -65.79,
+    "exits": {
+     "TARGET": 459,
+     "STOP": 284,
+     "FLIP": 84
+    }
+   },
+   "ETH": {
+    "trades": 1208,
+    "win_rate": 57.4,
+    "return_pct": -90.04,
+    "max_dd_pct": -90.27,
+    "exits": {
+     "TARGET": 684,
+     "STOP": 432,
+     "FLIP": 92
+    }
+   },
+   "SOL": {
+    "trades": 1281,
+    "win_rate": 57.6,
+    "return_pct": -94.63,
+    "max_dd_pct": -94.72,
+    "exits": {
+     "TARGET": 717,
+     "STOP": 452,
+     "FLIP": 112
+    }
+   },
+   "ALL_return_pct_avg": -73.06
+  }
+ },
+ "holdout": {
+  "BASE": {
+   "XAU": {
+    "trades": 261,
+    "win_rate": 51.7,
+    "return_pct": -16.44,
+    "max_dd_pct": -16.51,
+    "exits": {
+     "TARGET": 136,
+     "STOP": 125,
+     "FLIP": 0
+    }
+   },
+   "BTC": {
+    "trades": 383,
+    "win_rate": 47.8,
+    "return_pct": -56.03,
+    "max_dd_pct": -56.13,
+    "exits": {
+     "TARGET": 183,
+     "STOP": 200,
+     "FLIP": 0
+    }
+   },
+   "ETH": {
+    "trades": 424,
+    "win_rate": 52.8,
+    "return_pct": -62.91,
+    "max_dd_pct": -63.11,
+    "exits": {
+     "TARGET": 224,
+     "STOP": 200,
+     "FLIP": 0
+    }
+   },
+   "SOL": {
+    "trades": 436,
+    "win_rate": 58.9,
+    "return_pct": -55.74,
+    "max_dd_pct": -57.08,
+    "exits": {
+     "TARGET": 257,
+     "STOP": 179,
+     "FLIP": 0
+    }
+   },
+   "ALL_return_pct_avg": -47.78
+  },
+  "FLIP": {
+   "XAU": {
+    "trades": 266,
+    "win_rate": 48.9,
+    "return_pct": -15.99,
+    "max_dd_pct": -15.99,
+    "exits": {
+     "TARGET": 127,
+     "STOP": 108,
+     "FLIP": 31
+    }
+   },
+   "BTC": {
+    "trades": 396,
+    "win_rate": 46.2,
+    "return_pct": -54.6,
+    "max_dd_pct": -54.7,
+    "exits": {
+     "TARGET": 174,
+     "STOP": 185,
+     "FLIP": 37
+    }
+   },
+   "ETH": {
+    "trades": 433,
+    "win_rate": 49.2,
+    "return_pct": -65.62,
+    "max_dd_pct": -65.81,
+    "exits": {
+     "TARGET": 208,
+     "STOP": 187,
+     "FLIP": 38
+    }
+   },
+   "SOL": {
+    "trades": 440,
+    "win_rate": 55.0,
+    "return_pct": -57.27,
+    "max_dd_pct": -58.28,
+    "exits": {
+     "TARGET": 237,
+     "STOP": 161,
+     "FLIP": 42
+    }
+   },
+   "ALL_return_pct_avg": -48.37
+  },
+  "SOFT-0.45": {
+   "XAU": {
+    "trades": 261,
+    "win_rate": 51.7,
+    "return_pct": -16.44,
+    "max_dd_pct": -16.51,
+    "exits": {
+     "TARGET": 136,
+     "STOP": 125,
+     "FLIP": 0
+    }
+   },
+   "BTC": {
+    "trades": 306,
+    "win_rate": 51.3,
+    "return_pct": -49.3,
+    "max_dd_pct": -49.3,
+    "exits": {
+     "TARGET": 157,
+     "STOP": 149,
+     "FLIP": 0
+    }
+   },
+   "ETH": {
+    "trades": 388,
+    "win_rate": 54.9,
+    "return_pct": -59.08,
+    "max_dd_pct": -59.3,
+    "exits": {
+     "TARGET": 214,
+     "STOP": 174,
+     "FLIP": 0
+    }
+   },
+   "SOL": {
+    "trades": 421,
+    "win_rate": 60.6,
+    "return_pct": -53.21,
+    "max_dd_pct": -54.66,
+    "exits": {
+     "TARGET": 256,
+     "STOP": 165,
+     "FLIP": 0
+    }
+   },
+   "ALL_return_pct_avg": -44.51
+  },
+  "SOFT-0.45+FLIP": {
+   "XAU": {
+    "trades": 266,
+    "win_rate": 48.9,
+    "return_pct": -15.99,
+    "max_dd_pct": -15.99,
+    "exits": {
+     "TARGET": 127,
+     "STOP": 108,
+     "FLIP": 31
+    }
+   },
+   "BTC": {
+    "trades": 319,
+    "win_rate": 49.5,
+    "return_pct": -46.37,
+    "max_dd_pct": -46.37,
+    "exits": {
+     "TARGET": 149,
+     "STOP": 134,
+     "FLIP": 36
+    }
+   },
+   "ETH": {
+    "trades": 396,
+    "win_rate": 51.0,
+    "return_pct": -62.06,
+    "max_dd_pct": -62.26,
+    "exits": {
+     "TARGET": 197,
+     "STOP": 160,
+     "FLIP": 39
+    }
+   },
+   "SOL": {
+    "trades": 425,
+    "win_rate": 56.5,
+    "return_pct": -54.88,
+    "max_dd_pct": -55.96,
+    "exits": {
+     "TARGET": 236,
+     "STOP": 148,
+     "FLIP": 41
+    }
+   },
+   "ALL_return_pct_avg": -44.83
+  },
+  "SOFT-0.5": {
+   "XAU": {
+    "trades": 261,
+    "win_rate": 51.7,
+    "return_pct": -16.44,
+    "max_dd_pct": -16.51,
+    "exits": {
+     "TARGET": 136,
+     "STOP": 125,
+     "FLIP": 0
+    }
+   },
+   "BTC": {
+    "trades": 239,
+    "win_rate": 53.1,
+    "return_pct": -40.02,
+    "max_dd_pct": -40.02,
+    "exits": {
+     "TARGET": 127,
+     "STOP": 112,
+     "FLIP": 0
+    }
+   },
+   "ETH": {
+    "trades": 334,
+    "win_rate": 55.1,
+    "return_pct": -57.91,
+    "max_dd_pct": -58.14,
+    "exits": {
+     "TARGET": 186,
+     "STOP": 148,
+     "FLIP": 0
+    }
+   },
+   "SOL": {
+    "trades": 371,
+    "win_rate": 60.1,
+    "return_pct": -53.32,
+    "max_dd_pct": -54.54,
+    "exits": {
+     "TARGET": 224,
+     "STOP": 147,
+     "FLIP": 0
+    }
+   },
+   "ALL_return_pct_avg": -41.92
+  },
+  "SOFT-0.5+FLIP": {
+   "XAU": {
+    "trades": 266,
+    "win_rate": 48.9,
+    "return_pct": -15.99,
+    "max_dd_pct": -15.99,
+    "exits": {
+     "TARGET": 127,
+     "STOP": 108,
+     "FLIP": 31
+    }
+   },
+   "BTC": {
+    "trades": 247,
+    "win_rate": 50.2,
+    "return_pct": -37.39,
+    "max_dd_pct": -37.39,
+    "exits": {
+     "TARGET": 118,
+     "STOP": 98,
+     "FLIP": 31
+    }
+   },
+   "ETH": {
+    "trades": 342,
+    "win_rate": 50.9,
+    "return_pct": -61.23,
+    "max_dd_pct": -61.44,
+    "exits": {
+     "TARGET": 170,
+     "STOP": 136,
+     "FLIP": 36
+    }
+   },
+   "SOL": {
+    "trades": 375,
+    "win_rate": 55.7,
+    "return_pct": -54.63,
+    "max_dd_pct": -55.49,
+    "exits": {
+     "TARGET": 205,
+     "STOP": 130,
+     "FLIP": 40
+    }
+   },
+   "ALL_return_pct_avg": -42.31
+  },
+  "SOFT-0.55": {
+   "XAU": {
+    "trades": 255,
+    "win_rate": 52.5,
+    "return_pct": -14.11,
+    "max_dd_pct": -15.85,
+    "exits": {
+     "TARGET": 135,
+     "STOP": 120,
+     "FLIP": 0
+    }
+   },
+   "BTC": {
+    "trades": 232,
+    "win_rate": 53.4,
+    "return_pct": -39.74,
+    "max_dd_pct": -39.74,
+    "exits": {
+     "TARGET": 124,
+     "STOP": 108,
+     "FLIP": 0
+    }
+   },
+   "ETH": {
+    "trades": 333,
+    "win_rate": 55.0,
+    "return_pct": -58.17,
+    "max_dd_pct": -58.4,
+    "exits": {
+     "TARGET": 185,
+     "STOP": 148,
+     "FLIP": 0
+    }
+   },
+   "SOL": {
+    "trades": 370,
+    "win_rate": 60.3,
+    "return_pct": -53.04,
+    "max_dd_pct": -54.27,
+    "exits": {
+     "TARGET": 224,
+     "STOP": 146,
+     "FLIP": 0
+    }
+   },
+   "ALL_return_pct_avg": -41.27
+  },
+  "SOFT-0.55+FLIP": {
+   "XAU": {
+    "trades": 260,
+    "win_rate": 49.6,
+    "return_pct": -13.65,
+    "max_dd_pct": -15.3,
+    "exits": {
+     "TARGET": 126,
+     "STOP": 103,
+     "FLIP": 31
+    }
+   },
+   "BTC": {
+    "trades": 240,
+    "win_rate": 50.4,
+    "return_pct": -37.1,
+    "max_dd_pct": -37.1,
+    "exits": {
+     "TARGET": 115,
+     "STOP": 94,
+     "FLIP": 31
+    }
+   },
+   "ETH": {
+    "trades": 341,
+    "win_rate": 50.7,
+    "return_pct": -61.49,
+    "max_dd_pct": -61.7,
+    "exits": {
+     "TARGET": 169,
+     "STOP": 136,
+     "FLIP": 36
+    }
+   },
+   "SOL": {
+    "trades": 374,
+    "win_rate": 55.9,
+    "return_pct": -54.36,
+    "max_dd_pct": -55.22,
+    "exits": {
+     "TARGET": 205,
+     "STOP": 129,
+     "FLIP": 40
+    }
+   },
+   "ALL_return_pct_avg": -41.65
+  }
+ }
+}
