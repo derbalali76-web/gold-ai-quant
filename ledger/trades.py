@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""«صفقاتنا» (owner 2026-12-04: «اريدها ان تحسب كل مرة قلت اشتر ثم بع او بع ثم اشتر وكل صفقة تسجل معها مدة تنفيذها»).
+"""«صفقاتنا» — 2026-12-08 (owner «نعم»): built from the SAME trades as «ماذا لو اتبعت التطبيق», the virtual account
+paper-portfolio-0.2 (studies/portfolio_02.jsonl), so the two pages can never disagree. The file format is unchanged.
+The idea-by-idea replay below (`trade`) is kept for the history and its tests; `build` no longer uses it.
+
+(before 2026-12-08:) «صفقاتنا» (owner 2026-12-04: «اريدها ان تحسب كل مرة قلت اشتر ثم بع او بع ثم اشتر وكل صفقة تسجل معها مدة تنفيذها»).
 
 A DISPLAY derived from studies/beginner_ideas.jsonl (it scores nothing new and changes no ledger line): every
 hours-horizon idea the app showed as a trade becomes one row, replayed on the same closed H1 bars and with the same
@@ -68,25 +72,27 @@ def trade(idea: dict, rec: datetime, bars: list) -> Optional[dict]:
             "minutes": max(0, int((t_out - t_in).total_seconds() // 60)), "version": idea.get("version")}
 
 
+PORTFOLIO = Path("studies") / "portfolio_02.jsonl"
+
+
 def build(repo: str = ".", now: Optional[datetime] = None) -> dict:
     rp = Path(repo)
-    lines = _load(rp / FILE)
-    done = {e["data"]["ref"] for e in lines if e["kind"] == "IDEA_RESULT" and e["data"].get("outcome") == "SCORED"}
-    cache: dict = {}
+    lines = _load(rp / PORTFOLIO)
+    sells: dict = {}
+    for e in lines:
+        if e["kind"] == "SELL":
+            sells[(e["data"]["asset"], e["data"]["idea"])] = e["data"]["price"]
     rows = []
     for e in lines:
-        d = e["data"]
-        if e["kind"] != "IDEA" or e["seq"] not in done or d.get("horizon") != "HOURS" or d.get("kind") not in KINDS:
+        if e["kind"] != "CLOSED":
             continue
-        a = d["asset"]
-        if a not in cache:
-            f = rp / BARS[a]
-            cache[a] = json.loads(f.read_text()) if f.exists() else []
-        rec, exp = _ts(e["recorded_at"]), _ts(d["expires"])
-        bars = [b for b in cache[a] if rec <= _ts(b[0]) and _ts(b[0]) + timedelta(hours=1) <= exp]
-        t = trade(d, rec, bars)
-        if t:
-            rows.append(dict(t, seq=e["seq"], mode=d.get("mode")))
+        d = e["data"]
+        t_in, t_out = _ts(d["opened"]), _ts(d["closed"]) + timedelta(hours=1)
+        rows.append({"asset": d["asset"], "kind": "ACCOUNT", "side": "BUY_FIRST", "entry": d["entry"],
+                     "entry_at": _iso(t_in), "exit": sells.get((d["asset"], d["idea"])), "exit_at": _iso(t_out),
+                     "exit_why": d["why"], "result_pct": round(d["pnl_pct"], 4),
+                     "minutes": max(0, int((t_out - t_in).total_seconds() // 60)), "version": d.get("version"),
+                     "seq": d["idea"], "mode": "cash"})
     rows.sort(key=lambda x: x["entry_at"])
 
     def summ(rs):

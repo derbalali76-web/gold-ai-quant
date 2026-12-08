@@ -490,7 +490,7 @@ private fun BottomTile(icon: Int, title: String, sub: String?, subColor: Color, 
         Spacer(Modifier.width(8.dp))
         Column {
             Text(title, color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp,
-                lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                lineHeight = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)  // 2026-12-08: never cut «ماذا لو اتبعت التطبيق؟»
             if (sub != null) Text(sub, color = subColor, fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 11.sp,
                 lineHeight = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

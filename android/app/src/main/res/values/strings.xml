@@ -1213,7 +1213,7 @@
     <string name="pf_rules">Rules: buys on «buy now» or when the price reaches «buy at the support». Sells half at the target (+0.65%, gold +15$) and trails the rest 1% under the highest price. If the cancel level breaks it sells everything at a loss, then buys again at the next support. Fees included: 0.15% crypto, 2$ gold.</string>
     <string name="pf_disclaimer">Virtual trading, no real orders. Past results do not guarantee the future.</string>
     <string name="sa_committed">Plan announced at %1$s: it stands until the target, the cancel level or 24 h, and does not change with every small move.</string>
-    <string name="tr_sub">Every time the app said «buy then sell» or «sell then buy» on the hours view, a trade is recorded here, from the public ledger that is never edited.</string>
+    <string name="tr_sub">The same trades as «What if you followed the app»: a virtual $1000 per coin, one trade at a time, from the public record that is never edited.</string>
     <string name="tr_sum_lbl">Sum of the trade results after fees</string>
     <string name="tr_n">trades</string>
     <string name="tr_avg_dur">average duration</string>
@@ -1225,7 +1225,7 @@
     <string name="tr_why_end">24 h ended</string>
     <string name="tr_h">h</string>
     <string name="tr_m">m</string>
-    <string name="tr_rules">Rules: bought at the idea price when it appeared, or when the price reached the support for «buy at the support» (no fill, no trade). Sold at the target or the cancel level, else at the close after 24 h. For «sell then buy» the result is the extra or missing units at the buy-back. Fees included.</string>
+    <string name="tr_rules">Rules (since 8 Dec): buy on the app\'s buy ideas («buy now» or «buy at support» when the price reaches it). Sell everything at the target (+0.65% crypto, +$15 gold), or at the stop (the idea\'s cancel level, never further than −1.5%, −$25 for gold), or at the close after 24 hours. Fees included.</string>
     <string name="asset_xrp">XRP</string>
     <string name="asset_bnb">BNB</string>
     <string name="asset_doge">Dogecoin</string>
@@ -1321,4 +1321,5 @@
     <string name="ch_where">Where the price is now</string>
     <string name="ch_alert">🔔 Alert me at these levels</string>
     <string name="ch_alert_on">✓ Alerts on at these levels</string>
+    <string name="fl_time">24 hours passed</string>
 </resources>

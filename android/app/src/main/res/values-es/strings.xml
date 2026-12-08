@@ -1208,4 +1208,7 @@
     <string name="ch_where">Dónde está el precio</string>
     <string name="ch_alert">🔔 Avísame en estos niveles</string>
     <string name="ch_alert_on">✓ Alertas activadas</string>
+    <string name="fl_time">Pasaron 24 horas</string>
+    <string name="tr_sub">Las mismas operaciones que «¿Y si siguieras la app?»: 1000 $ virtuales por moneda, una operación a la vez, del registro público que nunca se edita.</string>
+    <string name="tr_rules">Reglas (desde el 8 dic.): compra con las ideas de compra de la app. Venta total en el objetivo (+0,65 % cripto, +15 $ oro), o en el stop (nivel de anulación, nunca más allá de −1,5 %, −25 $ en oro), o al cierre tras 24 horas. Comisiones incluidas.</string>
 </resources>

@@ -359,8 +359,9 @@ private fun HistBox(h: com.goldaiquant.app.Portfolio.Hist) = TradeBox {
     TradeLine(stringResource(R.string.fl_out), h.closed, h.exit)
     Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
         val (label, col) = when {
-            h.pnlUsd > 0 -> R.string.fl_win to FlUp
+            h.why == "TARGET" || (h.why != "STOP" && h.why != "TIME" && h.pnlUsd > 0) -> R.string.fl_win to FlUp
             h.why == "STOP" -> R.string.fl_stop to FlDown
+            h.why == "TIME" -> R.string.fl_time to H2Gold
             else -> R.string.fl_flat to H2Gold
         }
         Text(stringResource(label), color = col, fontFamily = Cairo, fontSize = 11.sp,

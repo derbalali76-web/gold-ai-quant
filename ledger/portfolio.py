@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""paper-portfolio-0.1 — a virtual 1000 USD per asset that trades the app's own hours-horizon ideas, in public.
+"""paper-portfolio-0.2 (2026-12-08) — ONE set of rules for «صفقاتنا» and «ماذا لو اتبعت التطبيق» (owner: «نعم»).
+Changes from 0.1 (whose lines stay frozen in studies/portfolio.jsonl, final stats in studies/portfolio_01_stats.json):
+  * sell EVERYTHING at the target (no half + trailing) — the way the owner trades (+0.65 % crypto, +15 USD gold);
+  * stop = the idea's cancel level, but never further than −1.5 % (crypto) / −25 USD (gold) from the entry;
+  * a trade still open 24 h after its entry is sold at that bar's close (TIME);
+  * all seven assets start together with the first 0.2 run; no backfill. Lines: studies/portfolio_02.jsonl.
+
+(0.1 text, kept for the history:) paper-portfolio-0.1 — a virtual 1000 USD per asset that trades the app's own hours-horizon ideas, in public.
 
 PRE-REGISTERED 2026-12-02 (owner: «نفرض له 1000 دولار ويتداول بنفسه … ويسجل راس المال والارباح وكأنه تداول افتراضي»;
 rules approved: half at the target + half with a 1 % trailing stop; sell at a loss when the idea's cancel level breaks,
@@ -37,17 +44,20 @@ from ideas import BARS, _append, _load, _ts
 ASSETS = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
 # the first four are the pre-registered set (2026-12-02). XRP / BNB / DOGE were added by the owner on 2026-12-08
 # («نعم» to 1000 USD each, starting that day): same rules, each starts with its own first run, no backfill.
-SINCE = {"XAU": "2026-12-02", "BTC": "2026-12-02", "ETH": "2026-12-02", "SOL": "2026-12-02",
-         "XRP": "2026-12-08", "BNB": "2026-12-08", "DOGE": "2026-12-08"}
+SINCE = {a: "2026-12-08" for a in ASSETS}   # 0.2: every asset starts on the same day
 
-VERSION = "paper-portfolio-0.1"
+VERSION = "paper-portfolio-0.2"
+MAX_LOSS = 0.015           # crypto: the stop is never further than −1.5 % from the entry
+GOLD_MAX_LOSS = 25.0       # gold: … nor further than −25 USD per ounce
+MAX_HOURS = 24             # a trade still open after 24 h is sold at the close
 START_CASH = 1000.0
 TRAIL = 0.01
 FEE_PCT = 0.00075           # crypto, per side
 GOLD_FEE_USD = 1.0          # gold, per ounce per side
 IDEAS = Path("studies") / "beginner_ideas.jsonl"
-FILE = Path("studies") / "portfolio.jsonl"
-STATE = Path("studies") / "portfolio_state.json"
+FILE = Path("studies") / "portfolio_02.jsonl"
+STATE = Path("studies") / "portfolio_02_state.json"
+OLD_STATS = Path("studies") / "portfolio_01_stats.json"   # 0.1, frozen once
 STATS = Path("studies") / "portfolio_stats.json"
 MIN_IDEAS_VERSION = (0, 5)
 
@@ -119,19 +129,14 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
     t = _ts(bar[0]); o, h, lo = float(bar[1]), float(bar[2]), float(bar[3])
     pos = st["pos"]
     if pos is not None and pos.get("entered_bar") != bar[0]:
-        stop = pos["cancel"]
-        if pos.get("half_done"):
-            pos["peak"] = max(pos["peak"], h)
-            stop = max(stop, pos["entry"], pos["peak"] * (1 - TRAIL))
-        if lo <= stop:
-            _sell(repo, lines, st, a, pos["units"], min(o, stop), "TRAIL" if pos.get("half_done") else "STOP", t, now)
+        if lo <= pos["cancel"]:                                   # stop first (a bar touching both counts as the stop)
+            _sell(repo, lines, st, a, pos["units"], min(o, pos["cancel"]), "STOP", t, now)
             return
-        if not pos.get("half_done") and h >= pos["target"]:
-            _sell(repo, lines, st, a, pos["units"] / 2, max(o, pos["target"]), "HALF", t, now)
-            pos = st["pos"]
-            if pos is not None:
-                pos["half_done"] = True
-                pos["peak"] = h
+        if h >= pos["target"]:                                    # all of it at the target
+            _sell(repo, lines, st, a, pos["units"], max(o, pos["target"]), "TARGET", t, now)
+            return
+        if t + timedelta(hours=1) >= _ts(pos["opened"]) + timedelta(hours=MAX_HOURS):
+            _sell(repo, lines, st, a, pos["units"], float(bar[4]), "TIME", t, now)
         return
     if pos is not None:
         return
@@ -150,19 +155,21 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
     if price <= act["invalid"] or price >= act["sell_at"]:
         st["used"].append(act["seq"])
         return
+    cancel = max(float(act["invalid"]), price - GOLD_MAX_LOSS if a == "XAU" else price * (1 - MAX_LOSS))
     units = buy_units(a, st["cash"], price)
     invested = st["cash"]
     st["cash"] = 0.0
     st["used"] = (st["used"] + [act["seq"]])[-50:]
     st["pos"] = {"units": units, "entry": price, "cost_per_unit": invested / units, "invested": invested,
-                 "target": float(act["sell_at"]), "cancel": float(act["invalid"]), "idea": act["seq"],
+                 "target": float(act["sell_at"]), "cancel": cancel, "idea": act["seq"],
                  "opened": _fmt(t), "entered_bar": bar[0]}
     _append(repo / FILE, lines, "BUY", {"asset": a, "bar": _fmt(t), "price": round(price, 6), "units": round(units, 8),
-                                        "usd": round(invested, 4), "target": act["sell_at"], "cancel": act["invalid"],
+                                        "usd": round(invested, 4), "target": act["sell_at"], "cancel": round(cancel, 6),
+                                        "idea_cancel": act["invalid"],
                                         "idea": act["seq"], "idea_kind": act["kind"], "version": VERSION}, now)
     # a dip fill can break its cancel level inside the same bar
-    if act["kind"] == "WAIT_DIP" and lo <= act["invalid"]:
-        _sell(repo, lines, st, a, units, act["invalid"], "STOP", t, now)
+    if act["kind"] == "WAIT_DIP" and lo <= cancel:
+        _sell(repo, lines, st, a, units, cancel, "STOP", t, now)
 
 
 def stats(repo: Path, lines: list, state: dict, last_close: dict) -> dict:
@@ -208,7 +215,8 @@ def stats(repo: Path, lines: list, state: dict, last_close: dict) -> dict:
     p = repo / STATS
     if p.exists():
         try:
-            prev = json.loads(p.read_text()).get("curve", [])
+            pj = json.loads(p.read_text())
+            prev = pj.get("curve", []) if pj.get("version") == VERSION else []   # 0.2 starts its own curve
         except ValueError:
             prev = []
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -227,6 +235,13 @@ def apply(repo: str = ".", now: Optional[datetime] = None) -> dict:
     rp = Path(repo)
     (rp / "studies").mkdir(exist_ok=True)
     lines = _load(rp / FILE)
+    old = rp / "studies" / "portfolio_stats.json"   # keep the last 0.1 numbers once, before 0.2 writes over them
+    if not (rp / OLD_STATS).exists() and old.exists():
+        try:
+            if json.loads(old.read_text()).get("version") == "paper-portfolio-0.1":
+                (rp / OLD_STATS).write_text(old.read_text())
+        except ValueError:
+            pass
     sp = rp / STATE
     state = json.loads(sp.read_text()) if sp.exists() else None
     first = state is None
