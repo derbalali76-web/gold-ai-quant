@@ -500,30 +500,16 @@ private fun BottomTile(icon: Int, title: String, sub: String?, subColor: Color, 
 @Composable
 internal fun H2Bottom(s: UiState, radarText: String, journalText: String, onRadar: () -> Unit, onRecord: () -> Unit,
                       onJournal: () -> Unit, onFollow: () -> Unit = {}) {
-    // 2026-12-02 (owner): «سجل النتائج» without a figure; 2026-12-08: «لو اتبعت التطبيق» beside it (the public account)
-    var pf by remember { mutableStateOf<com.goldaiquant.app.Portfolio.Stats?>(null) }
-    LaunchedEffect(Unit) { pf = com.goldaiquant.app.Portfolio.load() }
+    // 2026-12-02 (owner): «سجل النتائج» without a figure; 2026-12-08: «ماذا لو اتبعت التطبيق؟» beside it, same look, no figure
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         GlowCard(Modifier.weight(1f).fillMaxHeight()) {
             Box(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
                 BottomTile(R.drawable.hi_record, stringResource(R.string.rec_title), null, H2Gold, Modifier, onRecord)
             }
         }
-        GlowCard(Modifier.weight(1.15f).fillMaxHeight(), onClick = onFollow) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
-                Text(stringResource(R.string.follow_title), color = H2Gold, fontFamily = Cairo, fontWeight = FontWeight.ExtraBold,
-                    fontSize = 14.sp, maxLines = 1)
-                val p = pf
-                if (p == null) Text(stringResource(R.string.follow_sub), color = Color(0xFF9A9A9A), fontFamily = Cairo, fontSize = 11.sp, maxLines = 1)
-                else Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(ltr(com.goldaiquant.app.ShareCard.money(p.equity)), color = Color.White, fontFamily = Cairo,
-                        fontWeight = FontWeight.Black, fontSize = 17.sp, maxLines = 1)
-                    Spacer(Modifier.width(6.dp))
-                    Text(ltr(com.goldaiquant.app.ShareCard.pct(p.returnPct)), color = if (p.returnPct >= 0) H2Green else H2Red,
-                        fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
-                }
-                if (p != null) Text(stringResource(R.string.follow_from, ltr(com.goldaiquant.app.ShareCard.money(p.start))),
-                    color = Color(0xFF9A9A9A), fontFamily = Cairo, fontSize = 10.sp, maxLines = 1)
+        GlowCard(Modifier.weight(1f).fillMaxHeight()) {
+            Box(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+                BottomTile(R.drawable.hi_target, stringResource(R.string.follow_q), null, H2Gold, Modifier, onFollow)
             }
         }
     }
