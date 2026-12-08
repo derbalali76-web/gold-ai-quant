@@ -1224,7 +1224,7 @@
     <string name="tr_why_end">انتهت 24 ساعة</string>
     <string name="tr_h">س</string>
     <string name="tr_m">د</string>
-    <string name="tr_rules">القواعد (منذ 8 ديسمبر): الشراء عند أفكار الشراء في التطبيق («اشترِ الآن»، أو «اشترِ عند الدعم» إذا وصل السعر). بيع الكل عند الهدف (+0.65% للعملات، +15$ للذهب)، أو عند وقف الخسارة (مستوى الإلغاء، ولا يبعد أكثر من −1.5%، و−25$ للذهب)، أو بسعر الإغلاق بعد 24 ساعة. العمولة محسوبة.</string>
+    <string name="tr_rules">القواعد (منذ 8 ديسمبر): الشراء عند أفكار الشراء في التطبيق. بيع الكل عند الهدف (+0.65% للعملات، +15$ للذهب) أو عند وقف الخسارة (مستوى الإلغاء، ولا يبعد أكثر من −1.5%، و−25$ للذهب). العمولة محسوبة.</string>
     <string name="asset_xrp">إكس آر بي</string>
     <string name="asset_bnb">بي إن بي</string>
     <string name="asset_doge">دوجكوين</string>
@@ -1307,10 +1307,10 @@
     <string name="fl_title">ماذا لو اتبعت تطبيقنا في %1$s؟</string>
     <string name="fl_sub">حساب افتراضي: 1000$ يتداول أفكار التطبيق في هذه العملة وحدها.</string>
     <string name="fl_since">1000$ منذ %1$s · %2$d صفقات</string>
-    <string name="fl_in">دخل</string>
-    <string name="fl_out">خرج</string>
-    <string name="fl_win">جنى الربح</string>
-    <string name="fl_stop">وقف الخسارة</string>
+    <string name="fl_in">اشترى</string>
+    <string name="fl_out">باع</string>
+    <string name="fl_win">✓ وصل الهدف — ربح</string>
+    <string name="fl_stop">✕ نزل السعر — بيع لحماية المال</string>
     <string name="fl_flat">خرج عند سعر الدخول تقريباً</string>
     <string name="fl_none">لا صفقات بعد — ينتظر أول فكرة شراء</string>
     <string name="fl_all">عرض كل الصفقات (%1$d)</string>
@@ -1321,4 +1321,15 @@
     <string name="ch_alert">🔔 نبّهني عند المستويات</string>
     <string name="ch_alert_on">✓ التنبيه مفعّل</string>
     <string name="fl_time">انتهت 24 ساعة</string>
+    <string name="fl_headline">لو وضعت 1000$ في %1$s يوم %2$s واتبعت التطبيق، عندك الآن %3$s</string>
+    <string name="fl_count">%1$d صفقات · ربحت %2$d وخسرت %3$d</string>
+    <string name="fl_open_days">صفقة مفتوحة منذ %1$d يوم</string>
+    <string name="fl_open_hours">صفقة مفتوحة منذ %1$d ساعة</string>
+    <string name="fl_open_plan">الهدف %1$s · وقف الخسارة %2$s</string>
+    <string name="fl_started">بدأنا يوم %1$s</string>
+    <string name="fl_wait">أول صفقة تظهر هنا عندما يقول التطبيق «اشترِ» في %1$s.</string>
+    <string name="fl_how">كيف يعمل؟</string>
+    <string name="fl_how_body">• يشتري فقط عندما يقول التطبيق «اشترِ».\n• يبيع كل شيء عند الهدف: +15$ للذهب، +0.65% للعملات.\n• إن نزل السعر يبيع لحماية المال، ولا يخسر أكثر من 25$ في الأونصة (1.5% للعملات).\n• صفقة واحدة في كل مرة لكل عملة، 1000$ لكل عملة.\n• العمولة محسوبة. كل صفقة في السجل العام ولا تُعدّل.</string>
+    <string name="rec_trades_sub">ماذا لو اتبعت التطبيق بـ1000$ في كل عملة؟</string>
+    <string name="rec_trades_go">شاهد ←</string>
 </resources>

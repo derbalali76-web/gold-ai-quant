@@ -1225,7 +1225,7 @@
     <string name="tr_why_end">24 h ended</string>
     <string name="tr_h">h</string>
     <string name="tr_m">m</string>
-    <string name="tr_rules">Rules (since 8 Dec): buy on the app\'s buy ideas («buy now» or «buy at support» when the price reaches it). Sell everything at the target (+0.65% crypto, +$15 gold), or at the stop (the idea\'s cancel level, never further than −1.5%, −$25 for gold), or at the close after 24 hours. Fees included.</string>
+    <string name="tr_rules">Rules (since 8 Dec): buy on the app\'s buy ideas. Sell everything at the target (+0.65% crypto, +$15 gold) or at the stop (the idea\'s cancel level, never further than −1.5%, −$25 for gold). Fees included.</string>
     <string name="asset_xrp">XRP</string>
     <string name="asset_bnb">BNB</string>
     <string name="asset_doge">Dogecoin</string>
@@ -1308,10 +1308,10 @@
     <string name="fl_title">What if you followed our app on %1$s?</string>
     <string name="fl_sub">A virtual account: $1000 trading the app\'s ideas on this coin alone.</string>
     <string name="fl_since">$1000 since %1$s · %2$d trades</string>
-    <string name="fl_in">In</string>
-    <string name="fl_out">Out</string>
-    <string name="fl_win">Took profit</string>
-    <string name="fl_stop">Stop loss</string>
+    <string name="fl_in">Bought</string>
+    <string name="fl_out">Sold</string>
+    <string name="fl_win">✓ Hit the target — profit</string>
+    <string name="fl_stop">✕ Price fell — sold to protect the money</string>
     <string name="fl_flat">Out near the entry price</string>
     <string name="fl_none">No trades yet — waiting for the first buy idea</string>
     <string name="fl_all">Show all trades (%1$d)</string>
@@ -1322,4 +1322,15 @@
     <string name="ch_alert">🔔 Alert me at these levels</string>
     <string name="ch_alert_on">✓ Alerts on at these levels</string>
     <string name="fl_time">24 hours passed</string>
+    <string name="fl_headline">If you had put $1000 in %1$s on %2$s and followed the app, you would have %3$s now.</string>
+    <string name="fl_count">%1$d trades · %2$d won, %3$d lost</string>
+    <string name="fl_open_days">Trade open for %1$d day(s)</string>
+    <string name="fl_open_hours">Trade open for %1$d hour(s)</string>
+    <string name="fl_open_plan">Target %1$s · stop loss %2$s</string>
+    <string name="fl_started">We started on %1$s</string>
+    <string name="fl_wait">The first trade appears here when the app says «buy» on %1$s.</string>
+    <string name="fl_how">How does it work?</string>
+    <string name="fl_how_body">• It buys only when the app says «buy».\n• It sells everything at the target: +$15 for gold, +0.65% for coins.\n• If the price falls it sells to protect the money, never losing more than $25 an ounce (1.5% for coins).\n• One trade at a time per coin, $1000 each.\n• Fees included. Every trade is in the public record and never changed.</string>
+    <string name="rec_trades_sub">What if you followed the app with $1000 on each coin?</string>
+    <string name="rec_trades_go">See ←</string>
 </resources>

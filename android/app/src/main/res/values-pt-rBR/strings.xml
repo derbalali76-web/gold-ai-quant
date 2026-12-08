@@ -1195,10 +1195,10 @@
     <string name="fl_title">E se você seguisse nosso app em %1$s?</string>
     <string name="fl_sub">Conta virtual: US$ 1000 seguindo as ideias do app só neste ativo.</string>
     <string name="fl_since">US$ 1000 desde %1$s · %2$d operações</string>
-    <string name="fl_in">Entrou</string>
-    <string name="fl_out">Saiu</string>
-    <string name="fl_win">Realizou lucro</string>
-    <string name="fl_stop">Stop loss</string>
+    <string name="fl_in">Comprou</string>
+    <string name="fl_out">Vendeu</string>
+    <string name="fl_win">✓ Atingiu o alvo — lucro</string>
+    <string name="fl_stop">✕ O preço caiu — vendeu para proteger o dinheiro</string>
     <string name="fl_flat">Saiu perto do preço de entrada</string>
     <string name="fl_none">Sem operações ainda — aguardando a primeira ideia de compra</string>
     <string name="fl_all">Ver todas as operações (%1$d)</string>
@@ -1210,5 +1210,16 @@
     <string name="ch_alert_on">✓ Alertas ativados</string>
     <string name="fl_time">Passaram 24 horas</string>
     <string name="tr_sub">As mesmas operações de «E se você seguisse o app»: US$ 1000 virtuais por moeda, uma operação por vez, do registro público que nunca é editado.</string>
-    <string name="tr_rules">Regras (desde 8 dez.): compra nas ideias de compra do app. Venda total no alvo (+0,65% cripto, +US$ 15 ouro), ou no stop (nível de cancelamento, nunca além de −1,5%, −US$ 25 no ouro), ou no fechamento após 24 horas. Taxas incluídas.</string>
+    <string name="tr_rules">Regras (desde 8 dez.): compra nas ideias de compra do app. Venda total no alvo (+0,65% cripto, +US$ 15 ouro) ou no stop (nível de cancelamento, nunca além de −1,5%, −US$ 25 no ouro). Taxas incluídas.</string>
+    <string name="fl_headline">Se você tivesse colocado US$ 1000 em %1$s em %2$s seguindo o app, teria %3$s agora.</string>
+    <string name="fl_count">%1$d operações · %2$d ganhas, %3$d perdidas</string>
+    <string name="fl_open_days">Operação aberta há %1$d dia(s)</string>
+    <string name="fl_open_hours">Operação aberta há %1$d hora(s)</string>
+    <string name="fl_open_plan">Alvo %1$s · stop %2$s</string>
+    <string name="fl_started">Começamos em %1$s</string>
+    <string name="fl_wait">A primeira operação aparece aqui quando o app disser «compre» em %1$s.</string>
+    <string name="fl_how">Como funciona?</string>
+    <string name="fl_how_body">• Compra só quando o app diz «compre».\n• Vende tudo no alvo: +US$ 15 no ouro, +0,65% nas moedas.\n• Se o preço cair vende para proteger o dinheiro, nunca perdendo mais de US$ 25 por onça (1,5% nas moedas).\n• Uma operação por vez por moeda, US$ 1000 cada.\n• Taxas incluídas. Cada operação está no registro público e nunca é alterada.</string>
+    <string name="rec_trades_sub">E se você seguisse o app com US$ 1000 em cada moeda?</string>
+    <string name="rec_trades_go">Ver ←</string>
 </resources>

@@ -15,7 +15,8 @@ object Portfolio {
 
     data class AssetRow(val asset: String, val equity: Double, val returnPct: Double, val trades: Int, val wins: Int,
                         val openEntry: Double?, val openPrice: Double?, val halfSold: Boolean,
-                        val since: String? = null, val openedAt: String? = null, val history: List<Hist> = emptyList())
+                        val since: String? = null, val openedAt: String? = null, val history: List<Hist> = emptyList(),
+                        val openTarget: Double? = null, val openStop: Double? = null)
     /** One closed trade of one asset (2026-12-08: every trade since the asset's start, newest first). */
     data class Hist(val opened: String, val closed: String, val entry: Double, val exit: Double?, val halfAt: Double?,
                     val pnlUsd: Double, val pnlPct: Double, val why: String)
@@ -60,7 +61,8 @@ object Portfolio {
                 }
                 AssetRow(k, r.d("equity") ?: 0.0, r.d("return_pct") ?: 0.0, r.optInt("trades"), r.optInt("wins"),
                     op?.d("entry"), op?.d("price"), op?.optBoolean("half_sold") == true,
-                    r.optString("since").ifBlank { null }, op?.optString("opened")?.ifBlank { null }, hist)
+                    r.optString("since").ifBlank { null }, op?.optString("opened")?.ifBlank { null }, hist,
+                    op?.d("target"), op?.d("cancel"))
             }
         }
         val cv = o.optJSONArray("curve")
