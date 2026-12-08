@@ -450,7 +450,6 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
         }
     }
     LaunchedEffect(s.asset, owner) {
-        if (s.asset == "XAU") return@LaunchedEffect
         owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
             while (true) { onPollLive(); kotlinx.coroutines.delay(3000) }
         }
@@ -1764,7 +1763,7 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
                 if (ch != null) {
                     val up = ch >= 0
                     val pct = d?.quoteChangePct?.let { " (${if (up) "+" else ""}${String.format(Locale.US, "%.2f", it)}%)" } ?: ""
-                    Text(ltr("${if (up) "+" else ""}${ch.p2()}$pct ${if (up) "▲" else "▼"}"), color = if (up) BuyGreen else SellRed,
+                    Text(ltr("${if (up) "+" else ""}${Assets.fmtLike(ch, shownQ ?: ch)}$pct ${if (up) "▲" else "▼"}"), color = if (up) BuyGreen else SellRed,
                         fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                 }
             }

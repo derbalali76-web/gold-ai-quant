@@ -127,6 +127,14 @@ object LocalDecision {
         return out.values.filter { from == null || it.t >= from }.takeLast(KEEP)
     }
 
+    /** Gold, live (owner 2026-12-08: «اجعل الذهب يتحرك لحظيا من بايننص لزوج xau لانه مجاني ولا تجعله من paxg»):
+     *  Binance's public futures price of XAUUSDT (no key, no account). Only the moving price on the screen comes from
+     *  here; the analysis keeps the user's own Twelve Data bars. */
+    fun goldLive(): Double? = try {
+        JSONObject(get("https://fapi.binance.com/fapi/v1/ticker/price?symbol=XAUUSDT", 8_000)).getString("price").toDouble()
+            .takeIf { it > 0 }
+    } catch (e: Exception) { null }
+
     /** Last traded price: Binance, else OKX. */
     fun livePrice(sym: String): Double? = try {
         viaFallback { okx ->
