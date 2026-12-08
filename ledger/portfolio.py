@@ -168,6 +168,54 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
         _sell(repo, lines, st, a, units, cancel, "STOP", t, now)
 
 
+OPPS_FROM = "2026-12-08T11:00:00Z"   # 0.2's first run: «كل الفرص» counts the buy ideas from here
+
+
+def _stop_for(a: str, entry: float, invalid: float) -> float:
+    return max(float(invalid), entry - GOLD_MAX_LOSS if a == "XAU" else entry * (1 - MAX_LOSS))
+
+
+def opportunities(a: str, ideas: list, bars: list, start: str, taken: set) -> dict:
+    """«كل الفرص» (owner 2026-12-08): EVERY buy idea of the asset since `start`, played alone with the account's rules
+    (entry like the account; all at the target, or at the capped stop; no time limit) — also those the account missed
+    because it was already in a trade. A dip that never came is not an opportunity (nothing was bought)."""
+    out = []
+    t0 = _ts(start)
+    for i in ideas:
+        if i["at"] < t0 or i.get("sell_at") is None or i.get("invalid") is None or i["kind"] not in ("BUY_NOW", "WAIT_DIP"):
+            continue
+        j, entry = None, None
+        for k, b in enumerate(bars):
+            tb = _ts(b[0])
+            if tb < i["at"]:
+                continue
+            if tb >= i["exp"]:
+                break
+            if i["kind"] == "BUY_NOW":
+                j, entry = k, float(b[1]); break
+            if i.get("buy_at") is not None and float(b[3]) <= i["buy_at"] and i["buy_at"] > i["invalid"]:
+                j, entry = k, min(float(b[1]), float(i["buy_at"])); break
+        if j is None or entry <= i["invalid"] or entry >= i["sell_at"]:
+            continue
+        stop, target = _stop_for(a, entry, i["invalid"]), float(i["sell_at"])
+        why, px, at = None, None, None
+        if i["kind"] == "WAIT_DIP" and float(bars[j][3]) <= stop:
+            why, px, at = "STOP", stop, bars[j][0]
+        else:
+            for b in bars[j + 1:]:
+                if float(b[3]) <= stop:
+                    why, px, at = "STOP", min(float(b[1]), stop), b[0]; break
+                if float(b[2]) >= target:
+                    why, px, at = "TARGET", max(float(b[1]), target), b[0]; break
+        out.append({"at": bars[j][0], "entry": round(entry, 6), "target": round(target, 6), "stop": round(stop, 6),
+                    "why": why, "exit": None if px is None else round(px, 6), "exit_at": at, "taken": i["seq"] in taken})
+    out.sort(key=lambda x: x["at"], reverse=True)
+    done = [o for o in out if o["why"]]
+    hit = sum(1 for o in done if o["why"] == "TARGET")
+    return {"list": out[:200], "n": len(out), "target": hit, "stop": len(done) - hit, "open": len(out) - len(done),
+            "rate": round(hit / len(done), 3) if done else None}
+
+
 def stats(repo: Path, lines: list, state: dict, last_close: dict) -> dict:
     closed = [e["data"] for e in lines if e["kind"] == "CLOSED"]
     sells = {}  # (asset, idea) -> the sells of that position, in order (HALF, then the rest)
@@ -247,6 +295,7 @@ def apply(repo: str = ".", now: Optional[datetime] = None) -> dict:
         state.setdefault(a, _fresh_one())
     ideas = _ideas(rp)
     last_close = {}
+    allbars = {}
     for a in ASSETS:
         f = rp / BARS[a]
         bars = json.loads(f.read_text()) if f.exists() else []
@@ -255,8 +304,10 @@ def apply(repo: str = ".", now: Optional[datetime] = None) -> dict:
             continue
         last_close[a] = float(bars[-1][4])
         st = state[a]
+        allbars[a] = bars
         if first or st["last_bar"] is None:
             st["last_bar"] = bars[-1][0]       # start from now: no backfill
+            st["start_bar"] = bars[-1][0]
             continue
         for b in bars:
             if b[0] > st["last_bar"]:
@@ -264,6 +315,11 @@ def apply(repo: str = ".", now: Optional[datetime] = None) -> dict:
                 st["last_bar"] = b[0]
     sp.write_text(json.dumps(state, sort_keys=True) + "\n")
     out = stats(rp, lines, state, last_close)
+    taken = {e["data"]["idea"] for e in lines if e["kind"] == "BUY"}
+    for a in ASSETS:
+        if a in out["assets"]:
+            start = max(state[a].get("start_bar") or OPPS_FROM, OPPS_FROM)
+            out["assets"][a]["opps"] = opportunities(a, ideas[a], allbars.get(a, []), start, taken)
     out["last_run"] = _fmt(now)
     (rp / STATS).write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     return out

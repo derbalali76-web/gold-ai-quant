@@ -1222,4 +1222,19 @@
     <string name="fl_how_body">• Compra só quando o app diz «compre».\n• Vende tudo no alvo: +US$ 15 no ouro, +0,65% nas moedas.\n• Se o preço cair vende para proteger o dinheiro, nunca perdendo mais de US$ 25 por onça (1,5% nas moedas).\n• Uma operação por vez por moeda, US$ 1000 cada.\n• Taxas incluídas. Cada operação está no registro público e nunca é alterada.</string>
     <string name="rec_trades_sub">E se você seguisse o app com US$ 1000 em cada moeda?</string>
     <string name="rec_trades_go">Ver ←</string>
+    <string name="fl_tab_account">💵 Conta US$ 1000</string>
+    <string name="fl_tab_opps">🎯 Todas as oportunidades</string>
+    <string name="op_wait">Cada vez que o app disser «compre» em %1$s ela aparece aqui, mesmo com a conta já em operação.</string>
+    <string name="op_rate">Taxa de sucesso</string>
+    <string name="op_rate_of">%1$d de %2$d encerradas</string>
+    <string name="op_none_done">Nenhuma encerrada ainda</string>
+    <string name="op_head">Desde %1$s o app disse «compre» em %2$s %3$d vezes: %4$d atingiram o alvo, %5$d caíram, %6$d ainda abertas.</string>
+    <string name="op_note">Taxa de sucesso = oportunidades que atingiram o alvo entre as encerradas (as abertas não contam). A conta faz uma por vez, então perde algumas.</string>
+    <string name="op_buy">Compra</string>
+    <string name="op_sell">Venda</string>
+    <string name="op_hit">✓ Atingiu o alvo</string>
+    <string name="op_fell">✕ O preço caiu</string>
+    <string name="op_open">⏳ Aberta — alvo %1$s</string>
+    <string name="op_taken">✓ A conta pegou</string>
+    <string name="op_missed">Perdida: a conta estava em operação</string>
 </resources>

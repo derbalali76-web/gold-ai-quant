@@ -174,3 +174,33 @@ def test_curve_does_not_carry_the_old_version(tmp_path):
         {"version": "paper-portfolio-0.1", "curve": [{"day": "2026-12-02", "equity": 4000}, {"day": "2026-12-03", "equity": 3900}]}))
     st = run(tmp_path, 1)
     assert len(st["curve"]) == 1 and st["total"]["max_drawdown_pct"] == 0.0
+
+
+def test_all_opportunities_include_the_missed_ones(tmp_path):
+    # two buy ideas one hour apart: the account takes the first, misses the second; both reach the target
+    bars = [bar(0, 100, 100, 100, 100)]
+    setup(tmp_path, bars, [(1, {"kind": "BUY_NOW", "price": 100, "sell_at": 100.65, "invalid": 98.0}),
+                           (2, {"kind": "BUY_NOW", "price": 100, "sell_at": 100.65, "invalid": 98.0})])
+    P.OPPS_FROM = ts(0)
+    run(tmp_path, 1)
+    bars += [bar(1, 100, 100.2, 99.9, 100.1), bar(2, 100.1, 100.3, 100.0, 100.2), bar(3, 100.2, 101.0, 100.1, 100.9)]
+    (tmp_path / I.BARS["SOL"]).write_text(json.dumps(bars))
+    st = run(tmp_path, 4)
+    o = st["assets"]["SOL"]["opps"]
+    assert o["n"] == 2 and o["target"] == 2 and o["rate"] == 1.0 and o["open"] == 0
+    assert [x["taken"] for x in o["list"]] == [False, True]          # newest first: the second was missed
+    assert st["assets"]["SOL"]["trades"] == 1
+
+
+def test_opportunity_open_and_stop_count(tmp_path):
+    bars = [bar(0, 100, 100, 100, 100)]
+    setup(tmp_path, bars, [(1, {"kind": "BUY_NOW", "price": 100, "sell_at": 103.0, "invalid": 99.0}),
+                           (3, {"kind": "WAIT_DIP", "buy_at": 99.5, "sell_at": 104.0, "invalid": 99.0})])
+    P.OPPS_FROM = ts(0)
+    run(tmp_path, 1)
+    bars += [bar(1, 100, 100.2, 99.9, 100.1), bar(2, 100.1, 100.3, 98.5, 99.0), bar(3, 99.7, 99.8, 99.4, 99.6),
+             bar(4, 99.6, 99.9, 99.5, 99.7)]
+    (tmp_path / I.BARS["SOL"]).write_text(json.dumps(bars))
+    st = run(tmp_path, 5)
+    o = st["assets"]["SOL"]["opps"]
+    assert (o["n"], o["stop"], o["open"], o["rate"]) == (2, 1, 1, 0.0)

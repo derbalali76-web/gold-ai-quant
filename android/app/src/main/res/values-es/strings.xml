@@ -1222,4 +1222,19 @@
     <string name="fl_how_body">• Compra solo cuando la app dice «compra».\n• Vende todo en el objetivo: +15 $ en oro, +0,65 % en cripto.\n• Si el precio baja vende para proteger el dinero, nunca más de 25 $ por onza (1,5 % en cripto).\n• Una operación a la vez por moneda, 1000 $ cada una.\n• Comisiones incluidas. Cada operación está en el registro público y nunca se cambia.</string>
     <string name="rec_trades_sub">¿Y si siguieras la app con 1000 $ en cada moneda?</string>
     <string name="rec_trades_go">Ver ←</string>
+    <string name="fl_tab_account">💵 Cuenta 1000 $</string>
+    <string name="fl_tab_opps">🎯 Todas las oportunidades</string>
+    <string name="op_wait">Cada vez que la app diga «compra» en %1$s aparecerá aquí, aunque la cuenta ya esté en una operación.</string>
+    <string name="op_rate">Tasa de éxito</string>
+    <string name="op_rate_of">%1$d de %2$d terminadas</string>
+    <string name="op_none_done">Ninguna terminada aún</string>
+    <string name="op_head">Desde el %1$s la app dijo «compra» en %2$s %3$d veces: %4$d llegaron al objetivo, %5$d bajaron, %6$d siguen abiertas.</string>
+    <string name="op_note">Tasa de éxito = oportunidades que llegaron al objetivo entre las terminadas (las abiertas no cuentan). La cuenta toma una a la vez, así que pierde algunas.</string>
+    <string name="op_buy">Compra</string>
+    <string name="op_sell">Venta</string>
+    <string name="op_hit">✓ Llegó al objetivo</string>
+    <string name="op_fell">✕ El precio bajó</string>
+    <string name="op_open">⏳ Abierta — objetivo %1$s</string>
+    <string name="op_taken">✓ La tomó la cuenta</string>
+    <string name="op_missed">Perdida: la cuenta estaba en otra</string>
 </resources>

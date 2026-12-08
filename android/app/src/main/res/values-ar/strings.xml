@@ -1332,4 +1332,19 @@
     <string name="fl_how_body">• يشتري فقط عندما يقول التطبيق «اشترِ».\n• يبيع كل شيء عند الهدف: +15$ للذهب، +0.65% للعملات.\n• إن نزل السعر يبيع لحماية المال، ولا يخسر أكثر من 25$ في الأونصة (1.5% للعملات).\n• صفقة واحدة في كل مرة لكل عملة، 1000$ لكل عملة.\n• العمولة محسوبة. كل صفقة في السجل العام ولا تُعدّل.</string>
     <string name="rec_trades_sub">ماذا لو اتبعت التطبيق بـ1000$ في كل عملة؟</string>
     <string name="rec_trades_go">شاهد ←</string>
+    <string name="fl_tab_account">💵 حساب 1000$</string>
+    <string name="fl_tab_opps">🎯 كل الفرص</string>
+    <string name="op_wait">كل مرة يقول التطبيق «اشترِ» في %1$s تظهر هنا، حتى لو كان الحساب في صفقة.</string>
+    <string name="op_rate">نسبة النجاح</string>
+    <string name="op_rate_of">%1$d من %2$d فرص انتهت</string>
+    <string name="op_none_done">لم تنتهِ أي فرصة بعد</string>
+    <string name="op_head">منذ %1$s قال التطبيق «اشترِ» في %2$s %3$d مرات: %4$d وصلت الهدف، %5$d نزلت، و%6$d ما زالت مفتوحة.</string>
+    <string name="op_note">نسبة النجاح = الفرص التي وصلت الهدف من الفرص التي انتهت (المفتوحة لا تُحسب). الحساب ينفّذ فرصة واحدة في كل مرة، فبعض الفرص تفوته وهو في صفقة.</string>
+    <string name="op_buy">اشترِ</string>
+    <string name="op_sell">بِع</string>
+    <string name="op_hit">✓ وصل الهدف</string>
+    <string name="op_fell">✕ نزل السعر</string>
+    <string name="op_open">⏳ مفتوحة — الهدف %1$s</string>
+    <string name="op_taken">✓ نفّذها الحساب</string>
+    <string name="op_missed">فاتت الحساب: كان في صفقة</string>
 </resources>
