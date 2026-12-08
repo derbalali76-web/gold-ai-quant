@@ -215,7 +215,8 @@ def stats(repo: Path, lines: list, state: dict, last_close: dict) -> dict:
     p = repo / STATS
     if p.exists():
         try:
-            prev = json.loads(p.read_text()).get("curve", [])
+            pj = json.loads(p.read_text())
+            prev = pj.get("curve", []) if pj.get("version") == VERSION else []   # 0.2 starts its own curve
         except ValueError:
             prev = []
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")

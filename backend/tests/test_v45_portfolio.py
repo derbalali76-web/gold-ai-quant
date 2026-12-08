@@ -168,3 +168,12 @@ def test_trades_page_is_built_from_the_same_account(tmp_path):
     h = st["assets"]["SOL"]["history"][0]
     assert out["total"]["n"] == 1 and r["entry"] == h["entry"] and r["exit"] == h["exit"] and r["result_pct"] == round(h["pnl_pct"], 4)
     assert r["exit_why"] == "TARGET" and r["minutes"] == 120
+
+
+def test_curve_does_not_carry_the_old_version(tmp_path):
+    bars = [bar(0, 100, 100, 100, 100)]
+    setup(tmp_path, bars, [(1, {"kind": "BUY_NOW", "price": 100, "sell_at": 100.65, "invalid": 98.0})])
+    (tmp_path / "studies" / "portfolio_stats.json").write_text(json.dumps(
+        {"version": "paper-portfolio-0.1", "curve": [{"day": "2026-12-02", "equity": 4000}, {"day": "2026-12-03", "equity": 3900}]}))
+    st = run(tmp_path, 1)
+    assert len(st["curve"]) == 1 and st["total"]["max_drawdown_pct"] == 0.0
