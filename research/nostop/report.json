@@ -1,0 +1,613 @@
+{
+ "dev": {
+  "V1": {
+   "XAU": {
+    "trades": 370,
+    "per_week": 4.74,
+    "win_pct": 58.9,
+    "loss_pct": 41.1,
+    "ever_stuck_pct": 7.0,
+    "stuck_mean_h": 197.9,
+    "stuck_max_h": 865.0,
+    "deepest_pct": -6.36,
+    "exits": {
+     "TARGET": 186,
+     "EARLY": 184,
+     "PROTECT": 0
+    },
+    "protect_rebuy_cheaper_pct": null,
+    "open_at_end": {
+     "since": "2026-04-21 04:00:00+00:00",
+     "pct_now": -5.36,
+     "underwater_h": 978.0,
+     "depth": -8.97
+    },
+    "return_pct": 1.38,
+    "max_dd_pct": -16.9,
+    "buy_hold_pct": 71.1
+   },
+   "BTC": {
+    "trades": 202,
+    "per_week": 2.59,
+    "win_pct": 58.4,
+    "loss_pct": 41.6,
+    "ever_stuck_pct": 8.9,
+    "stuck_mean_h": 327.1,
+    "stuck_max_h": 2414.0,
+    "deepest_pct": -29.23,
+    "exits": {
+     "TARGET": 110,
+     "EARLY": 92,
+     "PROTECT": 0
+    },
+    "protect_rebuy_cheaper_pct": null,
+    "open_at_end": {
+     "since": "2025-10-28 20:00:00+00:00",
+     "pct_now": -34.99,
+     "underwater_h": 5151.0,
+     "depth": -47.05
+    },
+    "return_pct": -25.19,
+    "max_dd_pct": -47.33,
+    "buy_hold_pct": -23.58
+   },
+   "ETH": {
+    "trades": 80,
+    "per_week": 1.03,
+    "win_pct": 62.5,
+    "loss_pct": 37.5,
+    "ever_stuck_pct": 7.5,
+    "stuck_mean_h": 1100.7,
+    "stuck_max_h": 5629.0,
+    "deepest_pct": -65.66,
+    "exits": {
+     "TARGET": 46,
+     "EARLY": 34,
+     "PROTECT": 0
+    },
+    "protect_rebuy_cheaper_pct": null,
+    "open_at_end": {
+     "since": "2025-10-09 01:00:00+00:00",
+     "pct_now": -55.4,
+     "underwater_h": 5637.0,
+     "depth": -61.16
+    },
+    "return_pct": -51.48,
+    "max_dd_pct": -65.39,
+    "buy_hold_pct": -45.81
+   },
+   "SOL": {
+    "trades": 110,
+    "per_week": 1.41,
+    "win_pct": 58.2,
+    "loss_pct": 41.8,
+    "ever_stuck_pct": 1.8,
+    "stuck_mean_h": 3139.0,
+    "stuck_max_h": 5290.0,
+    "deepest_pct": -56.91,
+    "exits": {
+     "TARGET": 62,
+     "EARLY": 48,
+     "PROTECT": 0
+    },
+    "protect_rebuy_cheaper_pct": null,
+    "open_at_end": {
+     "since": "2025-09-21 21:00:00+00:00",
+     "pct_now": -65.27,
+     "underwater_h": 6048.0,
+     "depth": -71.56
+    },
+    "return_pct": -64.9,
+    "max_dd_pct": -68.78,
+    "buy_hold_pct": -65.3
+   }
+  },
+  "V2": {
+   "XAU": {
+    "trades": 662,
+    "per_week": 8.49,
+    "win_pct": 48.0,
+    "loss_pct": 52.0,
+    "ever_stuck_pct": 3.8,
+    "stuck_mean_h": 80.9,
+    "stuck_max_h": 293.0,
+    "deepest_pct": -6.36,
+    "exits": {
+     "TARGET": 203,
+     "EARLY": 218,
+     "PROTECT": 241
+    },
+    "protect_rebuy_cheaper_pct": 56.0,
+    "open_at_end": {
+     "since": "2026-05-12 01:00:00+00:00",
+     "pct_now": -4.39,
+     "underwater_h": 477.0,
+     "depth": -8.04
+    },
+    "return_pct": -19.32,
+    "max_dd_pct": -22.28,
+    "buy_hold_pct": 71.1
+   },
+   "BTC": {
+    "trades": 291,
+    "per_week": 3.73,
+    "win_pct": 48.8,
+    "loss_pct": 51.2,
+    "ever_stuck_pct": 5.2,
+    "stuck_mean_h": 346.2,
+    "stuck_max_h": 2414.0,
+    "deepest_pct": -29.23,
+    "exits": {
+     "TARGET": 109,
+     "EARLY": 86,
+     "PROTECT": 96
+    },
+    "protect_rebuy_cheaper_pct": 50.0,
+    "open_at_end": {
+     "since": "2025-10-29 08:00:00+00:00",
+     "pct_now": -35.13,
+     "underwater_h": 5150.0,
+     "depth": -47.17
+    },
+    "return_pct": -37.35,
+    "max_dd_pct": -51.06,
+    "buy_hold_pct": -23.58
+   },
+   "ETH": {
+    "trades": 83,
+    "per_week": 1.06,
+    "win_pct": 61.4,
+    "loss_pct": 38.6,
+    "ever_stuck_pct": 8.4,
+    "stuck_mean_h": 937.3,
+    "stuck_max_h": 5629.0,
+    "deepest_pct": -65.66,
+    "exits": {
+     "TARGET": 40,
+     "EARLY": 32,
+     "PROTECT": 11
+    },
+    "protect_rebuy_cheaper_pct": 54.5,
+    "open_at_end": {
+     "since": "2025-10-09 01:00:00+00:00",
+     "pct_now": -55.4,
+     "underwater_h": 5637.0,
+     "depth": -61.16
+    },
+    "return_pct": -52.5,
+    "max_dd_pct": -65.39,
+    "buy_hold_pct": -45.81
+   },
+   "SOL": {
+    "trades": 233,
+    "per_week": 2.99,
+    "win_pct": 50.6,
+    "loss_pct": 49.4,
+    "ever_stuck_pct": 1.7,
+    "stuck_mean_h": 1583.8,
+    "stuck_max_h": 5290.0,
+    "deepest_pct": -56.91,
+    "exits": {
+     "TARGET": 92,
+     "EARLY": 78,
+     "PROTECT": 63
+    },
+    "protect_rebuy_cheaper_pct": 60.3,
+    "open_at_end": {
+     "since": "2025-10-30 04:00:00+00:00",
+     "pct_now": -58.06,
+     "underwater_h": 5130.0,
+     "depth": -65.66
+    },
+    "return_pct": -66.79,
+    "max_dd_pct": -70.74,
+    "buy_hold_pct": -65.3
+   }
+  },
+  "V3": {
+   "XAU": {
+    "trades": 375,
+    "per_week": 4.81,
+    "win_pct": 58.1,
+    "loss_pct": 41.9,
+    "ever_stuck_pct": 6.9,
+    "stuck_mean_h": 194.0,
+    "stuck_max_h": 865.0,
+    "deepest_pct": -6.36,
+    "exits": {
+     "TARGET": 184,
+     "EARLY": 181,
+     "PROTECT": 10
+    },
+    "protect_rebuy_cheaper_pct": 60.0,
+    "open_at_end": {
+     "since": "2026-04-21 04:00:00+00:00",
+     "pct_now": -5.36,
+     "underwater_h": 978.0,
+     "depth": -8.97
+    },
+    "return_pct": 5.68,
+    "max_dd_pct": -13.53,
+    "buy_hold_pct": 71.1
+   },
+   "BTC": {
+    "trades": 211,
+    "per_week": 2.71,
+    "win_pct": 56.9,
+    "loss_pct": 43.1,
+    "ever_stuck_pct": 8.1,
+    "stuck_mean_h": 344.6,
+    "stuck_max_h": 2414.0,
+    "deepest_pct": -29.23,
+    "exits": {
+     "TARGET": 109,
+     "EARLY": 93,
+     "PROTECT": 9
+    },
+    "protect_rebuy_cheaper_pct": 33.3,
+    "open_at_end": {
+     "since": "2025-10-28 20:00:00+00:00",
+     "pct_now": -34.99,
+     "underwater_h": 5151.0,
+     "depth": -47.05
+    },
+    "return_pct": -27.44,
+    "max_dd_pct": -47.33,
+    "buy_hold_pct": -23.58
+   },
+   "ETH": {
+    "trades": 80,
+    "per_week": 1.03,
+    "win_pct": 62.5,
+    "loss_pct": 37.5,
+    "ever_stuck_pct": 7.5,
+    "stuck_mean_h": 1100.7,
+    "stuck_max_h": 5629.0,
+    "deepest_pct": -65.66,
+    "exits": {
+     "TARGET": 46,
+     "EARLY": 34,
+     "PROTECT": 0
+    },
+    "protect_rebuy_cheaper_pct": null,
+    "open_at_end": {
+     "since": "2025-10-09 01:00:00+00:00",
+     "pct_now": -55.4,
+     "underwater_h": 5637.0,
+     "depth": -61.16
+    },
+    "return_pct": -51.48,
+    "max_dd_pct": -65.39,
+    "buy_hold_pct": -45.81
+   },
+   "SOL": {
+    "trades": 110,
+    "per_week": 1.41,
+    "win_pct": 58.2,
+    "loss_pct": 41.8,
+    "ever_stuck_pct": 1.8,
+    "stuck_mean_h": 3139.0,
+    "stuck_max_h": 5290.0,
+    "deepest_pct": -56.91,
+    "exits": {
+     "TARGET": 62,
+     "EARLY": 48,
+     "PROTECT": 0
+    },
+    "protect_rebuy_cheaper_pct": null,
+    "open_at_end": {
+     "since": "2025-09-21 21:00:00+00:00",
+     "pct_now": -65.27,
+     "underwater_h": 6048.0,
+     "depth": -71.56
+    },
+    "return_pct": -64.9,
+    "max_dd_pct": -68.78,
+    "buy_hold_pct": -65.3
+   }
+  }
+ },
+ "holdout": {
+  "V1": {
+   "XAU": {
+    "trades": 62,
+    "per_week": 2.3,
+    "win_pct": 56.5,
+    "loss_pct": 43.5,
+    "ever_stuck_pct": 4.8,
+    "stuck_mean_h": 662.3,
+    "stuck_max_h": 1913.0,
+    "deepest_pct": -13.07,
+    "exits": {
+     "TARGET": 30,
+     "EARLY": 32,
+     "PROTECT": 0
+    },
+    "protect_rebuy_cheaper_pct": null,
+    "open_at_end": {
+     "since": "2026-09-18 08:00:00+00:00",
+     "pct_now": -13.96,
+     "underwater_h": 1925.0,
+     "depth": -21.96
+    },
+    "return_pct": -12.15,
+    "max_dd_pct": -21.94,
+    "buy_hold_pct": -16.78
+   },
+   "BTC": {
+    "trades": 36,
+    "per_week": 1.35,
+    "win_pct": 63.9,
+    "loss_pct": 36.1,
+    "ever_stuck_pct": 13.9,
+    "stuck_mean_h": 534.4,
+    "stuck_max_h": 1940.0,
+    "deepest_pct": -21.63,
+    "exits": {
+     "TARGET": 20,
+     "EARLY": 16,
+     "PROTECT": 0
+    },
+    "protect_rebuy_cheaper_pct": null,
+    "open_at_end": {
+     "since": "2026-10-06 19:00:00+00:00",
+     "pct_now": -49.6,
+     "underwater_h": 1438.0,
+     "depth": -52.23
+    },
+    "return_pct": -46.67,
+    "max_dd_pct": -51.73,
+    "buy_hold_pct": -41.53
+   },
+   "ETH": {
+    "trades": 90,
+    "per_week": 3.37,
+    "win_pct": 56.7,
+    "loss_pct": 43.3,
+    "ever_stuck_pct": 7.8,
+    "stuck_mean_h": 309.7,
+    "stuck_max_h": 1887.0,
+    "deepest_pct": -24.96,
+    "exits": {
+     "TARGET": 48,
+     "EARLY": 42,
+     "PROTECT": 0
+    },
+    "protect_rebuy_cheaper_pct": null,
+    "open_at_end": {
+     "since": "2026-10-06 18:00:00+00:00",
+     "pct_now": -50.7,
+     "underwater_h": 1439.0,
+     "depth": -53.91
+    },
+    "return_pct": -48.07,
+    "max_dd_pct": -53.85,
+    "buy_hold_pct": -33.74
+   },
+   "SOL": {
+    "trades": 129,
+    "per_week": 4.83,
+    "win_pct": 56.6,
+    "loss_pct": 43.4,
+    "ever_stuck_pct": 3.1,
+    "stuck_mean_h": 462.2,
+    "stuck_max_h": 1020.0,
+    "deepest_pct": -24.47,
+    "exits": {
+     "TARGET": 71,
+     "EARLY": 58,
+     "PROTECT": 0
+    },
+    "protect_rebuy_cheaper_pct": null,
+    "open_at_end": {
+     "since": "2026-10-07 00:00:00+00:00",
+     "pct_now": -53.07,
+     "underwater_h": 1438.0,
+     "depth": -56.9
+    },
+    "return_pct": -48.11,
+    "max_dd_pct": -57.14,
+    "buy_hold_pct": -31.32
+   }
+  },
+  "V2": {
+   "XAU": {
+    "trades": 333,
+    "per_week": 12.33,
+    "win_pct": 42.9,
+    "loss_pct": 57.1,
+    "ever_stuck_pct": 0.9,
+    "stuck_mean_h": 69.3,
+    "stuck_max_h": 120.0,
+    "deepest_pct": -2.17,
+    "exits": {
+     "TARGET": 81,
+     "EARLY": 104,
+     "PROTECT": 148
+    },
+    "protect_rebuy_cheaper_pct": 52.7,
+    "open_at_end": null,
+    "return_pct": -19.53,
+    "max_dd_pct": -19.53,
+    "buy_hold_pct": -16.78
+   },
+   "BTC": {
+    "trades": 38,
+    "per_week": 1.42,
+    "win_pct": 60.5,
+    "loss_pct": 39.5,
+    "ever_stuck_pct": 13.2,
+    "stuck_mean_h": 534.4,
+    "stuck_max_h": 1940.0,
+    "deepest_pct": -21.63,
+    "exits": {
+     "TARGET": 21,
+     "EARLY": 16,
+     "PROTECT": 1
+    },
+    "protect_rebuy_cheaper_pct": 0.0,
+    "open_at_end": {
+     "since": "2026-10-06 19:00:00+00:00",
+     "pct_now": -49.6,
+     "underwater_h": 1438.0,
+     "depth": -52.23
+    },
+    "return_pct": -46.93,
+    "max_dd_pct": -51.73,
+    "buy_hold_pct": -41.53
+   },
+   "ETH": {
+    "trades": 238,
+    "per_week": 8.91,
+    "win_pct": 46.2,
+    "loss_pct": 53.8,
+    "ever_stuck_pct": 4.2,
+    "stuck_mean_h": 84.1,
+    "stuck_max_h": 260.0,
+    "deepest_pct": -13.29,
+    "exits": {
+     "TARGET": 90,
+     "EARLY": 103,
+     "PROTECT": 45
+    },
+    "protect_rebuy_cheaper_pct": 48.9,
+    "open_at_end": {
+     "since": "2026-10-07 00:00:00+00:00",
+     "pct_now": -50.66,
+     "underwater_h": 1438.0,
+     "depth": -53.88
+    },
+    "return_pct": -54.46,
+    "max_dd_pct": -56.33,
+    "buy_hold_pct": -33.74
+   },
+   "SOL": {
+    "trades": 198,
+    "per_week": 7.41,
+    "win_pct": 58.1,
+    "loss_pct": 41.9,
+    "ever_stuck_pct": 2.0,
+    "stuck_mean_h": 294.8,
+    "stuck_max_h": 1020.0,
+    "deepest_pct": -12.0,
+    "exits": {
+     "TARGET": 92,
+     "EARLY": 72,
+     "PROTECT": 34
+    },
+    "protect_rebuy_cheaper_pct": 67.6,
+    "open_at_end": {
+     "since": "2026-10-07 00:00:00+00:00",
+     "pct_now": -53.07,
+     "underwater_h": 1438.0,
+     "depth": -56.9
+    },
+    "return_pct": -49.99,
+    "max_dd_pct": -57.65,
+    "buy_hold_pct": -31.32
+   }
+  },
+  "V3": {
+   "XAU": {
+    "trades": 289,
+    "per_week": 10.7,
+    "win_pct": 46.0,
+    "loss_pct": 54.0,
+    "ever_stuck_pct": 1.7,
+    "stuck_mean_h": 56.4,
+    "stuck_max_h": 120.0,
+    "deepest_pct": -2.96,
+    "exits": {
+     "TARGET": 80,
+     "EARLY": 106,
+     "PROTECT": 103
+    },
+    "protect_rebuy_cheaper_pct": 52.4,
+    "open_at_end": {
+     "since": "2026-11-10 09:00:00+00:00",
+     "pct_now": -8.0,
+     "underwater_h": 661.0,
+     "depth": -16.55
+    },
+    "return_pct": -19.3,
+    "max_dd_pct": -26.4,
+    "buy_hold_pct": -16.78
+   },
+   "BTC": {
+    "trades": 36,
+    "per_week": 1.35,
+    "win_pct": 63.9,
+    "loss_pct": 36.1,
+    "ever_stuck_pct": 13.9,
+    "stuck_mean_h": 534.4,
+    "stuck_max_h": 1940.0,
+    "deepest_pct": -21.63,
+    "exits": {
+     "TARGET": 20,
+     "EARLY": 16,
+     "PROTECT": 0
+    },
+    "protect_rebuy_cheaper_pct": null,
+    "open_at_end": {
+     "since": "2026-10-06 19:00:00+00:00",
+     "pct_now": -49.6,
+     "underwater_h": 1438.0,
+     "depth": -52.23
+    },
+    "return_pct": -46.67,
+    "max_dd_pct": -51.73,
+    "buy_hold_pct": -41.53
+   },
+   "ETH": {
+    "trades": 171,
+    "per_week": 6.4,
+    "win_pct": 50.3,
+    "loss_pct": 49.7,
+    "ever_stuck_pct": 7.0,
+    "stuck_mean_h": 116.0,
+    "stuck_max_h": 541.0,
+    "deepest_pct": -13.29,
+    "exits": {
+     "TARGET": 74,
+     "EARLY": 83,
+     "PROTECT": 14
+    },
+    "protect_rebuy_cheaper_pct": 57.1,
+    "open_at_end": {
+     "since": "2026-10-06 18:00:00+00:00",
+     "pct_now": -50.7,
+     "underwater_h": 1439.0,
+     "depth": -53.91
+    },
+    "return_pct": -51.36,
+    "max_dd_pct": -53.85,
+    "buy_hold_pct": -33.74
+   },
+   "SOL": {
+    "trades": 183,
+    "per_week": 6.85,
+    "win_pct": 59.6,
+    "loss_pct": 40.4,
+    "ever_stuck_pct": 3.3,
+    "stuck_mean_h": 216.5,
+    "stuck_max_h": 1020.0,
+    "deepest_pct": -12.0,
+    "exits": {
+     "TARGET": 101,
+     "EARLY": 74,
+     "PROTECT": 8
+    },
+    "protect_rebuy_cheaper_pct": 62.5,
+    "open_at_end": {
+     "since": "2026-10-07 00:00:00+00:00",
+     "pct_now": -53.07,
+     "underwater_h": 1438.0,
+     "depth": -56.9
+    },
+    "return_pct": -44.02,
+    "max_dd_pct": -57.14,
+    "buy_hold_pct": -31.32
+   }
+  }
+ }
+}
