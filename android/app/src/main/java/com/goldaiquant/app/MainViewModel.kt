@@ -309,7 +309,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** One live-price poll for the current crypto asset (called every few seconds while the screen is visible). */
     suspend fun pollLive() {
         val a = _state.value.asset
-        if (a == "XAU") return
         val p = MarketClient.livePrice(a) ?: return
         _state.update { it.copy(live = it.live + (a to LiveTick(p, System.currentTimeMillis()))) }
         // automatic test buys: sell at once while the app is open (owner 2026-11-27: «لحظياً»)

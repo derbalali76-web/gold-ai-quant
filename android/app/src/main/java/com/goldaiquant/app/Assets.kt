@@ -60,6 +60,9 @@ object Assets {
     fun fmt(v: Double, group: Boolean = false): String =
         String.format(java.util.Locale.US, "%" + (if (group) "," else "") + "." + decimals(v) + "f", v)
 
+    /** A change (or a gap) printed with the decimals of the price it belongs to: +2.04 for gold, not +2.0380. */
+    fun fmtLike(v: Double, ref: Double): String = String.format(java.util.Locale.US, "%." + decimals(ref) + "f", v)
+
     /** Search in the add-asset window: code, pair or the localized name, case- and diacritics-insensitive enough. */
     fun matches(a: String, name: String, q: String): Boolean {
         val s = q.trim().lowercase()

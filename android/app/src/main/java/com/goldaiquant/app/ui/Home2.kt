@@ -259,7 +259,7 @@ internal fun H2PriceCard(d: Decision?, s: UiState, modifier: Modifier, onChart: 
                 if (ch != null) {
                     val up = ch >= 0
                     val pct = pctV?.let { " (${if (up) "+" else ""}${String.format(Locale.US, "%.2f", it)}%)" } ?: ""
-                    Text(ltr("${if (up) "+" else ""}${ch.p2()}$pct ${if (up) "▲" else "▼"}"), color = if (up) H2Green else H2Red,
+                    Text(ltr("${if (up) "+" else ""}${Assets.fmtLike(ch, price ?: ch)}$pct ${if (up) "▲" else "▼"}"), color = if (up) H2Green else H2Red,
                         fontFamily = Cairo, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, lineHeight = 17.sp, maxLines = 1)
                 }
                 if (tick != null) Text(stringResource(R.string.live_badge), color = H2Green, fontFamily = Cairo, fontSize = 10.sp,
