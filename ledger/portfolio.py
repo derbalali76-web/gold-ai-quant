@@ -3,7 +3,7 @@
 Changes from 0.1 (whose lines stay frozen in studies/portfolio.jsonl, final stats in studies/portfolio_01_stats.json):
   * sell EVERYTHING at the target (no half + trailing) — the way the owner trades (+0.65 % crypto, +15 USD gold);
   * stop = the idea's cancel level, but never further than −1.5 % (crypto) / −25 USD (gold) from the entry;
-  * a trade still open 24 h after its entry is sold at that bar's close (TIME);
+  * no time limit (owner, 2026-12-08 12:10, before 0.2 made any trade): a trade ends only at the target or the stop;
   * all seven assets start together with the first 0.2 run; no backfill. Lines: studies/portfolio_02.jsonl.
 
 (0.1 text, kept for the history:) paper-portfolio-0.1 — a virtual 1000 USD per asset that trades the app's own hours-horizon ideas, in public.
@@ -49,7 +49,6 @@ SINCE = {a: "2026-12-08" for a in ASSETS}   # 0.2: every asset starts on the sam
 VERSION = "paper-portfolio-0.2"
 MAX_LOSS = 0.015           # crypto: the stop is never further than −1.5 % from the entry
 GOLD_MAX_LOSS = 25.0       # gold: … nor further than −25 USD per ounce
-MAX_HOURS = 24             # a trade still open after 24 h is sold at the close
 START_CASH = 1000.0
 TRAIL = 0.01
 FEE_PCT = 0.00075           # crypto, per side
@@ -134,9 +133,6 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
             return
         if h >= pos["target"]:                                    # all of it at the target
             _sell(repo, lines, st, a, pos["units"], max(o, pos["target"]), "TARGET", t, now)
-            return
-        if t + timedelta(hours=1) >= _ts(pos["opened"]) + timedelta(hours=MAX_HOURS):
-            _sell(repo, lines, st, a, pos["units"], float(bar[4]), "TIME", t, now)
         return
     if pos is not None:
         return

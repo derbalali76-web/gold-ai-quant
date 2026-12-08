@@ -400,7 +400,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
         Sheet.CostSheet -> CostDialog(s, shownPrice(s, d), onSave = { v -> onCost(v, shownPrice(s, d)); sheet = null }) { sheet = null }
         Sheet.AddAsset -> AddAssetDialog(s, { a -> sheet = null; onAddAsset(a) }) { sheet = Sheet.AssetSheet }
         Sheet.TrustSheet -> RecordPage(s.briefs, s.rangeRows, onMore = { sheet = Sheet.TrustDetails },
-            onVirtual = { sheet = Sheet.TradeSheet }) { sheet = null }
+            onVirtual = { sheet = Sheet.TradeSheet }, onTrades = { sheet = Sheet.FollowSheet }) { sheet = null }
         Sheet.TrustDetails -> TrustDialog(s.trust, s.position) { sheet = Sheet.TrustSheet }
         Sheet.RangeSheet -> RangeDialog(s, s.live[s.asset]?.price ?: s.decision?.quote) { sheet = null }
         Sheet.PositionSheet -> PositionDialog(s.asset, stringResource(Assets.nameRes(s.asset)),
@@ -2152,7 +2152,8 @@ private fun RecDropdown(label: String, options: List<Pair<String, String>>, modi
 }
 
 @Composable
-private fun RecordPage(rows: List<BriefRow>, ranges: List<RangeRow>, onMore: () -> Unit, onVirtual: () -> Unit, onClose: () -> Unit) {
+private fun RecordPage(rows: List<BriefRow>, ranges: List<RangeRow>, onMore: () -> Unit, onVirtual: () -> Unit,
+                       onTrades: () -> Unit = {}, onClose: () -> Unit) {
     val uri = LocalUriHandler.current
     var days by remember { mutableStateOf(7) }
     var asset by remember { mutableStateOf<String?>(null) }
@@ -2185,16 +2186,16 @@ private fun RecordPage(rows: List<BriefRow>, ranges: List<RangeRow>, onMore: () 
                 Box(circle.clickable(role = Role.Button, onClickLabel = stringResource(R.string.close), onClick = onClose),
                     contentAlignment = Alignment.Center) { Text("→", color = WaitGold, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
             }
-            Row(Modifier.fillMaxWidth().background(Color(0xFF16161B), RoundedCornerShape(14.dp)).padding(4.dp)) {
-                listOf(R.string.pf_part_forecasts, R.string.pf_part_trades).forEachIndexed { k, l ->
-                    val on = part == k
-                    Text(stringResource(l), color = if (on) Color(0xFF111111) else TextDim, fontSize = 15.sp,
-                        fontWeight = if (on) FontWeight.Black else FontWeight.Normal, textAlign = TextAlign.Center,
-                        modifier = Modifier.weight(1f).background(if (on) Gold else Color.Transparent, RoundedCornerShape(10.dp))
-                            .clickable(role = Role.Tab) { part = k }.padding(vertical = 10.dp))
+            // 2026-12-08 (owner): the trades live in ONE place («ماذا لو اتبعت تطبيقنا»); here only a door to it
+            Row(Modifier.fillMaxWidth().background(Color(0xFF0A0907), RoundedCornerShape(18.dp))
+                .border(1.5.dp, Gold, RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onTrades)
+                .padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("💵 " + stringResource(R.string.pf_part_trades), color = TextMain, fontSize = 16.sp, fontWeight = FontWeight.Black)
+                    Text(stringResource(R.string.rec_trades_sub), color = TextDim, fontSize = 12.sp)
                 }
+                Text(stringResource(R.string.rec_trades_go), color = WaitGold, fontSize = 15.sp, fontWeight = FontWeight.Black)
             }
-            if (part == 1) { TradesPanel(); return@Column }  // 2026-12-04: every idea as a trade (replaces the virtual account)
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(stringResource(R.string.rec_q), color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
                 Text(stringResource(if (tab == "24h") R.string.rec_sub else R.string.rec_rng_sub), color = TextDim, fontSize = 13.sp, textAlign = TextAlign.Center)

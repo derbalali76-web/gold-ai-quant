@@ -74,20 +74,17 @@ def test_stop_never_further_than_one_and_half_percent(tmp_path):
 
 
 def test_gold_stop_cap_is_25_usd():
-    assert P.GOLD_MAX_LOSS == 25.0 and P.MAX_LOSS == 0.015 and P.MAX_HOURS == 24
+    assert P.GOLD_MAX_LOSS == 25.0 and P.MAX_LOSS == 0.015 and not hasattr(P, "MAX_HOURS")
 
 
-def test_time_exit_after_24_hours(tmp_path):
+def test_no_time_limit_trade_stays_open(tmp_path):
     bars = [bar(0, 100, 100, 100, 100)]
     setup(tmp_path, bars, [(1, {"kind": "BUY_NOW", "price": 100, "sell_at": 105.0, "invalid": 99.0})])
     run(tmp_path, 1)
-    bars += [bar(h, 100, 100.3, 99.8, 100.1) for h in range(1, 27)]
+    bars += [bar(h, 100, 100.3, 99.8, 100.1) for h in range(1, 40)]
     (tmp_path / I.BARS["SOL"]).write_text(json.dumps(bars))
-    run(tmp_path, 27)
-    ev = events(tmp_path)
-    assert ("SELL", "TIME") in ev
-    sell = [e for e in I._load(tmp_path / P.FILE) if e["kind"] == "SELL"][0]["data"]
-    assert sell["bar"] == ts(24) and sell["price"] == 100.1
+    st = run(tmp_path, 40)
+    assert events(tmp_path) == [("BUY", None)] and st["assets"]["SOL"]["open"]["entry"] == 100
 
 
 def test_dip_fill_and_stop_loss_then_rebuy(tmp_path):

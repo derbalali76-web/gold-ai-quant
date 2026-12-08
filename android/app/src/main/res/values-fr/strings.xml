@@ -1195,10 +1195,10 @@
     <string name="fl_title">Et si vous suiviez notre app sur %1$s ?</string>
     <string name="fl_sub">Compte virtuel : 1000 $ qui suit les idées de l\'app sur cet actif seul.</string>
     <string name="fl_since">1000 $ depuis le %1$s · %2$d trades</string>
-    <string name="fl_in">Entrée</string>
-    <string name="fl_out">Sortie</string>
-    <string name="fl_win">Profit pris</string>
-    <string name="fl_stop">Stop loss</string>
+    <string name="fl_in">Acheté</string>
+    <string name="fl_out">Vendu</string>
+    <string name="fl_win">✓ Objectif atteint — gain</string>
+    <string name="fl_stop">✕ Le prix a baissé — vendu pour protéger l\'argent</string>
     <string name="fl_flat">Sorti près du prix d\'entrée</string>
     <string name="fl_none">Aucun trade — en attente de la première idée d\'achat</string>
     <string name="fl_all">Voir tous les trades (%1$d)</string>
@@ -1210,5 +1210,16 @@
     <string name="ch_alert_on">✓ Alertes activées</string>
     <string name="fl_time">24 heures écoulées</string>
     <string name="tr_sub">Les mêmes trades que «Et si vous suiviez l\'app» : 1000 $ virtuels par crypto, un trade à la fois, depuis le registre public jamais modifié.</string>
-    <string name="tr_rules">Règles (depuis le 8 déc.) : achat sur les idées d\'achat de l\'app. Vente totale à l\'objectif (+0,65 % crypto, +15 $ or), ou au stop (niveau d\'annulation, jamais au-delà de −1,5 %, −25 $ pour l\'or), ou à la clôture après 24 heures. Frais inclus.</string>
+    <string name="tr_rules">Règles (depuis le 8 déc.) : achat sur les idées d\'achat de l\'app. Vente totale à l\'objectif (+0,65 % crypto, +15 $ or) ou au stop (niveau d\'annulation, jamais au-delà de −1,5 %, −25 $ pour l\'or). Frais inclus.</string>
+    <string name="fl_headline">Si vous aviez mis 1000 $ sur %1$s le %2$s en suivant l\'app, vous auriez %3$s maintenant.</string>
+    <string name="fl_count">%1$d trades · %2$d gagnés, %3$d perdus</string>
+    <string name="fl_open_days">Trade ouvert depuis %1$d jour(s)</string>
+    <string name="fl_open_hours">Trade ouvert depuis %1$d heure(s)</string>
+    <string name="fl_open_plan">Objectif %1$s · stop %2$s</string>
+    <string name="fl_started">Début le %1$s</string>
+    <string name="fl_wait">Le premier trade apparaîtra ici quand l\'app dira «acheter» sur %1$s.</string>
+    <string name="fl_how">Comment ça marche ?</string>
+    <string name="fl_how_body">• Il achète seulement quand l\'app dit «acheter».\n• Il vend tout à l\'objectif : +15 $ pour l\'or, +0,65 % pour les cryptos.\n• Si le prix baisse il vend pour protéger l\'argent, jamais plus de 25 $ par once (1,5 % pour les cryptos).\n• Un trade à la fois par actif, 1000 $ chacun.\n• Frais inclus. Chaque trade est dans le registre public et n\'est jamais modifié.</string>
+    <string name="rec_trades_sub">Et si vous suiviez l\'app avec 1000 $ par actif ?</string>
+    <string name="rec_trades_go">Voir ←</string>
 </resources>
