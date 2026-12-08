@@ -301,6 +301,7 @@ private sealed interface Sheet {
     data object PositionSheet : Sheet
     data object WhatSheet : Sheet
     data object CostSheet : Sheet
+    data object FollowSheet : Sheet
 }
 
 /** Stateless screen (also used by the UI tests on several screen sizes). */
@@ -371,7 +372,8 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                 val jp = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)
                 val jOpen = remember(sheet) { com.goldaiquant.app.Journal.load(jp).count { it.open } }
                 H2Bottom(s, radar, stringResource(R.string.j_tile_sub, jOpen), onRadar = { sheet = Sheet.RadarSheet },
-                    onRecord = { sheet = Sheet.TrustSheet }, onJournal = { sheet = Sheet.JournalSheet })
+                    onRecord = { sheet = Sheet.TrustSheet }, onJournal = { sheet = Sheet.JournalSheet },
+                    onFollow = { sheet = Sheet.FollowSheet })
             } else {
                 // no analysis yet: the same big button loads it
                 AskButton(s.loading, compact) { onAsk() }
@@ -405,9 +407,9 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             s.live[s.asset]?.price ?: d?.quote?.takeIf { d?.isDemo != true },
             card?.levels?.supports?.firstOrNull()?.price, card?.levels?.resistances?.firstOrNull()?.price,
             s.position == "HOLD") { sheet = null }
-        Sheet.Settings -> SettingsDialog(s, lang, onNextDemo, onSave, onLive, onLanguage, onNotify, onAlertAsset,
-            onHow = { sheet = Sheet.HowSheet }, onNews = { sheet = Sheet.NewsSheet }, onOnPhone = onOnPhone,
-            onTdKey = onTdKey) { sheet = null }
+        Sheet.Settings -> SettingsScreen(s, lang, onLanguage, onNotify, onAlertAsset,
+            onHow = { sheet = Sheet.HowSheet }, onTdKey = onTdKey) { sheet = null }
+        Sheet.FollowSheet -> FollowDialog { sheet = null }
         Sheet.HowSheet -> HowDialog { sheet = null }
         Sheet.ScalpSheet -> if (d != null) ScalpDialog(d) { sheet = null }
         Sheet.WhatSheet -> if (d != null && card != null) WhatDialog(d, card, s, onPosition) { sheet = null }
@@ -1535,106 +1537,6 @@ private fun DetailsDialog(c: HorizonCard, d: Decision, onClose: () -> Unit) {
             d.missingRefs.forEach { Body("• ${rt(it)}", TextDim, 11.sp) }
         }
         Body(ltr("${d.provider} · ${d.quoteTime?.hms() ?: "—"} · ${d.modelVersion} · ${d.decisionId}"), TextDim, 10.sp)
-    }
-}
-
-@Composable
-private fun SettingsDialog(s: UiState, lang: Lang, onNextDemo: () -> Unit, onSave: (String, String) -> Unit,
-                           onLive: (Boolean) -> Unit, onLanguage: (Lang) -> Unit, onNotify: (Boolean) -> Unit,
-                           onAlertAsset: (String) -> Unit = {}, onHow: () -> Unit = {}, onNews: () -> Unit = {},
-                           onOnPhone: (Boolean) -> Unit = {}, onTdKey: (String?) -> Unit = {}, onClose: () -> Unit) {
-    val askPermission = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted -> onNotify(granted) }
-    Dialog(onDismissRequest = onClose, properties = SecureDialog) {
-        Column(Modifier.fillMaxWidth().heightIn(max = 640.dp).background(Card, RoundedCornerShape(16.dp))
-            .border(1.dp, Gold, RoundedCornerShape(16.dp)).verticalScroll(rememberScrollState()).padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.set_title), color = Gold, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-            Text(stringResource(R.string.set_language), color = TextDim, fontSize = 12.sp)
-            Lang.entries.forEach { l ->
-                Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(role = Role.RadioButton) {
-                    if (l != lang) { onClose(); onLanguage(l) }
-                }, verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(selected = l == lang, onClick = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(l.nativeName, color = TextMain, fontSize = 15.sp)
-                }
-            }
-            var url by remember(s.serverUrl) { mutableStateOf(s.serverUrl) }
-            var tok by remember(s.token) { mutableStateOf(s.token) }
-            OutlinedTextField(value = url, onValueChange = { url = it }, singleLine = true,
-                label = { Text(stringResource(R.string.set_server)) }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = tok, onValueChange = { tok = it }, singleLine = true,
-                label = { Text(stringResource(R.string.set_token)) }, modifier = Modifier.fillMaxWidth())
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.set_live), color = TextMain, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                Switch(checked = s.liveMode, onCheckedChange = onLive)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.set_notify), color = TextMain, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                Switch(checked = s.notify, onCheckedChange = { on ->
-                    if (on && android.os.Build.VERSION.SDK_INT >= 33) askPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                    else onNotify(on)
-                })
-            }
-            Text(stringResource(R.string.set_notify_note), color = TextDim, fontSize = 11.sp)
-            if (s.notify) {
-                Text(stringResource(R.string.alerts_assets), color = TextMain, fontSize = 12.sp)
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    s.watched.forEach { a ->
-                        val on = a in s.alertAssets
-                        Text((if (on) "✓ " else "") + a, color = if (on) Color.Black else TextMain, fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.background(if (on) Gold else Color.Transparent, RoundedCornerShape(10.dp))
-                                .border(1.dp, Gold, RoundedCornerShape(10.dp)).clickable(role = Role.Checkbox) { onAlertAsset(a) }
-                                .padding(horizontal = 10.dp, vertical = 6.dp))
-                    }
-                }
-            }
-            if (!s.liveMode) TextButton(onClick = { onNextDemo(); onClose() }) {
-                Text(stringResource(R.string.set_demo_next, s.demoStep + 1), color = TextDim)
-            }
-            Row {
-                TextButton(onClick = onHow) { Text(stringResource(R.string.how_title), color = Gold) }
-                TextButton(onClick = onNews) { Text(stringResource(R.string.news_title), color = Gold) }
-            }
-            run {  // 2026-12-04: coins analysed on the phone (trial switch; the server stays the fallback)
-                var on by remember { mutableStateOf(com.goldaiquant.app.LocalDecision.enabled) }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.set_on_phone), color = TextMain, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                    Switch(checked = on, onCheckedChange = { v -> on = v; onOnPhone(v) })
-                }
-                Text(stringResource(R.string.set_on_phone_note), color = TextDim, fontSize = 11.sp)
-                TdKeySection(onTdKey)  // 2026-12-07: gold needs the user's key whatever the switch says
-            }
-            run {  // 2026-12-07: anonymous crash reports
-                val ctx = LocalContext.current
-                var on by remember { mutableStateOf(com.goldaiquant.app.CrashReports.enabled(ctx)) }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.set_crash), color = TextMain, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                    Switch(checked = on, onCheckedChange = { v -> on = v; com.goldaiquant.app.CrashReports.set(ctx, v) })
-                }
-                Text(stringResource(R.string.set_crash_note), color = TextDim, fontSize = 11.sp)
-            }
-            run {  // 2026-12-02: the screenshot switch is in every build (default: allowed)
-                val act = LocalContext.current.findActivity()
-                var allow by remember { mutableStateOf(act?.let { com.goldaiquant.app.Protection.screenshotsAllowed(it) } ?: false) }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.set_allow_shots), color = TextMain, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                    Switch(checked = allow, onCheckedChange = { on ->
-                        allow = on
-                        act?.let { com.goldaiquant.app.Protection.setScreenshotsAllowed(it, on); onClose(); it.recreate() }
-                    })
-                }
-                Text(stringResource(R.string.set_allow_shots_note), color = TextDim, fontSize = 11.sp)
-            }
-            Text(stringResource(R.string.app_version, com.goldaiquant.app.BuildConfig.VERSION_NAME,
-                com.goldaiquant.app.BuildConfig.VERSION_CODE), color = TextDim, fontSize = 11.sp)
-            Row {
-                TextButton(onClick = { onSave(url, tok); onClose() }) { Text(stringResource(R.string.save), color = Gold) }
-                TextButton(onClick = onClose) { Text(stringResource(R.string.cancel), color = TextDim) }
-            }
-        }
     }
 }
 
@@ -2919,7 +2821,7 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
 
 /** Gold on the phone needs the user's own free Twelve Data key: register, paste, check, save (2026-12-05). */
 @Composable
-private fun TdKeySection(onTdKey: (String?) -> Unit) {
+internal fun TdKeySection(onTdKey: (String?) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var saved by remember { mutableStateOf(!com.goldaiquant.app.LocalDecision.tdKey.isNullOrBlank()) }

@@ -1172,4 +1172,23 @@
     <string name="nsc_bull_open">Hausse : une heure clôturée au-dessus de %1$s renforce la hausse</string>
     <string name="nsc_bear">Baisse : une heure clôturée sous %1$s ouvre la voie vers %2$s</string>
     <string name="nsc_bear_open">Baisse : une heure clôturée sous %1$s renforce la baisse</string>
+    <string name="follow_title">Si vous aviez suivi l\'app</string>
+    <string name="follow_sub">1000 $ par crypto</string>
+    <string name="follow_from">depuis le %1$s</string>
+    <string name="st_notifications">Notifications</string>
+    <string name="st_notify_title">Alertes marché et opportunités</string>
+    <string name="st_notify_sub">Recevez les opportunités et les mouvements importants</string>
+    <string name="st_assets">Actifs suivis</string>
+    <string name="st_prefs">Préférences</string>
+    <string name="st_language">Langue de l\'app</string>
+    <string name="st_about">À propos</string>
+    <string name="st_how">Comment fonctionne AI QUANT</string>
+    <string name="st_how_sub">Comprendre l\'analyse et les décisions</string>
+    <string name="st_privacy">Politique de confidentialité</string>
+    <string name="st_privacy_sub">Comment vos données sont protégées</string>
+    <string name="st_advanced">Paramètres avancés</string>
+    <string name="st_advanced_sub">Source des données, rapports de plantage et sécurité</string>
+    <string name="st_data_source">Source des données</string>
+    <string name="st_crash_title">Rapports de plantage</string>
+    <string name="st_security">Sécurité</string>
 </resources>
