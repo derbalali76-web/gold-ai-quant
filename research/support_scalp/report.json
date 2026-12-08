@@ -1,0 +1,1638 @@
+{
+ "dev": {
+  "TOUCH/TIGHT/OWNER/STRONG": {
+   "XAU": {
+    "trades": 793,
+    "per_week": 10.17,
+    "win_rate": 46.0,
+    "mean_pct": -0.063,
+    "return_pct": -40.0,
+    "max_dd_pct": -40.81
+   },
+   "BTC": {
+    "trades": 1411,
+    "per_week": 18.09,
+    "win_rate": 48.7,
+    "mean_pct": -0.144,
+    "return_pct": -87.34,
+    "max_dd_pct": -87.43
+   },
+   "ETH": {
+    "trades": 1518,
+    "per_week": 19.46,
+    "win_rate": 54.5,
+    "mean_pct": -0.2,
+    "return_pct": -95.55,
+    "max_dd_pct": -95.61
+   },
+   "SOL": {
+    "trades": 1721,
+    "per_week": 22.06,
+    "win_rate": 58.5,
+    "mean_pct": -0.185,
+    "return_pct": -96.2,
+    "max_dd_pct": -96.37
+   }
+  },
+  "TOUCH/TIGHT/OWNER/VERY": {
+   "XAU": {
+    "trades": 611,
+    "per_week": 7.83,
+    "win_rate": 48.8,
+    "mean_pct": -0.054,
+    "return_pct": -28.44,
+    "max_dd_pct": -29.49
+   },
+   "BTC": {
+    "trades": 1192,
+    "per_week": 15.28,
+    "win_rate": 49.5,
+    "mean_pct": -0.147,
+    "return_pct": -83.12,
+    "max_dd_pct": -83.25
+   },
+   "ETH": {
+    "trades": 1260,
+    "per_week": 16.15,
+    "win_rate": 54.7,
+    "mean_pct": -0.224,
+    "return_pct": -94.4,
+    "max_dd_pct": -94.42
+   },
+   "SOL": {
+    "trades": 1495,
+    "per_week": 19.17,
+    "win_rate": 59.5,
+    "mean_pct": -0.182,
+    "return_pct": -93.9,
+    "max_dd_pct": -94.23
+   }
+  },
+  "TOUCH/TIGHT/R1/STRONG": {
+   "XAU": {
+    "trades": 816,
+    "per_week": 10.46,
+    "win_rate": 47.5,
+    "mean_pct": -0.061,
+    "return_pct": -39.46,
+    "max_dd_pct": -40.66
+   },
+   "BTC": {
+    "trades": 1381,
+    "per_week": 17.71,
+    "win_rate": 46.3,
+    "mean_pct": -0.157,
+    "return_pct": -88.97,
+    "max_dd_pct": -89.02
+   },
+   "ETH": {
+    "trades": 1399,
+    "per_week": 17.94,
+    "win_rate": 47.0,
+    "mean_pct": -0.176,
+    "return_pct": -92.19,
+    "max_dd_pct": -92.78
+   },
+   "SOL": {
+    "trades": 1499,
+    "per_week": 19.22,
+    "win_rate": 46.1,
+    "mean_pct": -0.209,
+    "return_pct": -96.13,
+    "max_dd_pct": -96.27
+   }
+  },
+  "TOUCH/TIGHT/R1/VERY": {
+   "XAU": {
+    "trades": 627,
+    "per_week": 8.04,
+    "win_rate": 49.1,
+    "mean_pct": -0.053,
+    "return_pct": -28.55,
+    "max_dd_pct": -29.96
+   },
+   "BTC": {
+    "trades": 1157,
+    "per_week": 14.83,
+    "win_rate": 46.5,
+    "mean_pct": -0.161,
+    "return_pct": -84.89,
+    "max_dd_pct": -85.02
+   },
+   "ETH": {
+    "trades": 1158,
+    "per_week": 14.85,
+    "win_rate": 47.2,
+    "mean_pct": -0.188,
+    "return_pct": -89.44,
+    "max_dd_pct": -89.88
+   },
+   "SOL": {
+    "trades": 1292,
+    "per_week": 16.56,
+    "win_rate": 46.9,
+    "mean_pct": -0.196,
+    "return_pct": -92.84,
+    "max_dd_pct": -93.18
+   }
+  },
+  "TOUCH/TIGHT/R15/STRONG": {
+   "XAU": {
+    "trades": 732,
+    "per_week": 9.38,
+    "win_rate": 39.2,
+    "mean_pct": -0.067,
+    "return_pct": -39.47,
+    "max_dd_pct": -41.04
+   },
+   "BTC": {
+    "trades": 1247,
+    "per_week": 15.99,
+    "win_rate": 40.0,
+    "mean_pct": -0.14,
+    "return_pct": -83.27,
+    "max_dd_pct": -83.37
+   },
+   "ETH": {
+    "trades": 1252,
+    "per_week": 16.05,
+    "win_rate": 40.6,
+    "mean_pct": -0.166,
+    "return_pct": -88.83,
+    "max_dd_pct": -89.1
+   },
+   "SOL": {
+    "trades": 1353,
+    "per_week": 17.35,
+    "win_rate": 38.5,
+    "mean_pct": -0.205,
+    "return_pct": -94.57,
+    "max_dd_pct": -94.78
+   }
+  },
+  "TOUCH/TIGHT/R15/VERY": {
+   "XAU": {
+    "trades": 553,
+    "per_week": 7.09,
+    "win_rate": 40.1,
+    "mean_pct": -0.062,
+    "return_pct": -29.51,
+    "max_dd_pct": -31.34
+   },
+   "BTC": {
+    "trades": 1051,
+    "per_week": 13.47,
+    "win_rate": 39.7,
+    "mean_pct": -0.148,
+    "return_pct": -79.82,
+    "max_dd_pct": -80.15
+   },
+   "ETH": {
+    "trades": 1032,
+    "per_week": 13.23,
+    "win_rate": 39.6,
+    "mean_pct": -0.198,
+    "return_pct": -88.07,
+    "max_dd_pct": -88.11
+   },
+   "SOL": {
+    "trades": 1163,
+    "per_week": 14.91,
+    "win_rate": 39.0,
+    "mean_pct": -0.203,
+    "return_pct": -91.7,
+    "max_dd_pct": -92.11
+   }
+  },
+  "TOUCH/WIDE/OWNER/STRONG": {
+   "XAU": {
+    "trades": 760,
+    "per_week": 9.74,
+    "win_rate": 49.2,
+    "mean_pct": -0.068,
+    "return_pct": -40.75,
+    "max_dd_pct": -41.51
+   },
+   "BTC": {
+    "trades": 1344,
+    "per_week": 17.23,
+    "win_rate": 52.9,
+    "mean_pct": -0.145,
+    "return_pct": -86.23,
+    "max_dd_pct": -86.32
+   },
+   "ETH": {
+    "trades": 1476,
+    "per_week": 18.92,
+    "win_rate": 58.1,
+    "mean_pct": -0.202,
+    "return_pct": -95.29,
+    "max_dd_pct": -95.41
+   },
+   "SOL": {
+    "trades": 1685,
+    "per_week": 21.6,
+    "win_rate": 61.5,
+    "mean_pct": -0.184,
+    "return_pct": -95.88,
+    "max_dd_pct": -96.05
+   }
+  },
+  "TOUCH/WIDE/OWNER/VERY": {
+   "XAU": {
+    "trades": 584,
+    "per_week": 7.49,
+    "win_rate": 51.4,
+    "mean_pct": -0.059,
+    "return_pct": -29.65,
+    "max_dd_pct": -30.85
+   },
+   "BTC": {
+    "trades": 1137,
+    "per_week": 14.58,
+    "win_rate": 53.4,
+    "mean_pct": -0.145,
+    "return_pct": -81.31,
+    "max_dd_pct": -81.74
+   },
+   "ETH": {
+    "trades": 1223,
+    "per_week": 15.68,
+    "win_rate": 58.2,
+    "mean_pct": -0.222,
+    "return_pct": -93.78,
+    "max_dd_pct": -93.81
+   },
+   "SOL": {
+    "trades": 1465,
+    "per_week": 18.78,
+    "win_rate": 62.2,
+    "mean_pct": -0.18,
+    "return_pct": -93.41,
+    "max_dd_pct": -93.76
+   }
+  },
+  "TOUCH/WIDE/R1/STRONG": {
+   "XAU": {
+    "trades": 763,
+    "per_week": 9.78,
+    "win_rate": 49.7,
+    "mean_pct": -0.045,
+    "return_pct": -29.86,
+    "max_dd_pct": -31.04
+   },
+   "BTC": {
+    "trades": 1262,
+    "per_week": 16.18,
+    "win_rate": 47.7,
+    "mean_pct": -0.15,
+    "return_pct": -85.59,
+    "max_dd_pct": -85.78
+   },
+   "ETH": {
+    "trades": 1297,
+    "per_week": 16.63,
+    "win_rate": 48.3,
+    "mean_pct": -0.16,
+    "return_pct": -88.66,
+    "max_dd_pct": -89.63
+   },
+   "SOL": {
+    "trades": 1428,
+    "per_week": 18.31,
+    "win_rate": 47.2,
+    "mean_pct": -0.194,
+    "return_pct": -94.52,
+    "max_dd_pct": -94.67
+   }
+  },
+  "TOUCH/WIDE/R1/VERY": {
+   "XAU": {
+    "trades": 585,
+    "per_week": 7.5,
+    "win_rate": 50.3,
+    "mean_pct": -0.039,
+    "return_pct": -20.85,
+    "max_dd_pct": -22.74
+   },
+   "BTC": {
+    "trades": 1062,
+    "per_week": 13.62,
+    "win_rate": 47.1,
+    "mean_pct": -0.156,
+    "return_pct": -81.61,
+    "max_dd_pct": -82.21
+   },
+   "ETH": {
+    "trades": 1066,
+    "per_week": 13.67,
+    "win_rate": 47.7,
+    "mean_pct": -0.179,
+    "return_pct": -86.32,
+    "max_dd_pct": -86.83
+   },
+   "SOL": {
+    "trades": 1233,
+    "per_week": 15.81,
+    "win_rate": 47.4,
+    "mean_pct": -0.185,
+    "return_pct": -90.95,
+    "max_dd_pct": -91.31
+   }
+  },
+  "TOUCH/WIDE/R15/STRONG": {
+   "XAU": {
+    "trades": 676,
+    "per_week": 8.67,
+    "win_rate": 40.4,
+    "mean_pct": -0.065,
+    "return_pct": -36.39,
+    "max_dd_pct": -37.64
+   },
+   "BTC": {
+    "trades": 1139,
+    "per_week": 14.6,
+    "win_rate": 42.1,
+    "mean_pct": -0.123,
+    "return_pct": -76.65,
+    "max_dd_pct": -77.35
+   },
+   "ETH": {
+    "trades": 1164,
+    "per_week": 14.92,
+    "win_rate": 42.1,
+    "mean_pct": -0.146,
+    "return_pct": -83.83,
+    "max_dd_pct": -84.63
+   },
+   "SOL": {
+    "trades": 1287,
+    "per_week": 16.5,
+    "win_rate": 39.9,
+    "mean_pct": -0.186,
+    "return_pct": -92.21,
+    "max_dd_pct": -92.46
+   }
+  },
+  "TOUCH/WIDE/R15/VERY": {
+   "XAU": {
+    "trades": 513,
+    "per_week": 6.58,
+    "win_rate": 40.5,
+    "mean_pct": -0.061,
+    "return_pct": -27.57,
+    "max_dd_pct": -28.99
+   },
+   "BTC": {
+    "trades": 965,
+    "per_week": 12.37,
+    "win_rate": 41.5,
+    "mean_pct": -0.132,
+    "return_pct": -73.22,
+    "max_dd_pct": -74.16
+   },
+   "ETH": {
+    "trades": 959,
+    "per_week": 12.29,
+    "win_rate": 40.9,
+    "mean_pct": -0.189,
+    "return_pct": -85.15,
+    "max_dd_pct": -85.2
+   },
+   "SOL": {
+    "trades": 1112,
+    "per_week": 14.26,
+    "win_rate": 40.0,
+    "mean_pct": -0.19,
+    "return_pct": -89.43,
+    "max_dd_pct": -89.9
+   }
+  },
+  "CONFIRM/TIGHT/OWNER/STRONG": {
+   "XAU": {
+    "trades": 440,
+    "per_week": 5.64,
+    "win_rate": 51.8,
+    "mean_pct": -0.07,
+    "return_pct": -26.9,
+    "max_dd_pct": -27.92
+   },
+   "BTC": {
+    "trades": 839,
+    "per_week": 10.76,
+    "win_rate": 54.7,
+    "mean_pct": -0.157,
+    "return_pct": -73.97,
+    "max_dd_pct": -75.36
+   },
+   "ETH": {
+    "trades": 882,
+    "per_week": 11.31,
+    "win_rate": 65.4,
+    "mean_pct": -0.133,
+    "return_pct": -70.21,
+    "max_dd_pct": -70.36
+   },
+   "SOL": {
+    "trades": 997,
+    "per_week": 12.78,
+    "win_rate": 64.5,
+    "mean_pct": -0.194,
+    "return_pct": -86.22,
+    "max_dd_pct": -87.1
+   }
+  },
+  "CONFIRM/TIGHT/OWNER/VERY": {
+   "XAU": {
+    "trades": 349,
+    "per_week": 4.47,
+    "win_rate": 50.1,
+    "mean_pct": -0.094,
+    "return_pct": -28.36,
+    "max_dd_pct": -29.36
+   },
+   "BTC": {
+    "trades": 708,
+    "per_week": 9.08,
+    "win_rate": 54.7,
+    "mean_pct": -0.155,
+    "return_pct": -67.41,
+    "max_dd_pct": -68.91
+   },
+   "ETH": {
+    "trades": 728,
+    "per_week": 9.33,
+    "win_rate": 65.0,
+    "mean_pct": -0.147,
+    "return_pct": -66.66,
+    "max_dd_pct": -66.66
+   },
+   "SOL": {
+    "trades": 859,
+    "per_week": 11.01,
+    "win_rate": 65.2,
+    "mean_pct": -0.184,
+    "return_pct": -80.15,
+    "max_dd_pct": -81.32
+   }
+  },
+  "CONFIRM/TIGHT/R1/STRONG": {
+   "XAU": {
+    "trades": 438,
+    "per_week": 5.62,
+    "win_rate": 47.9,
+    "mean_pct": -0.071,
+    "return_pct": -27.17,
+    "max_dd_pct": -28.79
+   },
+   "BTC": {
+    "trades": 771,
+    "per_week": 9.88,
+    "win_rate": 46.7,
+    "mean_pct": -0.162,
+    "return_pct": -72.23,
+    "max_dd_pct": -72.77
+   },
+   "ETH": {
+    "trades": 773,
+    "per_week": 9.91,
+    "win_rate": 51.2,
+    "mean_pct": -0.089,
+    "return_pct": -52.7,
+    "max_dd_pct": -54.97
+   },
+   "SOL": {
+    "trades": 873,
+    "per_week": 11.19,
+    "win_rate": 48.8,
+    "mean_pct": -0.172,
+    "return_pct": -79.46,
+    "max_dd_pct": -81.14
+   }
+  },
+  "CONFIRM/TIGHT/R1/VERY": {
+   "XAU": {
+    "trades": 347,
+    "per_week": 4.45,
+    "win_rate": 44.7,
+    "mean_pct": -0.103,
+    "return_pct": -30.37,
+    "max_dd_pct": -31.96
+   },
+   "BTC": {
+    "trades": 652,
+    "per_week": 8.36,
+    "win_rate": 46.5,
+    "mean_pct": -0.159,
+    "return_pct": -65.52,
+    "max_dd_pct": -66.04
+   },
+   "ETH": {
+    "trades": 639,
+    "per_week": 8.19,
+    "win_rate": 50.1,
+    "mean_pct": -0.114,
+    "return_pct": -54.12,
+    "max_dd_pct": -54.71
+   },
+   "SOL": {
+    "trades": 753,
+    "per_week": 9.65,
+    "win_rate": 48.9,
+    "mean_pct": -0.161,
+    "return_pct": -72.36,
+    "max_dd_pct": -74.34
+   }
+  },
+  "CONFIRM/TIGHT/R15/STRONG": {
+   "XAU": {
+    "trades": 408,
+    "per_week": 5.23,
+    "win_rate": 40.0,
+    "mean_pct": -0.074,
+    "return_pct": -26.47,
+    "max_dd_pct": -28.37
+   },
+   "BTC": {
+    "trades": 730,
+    "per_week": 9.36,
+    "win_rate": 41.0,
+    "mean_pct": -0.165,
+    "return_pct": -71.17,
+    "max_dd_pct": -72.05
+   },
+   "ETH": {
+    "trades": 713,
+    "per_week": 9.14,
+    "win_rate": 43.8,
+    "mean_pct": -0.093,
+    "return_pct": -52.18,
+    "max_dd_pct": -53.7
+   },
+   "SOL": {
+    "trades": 807,
+    "per_week": 10.35,
+    "win_rate": 40.3,
+    "mean_pct": -0.18,
+    "return_pct": -78.79,
+    "max_dd_pct": -80.58
+   }
+  },
+  "CONFIRM/TIGHT/R15/VERY": {
+   "XAU": {
+    "trades": 324,
+    "per_week": 4.15,
+    "win_rate": 38.0,
+    "mean_pct": -0.098,
+    "return_pct": -27.71,
+    "max_dd_pct": -29.58
+   },
+   "BTC": {
+    "trades": 619,
+    "per_week": 7.94,
+    "win_rate": 40.2,
+    "mean_pct": -0.176,
+    "return_pct": -67.46,
+    "max_dd_pct": -68.2
+   },
+   "ETH": {
+    "trades": 590,
+    "per_week": 7.56,
+    "win_rate": 42.0,
+    "mean_pct": -0.146,
+    "return_pct": -60.17,
+    "max_dd_pct": -60.67
+   },
+   "SOL": {
+    "trades": 700,
+    "per_week": 8.97,
+    "win_rate": 41.1,
+    "mean_pct": -0.155,
+    "return_pct": -69.05,
+    "max_dd_pct": -71.71
+   }
+  },
+  "CONFIRM/WIDE/OWNER/STRONG": {
+   "XAU": {
+    "trades": 436,
+    "per_week": 5.59,
+    "win_rate": 51.8,
+    "mean_pct": -0.083,
+    "return_pct": -30.84,
+    "max_dd_pct": -31.8
+   },
+   "BTC": {
+    "trades": 825,
+    "per_week": 10.58,
+    "win_rate": 56.1,
+    "mean_pct": -0.162,
+    "return_pct": -74.37,
+    "max_dd_pct": -75.04
+   },
+   "ETH": {
+    "trades": 877,
+    "per_week": 11.24,
+    "win_rate": 66.5,
+    "mean_pct": -0.137,
+    "return_pct": -71.15,
+    "max_dd_pct": -71.3
+   },
+   "SOL": {
+    "trades": 991,
+    "per_week": 12.71,
+    "win_rate": 65.6,
+    "mean_pct": -0.189,
+    "return_pct": -85.3,
+    "max_dd_pct": -86.2
+   }
+  },
+  "CONFIRM/WIDE/OWNER/VERY": {
+   "XAU": {
+    "trades": 345,
+    "per_week": 4.42,
+    "win_rate": 50.7,
+    "mean_pct": -0.101,
+    "return_pct": -29.62,
+    "max_dd_pct": -30.6
+   },
+   "BTC": {
+    "trades": 697,
+    "per_week": 8.94,
+    "win_rate": 55.7,
+    "mean_pct": -0.164,
+    "return_pct": -68.93,
+    "max_dd_pct": -69.76
+   },
+   "ETH": {
+    "trades": 724,
+    "per_week": 9.28,
+    "win_rate": 66.2,
+    "mean_pct": -0.146,
+    "return_pct": -66.44,
+    "max_dd_pct": -66.44
+   },
+   "SOL": {
+    "trades": 852,
+    "per_week": 10.92,
+    "win_rate": 66.2,
+    "mean_pct": -0.177,
+    "return_pct": -78.74,
+    "max_dd_pct": -79.93
+   }
+  },
+  "CONFIRM/WIDE/R1/STRONG": {
+   "XAU": {
+    "trades": 428,
+    "per_week": 5.49,
+    "win_rate": 47.0,
+    "mean_pct": -0.075,
+    "return_pct": -28.01,
+    "max_dd_pct": -29.35
+   },
+   "BTC": {
+    "trades": 739,
+    "per_week": 9.47,
+    "win_rate": 46.5,
+    "mean_pct": -0.158,
+    "return_pct": -70.11,
+    "max_dd_pct": -70.56
+   },
+   "ETH": {
+    "trades": 759,
+    "per_week": 9.73,
+    "win_rate": 51.9,
+    "mean_pct": -0.068,
+    "return_pct": -44.07,
+    "max_dd_pct": -50.76
+   },
+   "SOL": {
+    "trades": 859,
+    "per_week": 11.01,
+    "win_rate": 48.8,
+    "mean_pct": -0.17,
+    "return_pct": -78.59,
+    "max_dd_pct": -80.77
+   }
+  },
+  "CONFIRM/WIDE/R1/VERY": {
+   "XAU": {
+    "trades": 339,
+    "per_week": 4.35,
+    "win_rate": 44.8,
+    "mean_pct": -0.1,
+    "return_pct": -29.19,
+    "max_dd_pct": -31.04
+   },
+   "BTC": {
+    "trades": 626,
+    "per_week": 8.03,
+    "win_rate": 45.8,
+    "mean_pct": -0.166,
+    "return_pct": -65.81,
+    "max_dd_pct": -66.13
+   },
+   "ETH": {
+    "trades": 628,
+    "per_week": 8.05,
+    "win_rate": 50.3,
+    "mean_pct": -0.098,
+    "return_pct": -48.67,
+    "max_dd_pct": -53.73
+   },
+   "SOL": {
+    "trades": 742,
+    "per_week": 9.51,
+    "win_rate": 49.3,
+    "mean_pct": -0.152,
+    "return_pct": -69.85,
+    "max_dd_pct": -72.75
+   }
+  },
+  "CONFIRM/WIDE/R15/STRONG": {
+   "XAU": {
+    "trades": 401,
+    "per_week": 5.14,
+    "win_rate": 40.1,
+    "mean_pct": -0.077,
+    "return_pct": -26.99,
+    "max_dd_pct": -29.03
+   },
+   "BTC": {
+    "trades": 703,
+    "per_week": 9.01,
+    "win_rate": 41.7,
+    "mean_pct": -0.157,
+    "return_pct": -68.23,
+    "max_dd_pct": -69.18
+   },
+   "ETH": {
+    "trades": 704,
+    "per_week": 9.03,
+    "win_rate": 44.9,
+    "mean_pct": -0.075,
+    "return_pct": -45.26,
+    "max_dd_pct": -49.04
+   },
+   "SOL": {
+    "trades": 792,
+    "per_week": 10.15,
+    "win_rate": 40.2,
+    "mean_pct": -0.189,
+    "return_pct": -79.64,
+    "max_dd_pct": -80.79
+   }
+  },
+  "CONFIRM/WIDE/R15/VERY": {
+   "XAU": {
+    "trades": 319,
+    "per_week": 4.09,
+    "win_rate": 38.9,
+    "mean_pct": -0.095,
+    "return_pct": -26.53,
+    "max_dd_pct": -28.8
+   },
+   "BTC": {
+    "trades": 599,
+    "per_week": 7.68,
+    "win_rate": 40.9,
+    "mean_pct": -0.172,
+    "return_pct": -65.6,
+    "max_dd_pct": -66.41
+   },
+   "ETH": {
+    "trades": 582,
+    "per_week": 7.46,
+    "win_rate": 43.1,
+    "mean_pct": -0.122,
+    "return_pct": -53.9,
+    "max_dd_pct": -54.48
+   },
+   "SOL": {
+    "trades": 688,
+    "per_week": 8.82,
+    "win_rate": 41.0,
+    "mean_pct": -0.169,
+    "return_pct": -71.23,
+    "max_dd_pct": -73.19
+   }
+  }
+ },
+ "holdout": {
+  "TOUCH/TIGHT/OWNER/STRONG": {
+   "XAU": {
+    "trades": 326,
+    "per_week": 12.07,
+    "win_rate": 46.0,
+    "mean_pct": -0.078,
+    "return_pct": -22.65,
+    "max_dd_pct": -23.92
+   },
+   "BTC": {
+    "trades": 466,
+    "per_week": 17.44,
+    "win_rate": 45.7,
+    "mean_pct": -0.183,
+    "return_pct": -57.86,
+    "max_dd_pct": -57.86
+   },
+   "ETH": {
+    "trades": 480,
+    "per_week": 17.97,
+    "win_rate": 50.2,
+    "mean_pct": -0.198,
+    "return_pct": -61.88,
+    "max_dd_pct": -62.58
+   },
+   "SOL": {
+    "trades": 492,
+    "per_week": 18.42,
+    "win_rate": 55.5,
+    "mean_pct": -0.161,
+    "return_pct": -55.53,
+    "max_dd_pct": -57.39
+   }
+  },
+  "TOUCH/TIGHT/OWNER/VERY": {
+   "XAU": {
+    "trades": 256,
+    "per_week": 9.48,
+    "win_rate": 48.8,
+    "mean_pct": -0.075,
+    "return_pct": -17.68,
+    "max_dd_pct": -19.87
+   },
+   "BTC": {
+    "trades": 409,
+    "per_week": 15.31,
+    "win_rate": 46.2,
+    "mean_pct": -0.178,
+    "return_pct": -52.16,
+    "max_dd_pct": -52.16
+   },
+   "ETH": {
+    "trades": 377,
+    "per_week": 14.11,
+    "win_rate": 51.2,
+    "mean_pct": -0.188,
+    "return_pct": -51.25,
+    "max_dd_pct": -51.76
+   },
+   "SOL": {
+    "trades": 376,
+    "per_week": 14.07,
+    "win_rate": 54.3,
+    "mean_pct": -0.179,
+    "return_pct": -49.6,
+    "max_dd_pct": -50.84
+   }
+  },
+  "TOUCH/TIGHT/R1/STRONG": {
+   "XAU": {
+    "trades": 308,
+    "per_week": 11.41,
+    "win_rate": 41.6,
+    "mean_pct": -0.086,
+    "return_pct": -23.46,
+    "max_dd_pct": -25.14
+   },
+   "BTC": {
+    "trades": 472,
+    "per_week": 17.67,
+    "win_rate": 45.3,
+    "mean_pct": -0.198,
+    "return_pct": -61.07,
+    "max_dd_pct": -61.07
+   },
+   "ETH": {
+    "trades": 456,
+    "per_week": 17.07,
+    "win_rate": 44.1,
+    "mean_pct": -0.23,
+    "return_pct": -65.69,
+    "max_dd_pct": -65.87
+   },
+   "SOL": {
+    "trades": 454,
+    "per_week": 16.99,
+    "win_rate": 49.3,
+    "mean_pct": -0.134,
+    "return_pct": -46.78,
+    "max_dd_pct": -47.63
+   }
+  },
+  "TOUCH/TIGHT/R1/VERY": {
+   "XAU": {
+    "trades": 242,
+    "per_week": 8.96,
+    "win_rate": 44.2,
+    "mean_pct": -0.075,
+    "return_pct": -16.89,
+    "max_dd_pct": -20.35
+   },
+   "BTC": {
+    "trades": 411,
+    "per_week": 15.39,
+    "win_rate": 45.7,
+    "mean_pct": -0.196,
+    "return_pct": -55.81,
+    "max_dd_pct": -55.81
+   },
+   "ETH": {
+    "trades": 356,
+    "per_week": 13.33,
+    "win_rate": 44.7,
+    "mean_pct": -0.223,
+    "return_pct": -55.34,
+    "max_dd_pct": -55.57
+   },
+   "SOL": {
+    "trades": 348,
+    "per_week": 13.03,
+    "win_rate": 48.3,
+    "mean_pct": -0.145,
+    "return_pct": -40.76,
+    "max_dd_pct": -44.23
+   }
+  },
+  "TOUCH/TIGHT/R15/STRONG": {
+   "XAU": {
+    "trades": 280,
+    "per_week": 10.37,
+    "win_rate": 33.6,
+    "mean_pct": -0.103,
+    "return_pct": -25.4,
+    "max_dd_pct": -27.07
+   },
+   "BTC": {
+    "trades": 424,
+    "per_week": 15.87,
+    "win_rate": 39.4,
+    "mean_pct": -0.215,
+    "return_pct": -60.32,
+    "max_dd_pct": -60.32
+   },
+   "ETH": {
+    "trades": 417,
+    "per_week": 15.61,
+    "win_rate": 37.2,
+    "mean_pct": -0.257,
+    "return_pct": -66.47,
+    "max_dd_pct": -66.64
+   },
+   "SOL": {
+    "trades": 410,
+    "per_week": 15.35,
+    "win_rate": 41.5,
+    "mean_pct": -0.129,
+    "return_pct": -42.76,
+    "max_dd_pct": -43.04
+   }
+  },
+  "TOUCH/TIGHT/R15/VERY": {
+   "XAU": {
+    "trades": 221,
+    "per_week": 8.19,
+    "win_rate": 36.2,
+    "mean_pct": -0.088,
+    "return_pct": -18.06,
+    "max_dd_pct": -20.02
+   },
+   "BTC": {
+    "trades": 365,
+    "per_week": 13.66,
+    "win_rate": 38.6,
+    "mean_pct": -0.233,
+    "return_pct": -57.68,
+    "max_dd_pct": -57.68
+   },
+   "ETH": {
+    "trades": 325,
+    "per_week": 12.17,
+    "win_rate": 37.5,
+    "mean_pct": -0.243,
+    "return_pct": -55.31,
+    "max_dd_pct": -55.54
+   },
+   "SOL": {
+    "trades": 316,
+    "per_week": 11.83,
+    "win_rate": 39.9,
+    "mean_pct": -0.152,
+    "return_pct": -39.46,
+    "max_dd_pct": -45.69
+   }
+  },
+  "TOUCH/WIDE/OWNER/STRONG": {
+   "XAU": {
+    "trades": 313,
+    "per_week": 11.59,
+    "win_rate": 51.8,
+    "mean_pct": -0.067,
+    "return_pct": -19.28,
+    "max_dd_pct": -22.43
+   },
+   "BTC": {
+    "trades": 447,
+    "per_week": 16.73,
+    "win_rate": 50.6,
+    "mean_pct": -0.169,
+    "return_pct": -53.65,
+    "max_dd_pct": -53.65
+   },
+   "ETH": {
+    "trades": 461,
+    "per_week": 17.26,
+    "win_rate": 55.1,
+    "mean_pct": -0.185,
+    "return_pct": -58.07,
+    "max_dd_pct": -58.66
+   },
+   "SOL": {
+    "trades": 471,
+    "per_week": 17.63,
+    "win_rate": 58.8,
+    "mean_pct": -0.17,
+    "return_pct": -55.95,
+    "max_dd_pct": -57.79
+   }
+  },
+  "TOUCH/WIDE/OWNER/VERY": {
+   "XAU": {
+    "trades": 247,
+    "per_week": 9.15,
+    "win_rate": 54.7,
+    "mean_pct": -0.058,
+    "return_pct": -13.57,
+    "max_dd_pct": -17.37
+   },
+   "BTC": {
+    "trades": 393,
+    "per_week": 14.71,
+    "win_rate": 50.9,
+    "mean_pct": -0.162,
+    "return_pct": -47.67,
+    "max_dd_pct": -47.67
+   },
+   "ETH": {
+    "trades": 359,
+    "per_week": 13.44,
+    "win_rate": 55.7,
+    "mean_pct": -0.176,
+    "return_pct": -47.52,
+    "max_dd_pct": -48.08
+   },
+   "SOL": {
+    "trades": 360,
+    "per_week": 13.48,
+    "win_rate": 57.5,
+    "mean_pct": -0.191,
+    "return_pct": -50.39,
+    "max_dd_pct": -51.33
+   }
+  },
+  "TOUCH/WIDE/R1/STRONG": {
+   "XAU": {
+    "trades": 286,
+    "per_week": 10.59,
+    "win_rate": 43.7,
+    "mean_pct": -0.082,
+    "return_pct": -21.3,
+    "max_dd_pct": -24.5
+   },
+   "BTC": {
+    "trades": 431,
+    "per_week": 16.13,
+    "win_rate": 46.6,
+    "mean_pct": -0.196,
+    "return_pct": -57.56,
+    "max_dd_pct": -57.56
+   },
+   "ETH": {
+    "trades": 415,
+    "per_week": 15.53,
+    "win_rate": 43.6,
+    "mean_pct": -0.25,
+    "return_pct": -65.38,
+    "max_dd_pct": -65.58
+   },
+   "SOL": {
+    "trades": 410,
+    "per_week": 15.35,
+    "win_rate": 47.6,
+    "mean_pct": -0.174,
+    "return_pct": -52.24,
+    "max_dd_pct": -52.74
+   }
+  },
+  "TOUCH/WIDE/R1/VERY": {
+   "XAU": {
+    "trades": 224,
+    "per_week": 8.3,
+    "win_rate": 46.0,
+    "mean_pct": -0.067,
+    "return_pct": -14.3,
+    "max_dd_pct": -18.24
+   },
+   "BTC": {
+    "trades": 372,
+    "per_week": 13.93,
+    "win_rate": 46.5,
+    "mean_pct": -0.198,
+    "return_pct": -52.65,
+    "max_dd_pct": -52.65
+   },
+   "ETH": {
+    "trades": 321,
+    "per_week": 12.02,
+    "win_rate": 43.9,
+    "mean_pct": -0.231,
+    "return_pct": -53.09,
+    "max_dd_pct": -53.35
+   },
+   "SOL": {
+    "trades": 315,
+    "per_week": 11.79,
+    "win_rate": 46.0,
+    "mean_pct": -0.197,
+    "return_pct": -47.36,
+    "max_dd_pct": -49.41
+   }
+  },
+  "TOUCH/WIDE/R15/STRONG": {
+   "XAU": {
+    "trades": 259,
+    "per_week": 9.59,
+    "win_rate": 34.7,
+    "mean_pct": -0.108,
+    "return_pct": -24.81,
+    "max_dd_pct": -26.98
+   },
+   "BTC": {
+    "trades": 387,
+    "per_week": 14.49,
+    "win_rate": 39.5,
+    "mean_pct": -0.224,
+    "return_pct": -58.62,
+    "max_dd_pct": -58.62
+   },
+   "ETH": {
+    "trades": 378,
+    "per_week": 14.15,
+    "win_rate": 37.6,
+    "mean_pct": -0.262,
+    "return_pct": -63.68,
+    "max_dd_pct": -63.87
+   },
+   "SOL": {
+    "trades": 372,
+    "per_week": 13.93,
+    "win_rate": 41.1,
+    "mean_pct": -0.165,
+    "return_pct": -47.54,
+    "max_dd_pct": -47.77
+   }
+  },
+  "TOUCH/WIDE/R15/VERY": {
+   "XAU": {
+    "trades": 205,
+    "per_week": 7.59,
+    "win_rate": 38.5,
+    "mean_pct": -0.077,
+    "return_pct": -15.0,
+    "max_dd_pct": -17.36
+   },
+   "BTC": {
+    "trades": 334,
+    "per_week": 12.5,
+    "win_rate": 39.2,
+    "mean_pct": -0.237,
+    "return_pct": -55.31,
+    "max_dd_pct": -55.31
+   },
+   "ETH": {
+    "trades": 293,
+    "per_week": 10.97,
+    "win_rate": 38.6,
+    "mean_pct": -0.219,
+    "return_pct": -48.22,
+    "max_dd_pct": -48.49
+   },
+   "SOL": {
+    "trades": 289,
+    "per_week": 10.82,
+    "win_rate": 40.5,
+    "mean_pct": -0.171,
+    "return_pct": -40.52,
+    "max_dd_pct": -46.54
+   }
+  },
+  "CONFIRM/TIGHT/OWNER/STRONG": {
+   "XAU": {
+    "trades": 183,
+    "per_week": 6.78,
+    "win_rate": 48.1,
+    "mean_pct": -0.14,
+    "return_pct": -22.78,
+    "max_dd_pct": -22.78
+   },
+   "BTC": {
+    "trades": 265,
+    "per_week": 9.92,
+    "win_rate": 49.8,
+    "mean_pct": -0.208,
+    "return_pct": -42.82,
+    "max_dd_pct": -42.82
+   },
+   "ETH": {
+    "trades": 293,
+    "per_week": 10.97,
+    "win_rate": 53.6,
+    "mean_pct": -0.235,
+    "return_pct": -50.33,
+    "max_dd_pct": -50.62
+   },
+   "SOL": {
+    "trades": 271,
+    "per_week": 10.14,
+    "win_rate": 59.8,
+    "mean_pct": -0.205,
+    "return_pct": -43.25,
+    "max_dd_pct": -44.24
+   }
+  },
+  "CONFIRM/TIGHT/OWNER/VERY": {
+   "XAU": {
+    "trades": 144,
+    "per_week": 5.33,
+    "win_rate": 49.3,
+    "mean_pct": -0.13,
+    "return_pct": -17.18,
+    "max_dd_pct": -17.18
+   },
+   "BTC": {
+    "trades": 233,
+    "per_week": 8.72,
+    "win_rate": 49.8,
+    "mean_pct": -0.211,
+    "return_pct": -39.26,
+    "max_dd_pct": -39.26
+   },
+   "ETH": {
+    "trades": 229,
+    "per_week": 8.57,
+    "win_rate": 53.3,
+    "mean_pct": -0.23,
+    "return_pct": -41.46,
+    "max_dd_pct": -41.46
+   },
+   "SOL": {
+    "trades": 204,
+    "per_week": 7.64,
+    "win_rate": 56.9,
+    "mean_pct": -0.268,
+    "return_pct": -42.65,
+    "max_dd_pct": -42.65
+   }
+  },
+  "CONFIRM/TIGHT/R1/STRONG": {
+   "XAU": {
+    "trades": 169,
+    "per_week": 6.26,
+    "win_rate": 39.6,
+    "mean_pct": -0.148,
+    "return_pct": -22.35,
+    "max_dd_pct": -23.21
+   },
+   "BTC": {
+    "trades": 251,
+    "per_week": 9.4,
+    "win_rate": 44.6,
+    "mean_pct": -0.199,
+    "return_pct": -39.92,
+    "max_dd_pct": -39.92
+   },
+   "ETH": {
+    "trades": 265,
+    "per_week": 9.92,
+    "win_rate": 41.1,
+    "mean_pct": -0.275,
+    "return_pct": -52.45,
+    "max_dd_pct": -53.12
+   },
+   "SOL": {
+    "trades": 243,
+    "per_week": 9.1,
+    "win_rate": 46.9,
+    "mean_pct": -0.164,
+    "return_pct": -34.11,
+    "max_dd_pct": -40.06
+   }
+  },
+  "CONFIRM/TIGHT/R1/VERY": {
+   "XAU": {
+    "trades": 131,
+    "per_week": 4.85,
+    "win_rate": 39.7,
+    "mean_pct": -0.144,
+    "return_pct": -17.35,
+    "max_dd_pct": -18.52
+   },
+   "BTC": {
+    "trades": 219,
+    "per_week": 8.2,
+    "win_rate": 45.2,
+    "mean_pct": -0.198,
+    "return_pct": -35.73,
+    "max_dd_pct": -35.73
+   },
+   "ETH": {
+    "trades": 208,
+    "per_week": 7.79,
+    "win_rate": 43.3,
+    "mean_pct": -0.221,
+    "return_pct": -37.56,
+    "max_dd_pct": -37.56
+   },
+   "SOL": {
+    "trades": 185,
+    "per_week": 6.93,
+    "win_rate": 43.8,
+    "mean_pct": -0.231,
+    "return_pct": -35.73,
+    "max_dd_pct": -40.24
+   }
+  },
+  "CONFIRM/TIGHT/R15/STRONG": {
+   "XAU": {
+    "trades": 157,
+    "per_week": 5.81,
+    "win_rate": 34.4,
+    "mean_pct": -0.152,
+    "return_pct": -21.49,
+    "max_dd_pct": -22.75
+   },
+   "BTC": {
+    "trades": 234,
+    "per_week": 8.76,
+    "win_rate": 38.9,
+    "mean_pct": -0.233,
+    "return_pct": -42.63,
+    "max_dd_pct": -42.64
+   },
+   "ETH": {
+    "trades": 250,
+    "per_week": 9.36,
+    "win_rate": 37.6,
+    "mean_pct": -0.246,
+    "return_pct": -46.87,
+    "max_dd_pct": -48.0
+   },
+   "SOL": {
+    "trades": 230,
+    "per_week": 8.61,
+    "win_rate": 40.4,
+    "mean_pct": -0.156,
+    "return_pct": -31.6,
+    "max_dd_pct": -36.86
+   }
+  },
+  "CONFIRM/TIGHT/R15/VERY": {
+   "XAU": {
+    "trades": 122,
+    "per_week": 4.52,
+    "win_rate": 35.2,
+    "mean_pct": -0.139,
+    "return_pct": -15.78,
+    "max_dd_pct": -16.87
+   },
+   "BTC": {
+    "trades": 203,
+    "per_week": 7.6,
+    "win_rate": 37.9,
+    "mean_pct": -0.259,
+    "return_pct": -41.37,
+    "max_dd_pct": -41.39
+   },
+   "ETH": {
+    "trades": 197,
+    "per_week": 7.37,
+    "win_rate": 39.6,
+    "mean_pct": -0.204,
+    "return_pct": -33.95,
+    "max_dd_pct": -33.95
+   },
+   "SOL": {
+    "trades": 178,
+    "per_week": 6.66,
+    "win_rate": 37.6,
+    "mean_pct": -0.23,
+    "return_pct": -34.68,
+    "max_dd_pct": -38.61
+   }
+  },
+  "CONFIRM/WIDE/OWNER/STRONG": {
+   "XAU": {
+    "trades": 181,
+    "per_week": 6.7,
+    "win_rate": 49.2,
+    "mean_pct": -0.144,
+    "return_pct": -23.11,
+    "max_dd_pct": -23.11
+   },
+   "BTC": {
+    "trades": 260,
+    "per_week": 9.73,
+    "win_rate": 51.5,
+    "mean_pct": -0.221,
+    "return_pct": -44.21,
+    "max_dd_pct": -44.21
+   },
+   "ETH": {
+    "trades": 291,
+    "per_week": 10.89,
+    "win_rate": 54.3,
+    "mean_pct": -0.265,
+    "return_pct": -54.35,
+    "max_dd_pct": -54.61
+   },
+   "SOL": {
+    "trades": 267,
+    "per_week": 9.99,
+    "win_rate": 61.4,
+    "mean_pct": -0.2,
+    "return_pct": -42.07,
+    "max_dd_pct": -43.16
+   }
+  },
+  "CONFIRM/WIDE/OWNER/VERY": {
+   "XAU": {
+    "trades": 142,
+    "per_week": 5.26,
+    "win_rate": 50.0,
+    "mean_pct": -0.133,
+    "return_pct": -17.41,
+    "max_dd_pct": -17.41
+   },
+   "BTC": {
+    "trades": 227,
+    "per_week": 8.5,
+    "win_rate": 52.4,
+    "mean_pct": -0.215,
+    "return_pct": -39.09,
+    "max_dd_pct": -39.09
+   },
+   "ETH": {
+    "trades": 228,
+    "per_week": 8.53,
+    "win_rate": 54.4,
+    "mean_pct": -0.25,
+    "return_pct": -43.99,
+    "max_dd_pct": -43.99
+   },
+   "SOL": {
+    "trades": 201,
+    "per_week": 7.52,
+    "win_rate": 58.7,
+    "mean_pct": -0.261,
+    "return_pct": -41.37,
+    "max_dd_pct": -41.37
+   }
+  },
+  "CONFIRM/WIDE/R1/STRONG": {
+   "XAU": {
+    "trades": 165,
+    "per_week": 6.11,
+    "win_rate": 41.2,
+    "mean_pct": -0.133,
+    "return_pct": -19.95,
+    "max_dd_pct": -20.94
+   },
+   "BTC": {
+    "trades": 239,
+    "per_week": 8.95,
+    "win_rate": 44.4,
+    "mean_pct": -0.225,
+    "return_pct": -42.28,
+    "max_dd_pct": -42.28
+   },
+   "ETH": {
+    "trades": 254,
+    "per_week": 9.51,
+    "win_rate": 39.0,
+    "mean_pct": -0.336,
+    "return_pct": -58.12,
+    "max_dd_pct": -58.71
+   },
+   "SOL": {
+    "trades": 235,
+    "per_week": 8.8,
+    "win_rate": 46.4,
+    "mean_pct": -0.151,
+    "return_pct": -31.1,
+    "max_dd_pct": -37.92
+   }
+  },
+  "CONFIRM/WIDE/R1/VERY": {
+   "XAU": {
+    "trades": 129,
+    "per_week": 4.78,
+    "win_rate": 41.9,
+    "mean_pct": -0.126,
+    "return_pct": -15.21,
+    "max_dd_pct": -16.41
+   },
+   "BTC": {
+    "trades": 206,
+    "per_week": 7.71,
+    "win_rate": 44.2,
+    "mean_pct": -0.236,
+    "return_pct": -39.08,
+    "max_dd_pct": -39.08
+   },
+   "ETH": {
+    "trades": 201,
+    "per_week": 7.52,
+    "win_rate": 41.3,
+    "mean_pct": -0.287,
+    "return_pct": -44.52,
+    "max_dd_pct": -44.52
+   },
+   "SOL": {
+    "trades": 180,
+    "per_week": 6.74,
+    "win_rate": 44.4,
+    "mean_pct": -0.211,
+    "return_pct": -32.58,
+    "max_dd_pct": -38.23
+   }
+  },
+  "CONFIRM/WIDE/R15/STRONG": {
+   "XAU": {
+    "trades": 154,
+    "per_week": 5.7,
+    "win_rate": 35.7,
+    "mean_pct": -0.139,
+    "return_pct": -19.6,
+    "max_dd_pct": -21.03
+   },
+   "BTC": {
+    "trades": 226,
+    "per_week": 8.46,
+    "win_rate": 38.1,
+    "mean_pct": -0.273,
+    "return_pct": -46.63,
+    "max_dd_pct": -46.63
+   },
+   "ETH": {
+    "trades": 244,
+    "per_week": 9.13,
+    "win_rate": 37.7,
+    "mean_pct": -0.247,
+    "return_pct": -46.37,
+    "max_dd_pct": -47.51
+   },
+   "SOL": {
+    "trades": 226,
+    "per_week": 8.46,
+    "win_rate": 40.3,
+    "mean_pct": -0.165,
+    "return_pct": -32.65,
+    "max_dd_pct": -40.52
+   }
+  },
+  "CONFIRM/WIDE/R15/VERY": {
+   "XAU": {
+    "trades": 121,
+    "per_week": 4.48,
+    "win_rate": 37.2,
+    "mean_pct": -0.125,
+    "return_pct": -14.3,
+    "max_dd_pct": -15.41
+   },
+   "BTC": {
+    "trades": 196,
+    "per_week": 7.34,
+    "win_rate": 38.3,
+    "mean_pct": -0.287,
+    "return_pct": -43.55,
+    "max_dd_pct": -43.56
+   },
+   "ETH": {
+    "trades": 192,
+    "per_week": 7.19,
+    "win_rate": 40.1,
+    "mean_pct": -0.21,
+    "return_pct": -34.11,
+    "max_dd_pct": -34.11
+   },
+   "SOL": {
+    "trades": 173,
+    "per_week": 6.48,
+    "win_rate": 38.2,
+    "mean_pct": -0.245,
+    "return_pct": -35.62,
+    "max_dd_pct": -39.69
+   }
+  }
+ }
+}
