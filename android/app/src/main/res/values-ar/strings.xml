@@ -1284,4 +1284,23 @@
     <string name="nsc_bull_open">صعود: إغلاق ساعة فوق %1$s يقوّي الصعود</string>
     <string name="nsc_bear">هبوط: إغلاق ساعة تحت %1$s يفتح الطريق نحو %2$s</string>
     <string name="nsc_bear_open">هبوط: إغلاق ساعة تحت %1$s يقوّي الهبوط</string>
+    <string name="follow_title">لو اتبعت التطبيق</string>
+    <string name="follow_sub">1000$ لكل عملة</string>
+    <string name="follow_from">منذ %1$s</string>
+    <string name="st_notifications">الإشعارات</string>
+    <string name="st_notify_title">إشعارات السوق والفرص</string>
+    <string name="st_notify_sub">تلقي تنبيهات الفرص وتحركات السوق المهمة</string>
+    <string name="st_assets">الأصول التي أتابعها</string>
+    <string name="st_prefs">التفضيلات</string>
+    <string name="st_language">لغة التطبيق</string>
+    <string name="st_about">حول التطبيق</string>
+    <string name="st_how">كيف يعمل AI QUANT</string>
+    <string name="st_how_sub">تعرف على آلية التحليل والقرارات</string>
+    <string name="st_privacy">سياسة الخصوصية</string>
+    <string name="st_privacy_sub">كيفية حماية بياناتك</string>
+    <string name="st_advanced">الإعدادات المتقدمة</string>
+    <string name="st_advanced_sub">مصدر البيانات، تقارير الأعطال، والأمان</string>
+    <string name="st_data_source">مصدر البيانات</string>
+    <string name="st_crash_title">تقارير الأعطال</string>
+    <string name="st_security">الأمان</string>
 </resources>

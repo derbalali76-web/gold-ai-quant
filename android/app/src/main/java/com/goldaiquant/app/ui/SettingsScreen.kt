@@ -1,0 +1,234 @@
+package com.goldaiquant.app.ui
+
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.CheckBoxOutlineBlank
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.goldaiquant.app.Lang
+import com.goldaiquant.app.R
+import com.goldaiquant.app.UiState
+
+private const val PRIVACY_URL = "https://derbalali76-web.github.io/ai-quant-ledger/privacy.html"
+private val PanelBg = Brush.verticalGradient(listOf(Color(0xFF17140D), Color(0xFF0B0A08)))
+private val RowBg = Color(0xFF0E0D0B)
+
+/** Settings (owner 2026-12-08, from his own picture): notifications · preferences · about, advanced folded away.
+ *  Removed from the user's view: server address, secret token, live / demo mode, the phone-engine switch, «what's new». */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+internal fun SettingsScreen(s: UiState, lang: Lang, onLanguage: (Lang) -> Unit, onNotify: (Boolean) -> Unit,
+                            onAlertAsset: (String) -> Unit, onHow: () -> Unit, onTdKey: (String?) -> Unit,
+                            onClose: () -> Unit) {
+    var page by remember { mutableStateOf("main") }  // main | lang | advanced
+    val askPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted -> onNotify(granted) }
+    val ctx = LocalContext.current
+    Dialog(onDismissRequest = { if (page == "main") onClose() else page = "main" },
+        properties = DialogProperties(usePlatformDefaultWidth = false, securePolicy = SecureDialog.securePolicy)) {
+        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF1A1508), Color(0xFF070605))))
+            .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            // header: back (left), logo (centre)
+            Box(Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.app_name), color = H2Gold, fontFamily = Cairo, fontWeight = FontWeight.Black,
+                    fontSize = 20.sp, modifier = Modifier.align(Alignment.Center))
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.cancel), tint = Color.White,
+                    modifier = Modifier.align(Alignment.CenterEnd).size(28.dp)
+                        .clickable(role = Role.Button) { if (page == "main") onClose() else page = "main" })
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(if (page == "advanced") Icons.Outlined.Settings else Icons.Outlined.Settings, null, tint = H2Gold,
+                    modifier = Modifier.size(34.dp))
+                Spacer(Modifier.width(10.dp))
+                Text(stringResource(when (page) { "advanced" -> R.string.st_advanced; "lang" -> R.string.st_language; else -> R.string.set_title }),
+                    color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.Black, fontSize = 28.sp)
+            }
+            when (page) {
+                "lang" -> Section(Icons.Outlined.Language, stringResource(R.string.st_language)) {
+                    Lang.entries.forEach { l ->
+                        RowItem(null, l.nativeName, null, trailing = {
+                            if (l == lang) Icon(Icons.Filled.Check, null, tint = H2Gold)
+                        }) { if (l != lang) { onClose(); onLanguage(l) } }
+                    }
+                }
+                "advanced" -> {
+                    Section(Icons.Outlined.Key, stringResource(R.string.st_data_source)) {
+                        Box(Modifier.padding(12.dp)) { TdKeySection(onTdKey) }
+                    }
+                    Section(Icons.Outlined.BugReport, stringResource(R.string.st_crash_title)) {
+                        var on by remember { mutableStateOf(com.goldaiquant.app.CrashReports.enabled(ctx)) }
+                        RowItem(null, stringResource(R.string.set_crash), stringResource(R.string.set_crash_note),
+                            trailing = { GoldSwitch(on) { v -> on = v; com.goldaiquant.app.CrashReports.set(ctx, v) } })
+                    }
+                    Section(Icons.Outlined.Lock, stringResource(R.string.st_security)) {
+                        val act = ctx as? android.app.Activity
+                        var allow by remember { mutableStateOf(act?.let { com.goldaiquant.app.Protection.screenshotsAllowed(it) } ?: true) }
+                        RowItem(null, stringResource(R.string.set_allow_shots), stringResource(R.string.set_allow_shots_note),
+                            trailing = { GoldSwitch(allow) { on ->
+                                allow = on
+                                act?.let { com.goldaiquant.app.Protection.setScreenshotsAllowed(it, on); onClose(); it.recreate() }
+                            } })
+                    }
+                }
+                else -> {
+                    Section(Icons.Outlined.Notifications, stringResource(R.string.st_notifications)) {
+                        RowItem(null, stringResource(R.string.st_notify_title), stringResource(R.string.st_notify_sub), trailing = {
+                            GoldSwitch(s.notify) { on ->
+                                if (on && android.os.Build.VERSION.SDK_INT >= 33) askPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                                else onNotify(on)
+                            }
+                        })
+                        Divider()
+                        Row(Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Outlined.Layers, null, tint = H2Gold, modifier = Modifier.size(24.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.st_assets), color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        }
+                        androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            s.watched.forEach { a ->
+                                val on = a in s.alertAssets
+                                Row(Modifier.background(if (on) H2Gold else Color.Transparent, RoundedCornerShape(14.dp))
+                                    .border(1.5.dp, if (on) H2Gold else Color(0xFF8A7330), RoundedCornerShape(14.dp))
+                                    .clickable(role = Role.Checkbox) { onAlertAsset(a) }.padding(horizontal = 14.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    Text(a, color = if (on) Color.Black else Color.White, fontWeight = FontWeight.Black, fontSize = 15.sp)
+                                    Spacer(Modifier.width(6.dp))
+                                    Icon(if (on) Icons.Filled.Check else Icons.Outlined.CheckBoxOutlineBlank, null,
+                                        tint = if (on) Color.Black else Color(0xFFAAAAAA), modifier = Modifier.size(18.dp))
+                                }
+                            }
+                        }
+                    }
+                    Section(Icons.Outlined.Tune, stringResource(R.string.st_prefs)) {
+                        RowItem(Icons.Outlined.Language, stringResource(R.string.st_language), null, trailing = {
+                            Text(lang.nativeName, color = Color.White, fontFamily = Cairo, fontSize = 15.sp)
+                            Chevron()
+                        }) { page = "lang" }
+                    }
+                    Section(Icons.Outlined.Info, stringResource(R.string.st_about)) {
+                        RowItem(Icons.Outlined.BarChart, stringResource(R.string.st_how), stringResource(R.string.st_how_sub),
+                            trailing = { Chevron() }, circle = true) { onHow() }
+                        Divider()
+                        RowItem(Icons.Outlined.Shield, stringResource(R.string.st_privacy), stringResource(R.string.st_privacy_sub),
+                            trailing = { Chevron() }, circle = true) {
+                            try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) } catch (e: Exception) { }
+                        }
+                        Divider()
+                        RowItem(Icons.Outlined.Settings, stringResource(R.string.st_advanced), stringResource(R.string.st_advanced_sub),
+                            trailing = { Chevron() }, circle = true) { page = "advanced" }
+                    }
+                }
+            }
+            Text("AI QUANT   v" + com.goldaiquant.app.BuildConfig.VERSION_NAME, color = Color(0xFFB5A77A), fontSize = 14.sp,
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 12.dp))
+        }
+    }
+}
+
+@Composable
+private fun Section(icon: ImageVector, title: String, content: @Composable () -> Unit) {
+    val shape = RoundedCornerShape(22.dp)
+    Column(Modifier.fillMaxWidth().background(PanelBg, shape).border(1.2.dp, Color(0xFF8A7330), shape)) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = H2Gold, modifier = Modifier.size(28.dp))
+            Spacer(Modifier.width(10.dp))
+            Text(title, color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+        }
+        Column(Modifier.fillMaxWidth().padding(horizontal = 2.dp).padding(bottom = 2.dp)
+            .background(RowBg, RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp, topStart = 14.dp, topEnd = 14.dp))) {
+            content()
+        }
+    }
+}
+
+@Composable
+private fun RowItem(icon: ImageVector?, title: String, sub: String?, circle: Boolean = false,
+                    trailing: @Composable () -> Unit = {}, onClick: (() -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).let { if (onClick != null) it.clickable(onClick = onClick) else it }
+        .padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (icon != null) {
+            if (circle) Box(Modifier.size(44.dp).background(Color(0xFF2A2310), CircleShape), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = H2Gold, modifier = Modifier.size(26.dp))
+            } else Icon(icon, null, tint = Color(0xFFDDDDDD), modifier = Modifier.size(26.dp))
+            Spacer(Modifier.width(12.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            sub?.let { Text(it, color = Color(0xFFA3A3A8), fontFamily = Cairo, fontSize = 12.sp) }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) { trailing() }
+    }
+}
+
+@Composable
+private fun Divider() = Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(1.dp).background(Color(0xFF2E2A20)))
+
+@Composable
+private fun Chevron() = Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = Color(0xFFDDDDDD), modifier = Modifier.size(26.dp))
+
+@Composable
+private fun GoldSwitch(on: Boolean, onChange: (Boolean) -> Unit) = Switch(checked = on, onCheckedChange = onChange,
+    colors = SwitchDefaults.colors(checkedTrackColor = H2Gold, checkedThumbColor = Color.White,
+        uncheckedTrackColor = Color(0xFF3A352A), uncheckedThumbColor = Color(0xFF888888)))
+
+/** «لو اتبعت التطبيق» (2026-12-08): the public account panel, from the home. */
+@Composable
+internal fun FollowDialog(onClose: () -> Unit) {
+    DialogFrame(stringResource(R.string.follow_title), onClose) { PortfolioPanel() }
+}
