@@ -1166,4 +1166,10 @@
     <string name="set_crash_note">Anónimos: solo el error, la versión de la app, el modelo del teléfono y la versión de Android. Sin cuenta, precios ni claves.</string>
     <string name="notif_cost_near_title">%1$s: cerca de tu objetivo de venta</string>
     <string name="notif_cost_near_text">Precio %1$s, tu objetivo %2$s. Tu resultado ahora tras comisiones: %3$s.</string>
+    <string name="nbrief_title">Plan de hoy</string>
+    <string name="nlevel_title">El precio llegó a %1$s</string>
+    <string name="nsc_bull">Subida: una hora cerrando sobre %1$s abre el camino hacia %2$s</string>
+    <string name="nsc_bull_open">Subida: una hora cerrando sobre %1$s refuerza la subida</string>
+    <string name="nsc_bear">Bajada: una hora cerrando bajo %1$s abre el camino hacia %2$s</string>
+    <string name="nsc_bear_open">Bajada: una hora cerrando bajo %1$s refuerza la bajada</string>
 </resources>

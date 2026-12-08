@@ -1279,4 +1279,10 @@
     <string name="set_crash_note">Anonymous: only the error itself, app version, phone model and Android version. No account, prices or keys.</string>
     <string name="notif_cost_near_title">%1$s: close to your sell target</string>
     <string name="notif_cost_near_text">Price %1$s, your target %2$s. Your result now after fees: %3$s.</string>
+    <string name="nbrief_title">Today\'s plan</string>
+    <string name="nlevel_title">Price reached %1$s</string>
+    <string name="nsc_bull">Up: an hour closing above %1$s opens the way to %2$s</string>
+    <string name="nsc_bull_open">Up: an hour closing above %1$s strengthens the rise</string>
+    <string name="nsc_bear">Down: an hour closing below %1$s opens the way to %2$s</string>
+    <string name="nsc_bear_open">Down: an hour closing below %1$s strengthens the fall</string>
 </resources>
