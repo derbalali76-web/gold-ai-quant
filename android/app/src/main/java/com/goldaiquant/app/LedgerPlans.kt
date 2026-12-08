@@ -14,7 +14,10 @@ import java.net.URI
 object LedgerPlans {
     private const val URL = "https://raw.githubusercontent.com/derbalali76-web/ai-quant-ledger/main/studies/current_plans.json"
     data class Plan(val seq: Int, val at: Long, val kind: SimpleAdvice.Kind, val price: Double?, val buyAt: Double?,
-                    val sellAt: Double?, val invalid: Double?, val expires: Long, val finished: String?)
+                    val sellAt: Double?, val invalid: Double?, val expires: Long, val finished: String?,
+                    val rule: String? = null, val market: String? = null, val upLevel: Double? = null, val buy2At: Double? = null) {
+        val trend: Boolean get() = rule == "TREND-0.9"
+    }
 
     @Volatile private var plans: Map<String, Plan> = emptyMap()
     @Volatile private var fileAt: Long = 0L
@@ -35,7 +38,9 @@ object LedgerPlans {
                     out["$a|$mode"] = Plan(x.getInt("seq"), java.time.Instant.parse(x.getString("at")).toEpochMilli(), kind,
                         d("price"), d("buy_at"), d("sell_at"), d("invalid"),
                         java.time.Instant.parse(x.getString("expires")).toEpochMilli(),
-                        x.optString("finished").ifBlank { null }?.takeIf { it != "null" })
+                        x.optString("finished").ifBlank { null }?.takeIf { it != "null" },
+                        x.optString("rule").ifBlank { null }?.takeIf { it != "null" },
+                        x.optString("market").ifBlank { null }?.takeIf { it != "null" }, d("up_level"), d("buy2_at"))
                 }
             }
         }
@@ -63,9 +68,9 @@ object LedgerPlans {
     fun current(asset: String, hold: Boolean, nowMs: Long = System.currentTimeMillis(), price: Double? = null): Plan? {
         if (nowMs - fileAt > 90 * 60_000L) return null
         val p = plans["$asset|${if (hold) "holder" else "cash"}"] ?: return null
-        if (p.expires <= nowMs || p.finished != null) return null
+        if (p.expires <= nowMs || (p.finished != null && !p.trend)) return null
         // the live price already ended it: the next run records the next one (a few minutes)
-        if (price != null && ended(p, price)) return null
+        if (price != null && !p.trend && ended(p, price)) return null
         return p
     }
 

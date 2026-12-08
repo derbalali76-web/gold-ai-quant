@@ -29,6 +29,8 @@ for attempt in 1 2 3 4; do
   [ -f decision_state.py ] && { python3 decision_state.py apply "$IN" . || true; }
   # study advice-units-0.1 (pre-registered): pre-emptive sell vs hold vs sell-after-break, in units after fees
   [ -f advice_units.py ] && { python3 advice_units.py . || true; }
+  # the daily market state (2026-12-08, the app's method: buy only while the daily market is up)
+  [ -f market.py ] && { python3 market.py fetch . || true; }
   # beginner-ideas-0.1 (pre-registered): every «ماذا أفعل؟» idea and what happened after it
   [ -f ideas.py ] && { python3 ideas.py "$IN" . || true; }
   # lean-targets-0.1 (pre-registered 2026-11-26): does «صعود / هبوط نحو X» come true, and how fast?
@@ -37,7 +39,7 @@ for attempt in 1 2 3 4; do
   [ -f lean.py ] && { python3 lean.py "$IN" . || true; }
   # forecast-0.1 (pre-registered 2026-11-28): multi-horizon direction forecasts that learn from their own results
   [ -f forecast.py ] && { python3 forecast.py . || true; }
-  # paper-portfolio-0.1 (pre-registered 2026-12-02): virtual 1000 USD per asset trading the hours ideas
+  # paper-portfolio (0.3 since 2026-12-08: the trend method): virtual 1000 USD per asset trading the hours ideas
   [ -f portfolio.py ] && { python3 portfolio.py . || true; }
   # «صفقاتنا» (2026-12-04): every buy-then-sell / sell-then-buy idea as a trade with its duration (display only)
   [ -f trades.py ] && { python3 trades.py . || true; }

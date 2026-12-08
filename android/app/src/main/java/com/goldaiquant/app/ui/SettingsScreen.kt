@@ -314,6 +314,10 @@ internal fun FollowDialog(startAsset: String, onClose: () -> Unit) {
             Text(stringResource(R.string.fl_headline, name, sinceTxt, ltr(money(row.equity))), color = Color.White, fontFamily = Cairo,
                 fontSize = 15.sp, lineHeight = 24.sp, modifier = Modifier.fillMaxWidth().background(Color(0xFF1A1508), RoundedCornerShape(14.dp))
                     .border(1.dp, Color(0xFF6B5A22), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 10.dp))
+            row.marketUp?.let { upNow ->
+                Text((if (upNow) "✓ " else "✕ ") + stringResource(if (upNow) R.string.tm_market_up else R.string.fl_market_down),
+                    color = if (upNow) FlUp else FlDown, fontFamily = Cairo, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+            }
             if (row.trades > 0) Text(stringResource(R.string.fl_count, row.trades, row.wins, row.trades - row.wins), color = TextDim,
                 fontFamily = Cairo, fontSize = 12.sp)
             if (row.openEntry != null) {
@@ -325,10 +329,12 @@ internal fun FollowDialog(startAsset: String, onClose: () -> Unit) {
                                  else stringResource(R.string.fl_open_hours, days.toInt().coerceAtLeast(1))),
                         color = H2Gold, fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     TradeLine(stringResource(R.string.fl_in), row.openedAt, row.openEntry)
-                    Text(stringResource(R.string.fl_open_plan,
-                        ltr(row.openTarget?.let { com.goldaiquant.app.Assets.fmt(it, group = true) } ?: "—"),
-                        ltr(row.openStop?.let { com.goldaiquant.app.Assets.fmt(it, group = true) } ?: "—")),
-                        color = TextDim, fontFamily = Cairo, fontSize = 12.sp)
+                    // 0.3: no stop loss — the target, then the rising floor
+                    Text(if (row.openFloor != null)
+                            stringResource(R.string.fl_open_floor, ltr(com.goldaiquant.app.Assets.fmt(row.openFloor, group = true)))
+                        else stringResource(R.string.fl_open_target,
+                            ltr(row.openTarget?.let { com.goldaiquant.app.Assets.fmt(it, group = true) } ?: "—")),
+                        color = if (row.openFloor != null) FlUp else TextDim, fontFamily = Cairo, fontSize = 12.sp)
                 }
             }
             if (row.history.isEmpty() && row.openEntry == null)
@@ -388,7 +394,7 @@ private fun TradeLine(label: String, iso: String?, price: Double?) {
         } catch (e: Exception) { "—" }
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(label, color = TextDim, fontFamily = Cairo, fontSize = 13.sp, modifier = Modifier.width(40.dp))
+        Text(label, color = TextDim, fontFamily = Cairo, fontSize = 13.sp, modifier = Modifier.width(54.dp))
         Text(time, color = Color.White, fontFamily = Cairo, fontSize = 13.sp, modifier = Modifier.weight(1f))
         Text(ltr(price?.let { com.goldaiquant.app.Assets.fmt(it, group = true) } ?: "—"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     }
@@ -396,10 +402,13 @@ private fun TradeLine(label: String, iso: String?, price: Double?) {
 
 @Composable
 private fun HistBox(h: com.goldaiquant.app.Portfolio.Hist) = TradeBox {
-    TradeLine(stringResource(R.string.fl_in), h.opened, h.entry)
+    if (h.buys.size > 1) h.buys.forEachIndexed { k, (at, px) -> TradeLine(stringResource(R.string.fl_part, k + 1), at, px) }
+    else TradeLine(stringResource(R.string.fl_in), h.opened, h.buys.firstOrNull()?.second ?: h.entry)
     TradeLine(stringResource(R.string.fl_out), h.closed, h.exit)
     Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
         val (label, col) = when {
+            h.why == "TURN" -> R.string.fl_turn to FlDown
+            h.why == "TRAIL" && h.pnlUsd > 0 -> R.string.fl_trail to FlUp
             h.why == "STOP" -> R.string.fl_stop to FlDown
             h.why == "TARGET" || h.pnlUsd > 0 -> R.string.fl_win to FlUp
             else -> R.string.fl_flat to H2Gold

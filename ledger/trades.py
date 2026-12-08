@@ -72,7 +72,7 @@ def trade(idea: dict, rec: datetime, bars: list) -> Optional[dict]:
             "minutes": max(0, int((t_out - t_in).total_seconds() // 60)), "version": idea.get("version")}
 
 
-PORTFOLIO = Path("studies") / "portfolio_02.jsonl"
+PORTFOLIO = Path("studies") / "portfolio_03.jsonl"   # 0.3: the trend method
 
 
 def build(repo: str = ".", now: Optional[datetime] = None) -> dict:

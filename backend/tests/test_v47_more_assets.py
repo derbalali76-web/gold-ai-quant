@@ -97,4 +97,4 @@ def test_portfolio_keeps_its_pre_registered_four():
     spec = importlib.util.spec_from_file_location("pf47", root / "ledger" / "portfolio.py")
     m = importlib.util.module_from_spec(spec); sys.modules["pf47"] = m; spec.loader.exec_module(m)
     assert m.ASSETS == ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")  # owner added the three on 2026-12-08
-    assert m.SINCE["DOGE"] == "2026-12-08" and m.SINCE["XAU"] == "2026-12-08"  # 0.2: all start together
+    assert m.SINCE["DOGE"] == m.SINCE["XAU"]  # all start together

@@ -68,6 +68,7 @@ jobs:
           DRY_RUN: "${{ inputs.dry_run || 'false' }}"
           TELEGRAM_BOT_TOKEN: "${{ secrets.TELEGRAM_BOT_TOKEN }}"
           TELEGRAM_CHAT_ID: "${{ secrets.TELEGRAM_CHAT_ID }}"
+          TWELVEDATA_API_KEY: "${{ secrets.TWELVEDATA_API_KEY }}"   # market.py: gold's daily closes
         run: cp record.sh "$RUNNER_TEMP/record.sh" && bash "$RUNNER_TEMP/record.sh" "$RUNNER_TEMP/in" "$GITHUB_WORKSPACE"
       - name: keep the working bars for the next hour (private cache)
         if: ${{ always() && inputs.dry_run != 'true' }}

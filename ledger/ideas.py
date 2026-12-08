@@ -99,7 +99,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
-VERSION = "beginner-ideas-0.8"  # 0.8 (2026-12-08): HOURS ideas recorded on every change and after each finish; 0.7 (2026-12-07): tested chances; 0.6 (2026-12-06): WEEK / MONTH gaps from a daily range; 0.5.1 (2026-12-03): no target / support on the wrong side of the price; 0.4 (2026-11-27): buyers filter; 0.5 (2026-11-29): buy at support; 0.2 (2026-11-24): sell-and-rebuy gap 15 USD / 0.65 %; 0.3 (2026-11-26): ATR, BTC filter
+VERSION = "beginner-ideas-0.9"  # 0.9 (2026-12-08): HOURS = the trend method (market.py); 0.8 (2026-12-08): HOURS ideas recorded on every change and after each finish; 0.7 (2026-12-07): tested chances; 0.6 (2026-12-06): WEEK / MONTH gaps from a daily range; 0.5.1 (2026-12-03): no target / support on the wrong side of the price; 0.4 (2026-11-27): buyers filter; 0.5 (2026-11-29): buy at support; 0.2 (2026-11-24): sell-and-rebuy gap 15 USD / 0.65 %; 0.3 (2026-11-26): ATR, BTC filter
 GOLD_MIN_GAP_USD, CRYPTO_MIN_GAP_PCT = 15.0, 0.0065
 ATR_GAP_K, ATR_INV_K = 1.0, 1.5
 FOLLOWS_BTC = ("ETH", "SOL", "XRP", "BNB", "DOGE")
@@ -278,6 +278,10 @@ def score(idea: dict, bars: list) -> Optional[dict]:
             out.update(idea_pct=r, alt_pct=hold_ret, exit=how)
     elif k == "WAIT":
         out.update(idea_pct=0.0, alt_pct=hold_ret, exit="WAITED")
+    elif k == "HOLD_SELL_ABOVE" and idea.get("sell_at") is None:   # 0.9: «احتفظ» while the market is up
+        out.update(idea_pct=0.0, alt_pct=0.0, exit="KEPT")
+    elif k == "SELL_REBUY" and idea.get("buy_at") is None:         # 0.9: «بِع» because the market turned down
+        out.update(idea_pct=0.0, alt_pct=hold_ret, exit="SOLD")
     elif k == "HOLD_SELL_ABOVE":
         R = idea["sell_at"]
         j = next((i for i, b in enumerate(bars) if b[2] >= R), None)
@@ -420,15 +424,55 @@ def _sell_cancel(d: dict) -> float:
 
 
 def changed(old: dict, new: dict, atr: Optional[float]) -> bool:
-    if old.get("kind") != new.get("kind"):
+    if old.get("kind") != new.get("kind") or old.get("market") != new.get("market") or old.get("rule") != new.get("rule"):
         return True
     tol = CHANGE_ATR * atr if atr else 0.001 * float(old.get("price") or 0)
     keys = {"WAIT_DIP": ("buy_at",), "HOLD_SELL_ABOVE": ("sell_at",), "SELL_REBUY": ("buy_at",)}.get(new.get("kind"), ())
     return any(old.get(k) is not None and new.get(k) is not None and abs(float(old[k]) - float(new[k])) > tol for k in keys)
 
 
+# ADDENDUM 2026-12-08 (owner «نعم», after research trend-tranches-0.1 and trend-trail-0.1), beginner-ideas-0.9, HOURS
+# only — THE TREND METHOD. Uses studies/market_state.json (market.py). For a cash user: the daily market DOWN → WAIT
+# («لا تشترِ الآن», up_level = the 50-day mean); UP → WAIT_DIP at the top of the nearest STRONG support zone below the
+# price (part 1, half the money), buy2_at = the next strong zone at least 1.5 % (gold 25 USD) lower, else exactly that
+# far (part 2); sell_at = the first target (+0.65 %, gold +15 USD); no cancel level (no stop loss): after the target the
+# account keeps a floor and trails, and sells everything when the daily market turns DOWN. UP without a strong support
+# below = WAIT. For a holder: UP → HOLD_SELL_ABOVE without a level («احتفظ»); DOWN → SELL_REBUY without a buy-back
+# price («بِع، واشترِ من جديد عند الدعم حين يعود السوق صاعداً»). The hours sell-and-rebuy of 0.8 is gone.
+TREND_RULE = "TREND-0.9"
+
+
+def trend_plan(a: str, holder: bool, price: float, zones: Optional[list], m: Optional[dict]) -> dict:
+    base = {"kind": "NONE", "buy_at": None, "sell_at": None, "invalid": None, "position": None, "rule": TREND_RULE}
+    if not m:
+        return base
+    mk = {"market": "UP" if m.get("up") else "DOWN", "up_level": m.get("ma50"), "market_day": m.get("day")}
+    if holder:
+        if m.get("up"):
+            return {**base, "kind": "HOLD_SELL_ABOVE", **mk}
+        return {**base, "kind": "SELL_REBUY", "sell_at": float(price), **mk}
+    if not m.get("up"):
+        return {**base, "kind": "WAIT", **mk}
+    strong = sorted((z for z in zones or [] if z.get("zone_high") is not None and float(z["zone_high"]) < price
+                     and int(z.get("tests") or 0) >= STRONG_TESTS and len(z.get("timeframes") or []) >= STRONG_TFS),
+                    key=lambda z: -float(z["zone_high"]))
+    if not strong:
+        return {**base, "kind": "WAIT", "note": "NO_STRONG_SUPPORT", **mk}
+    b1 = float(strong[0]["zone_high"])
+    gap = (lambda x: x - 25.0) if a == "XAU" else (lambda x: x * 0.985)
+    b2 = next((float(z["zone_high"]) for z in strong[1:] if float(z["zone_high"]) <= gap(b1)), gap(b1))
+    tgt = b1 + 15.0 if a == "XAU" else b1 * 1.0065
+    return {**base, "kind": "WAIT_DIP", "buy_at": round(b1, 6), "buy2_at": round(b2, 6), "sell_at": round(tgt, 6),
+            "support_price": strong[0].get("price"), **mk}
+
+
 def record(snaps: dict, repo: Path, now: datetime, lines: list) -> int:
     """Record new IDEAs from {asset: snapshot}. Returns how many were added."""
+    try:
+        import market as MK
+        mstate = MK.load_state(repo)
+    except Exception:  # noqa: BLE001
+        mstate = {}
     p = repo / FILE
     open_keys = {(e["data"]["asset"], e["data"]["horizon"], e["data"]["mode"]) for e in lines
                  if e["kind"] == "IDEA" and _ts(e["data"]["expires"]) > now and e["data"]["horizon"] != "HOURS"}
@@ -468,7 +512,10 @@ def record(snaps: dict, repo: Path, now: datetime, lines: list) -> int:
                 bp = float(bp) if isinstance(bp, (int, float)) else None
                 zones = o.get("support_zones") if h == "HOURS" else None
                 atr_h = atr if h == "HOURS" or atr is None else atr * DAY_K
-                i = decide(o.get("trend"), s["price"], sup, res, mode == "holder", a, atr_h, btc_trend, bp, zones)
+                if h == "HOURS" and mstate:   # no market file at all (old repos, tests): the 0.8 rule
+                    i = trend_plan(a, mode == "holder", float(s["price"]), o.get("support_zones"), mstate.get(a))
+                else:
+                    i = decide(o.get("trend"), s["price"], sup, res, mode == "holder", a, atr_h, btc_trend, bp, zones)
                 why_new, prev = None, None
                 if h == "HOURS":
                     prev = last_h.get((a, mode))
@@ -484,7 +531,7 @@ def record(snaps: dict, repo: Path, now: datetime, lines: list) -> int:
                             continue
                 if i["kind"] == "NONE":
                     continue
-                if h == "HOURS" and mode == "cash" and "support_price" in i:  # 0.7: tested chances
+                if h == "HOURS" and mode == "cash" and "support_price" in i and i.get("rule") != TREND_RULE:  # 0.7
                     try:
                         import chances
                         f = repo / BARS[a]
@@ -493,7 +540,7 @@ def record(snaps: dict, repo: Path, now: datetime, lines: list) -> int:
                     except Exception:  # noqa: BLE001 — the 0.6 numbers stay
                         pass
                 extra = {"atr_h1": atr, "atr_used": atr_h, "btc_trend": btc_trend, "buy_pressure_4h": bp}
-                if i.get("note") in ("BTC_DOWN", "SELLERS"):
+                if i.get("note") in ("BTC_DOWN", "SELLERS") and i.get("rule") != TREND_RULE:
                     sh = decide(o.get("trend"), s["price"], sup, res, mode == "holder", a, atr_h, None, None, zones)
                     extra["shadow"] = {k: sh[k] for k in ("kind", "buy_at", "sell_at", "invalid")}
                 if why_new:
@@ -525,7 +572,8 @@ def write_plans(repo: Path, now: datetime, lines: list) -> dict:
         out["plans"].setdefault(a, {})[mode] = {
             "seq": e["seq"], "at": e["recorded_at"], "kind": d["kind"], "price": d.get("price"),
             "buy_at": d.get("buy_at"), "sell_at": d.get("sell_at"), "invalid": d.get("invalid"),
-            "expires": d["expires"], "finished": end}
+            "expires": d["expires"], "finished": end, "rule": d.get("rule"), "market": d.get("market"),
+            "up_level": d.get("up_level"), "buy2_at": d.get("buy2_at")}
     (repo / PLANS).write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return out
 

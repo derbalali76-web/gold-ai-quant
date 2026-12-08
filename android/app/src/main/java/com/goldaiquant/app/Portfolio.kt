@@ -16,14 +16,15 @@ object Portfolio {
     data class AssetRow(val asset: String, val equity: Double, val returnPct: Double, val trades: Int, val wins: Int,
                         val openEntry: Double?, val openPrice: Double?, val halfSold: Boolean,
                         val since: String? = null, val openedAt: String? = null, val history: List<Hist> = emptyList(),
-                        val openTarget: Double? = null, val openStop: Double? = null, val opps: Opps? = null)
+                        val openTarget: Double? = null, val openStop: Double? = null, val opps: Opps? = null,
+                        val openFloor: Double? = null, val openParts: Int = 0, val marketUp: Boolean? = null)
     /** «كل الفرص»: every buy idea since 0.2 began, played alone with the account's rules (taken = the account bought it). */
     data class Opp(val at: String, val entry: Double, val target: Double, val stop: Double, val why: String?, val exit: Double?,
                    val exitAt: String?, val taken: Boolean, val side: String = "BUY", val holder: Boolean = false)
     data class Opps(val n: Int, val target: Int, val stop: Int, val open: Int, val rate: Double?, val list: List<Opp>)
     /** One closed trade of one asset (2026-12-08: every trade since the asset's start, newest first). */
     data class Hist(val opened: String, val closed: String, val entry: Double, val exit: Double?, val halfAt: Double?,
-                    val pnlUsd: Double, val pnlPct: Double, val why: String)
+                    val pnlUsd: Double, val pnlPct: Double, val why: String, val buys: List<Pair<String, Double>> = emptyList())
     val ORDER = listOf("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
     data class Trade(val asset: String, val entry: Double, val pnlUsd: Double, val pnlPct: Double, val opened: String,
                      val closed: String, val why: String)
@@ -58,8 +59,10 @@ object Portfolio {
                 val h = r.optJSONArray("history")
                 val hist = if (h != null) (0 until h.length()).map { i ->
                     val x = h.getJSONObject(i)
+                    val bs = x.optJSONArray("buys")
                     Hist(x.optString("opened"), x.optString("closed"), x.d("entry") ?: 0.0, x.d("exit"), x.d("half_at"),
-                        x.d("pnl_usd") ?: 0.0, x.d("pnl_pct") ?: 0.0, x.optString("why"))
+                        x.d("pnl_usd") ?: 0.0, x.d("pnl_pct") ?: 0.0, x.optString("why"),
+                        (0 until (bs?.length() ?: 0)).map { k -> bs!!.getJSONObject(k).let { it.optString("bar") to (it.d("price") ?: 0.0) } })
                 } else recent.filter { it.asset == k }.map {   // an older file: the recent trades of this asset
                     Hist(it.opened, it.closed, it.entry, null, null, it.pnlUsd, it.pnlPct, it.why)
                 }
@@ -76,7 +79,8 @@ object Portfolio {
                                     x.optString("exit_at").ifBlank { null }?.takeIf { it != "null" }, x.optBoolean("taken"),
                                     x.optString("side", "BUY").ifBlank { "BUY" }, x.optBoolean("holder"))
                             })
-                    })
+                    }, op?.d("floor"), op?.optJSONArray("buys")?.length() ?: 0,
+                    if (r.has("market") && !r.isNull("market")) r.optBoolean("market") else null)
             }
         }
         val cv = o.optJSONArray("curve")

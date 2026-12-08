@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
-"""paper-portfolio-0.2 (2026-12-08) — ONE set of rules for «صفقاتنا» and «ماذا لو اتبعت التطبيق» (owner: «نعم»).
+"""paper-portfolio-0.3 (2026-12-08, owner «نعم») — THE TREND METHOD (research/trend_tranches + research/trend_trail).
+  * buy only while the daily market is UP (market.py), at the plan's strong support (WAIT_DIP buy_at of
+    beginner-ideas-0.9): half the money; the other half if the price later reaches the plan's buy2_at;
+  * no stop loss; at +0.65 % (gold +15 USD) over the average cost nothing is sold: that level becomes a floor and the
+    position trails 1.5 % (gold 25 USD) under the highest high, sold on an H1 close at or under max(floor, trail);
+  * the daily market turning DOWN sells everything at the next H1 open (TURN);
+  * all seven assets start together with the first 0.3 run; no backfill. Lines: studies/portfolio_03.jsonl
+    (0.2 stays frozen in studies/portfolio_02.jsonl, its last stats in studies/portfolio_02_stats.json).
+
+(0.2 text, kept for the history:) paper-portfolio-0.2 (2026-12-08) — ONE set of rules for «صفقاتنا» and «ماذا لو اتبعت التطبيق» (owner: «نعم»).
 Changes from 0.1 (whose lines stay frozen in studies/portfolio.jsonl, final stats in studies/portfolio_01_stats.json):
   * sell EVERYTHING at the target (no half + trailing) — the way the owner trades (+0.65 % crypto, +15 USD gold);
   * stop = the idea's cancel level, but never further than −1.5 % (crypto) / −25 USD (gold) from the entry;
@@ -44,9 +53,13 @@ from ideas import BARS, _append, _load, _ts
 ASSETS = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
 # the first four are the pre-registered set (2026-12-02). XRP / BNB / DOGE were added by the owner on 2026-12-08
 # («نعم» to 1000 USD each, starting that day): same rules, each starts with its own first run, no backfill.
-SINCE = {a: "2026-12-08" for a in ASSETS}   # 0.2: every asset starts on the same day
+SINCE = {a: "2026-12-09" for a in ASSETS}   # 0.3: every asset starts with the first run of the trend method
 
-VERSION = "paper-portfolio-0.2"
+VERSION = "paper-portfolio-0.3"
+TREND_RULE = "TREND-0.9"
+PARTS = 2
+TARGET_PCT, GOLD_TARGET_USD = 0.0065, 15.0
+TRAIL_PCT, GOLD_TRAIL_USD = 0.015, 25.0
 MAX_LOSS = 0.015           # crypto: the stop is never further than −1.5 % from the entry
 GOLD_MAX_LOSS = 25.0       # gold: … nor further than −25 USD per ounce
 START_CASH = 1000.0
@@ -54,8 +67,8 @@ TRAIL = 0.01
 FEE_PCT = 0.00075           # crypto, per side
 GOLD_FEE_USD = 1.0          # gold, per ounce per side
 IDEAS = Path("studies") / "beginner_ideas.jsonl"
-FILE = Path("studies") / "portfolio_02.jsonl"
-STATE = Path("studies") / "portfolio_02_state.json"
+FILE = Path("studies") / "portfolio_03.jsonl"
+STATE = Path("studies") / "portfolio_03_state.json"
 OLD_STATS = Path("studies") / "portfolio_01_stats.json"   # 0.1, frozen once
 STATS = Path("studies") / "portfolio_stats.json"
 MIN_IDEAS_VERSION = (0, 5)
@@ -91,7 +104,8 @@ def _ideas(repo: Path, mode: str = "cash") -> dict:
             continue
         out[d["asset"]].append({"seq": e["seq"], "at": _ts(e["recorded_at"]),
                                 "exp": _ts(d["expires"]) if d.get("expires") else _ts(e["recorded_at"]) + timedelta(hours=24),
-                                **{k: d.get(k) for k in ("kind", "buy_at", "sell_at", "invalid", "price")}})
+                                **{k: d.get(k) for k in ("kind", "buy_at", "sell_at", "invalid", "price", "rule", "buy2_at",
+                                                         "market")}})
     return out
 
 
@@ -103,72 +117,86 @@ def _fresh() -> dict:
     return {a: _fresh_one() for a in ASSETS}
 
 
-def _sell(repo, lines, st, a, units, price, why, t, now):
+def _sell(repo, lines, st, a, price, why, t, now):
+    """Sell the whole position (0.3: never a part)."""
     p = st["pos"]
+    units = p["units"]
     gross = units * price
     f = fee(a, price, units)
     st["cash"] += gross - f
-    cost = p["cost_per_unit"] * units
-    pnl = gross - f - cost
-    p["units"] -= units
-    p["realized"] = p.get("realized", 0.0) + pnl
+    pnl = gross - f - p["invested"]
     _append(repo / FILE, lines, "SELL", {"asset": a, "bar": _fmt(t), "price": round(price, 6), "units": round(units, 8),
                                          "why": why, "pnl_usd": round(pnl, 4), "cash": round(st["cash"], 4),
                                          "idea": p["idea"], "version": VERSION}, now)
-    if p["units"] <= 1e-12:
-        _append(repo / FILE, lines, "CLOSED", {"asset": a, "idea": p["idea"], "entry": p["entry"],
-                                               "pnl_usd": round(p["realized"], 4),
-                                               "pnl_pct": round(p["realized"] / p["invested"] * 100, 4),
-                                               "opened": p["opened"], "closed": _fmt(t), "why": why,
-                                               "version": VERSION}, now)
-        st["pos"] = None
+    _append(repo / FILE, lines, "CLOSED", {"asset": a, "idea": p["idea"], "entry": round(p["avg"], 6),
+                                           "buys": p["buys"], "parts": len(p["buys"]),
+                                           "pnl_usd": round(pnl, 4), "pnl_pct": round(pnl / p["invested"] * 100, 4),
+                                           "opened": p["opened"], "closed": _fmt(t), "why": why, "version": VERSION}, now)
+    st["pos"] = None
 
 
-def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now: datetime) -> None:
-    t = _ts(bar[0]); o, h, lo = float(bar[1]), float(bar[2]), float(bar[3])
+def _buy(repo, lines, st, a, price, money, act, t, bar, now):
+    units = buy_units(a, money, price)
+    st["cash"] -= money
+    p = st["pos"]
+    if p is None:
+        p = st["pos"] = {"units": 0.0, "invested": 0.0, "buys": [], "idea": act["seq"], "opened": _fmt(t),
+                         "buy2": act.get("buy2_at"), "floor": None, "peak": None}
+    p["units"] += units
+    p["invested"] += money
+    p["cost_px"] = p.get("cost_px", 0.0) + units * price
+    p["buys"].append({"price": round(price, 6), "bar": _fmt(t), "idea": act["seq"]})
+    p["avg"] = p["cost_px"] / p["units"]          # average price paid per unit (fees apart)
+    p["entered_bar"] = bar[0]
+    st["used"] = (st["used"] + [act["seq"]])[-50:]
+    _append(repo / FILE, lines, "BUY", {"asset": a, "bar": _fmt(t), "price": round(price, 6), "units": round(units, 8),
+                                        "usd": round(money, 4), "part": len(p["buys"]), "idea": act["seq"],
+                                        "idea_kind": act["kind"], "version": VERSION}, now)
+
+
+def target_of(a: str, avg: float) -> float:
+    return avg + GOLD_TARGET_USD if a == "XAU" else avg * (1 + TARGET_PCT)
+
+
+def trail_of(a: str, peak: float) -> float:
+    return peak - GOLD_TRAIL_USD if a == "XAU" else peak * (1 - TRAIL_PCT)
+
+
+def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now: datetime,
+         up: Optional[bool] = None) -> None:
+    """One closed H1 bar, the trend method (0.3). `up` = the daily market of that day (None = not known)."""
+    t = _ts(bar[0]); o, h, lo, c = float(bar[1]), float(bar[2]), float(bar[3]), float(bar[4])
     pos = st["pos"]
     if pos is not None and pos.get("entered_bar") != bar[0]:
-        if lo <= pos["cancel"]:                                   # stop first (a bar touching both counts as the stop)
-            _sell(repo, lines, st, a, pos["units"], min(o, pos["cancel"]), "STOP", t, now)
+        if up is False:                                            # the market turned down: sell everything
+            _sell(repo, lines, st, a, o, "TURN", t, now)
             return
-        if h >= pos["target"]:                                    # all of it at the target
-            _sell(repo, lines, st, a, pos["units"], max(o, pos["target"]), "TARGET", t, now)
-        return
-    if pos is not None:
+        if pos["floor"] is not None:                              # after the target: trail under the highest high
+            pos["peak"] = max(pos["peak"], h)
+            if c <= max(pos["floor"], trail_of(a, pos["peak"])):
+                _sell(repo, lines, st, a, c, "TRAIL", t, now)
+                return
+        elif h >= target_of(a, pos["avg"]):                       # the target: keep it as a floor, do not sell
+            pos["floor"] = target_of(a, pos["avg"])
+            pos["peak"] = h
+    if up is not True:
         return
     act = None
     for i in ideas:
         if i["at"] <= t < i["exp"]:
             act = i
-    if act is None or act["seq"] in st["used"] or act.get("sell_at") is None or act.get("invalid") is None:
-        return
-    if act["kind"] == "BUY_NOW":
-        price = o
-    elif act["kind"] == "WAIT_DIP" and act.get("buy_at") is not None and lo <= act["buy_at"] and act["buy_at"] > act["invalid"]:
-        price = min(o, act["buy_at"])
-    else:
-        return
-    if price <= act["invalid"] or price >= act["sell_at"]:
-        st["used"].append(act["seq"])
-        return
-    cancel = max(float(act["invalid"]), price - GOLD_MAX_LOSS if a == "XAU" else price * (1 - MAX_LOSS))
-    units = buy_units(a, st["cash"], price)
-    invested = st["cash"]
-    st["cash"] = 0.0
-    st["used"] = (st["used"] + [act["seq"]])[-50:]
-    st["pos"] = {"units": units, "entry": price, "cost_per_unit": invested / units, "invested": invested,
-                 "target": float(act["sell_at"]), "cancel": cancel, "idea": act["seq"],
-                 "opened": _fmt(t), "entered_bar": bar[0]}
-    _append(repo / FILE, lines, "BUY", {"asset": a, "bar": _fmt(t), "price": round(price, 6), "units": round(units, 8),
-                                        "usd": round(invested, 4), "target": act["sell_at"], "cancel": round(cancel, 6),
-                                        "idea_cancel": act["invalid"],
-                                        "idea": act["seq"], "idea_kind": act["kind"], "version": VERSION}, now)
-    # a dip fill can break its cancel level inside the same bar
-    if act["kind"] == "WAIT_DIP" and lo <= cancel:
-        _sell(repo, lines, st, a, units, cancel, "STOP", t, now)
+    pos = st["pos"]
+    if pos is None:
+        if act is None or act["seq"] in st["used"] or act.get("kind") != "WAIT_DIP" or act.get("buy_at") is None \
+                or act.get("rule") != TREND_RULE or not (lo <= act["buy_at"]):
+            return
+        _buy(repo, lines, st, a, min(o, float(act["buy_at"])), st["cash"] / PARTS, act, t, bar, now)
+    elif len(pos["buys"]) < PARTS and pos["floor"] is None and pos.get("buy2") is not None \
+            and pos.get("entered_bar") != bar[0] and lo <= pos["buy2"]:
+        _buy(repo, lines, st, a, min(o, float(pos["buy2"])), st["cash"], {"seq": pos["idea"], "kind": "PART2"}, t, bar, now)
 
 
-OPPS_FROM = "2026-12-08T11:00:00Z"   # 0.2's first run: «كل الفرص» counts the buy ideas from here
+OPPS_FROM = "2026-12-08T22:00:00Z"   # 0.3: «كل الفرص» counts the trend-method plans from here   # 0.2's first run: «كل الفرص» counts the buy ideas from here
 
 
 def _stop_for(a: str, entry: float, invalid: float) -> float:
@@ -212,13 +240,38 @@ def sell_opportunities(a: str, ideas: list, bars: list, start: str) -> list:
     return out
 
 
-def opportunities(a: str, ideas: list, bars: list, start: str, taken: set, sells: Optional[list] = None) -> dict:
+def _trend_opp(a: str, i: dict, bars: list, up: dict, taken: set) -> Optional[dict]:
+    """0.3: a trend-method buy plan alone — bought when the price reached buy_at during the plan; it SUCCEEDS when the
+    price then reaches the first target (+0.65 %, gold +15 USD), FAILS when the daily market turns DOWN first."""
+    j = next((k for k, b in enumerate(bars) if i["at"] <= _ts(b[0]) < i["exp"] and float(b[3]) <= float(i["buy_at"])), None)
+    if j is None:
+        return None
+    entry = min(float(bars[j][1]), float(i["buy_at"]))
+    tg = target_of(a, entry)
+    why, at, px = None, None, None
+    for b in bars[j + 1:]:
+        if up.get(b[0][:10]) is False:
+            why, at, px = "STOP", b[0], float(b[1]); break
+        if float(b[2]) >= tg:
+            why, at, px = "TARGET", b[0], tg; break
+    return {"at": bars[j][0], "side": "BUY", "entry": round(entry, 6), "target": round(tg, 6), "stop": None, "why": why,
+            "exit": None if px is None else round(px, 6), "exit_at": at, "taken": i["seq"] in taken}
+
+
+def opportunities(a: str, ideas: list, bars: list, start: str, taken: set, sells: Optional[list] = None,
+                  up: Optional[dict] = None) -> dict:
     """«كل الفرص» (owner 2026-12-08): EVERY buy idea of the asset since `start`, played alone with the account's rules
     (entry like the account; all at the target, or at the capped stop; no time limit) — also those the account missed
     because it was already in a trade. A dip that never came is not an opportunity (nothing was bought)."""
     out = []
     t0 = _ts(start)
     for i in ideas:
+        if i.get("rule") == TREND_RULE:
+            if i["at"] >= t0 and i["kind"] == "WAIT_DIP" and i.get("buy_at") is not None:
+                o = _trend_opp(a, i, bars, up or {}, taken)
+                if o:
+                    out.append(o)
+            continue
         if i["at"] < t0 or i.get("sell_at") is None or i.get("invalid") is None or i["kind"] not in ("BUY_NOW", "WAIT_DIP"):
             continue
         j, entry = None, None
@@ -254,7 +307,8 @@ def opportunities(a: str, ideas: list, bars: list, start: str, taken: set, sells
             "rate": round(hit / len(done), 3) if done else None}
 
 
-def stats(repo: Path, lines: list, state: dict, last_close: dict) -> dict:
+def stats(repo: Path, lines: list, state: dict, last_close: dict, mstate: Optional[dict] = None) -> dict:
+    mstate = mstate or {}
     closed = [e["data"] for e in lines if e["kind"] == "CLOSED"]
     sells = {}  # (asset, idea) -> the sells of that position, in order (HALF, then the rest)
     for e in lines:
@@ -275,15 +329,18 @@ def stats(repo: Path, lines: list, state: dict, last_close: dict) -> dict:
         for c in reversed(cs):
             ex = sells.get((a, c["idea"]), [])
             hist.append({"opened": c["opened"], "closed": c["closed"], "entry": c["entry"],
-                         "exit": ex[-1]["price"] if ex else None, "half_at": next((x["price"] for x in ex if x["why"] == "HALF"), None),
+                         "exit": ex[-1]["price"] if ex else None, "half_at": None, "buys": c.get("buys") or [],
                          "pnl_usd": c["pnl_usd"], "pnl_pct": c["pnl_pct"], "why": c["why"]})
         out["assets"][a] = {"equity": round(eq, 2), "return_pct": round((eq / START_CASH - 1) * 100, 2),
-                            "since": SINCE.get(a), "history": hist,
+                            "since": (st.get("start_bar") or "")[:10] or SINCE.get(a), "history": hist,
                             "trades": len(cs), "wins": wins, "win_rate": round(wins / len(cs), 3) if cs else None,
-                            "open": None if not pos else {"entry": pos["entry"], "units": round(pos["units"], 6),
-                                                          "target": pos["target"], "cancel": pos["cancel"],
-                                                          "half_sold": bool(pos.get("half_done")), "opened": pos["opened"],
-                                                          "price": px}}
+                            "market": (mstate.get(a) or {}).get("up"),
+                            "open": None if not pos else {"entry": round(pos["avg"], 6), "units": round(pos["units"], 6),
+                                                          "target": round(target_of(a, pos["avg"]), 6), "cancel": None,
+                                                          "floor": None if pos["floor"] is None else round(
+                                                              max(pos["floor"], trail_of(a, pos["peak"])), 6),
+                                                          "peak": pos.get("peak"), "buys": pos["buys"], "buy2": pos.get("buy2"),
+                                                          "half_sold": False, "opened": pos["opened"], "price": px}}
     n = len(closed)
     wins = sum(1 for c in closed if c["pnl_usd"] > 0)
     out["total"] = {"equity": round(tot_eq, 2), "start": START_CASH * len(ASSETS),
@@ -317,13 +374,22 @@ def apply(repo: str = ".", now: Optional[datetime] = None) -> dict:
     rp = Path(repo)
     (rp / "studies").mkdir(exist_ok=True)
     lines = _load(rp / FILE)
-    old = rp / "studies" / "portfolio_stats.json"   # keep the last 0.1 numbers once, before 0.2 writes over them
-    if not (rp / OLD_STATS).exists() and old.exists():
+    old = rp / "studies" / "portfolio_stats.json"   # keep the last numbers of an older version once, before overwriting
+    if old.exists():
         try:
-            if json.loads(old.read_text()).get("version") == "paper-portfolio-0.1":
-                (rp / OLD_STATS).write_text(old.read_text())
+            ov = json.loads(old.read_text()).get("version", "")
+            keep = rp / "studies" / f"portfolio_{ov.rsplit('-', 1)[-1].replace('.', '')}_stats.json"
+            if ov and ov != VERSION and not keep.exists():
+                keep.write_text(old.read_text())
         except ValueError:
             pass
+    try:
+        import market as MK
+        daily = MK.load_daily(rp)
+        ups = {a: MK.up_by_day(daily.get(a, [])) for a in ASSETS}
+        mstate = MK.load_state(rp)
+    except Exception:  # noqa: BLE001 — no market data: nothing is bought, nothing turns
+        ups, mstate = {a: {} for a in ASSETS}, {}
     sp = rp / STATE
     state = json.loads(sp.read_text()) if sp.exists() else None
     first = state is None
@@ -349,17 +415,18 @@ def apply(repo: str = ".", now: Optional[datetime] = None) -> dict:
             continue
         for b in bars:
             if b[0] > st["last_bar"]:
-                step(rp, lines, st, a, b, ideas[a], now)
+                step(rp, lines, st, a, b, ideas[a], now, ups.get(a, {}).get(b[0][:10]))
                 st["last_bar"] = b[0]
     sp.write_text(json.dumps(state, sort_keys=True) + "\n")
-    out = stats(rp, lines, state, last_close)
+    out = stats(rp, lines, state, last_close, mstate)
     taken = {e["data"]["idea"] for e in lines if e["kind"] == "BUY"}
     hold_ideas = _ideas(rp, "holder")
     for a in ASSETS:
         if a in out["assets"]:
             start = max(state[a].get("start_bar") or OPPS_FROM, OPPS_FROM)
             out["assets"][a]["opps"] = opportunities(a, ideas[a], allbars.get(a, []), start, taken,
-                                                     sell_opportunities(a, hold_ideas[a], allbars.get(a, []), start))
+                                                     sell_opportunities(a, hold_ideas[a], allbars.get(a, []), start),
+                                                     ups.get(a, {}))
     out["last_run"] = _fmt(now)
     (rp / STATS).write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     return out

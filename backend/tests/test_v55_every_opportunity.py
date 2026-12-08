@@ -70,3 +70,27 @@ def test_current_plans_file(tmp_path):
     out = I.write_plans(tmp_path, T0, lines)
     got = json.loads((tmp_path / I.PLANS).read_text())
     assert got == out and "cash" in got["plans"]["SOL"] and got["plans"]["SOL"]["cash"]["seq"] == hours(lines)[0]["seq"]
+
+
+def test_trend_plan_0_9():
+    up = {"up": True, "ma50": 65.0, "day": "2026-12-08"}
+    z = [{"price": 69.5, "zone_low": 69.2, "zone_high": 69.8, "tests": 4, "timeframes": ["H1", "H4"]},
+         {"price": 67.9, "zone_low": 67.6, "zone_high": 68.0, "tests": 3, "timeframes": ["H1", "M15"]},
+         {"price": 69.0, "zone_low": 68.9, "zone_high": 69.1, "tests": 1, "timeframes": ["M15"]}]
+    c = I.trend_plan("SOL", False, 70.0, z, up)
+    assert c["kind"] == "WAIT_DIP" and c["buy_at"] == 69.8 and c["buy2_at"] == 68.0 and abs(c["sell_at"] - 69.8 * 1.0065) < 1e-6
+    assert c["invalid"] is None and c["market"] == "UP" and c["rule"] == "TREND-0.9"
+    assert I.trend_plan("SOL", False, 70.0, z, dict(up, up=False))["kind"] == "WAIT"
+    assert I.trend_plan("SOL", True, 70.0, z, up)["kind"] == "HOLD_SELL_ABOVE"
+    s = I.trend_plan("SOL", True, 70.0, z, dict(up, up=False))
+    assert s["kind"] == "SELL_REBUY" and s["buy_at"] is None and s["up_level"] == 65.0
+    g = I.trend_plan("XAU", False, 3800.0, [{"price": 3780, "zone_low": 3775, "zone_high": 3785, "tests": 3,
+                                              "timeframes": ["H1", "H4"]}], up)
+    assert g["buy2_at"] == 3760.0 and g["sell_at"] == 3800.0
+    assert I.trend_plan("SOL", False, 70.0, z, None)["kind"] == "NONE"
+
+
+def test_market_change_replaces_the_plan():
+    old = {"kind": "WAIT", "market": "UP", "rule": "TREND-0.9"}
+    assert I.changed(old, {"kind": "WAIT", "market": "DOWN", "rule": "TREND-0.9"}, 1.0)
+    assert not I.changed(old, dict(old), 1.0)
