@@ -369,6 +369,7 @@ def keep_bars(snaps: dict, repo: Path) -> None:
 # scored alone at its own expiry, as before. studies/current_plans.json holds the active plan per asset and mode: the
 # app shows exactly that plan, so what the app says is what is recorded.
 CHANGE_ATR = 0.25
+SKIPPED: dict = {}   # why an asset got no idea this run (printed in the run's log, kept in the stats)
 PLANS = Path("studies") / "current_plans.json"
 
 
@@ -437,14 +438,19 @@ def record(snaps: dict, repo: Path, now: datetime, lines: list) -> int:
             last_h[(e["data"]["asset"], e["data"]["mode"])] = e
     added = 0
     btc_trends = {o.get("horizon"): o.get("trend") for o in (snaps.get("BTC") or {}).get("outlooks") or []}
+    SKIPPED.clear()
     for a in ASSETS:
         s = snaps.get(a)
         if not s or s.get("price") is None or s.get("market_closed") or s.get("mode", "LIVE") != "LIVE":
+            SKIPPED[a] = ("no snapshot" if not s else "no price" if s.get("price") is None else
+                          "market closed" if s.get("market_closed") else f"mode {s.get('mode')}")
             continue
         try:
             if not timedelta(0) <= now - _ts(s["as_of"]) <= STALE:
+                SKIPPED[a] = f"stale as_of {s.get('as_of')}"
                 continue
         except (KeyError, ValueError):
+            SKIPPED[a] = "no as_of"
             continue
         for o in s.get("outlooks") or []:
             h = o.get("horizon")
@@ -626,7 +632,7 @@ def apply(inp: str, repo: str = ".", now: Optional[datetime] = None) -> dict:
         pass
     scored = settle(repo_p, now, lines)
     st = stats(lines)
-    st["last_run"] = {"at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "added": added, "scored": scored,
+    st["last_run"] = {"at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "added": added, "scored": scored, "skipped": dict(SKIPPED),
                       "trend_in_snapshot": any("trend" in o for s in snaps.values() for o in s.get("outlooks") or [])}
     (repo_p / "studies").mkdir(exist_ok=True)
     (repo_p / "studies" / "beginner_ideas_stats.json").write_text(json.dumps(st, indent=1, ensure_ascii=False) + "\n")
