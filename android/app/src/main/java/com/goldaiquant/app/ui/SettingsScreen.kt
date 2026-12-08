@@ -283,6 +283,17 @@ internal fun FollowDialog(startAsset: String, onClose: () -> Unit) {
             try { java.time.LocalDate.parse(v).format(java.time.format.DateTimeFormatter.ofPattern("d MMMM", loc)) } catch (e: Exception) { v }
         } ?: "—"
         val money = { v: Double -> "$" + String.format(java.util.Locale.US, "%,.0f", v) }
+        var tab by remember { mutableStateOf(0) }   // 0 = «حساب 1000$», 1 = «كل الفرص»
+        Row(Modifier.fillMaxWidth().background(Color(0xFF16140E), RoundedCornerShape(14.dp)).padding(4.dp)) {
+            listOf(R.string.fl_tab_account, R.string.fl_tab_opps).forEachIndexed { k, l ->
+                val on = tab == k
+                Text(stringResource(l), color = if (on) Color(0xFF111111) else TextDim, fontFamily = Cairo, fontSize = 14.sp,
+                    fontWeight = FontWeight.ExtraBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.weight(1f).background(if (on) H2Gold else Color.Transparent, RoundedCornerShape(10.dp))
+                        .clickable(role = Role.Tab) { tab = k }.padding(vertical = 9.dp))
+            }
+        }
+        if (tab == 1) { OppsCard(row, name, sinceTxt); return@FullPage }
         val shape = RoundedCornerShape(22.dp)
         Column(Modifier.fillMaxWidth().background(PanelBg, shape).border(1.5.dp, Color(0xFFC9A43A), shape).padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -398,5 +409,75 @@ private fun HistBox(h: com.goldaiquant.app.Portfolio.Hist) = TradeBox {
         Spacer(Modifier.weight(1f))
         Text(ltr((if (h.pnlUsd >= 0) "+" else "−") + String.format(java.util.Locale.US, "%.2f", kotlin.math.abs(h.pnlUsd)) + "$"),
             color = if (h.pnlUsd >= 0) FlUp else FlDown, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    }
+}
+
+/** «كل الفرص» with its success rate = targets ÷ finished opportunities (the open ones are not counted yet). */
+@Composable
+private fun OppsCard(row: com.goldaiquant.app.Portfolio.AssetRow, name: String, sinceTxt: String) {
+    val o = row.opps
+    val shape = RoundedCornerShape(22.dp)
+    Column(Modifier.fillMaxWidth().background(PanelBg, shape).border(1.5.dp, Color(0xFFC9A43A), shape).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (o == null || o.n == 0) {
+            Column(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("🎯", fontSize = 30.sp)
+                Text(stringResource(R.string.fl_started, sinceTxt), color = Color.White, fontFamily = Cairo,
+                    fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                Text(stringResource(R.string.op_wait, name), color = TextDim, fontFamily = Cairo, fontSize = 13.sp,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
+            return@Column
+        }
+        val done = o.target + o.stop
+        Row(Modifier.fillMaxWidth().background(Color(0xFF1A1508), RoundedCornerShape(14.dp))
+            .border(1.dp, Color(0xFF6B5A22), RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.op_rate), color = TextDim, fontFamily = Cairo, fontSize = 12.sp)
+                Text(if (o.rate != null) ltr("${Math.round(o.rate * 100)}%") else "—",
+                    color = if ((o.rate ?: 0.0) >= 0.5) FlUp else FlDown, fontWeight = FontWeight.Black, fontSize = 34.sp)
+                Text(if (done > 0) stringResource(R.string.op_rate_of, o.target, done) else stringResource(R.string.op_none_done),
+                    color = TextDim, fontFamily = Cairo, fontSize = 11.5.sp)
+            }
+            if (o.rate != null) androidx.compose.foundation.Canvas(Modifier.size(80.dp)) {
+                val sw = 18f
+                val r = androidx.compose.ui.geometry.Size(size.width - sw, size.height - sw)
+                val tl = androidx.compose.ui.geometry.Offset(sw / 2, sw / 2)
+                drawArc(Color(0xFF3B1A17), 0f, 360f, false, tl, r, style = androidx.compose.ui.graphics.drawscope.Stroke(sw))
+                drawArc(FlUp, -90f, (360f * o.rate).toFloat(), false, tl, r,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(sw, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+            }
+        }
+        Text(stringResource(R.string.op_head, sinceTxt, name, o.n, o.target, o.stop, o.open), color = Color.White, fontFamily = Cairo,
+            fontSize = 15.sp, lineHeight = 24.sp, modifier = Modifier.fillMaxWidth().background(Color(0xFF1A1508), RoundedCornerShape(14.dp))
+                .border(1.dp, Color(0xFF6B5A22), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 10.dp))
+        Text(stringResource(R.string.op_note), color = TextDim, fontFamily = Cairo, fontSize = 12.sp, lineHeight = 18.sp)
+        var all by remember(row.asset) { mutableStateOf(false) }
+        (if (all) o.list else o.list.take(10)).forEach { x ->
+            TradeBox {
+                TradeLine(stringResource(R.string.op_buy), x.at, x.entry)
+                if (x.why != null) TradeLine(stringResource(R.string.op_sell), x.exitAt, x.exit)
+                Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                    val (lbl, col) = when (x.why) {
+                        "TARGET" -> stringResource(R.string.op_hit) to FlUp
+                        "STOP" -> stringResource(R.string.op_fell) to FlDown
+                        else -> stringResource(R.string.op_open, ltr(com.goldaiquant.app.Assets.fmt(x.target, group = true))) to H2Gold
+                    }
+                    Text(lbl, color = col, fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 12.sp,
+                        modifier = Modifier.background(col.copy(alpha = 0.15f), RoundedCornerShape(8.dp)).padding(horizontal = 9.dp, vertical = 2.dp))
+                    Spacer(Modifier.weight(1f))
+                    val tc = if (x.taken) Color(0xFF8AB8FF) else Color(0xFFC9B98A)
+                    Text(stringResource(if (x.taken) R.string.op_taken else R.string.op_missed), color = tc, fontFamily = Cairo,
+                        fontWeight = FontWeight.Bold, fontSize = 11.5.sp,
+                        modifier = Modifier.background(if (x.taken) Color(0xFF20304A) else Color(0xFF2A2620), RoundedCornerShape(8.dp))
+                            .padding(horizontal = 8.dp, vertical = 2.dp))
+                }
+            }
+        }
+        if (!all && o.list.size > 10)
+            Text(stringResource(R.string.fl_all, o.list.size), color = H2Gold, fontFamily = Cairo, fontWeight = FontWeight.Bold,
+                fontSize = 14.sp, modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { all = true }
+                    .padding(vertical = 8.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }

@@ -1333,4 +1333,19 @@
     <string name="fl_how_body">• It buys only when the app says «buy».\n• It sells everything at the target: +$15 for gold, +0.65% for coins.\n• If the price falls it sells to protect the money, never losing more than $25 an ounce (1.5% for coins).\n• One trade at a time per coin, $1000 each.\n• Fees included. Every trade is in the public record and never changed.</string>
     <string name="rec_trades_sub">What if you followed the app with $1000 on each coin?</string>
     <string name="rec_trades_go">See ←</string>
+    <string name="fl_tab_account">💵 $1000 account</string>
+    <string name="fl_tab_opps">🎯 All opportunities</string>
+    <string name="op_wait">Every time the app says «buy» on %1$s it appears here, even when the account is already in a trade.</string>
+    <string name="op_rate">Success rate</string>
+    <string name="op_rate_of">%1$d of %2$d finished</string>
+    <string name="op_none_done">None finished yet</string>
+    <string name="op_head">Since %1$s the app said «buy» on %2$s %3$d times: %4$d hit the target, %5$d fell, %6$d still open.</string>
+    <string name="op_note">Success rate = opportunities that hit the target out of those that finished (open ones are not counted). The account takes one at a time, so it misses some while it is in a trade.</string>
+    <string name="op_buy">Buy</string>
+    <string name="op_sell">Sell</string>
+    <string name="op_hit">✓ Hit the target</string>
+    <string name="op_fell">✕ Price fell</string>
+    <string name="op_open">⏳ Open — target %1$s</string>
+    <string name="op_taken">✓ The account took it</string>
+    <string name="op_missed">Missed: the account was in a trade</string>
 </resources>

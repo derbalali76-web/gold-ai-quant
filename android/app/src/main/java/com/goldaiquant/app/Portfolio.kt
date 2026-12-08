@@ -16,7 +16,11 @@ object Portfolio {
     data class AssetRow(val asset: String, val equity: Double, val returnPct: Double, val trades: Int, val wins: Int,
                         val openEntry: Double?, val openPrice: Double?, val halfSold: Boolean,
                         val since: String? = null, val openedAt: String? = null, val history: List<Hist> = emptyList(),
-                        val openTarget: Double? = null, val openStop: Double? = null)
+                        val openTarget: Double? = null, val openStop: Double? = null, val opps: Opps? = null)
+    /** «كل الفرص»: every buy idea since 0.2 began, played alone with the account's rules (taken = the account bought it). */
+    data class Opp(val at: String, val entry: Double, val target: Double, val stop: Double, val why: String?, val exit: Double?,
+                   val exitAt: String?, val taken: Boolean)
+    data class Opps(val n: Int, val target: Int, val stop: Int, val open: Int, val rate: Double?, val list: List<Opp>)
     /** One closed trade of one asset (2026-12-08: every trade since the asset's start, newest first). */
     data class Hist(val opened: String, val closed: String, val entry: Double, val exit: Double?, val halfAt: Double?,
                     val pnlUsd: Double, val pnlPct: Double, val why: String)
@@ -62,7 +66,16 @@ object Portfolio {
                 AssetRow(k, r.d("equity") ?: 0.0, r.d("return_pct") ?: 0.0, r.optInt("trades"), r.optInt("wins"),
                     op?.d("entry"), op?.d("price"), op?.optBoolean("half_sold") == true,
                     r.optString("since").ifBlank { null }, op?.optString("opened")?.ifBlank { null }, hist,
-                    op?.d("target"), op?.d("cancel"))
+                    op?.d("target"), op?.d("cancel"), r.optJSONObject("opps")?.let { q ->
+                        val l = q.optJSONArray("list")
+                        Opps(q.optInt("n"), q.optInt("target"), q.optInt("stop"), q.optInt("open"), q.d("rate"),
+                            (0 until (l?.length() ?: 0)).map { i ->
+                                val x = l!!.getJSONObject(i)
+                                Opp(x.optString("at"), x.d("entry") ?: 0.0, x.d("target") ?: 0.0, x.d("stop") ?: 0.0,
+                                    x.optString("why").ifBlank { null }?.takeIf { it != "null" }, x.d("exit"),
+                                    x.optString("exit_at").ifBlank { null }?.takeIf { it != "null" }, x.optBoolean("taken"))
+                            })
+                    })
             }
         }
         val cv = o.optJSONArray("curve")
