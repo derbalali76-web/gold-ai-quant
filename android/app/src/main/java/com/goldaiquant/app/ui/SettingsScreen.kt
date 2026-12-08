@@ -227,8 +227,148 @@ private fun GoldSwitch(on: Boolean, onChange: (Boolean) -> Unit) = Switch(checke
     colors = SwitchDefaults.colors(checkedTrackColor = H2Gold, checkedThumbColor = Color.White,
         uncheckedTrackColor = Color(0xFF3A352A), uncheckedThumbColor = Color(0xFF888888)))
 
-/** «لو اتبعت التطبيق» (2026-12-08): the public account panel, from the home. */
+/** A full-screen page in the settings' style: title + ✕, dark gold background, scrolls. */
 @Composable
-internal fun FollowDialog(onClose: () -> Unit) {
-    DialogFrame(stringResource(R.string.follow_title), onClose) { PortfolioPanel() }
+internal fun FullPage(title: String, onClose: () -> Unit, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    Dialog(onDismissRequest = onClose,
+        properties = DialogProperties(usePlatformDefaultWidth = false, securePolicy = SecureDialog.securePolicy)) {
+        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF1A1508), Color(0xFF070605))))
+            .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, color = H2Gold, fontFamily = Cairo, fontWeight = FontWeight.Black, fontSize = 20.sp,
+                    lineHeight = 26.sp, modifier = Modifier.weight(1f))
+                Text("✕", color = Color(0xFFBBBBBB), fontSize = 22.sp,
+                    modifier = Modifier.clickable(role = Role.Button, onClick = onClose).padding(6.dp))
+            }
+            content()
+        }
+    }
+}
+
+private val FlUp = Color(0xFF3FE08A)
+private val FlDown = Color(0xFFFF7B80)
+
+/** «ماذا لو اتبعت تطبيقنا في …؟» (owner 2026-12-08): one asset at a time — its result, then every trade it made since
+ *  its start (entry and exit, day and hour). No total over the assets. Opens on the asset shown on the home screen. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+internal fun FollowDialog(startAsset: String, onClose: () -> Unit) {
+    var st by remember { mutableStateOf<com.goldaiquant.app.Portfolio.Stats?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { st = com.goldaiquant.app.Portfolio.load(); loading = false }
+    val s = st
+    var asset by remember { mutableStateOf(startAsset) }
+    val row = s?.assets?.firstOrNull { it.asset == asset } ?: s?.assets?.firstOrNull()
+    val shown = row?.asset ?: asset
+    val name = stringResource(com.goldaiquant.app.Assets.nameRes(shown))
+    FullPage(stringResource(R.string.fl_title, name), onClose) {
+        if (s == null || row == null) {
+            Text(stringResource(if (loading) R.string.pf_loading else R.string.pf_error), color = TextDim, fontSize = 14.sp,
+                modifier = Modifier.padding(vertical = 24.dp))
+            return@FullPage
+        }
+        androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            s.assets.forEach { a ->
+                val on = a.asset == shown
+                Text(a.asset, color = if (on) Color.Black else Color.White, fontWeight = FontWeight.Black, fontSize = 14.sp,
+                    modifier = Modifier.background(if (on) H2Gold else Color.Transparent, RoundedCornerShape(14.dp))
+                        .border(1.5.dp, if (on) H2Gold else Color(0xFF8A7330), RoundedCornerShape(14.dp))
+                        .clickable(role = Role.Tab) { asset = a.asset }.padding(horizontal = 14.dp, vertical = 7.dp))
+            }
+        }
+        Text(stringResource(R.string.fl_sub), color = TextDim, fontFamily = Cairo, fontSize = 12.sp)
+        val shape = RoundedCornerShape(22.dp)
+        Column(Modifier.fillMaxWidth().background(PanelBg, shape).border(1.5.dp, Color(0xFFC9A43A), shape).padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(coinIcon(shown)), null, Modifier.size(34.dp))
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(name, color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.Black, fontSize = 18.sp)
+                    val loc = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+                    val sinceTxt = row.since?.let { v -> try { java.time.LocalDate.parse(v).format(java.time.format.DateTimeFormatter.ofPattern("d MMMM", loc)) } catch (e: Exception) { v } } ?: "—"
+                    Text(stringResource(R.string.fl_since, sinceTxt, row.trades), color = TextDim,
+                        fontFamily = Cairo, fontSize = 11.sp)
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(ltr("$" + String.format(java.util.Locale.US, "%,.2f", row.equity)), color = Color.White,
+                        fontWeight = FontWeight.Black, fontSize = 22.sp)
+                    Text(ltr(com.goldaiquant.app.ShareCard.pct(row.returnPct)),
+                        color = if (row.returnPct > 0) FlUp else if (row.returnPct < 0) FlDown else TextDim,
+                        fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                }
+            }
+            Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF2A2418)))
+            if (row.openEntry != null) TradeBox {
+                Text(stringResource(if (row.halfSold) R.string.fl_open_half else R.string.fl_open), color = H2Gold,
+                    fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                TradeLine(stringResource(R.string.fl_in), row.openedAt, row.openEntry)
+            }
+            if (row.history.isEmpty() && row.openEntry == null)
+                Text(stringResource(R.string.fl_none), color = TextDim, fontFamily = Cairo, fontSize = 13.sp,
+                    modifier = Modifier.padding(vertical = 8.dp))
+            var all by remember(shown) { mutableStateOf(false) }
+            (if (all) row.history else row.history.take(10)).forEach { h -> HistBox(h) }
+            if (!all && row.history.size > 10)
+                Text(stringResource(R.string.fl_all, row.history.size), color = H2Gold, fontFamily = Cairo, fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp, modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { all = true }
+                        .padding(vertical = 8.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
+        Text(stringResource(R.string.fl_note), color = TextDim, fontFamily = Cairo, fontSize = 11.sp, lineHeight = 16.sp)
+        val ctx = LocalContext.current
+        Text("↗ " + stringResource(R.string.share_button), color = Color.Black, fontFamily = Cairo, fontSize = 16.sp,
+            fontWeight = FontWeight.Black, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().background(H2Gold, RoundedCornerShape(16.dp))
+                .clickable { com.goldaiquant.app.ShareCard.share(ctx, com.goldaiquant.app.Portfolio.one(s, row, name)) }
+                .padding(vertical = 11.dp))
+        Text(stringResource(R.string.pf_disclaimer), color = Color(0xFFF0B45A), fontFamily = Cairo, fontSize = 11.sp)
+    }
+}
+
+private fun coinIcon(a: String) = when (a) {
+    "BTC" -> R.drawable.coin_btc; "ETH" -> R.drawable.coin_eth; "SOL" -> R.drawable.coin_sol; "XRP" -> R.drawable.coin_xrp
+    "BNB" -> R.drawable.coin_bnb; "DOGE" -> R.drawable.coin_doge; else -> R.drawable.coin_xau
+}
+
+@Composable
+private fun TradeBox(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) =
+    Column(Modifier.fillMaxWidth().background(Color(0xFF13110C), RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp), content = content)
+
+@Composable
+private fun TradeLine(label: String, iso: String?, price: Double?) {
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val time = remember(iso, locale) {
+        try {
+            java.time.format.DateTimeFormatter.ofPattern("d MMM · HH:mm", locale)
+                .format(java.time.Instant.parse(iso!!).atZone(java.time.ZoneId.systemDefault()))
+        } catch (e: Exception) { "—" }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = TextDim, fontFamily = Cairo, fontSize = 13.sp, modifier = Modifier.width(40.dp))
+        Text(time, color = Color.White, fontFamily = Cairo, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        Text(ltr(price?.let { com.goldaiquant.app.Assets.fmt(it, group = true) } ?: "—"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    }
+}
+
+@Composable
+private fun HistBox(h: com.goldaiquant.app.Portfolio.Hist) = TradeBox {
+    TradeLine(stringResource(R.string.fl_in), h.opened, h.entry)
+    TradeLine(stringResource(R.string.fl_out), h.closed, h.exit)
+    Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+        val (label, col) = when {
+            h.pnlUsd > 0 -> R.string.fl_win to FlUp
+            h.why == "STOP" -> R.string.fl_stop to FlDown
+            else -> R.string.fl_flat to H2Gold
+        }
+        Text(stringResource(label), color = col, fontFamily = Cairo, fontSize = 11.sp,
+            modifier = Modifier.background(col.copy(alpha = 0.15f), RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 1.dp))
+        Spacer(Modifier.weight(1f))
+        val sg = if (h.pnlUsd >= 0) "+" else "−"
+        Text(ltr(sg + String.format(java.util.Locale.US, "%.2f", kotlin.math.abs(h.pnlUsd)) + "$ (" + sg +
+            String.format(java.util.Locale.US, "%.2f", kotlin.math.abs(h.pnlPct)) + "%)"),
+            color = if (h.pnlUsd >= 0) FlUp else FlDown, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+    }
 }

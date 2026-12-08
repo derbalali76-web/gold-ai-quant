@@ -103,3 +103,25 @@ def test_old_versions_and_other_modes_ignored(tmp_path):
     (tmp_path / I.BARS["SOL"]).write_text(json.dumps(bars))
     run(tmp_path, 2)
     assert events(tmp_path) == []
+
+
+def test_history_per_asset_with_exit_prices(tmp_path):
+    bars = [bar(0, 100, 100, 100, 100)]
+    setup(tmp_path, bars, [(1, {"kind": "BUY_NOW", "price": 100, "sell_at": 100.65, "invalid": 98.0})])
+    run(tmp_path, 1)
+    bars += [bar(1, 100, 100.2, 99.9, 100.1), bar(2, 100.1, 101.5, 100.0, 101.4), bar(3, 101.4, 102.0, 100.9, 101.0)]
+    (tmp_path / I.BARS["SOL"]).write_text(json.dumps(bars))
+    st = run(tmp_path, 4)
+    h = st["assets"]["SOL"]["history"]
+    assert len(h) == 1 and h[0]["entry"] == 100 and abs(h[0]["exit"] - 100.98) < 1e-9 and abs(h[0]["half_at"] - 100.65) < 1e-9
+    assert st["assets"]["SOL"]["since"] == "2026-12-02" and st["assets"]["DOGE"]["history"] == []
+
+
+def test_asset_added_later_starts_fresh(tmp_path):
+    bars = [bar(0, 100, 100, 100, 100)]
+    setup(tmp_path, bars, [(0, {"kind": "WAIT_DIP", "buy_at": 50.0, "sell_at": 50.3, "invalid": 49.0})])
+    run(tmp_path, 1)
+    sp = tmp_path / P.STATE
+    s = json.loads(sp.read_text()); s.pop("DOGE"); sp.write_text(json.dumps(s))   # an old state without DOGE
+    st = run(tmp_path, 2)
+    assert st["assets"]["DOGE"]["equity"] == 1000.0 and "DOGE" in json.loads(sp.read_text())

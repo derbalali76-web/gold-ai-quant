@@ -409,7 +409,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             s.position == "HOLD") { sheet = null }
         Sheet.Settings -> SettingsScreen(s, lang, onLanguage, onNotify, onAlertAsset,
             onHow = { sheet = Sheet.HowSheet }, onTdKey = onTdKey) { sheet = null }
-        Sheet.FollowSheet -> FollowDialog { sheet = null }
+        Sheet.FollowSheet -> FollowDialog(s.asset) { sheet = null }
         Sheet.HowSheet -> HowDialog { sheet = null }
         Sheet.ScalpSheet -> if (d != null) ScalpDialog(d) { sheet = null }
         Sheet.WhatSheet -> if (d != null && card != null) WhatDialog(d, card, s, onPosition) { sheet = null }
@@ -1750,7 +1750,27 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
     var tf by remember { mutableStateOf("H1") }
     LaunchedEffect(tf, s.asset) { onTf(tf) }
     val c = s.candles["${s.asset}/$tf"]
-    DialogFrame(stringResource(R.string.chart_title, ltr(assetPair(s.asset))), onClose) {
+    // 2026-12-08 (owner's approved picture): price card · hour/day · chart · where the price is · what next · two buttons
+    FullPage(stringResource(Assets.nameRes(s.asset)) + "  " + ltr(assetPair(s.asset)), onClose) {
+        val tick = s.live[s.asset]?.takeIf { System.currentTimeMillis() - it.at < 15_000 && d?.marketClosed != true }
+        val shownQ = tick?.price ?: d?.quote ?: c?.c?.lastOrNull()
+        val cardShape = RoundedCornerShape(20.dp)
+        val cardMod = Modifier.fillMaxWidth().background(Color(0xFF0A0907), cardShape).border(1.5.dp, Color(0xFFC9A43A), cardShape)
+        Row(cardMod.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(ltr(shownQ?.let { Assets.fmt(it, group = true) } ?: "—"), color = Color.White, fontFamily = Cairo,
+                    fontWeight = FontWeight.Black, fontSize = 34.sp, lineHeight = 38.sp, maxLines = 1)
+                val ch = d?.quoteChange
+                if (ch != null) {
+                    val up = ch >= 0
+                    val pct = d?.quoteChangePct?.let { " (${if (up) "+" else ""}${String.format(Locale.US, "%.2f", it)}%)" } ?: ""
+                    Text(ltr("${if (up) "+" else ""}${ch.p2()}$pct ${if (up) "▲" else "▼"}"), color = if (up) BuyGreen else SellRed,
+                        fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                }
+            }
+            if (tick != null) Text("● " + stringResource(R.string.live_badge), color = BuyGreen, fontSize = 12.sp,
+                modifier = Modifier.background(Color(0xFF1D3B25), RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 2.dp))
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("H1" to R.string.chart_h1, "D1" to R.string.chart_d1).forEach { (k, label) ->
                 val on = tf == k
@@ -1762,7 +1782,7 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
         }
         if (c == null || c.size < 2) {
             Body(stringResource(R.string.chart_loading), TextDim, 12.sp)
-            return@DialogFrame
+            return@FullPage
         }
         val sup = card?.levels?.supports.orEmpty()
         val res = card?.levels?.resistances.orEmpty()
@@ -1787,11 +1807,7 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
         val hi = maxOf(hi0, edges.maxOrNull() ?: hi0) + pad
         val measurer = androidx.compose.ui.text.rememberTextMeasurer()
         val live = c.c.last()
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-            Text(stringResource(R.string.touch_open), color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.background(Gold, RoundedCornerShape(10.dp)).clickable(role = Role.Button, onClick = onTouch)
-                    .padding(horizontal = 10.dp, vertical = 3.dp))
-        }
+        Column(cardMod.padding(6.dp)) {
         androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height((300 * grow).dp)
             .background(Bg, RoundedCornerShape(10.dp))
             .pointerInput(tf, s.asset, c.size) {
@@ -1849,17 +1865,15 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
             }
         }
         Text(stringResource(R.string.chart_hint2), color = TextDim, fontSize = 10.sp, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth())
-        val q = d?.quote ?: cc.last()
-        val pz = { v: Double -> if (q >= 1000) v.p0() else v.p2() }  // whole dollars for gold / BTC / ETH
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(R.string.now_price), color = TextDim, fontSize = 13.sp)
-            Text(ltr(pz(q)), color = Gold, fontSize = 28.sp, fontWeight = FontWeight.Black)
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
         }
+        val q = shownQ ?: cc.last()
+        val pz = { v: Double -> if (q >= 1000) v.p0() else v.p2() }  // whole dollars for gold / BTC / ETH
+        Text(stringResource(R.string.ch_where), color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         // a five-step ladder: two ceilings above, the price, two floors below (plain words, no codes)
         val ceil = res.filter { it.price > q }.sortedBy { it.price }.take(2)
         val floor = sup.filter { it.price < q }.sortedByDescending { it.price }.take(2)
-        Column(Modifier.fillMaxWidth().border(1.dp, Color(0xFF262118), RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp))) {
+        Column(cardMod.clip(cardShape)) {
             @Composable
             fun step(price: String, label: String, col: Color, here: Boolean = false) =
                 Row(Modifier.fillMaxWidth().background(if (here) Color(0xFF2A230F) else Color.Transparent)
@@ -1874,15 +1888,18 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
             floor.getOrNull(0)?.let { step(ltr(pz(it.price)), stringResource(R.string.lad_near_floor), BuyGreen) }
             floor.getOrNull(1)?.let { step(ltr(pz(it.price)), stringResource(R.string.lad_far_floor), BuyGreen) }
         }
-        if (card?.horizon == "HOURS") d?.brief?.scenarios?.take(2)?.takeIf { it.isNotEmpty() }?.let { list ->
-            Text(stringResource(R.string.what_next), color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        val scen = if (card?.horizon == "HOURS") d?.brief?.scenarios?.take(2)?.takeIf { it.isNotEmpty() } else null
+        val ft0 = if (card?.horizon == "HOURS") d?.brief?.firstTouch else null
+        if (scen != null || ft0 != null) Text(stringResource(R.string.what_next), color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        if (scen != null || ft0 != null) Column(cardMod.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        scen?.let { list ->
             list.forEach { sc ->
                 Text((if (sc.kind == "BULL") "▲ " else "▼ ") + briefLine(sc), color = if (sc.kind == "BULL") BuyGreen else SellRed,
                     fontSize = 14.sp, fontWeight = FontWeight.SemiBold, lineHeight = 20.sp)
             }
         }
-        if (card?.horizon == "HOURS") d?.brief?.firstTouch?.let { ft ->
-            Text(stringResource(R.string.ft_title2), color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        ft0?.let { ft ->
+            Text(stringResource(R.string.ft_title2), color = TextDim, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
             Row(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp))) {
                 Box(Modifier.weight(ft.downFirst.toFloat().coerceAtLeast(0.01f)).fillMaxHeight().background(SellRed))
                 Box(Modifier.weight(ft.upFirst.toFloat().coerceAtLeast(0.01f)).fillMaxHeight().background(BuyGreen))
@@ -1894,12 +1911,18 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
                     color = BuyGreen, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             }
         }
+        }
         val on = s.asset in s.alertAssets && s.notify
-        Text(stringResource(if (on) R.string.zone_follow2_on else R.string.zone_follow2), color = if (on) Color.Black else Gold,
-            fontSize = 13.sp, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).background(if (on) Gold else Color.Transparent, RoundedCornerShape(12.dp))
-                .border(1.dp, Gold, RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onFollow)
-                .padding(vertical = 9.dp))
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(if (on) R.string.ch_alert_on else R.string.ch_alert), color = Color.Black,
+                fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f).fillMaxHeight().background(Gold, RoundedCornerShape(14.dp))
+                    .clickable(role = Role.Button, onClick = onFollow).padding(vertical = 11.dp, horizontal = 6.dp))
+            Text("🎯 " + stringResource(R.string.touch_open), color = Gold, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f).fillMaxHeight().border(1.5.dp, Gold, RoundedCornerShape(14.dp))
+                    .clickable(role = Role.Button, onClick = onTouch).padding(vertical = 11.dp, horizontal = 6.dp))
+        }
         Text(stringResource(R.string.card_foot), color = TextDim, fontSize = 11.sp, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth())
     }

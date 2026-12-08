@@ -14,12 +14,26 @@ object Portfolio {
     const val URL = "https://raw.githubusercontent.com/derbalali76-web/ai-quant-ledger/main/studies/portfolio_stats.json"
 
     data class AssetRow(val asset: String, val equity: Double, val returnPct: Double, val trades: Int, val wins: Int,
-                        val openEntry: Double?, val openPrice: Double?, val halfSold: Boolean)
+                        val openEntry: Double?, val openPrice: Double?, val halfSold: Boolean,
+                        val since: String? = null, val openedAt: String? = null, val history: List<Hist> = emptyList())
+    /** One closed trade of one asset (2026-12-08: every trade since the asset's start, newest first). */
+    data class Hist(val opened: String, val closed: String, val entry: Double, val exit: Double?, val halfAt: Double?,
+                    val pnlUsd: Double, val pnlPct: Double, val why: String)
+    val ORDER = listOf("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
     data class Trade(val asset: String, val entry: Double, val pnlUsd: Double, val pnlPct: Double, val opened: String,
                      val closed: String, val why: String)
     data class Stats(val equity: Double, val start: Double, val returnPct: Double, val trades: Int, val wins: Int,
                      val maxDd: Double, val assets: List<AssetRow>, val recent: List<Trade>, val curve: List<Double>,
-                     val since: String?, val lastRun: String?)
+                     val since: String?, val lastRun: String?, val label: String? = null)
+
+    /** One asset as its own account (for the share card of «ماذا لو اتبعت تطبيقنا في …»). */
+    fun one(s: Stats, a: AssetRow, label: String): Stats {
+        var eq = 1000.0; var peak = eq; var dd = 0.0
+        val curve = mutableListOf(eq)
+        a.history.reversed().forEach { h -> eq += h.pnlUsd; curve += eq; peak = maxOf(peak, eq); dd = minOf(dd, eq / peak - 1) }
+        return Stats(a.equity, 1000.0, a.returnPct, a.trades, a.wins, dd * 100, listOf(a),
+            s.recent.filter { it.asset == a.asset }, curve, a.since, s.lastRun, label)
+    }
 
     private fun JSONObject.d(k: String): Double? = if (has(k) && !isNull(k)) optDouble(k).takeIf { !it.isNaN() } else null
 
@@ -27,18 +41,27 @@ object Portfolio {
         val o = JSONObject(text)
         val t = o.getJSONObject("total")
         val a = o.getJSONObject("assets")
-        val rows = listOf("XAU", "BTC", "ETH", "SOL").mapNotNull { k ->
-            a.optJSONObject(k)?.let { r ->
-                val op = r.optJSONObject("open")
-                AssetRow(k, r.d("equity") ?: 0.0, r.d("return_pct") ?: 0.0, r.optInt("trades"), r.optInt("wins"),
-                    op?.d("entry"), op?.d("price"), op?.optBoolean("half_sold") == true)
-            }
-        }
         val tr = o.optJSONArray("trades")
         val recent = (0 until (tr?.length() ?: 0)).map { i ->
             val x = tr!!.getJSONObject(i)
             Trade(x.optString("asset"), x.d("entry") ?: 0.0, x.d("pnl_usd") ?: 0.0, x.d("pnl_pct") ?: 0.0,
                 x.optString("opened"), x.optString("closed"), x.optString("why"))
+        }
+        val rows = ORDER.mapNotNull { k ->
+            a.optJSONObject(k)?.let { r ->
+                val op = r.optJSONObject("open")
+                val h = r.optJSONArray("history")
+                val hist = if (h != null) (0 until h.length()).map { i ->
+                    val x = h.getJSONObject(i)
+                    Hist(x.optString("opened"), x.optString("closed"), x.d("entry") ?: 0.0, x.d("exit"), x.d("half_at"),
+                        x.d("pnl_usd") ?: 0.0, x.d("pnl_pct") ?: 0.0, x.optString("why"))
+                } else recent.filter { it.asset == k }.map {   // an older file: the recent trades of this asset
+                    Hist(it.opened, it.closed, it.entry, null, null, it.pnlUsd, it.pnlPct, it.why)
+                }
+                AssetRow(k, r.d("equity") ?: 0.0, r.d("return_pct") ?: 0.0, r.optInt("trades"), r.optInt("wins"),
+                    op?.d("entry"), op?.d("price"), op?.optBoolean("half_sold") == true,
+                    r.optString("since").ifBlank { null }, op?.optString("opened")?.ifBlank { null }, hist)
+            }
         }
         val cv = o.optJSONArray("curve")
         val curve = (0 until (cv?.length() ?: 0)).mapNotNull { cv!!.getJSONObject(it).d("equity") }

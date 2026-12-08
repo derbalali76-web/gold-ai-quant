@@ -1191,4 +1191,21 @@
     <string name="st_data_source">Source des données</string>
     <string name="st_crash_title">Rapports de plantage</string>
     <string name="st_security">Sécurité</string>
+    <string name="follow_q">Et si vous suiviez l\'app ?</string>
+    <string name="fl_title">Et si vous suiviez notre app sur %1$s ?</string>
+    <string name="fl_sub">Compte virtuel : 1000 $ qui suit les idées de l\'app sur cet actif seul.</string>
+    <string name="fl_since">1000 $ depuis le %1$s · %2$d trades</string>
+    <string name="fl_in">Entrée</string>
+    <string name="fl_out">Sortie</string>
+    <string name="fl_win">Profit pris</string>
+    <string name="fl_stop">Stop loss</string>
+    <string name="fl_flat">Sorti près du prix d\'entrée</string>
+    <string name="fl_none">Aucun trade — en attente de la première idée d\'achat</string>
+    <string name="fl_all">Voir tous les trades (%1$d)</string>
+    <string name="fl_open">Position ouverte</string>
+    <string name="fl_open_half">Position ouverte — moitié vendue à l\'objectif</string>
+    <string name="fl_note">Chaque trade est dans le registre public et n\'est jamais modifié. Heures de votre téléphone ; prix après frais.</string>
+    <string name="ch_where">Où est le prix</string>
+    <string name="ch_alert">🔔 M\'alerter à ces niveaux</string>
+    <string name="ch_alert_on">✓ Alertes activées</string>
 </resources>

@@ -34,7 +34,11 @@ from typing import Optional
 
 from ideas import BARS, _append, _load, _ts
 
-ASSETS = ("XAU", "BTC", "ETH", "SOL")  # pre-registered set (2026-12-02); later assets are not added here
+ASSETS = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
+# the first four are the pre-registered set (2026-12-02). XRP / BNB / DOGE were added by the owner on 2026-12-08
+# («نعم» to 1000 USD each, starting that day): same rules, each starts with its own first run, no backfill.
+SINCE = {"XAU": "2026-12-02", "BTC": "2026-12-02", "ETH": "2026-12-02", "SOL": "2026-12-02",
+         "XRP": "2026-12-08", "BNB": "2026-12-08", "DOGE": "2026-12-08"}
 
 VERSION = "paper-portfolio-0.1"
 START_CASH = 1000.0
@@ -82,8 +86,12 @@ def _ideas(repo: Path) -> dict:
     return out
 
 
+def _fresh_one() -> dict:
+    return {"cash": START_CASH, "pos": None, "last_bar": None, "used": []}
+
+
 def _fresh() -> dict:
-    return {a: {"cash": START_CASH, "pos": None, "last_bar": None, "used": []} for a in ASSETS}
+    return {a: _fresh_one() for a in ASSETS}
 
 
 def _sell(repo, lines, st, a, units, price, why, t, now):
@@ -159,6 +167,11 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
 
 def stats(repo: Path, lines: list, state: dict, last_close: dict) -> dict:
     closed = [e["data"] for e in lines if e["kind"] == "CLOSED"]
+    sells = {}  # (asset, idea) -> the sells of that position, in order (HALF, then the rest)
+    for e in lines:
+        if e["kind"] == "SELL":
+            d = e["data"]
+            sells.setdefault((d["asset"], d["idea"]), []).append({"price": d["price"], "why": d["why"], "at": d["bar"]})
     out = {"version": VERSION, "virtual": True, "start_cash_per_asset": START_CASH, "assets": {}, "trades": []}
     tot_eq = 0.0
     for a in ASSETS:
@@ -169,7 +182,14 @@ def stats(repo: Path, lines: list, state: dict, last_close: dict) -> dict:
         tot_eq += eq
         cs = [c for c in closed if c["asset"] == a]
         wins = sum(1 for c in cs if c["pnl_usd"] > 0)
+        hist = []  # every closed trade of this asset since its start, newest first (2026-12-08)
+        for c in reversed(cs):
+            ex = sells.get((a, c["idea"]), [])
+            hist.append({"opened": c["opened"], "closed": c["closed"], "entry": c["entry"],
+                         "exit": ex[-1]["price"] if ex else None, "half_at": next((x["price"] for x in ex if x["why"] == "HALF"), None),
+                         "pnl_usd": c["pnl_usd"], "pnl_pct": c["pnl_pct"], "why": c["why"]})
         out["assets"][a] = {"equity": round(eq, 2), "return_pct": round((eq / START_CASH - 1) * 100, 2),
+                            "since": SINCE.get(a), "history": hist,
                             "trades": len(cs), "wins": wins, "win_rate": round(wins / len(cs), 3) if cs else None,
                             "open": None if not pos else {"entry": pos["entry"], "units": round(pos["units"], 6),
                                                           "target": pos["target"], "cancel": pos["cancel"],
@@ -212,6 +232,8 @@ def apply(repo: str = ".", now: Optional[datetime] = None) -> dict:
     first = state is None
     if first:
         state = _fresh()
+    for a in ASSETS:  # an asset added later starts fresh, from its own first run
+        state.setdefault(a, _fresh_one())
     ideas = _ideas(rp)
     last_close = {}
     for a in ASSETS:

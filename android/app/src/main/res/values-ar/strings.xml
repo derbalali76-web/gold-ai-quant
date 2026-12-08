@@ -1303,4 +1303,21 @@
     <string name="st_data_source">مصدر البيانات</string>
     <string name="st_crash_title">تقارير الأعطال</string>
     <string name="st_security">الأمان</string>
+    <string name="follow_q">ماذا لو اتبعت التطبيق؟</string>
+    <string name="fl_title">ماذا لو اتبعت تطبيقنا في %1$s؟</string>
+    <string name="fl_sub">حساب افتراضي: 1000$ يتداول أفكار التطبيق في هذه العملة وحدها.</string>
+    <string name="fl_since">1000$ منذ %1$s · %2$d صفقات</string>
+    <string name="fl_in">دخل</string>
+    <string name="fl_out">خرج</string>
+    <string name="fl_win">جنى الربح</string>
+    <string name="fl_stop">وقف الخسارة</string>
+    <string name="fl_flat">خرج عند سعر الدخول تقريباً</string>
+    <string name="fl_none">لا صفقات بعد — ينتظر أول فكرة شراء</string>
+    <string name="fl_all">عرض كل الصفقات (%1$d)</string>
+    <string name="fl_open">صفقة مفتوحة الآن</string>
+    <string name="fl_open_half">صفقة مفتوحة — بيع نصفها عند الهدف</string>
+    <string name="fl_note">كل صفقة في السجل العام ولا تُعدّل بعد تسجيلها. الأوقات بتوقيت هاتفك، والأسعار بعد الرسوم.</string>
+    <string name="ch_where">أين السعر الآن</string>
+    <string name="ch_alert">🔔 نبّهني عند المستويات</string>
+    <string name="ch_alert_on">✓ التنبيه مفعّل</string>
 </resources>

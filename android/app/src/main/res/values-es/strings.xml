@@ -1191,4 +1191,21 @@
     <string name="st_data_source">Fuente de datos</string>
     <string name="st_crash_title">Informes de errores</string>
     <string name="st_security">Seguridad</string>
+    <string name="follow_q">¿Y si siguieras la app?</string>
+    <string name="fl_title">¿Y si siguieras nuestra app en %1$s?</string>
+    <string name="fl_sub">Cuenta virtual: 1000 $ que sigue las ideas de la app solo en este activo.</string>
+    <string name="fl_since">1000 $ desde %1$s · %2$d operaciones</string>
+    <string name="fl_in">Entró</string>
+    <string name="fl_out">Salió</string>
+    <string name="fl_win">Tomó ganancia</string>
+    <string name="fl_stop">Stop loss</string>
+    <string name="fl_flat">Salió cerca del precio de entrada</string>
+    <string name="fl_none">Aún sin operaciones — esperando la primera idea de compra</string>
+    <string name="fl_all">Ver todas las operaciones (%1$d)</string>
+    <string name="fl_open">Operación abierta</string>
+    <string name="fl_open_half">Operación abierta — mitad vendida en el objetivo</string>
+    <string name="fl_note">Cada operación está en el registro público y nunca se modifica. Horas de tu teléfono; precios tras comisiones.</string>
+    <string name="ch_where">Dónde está el precio</string>
+    <string name="ch_alert">🔔 Avísame en estos niveles</string>
+    <string name="ch_alert_on">✓ Alertas activadas</string>
 </resources>

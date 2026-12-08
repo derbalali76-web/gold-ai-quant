@@ -20,7 +20,7 @@ object ShareCard {
     fun pct(v: Double) = (if (v >= 0) "+" else "−") + String.format(Locale.US, "%.2f%%", kotlin.math.abs(v))
 
     /** The message that goes with the image (also used alone when no image can be made). */
-    fun text(ctx: Context, s: Portfolio.Stats): String = ctx.getString(R.string.share_text, s.since ?: "—", money(s.start),
+    fun text(ctx: Context, s: Portfolio.Stats): String = (s.label?.let { "$it · " } ?: "") + ctx.getString(R.string.share_text, s.since ?: "—", money(s.start),
         money(s.equity), pct(s.returnPct), s.trades.toString(), s.wins.toString(), TrustLedger.REPO_URL)
 
     fun bitmap(ctx: Context, s: Portfolio.Stats): Bitmap {
@@ -35,7 +35,7 @@ object ShareCard {
         }
         val cx = w / 2f
         c.drawText("AI QUANT", cx, 120f, p(64f, gold, true))
-        c.drawText(ctx.getString(R.string.share_title), cx, 200f, p(44f, Color.WHITE, true))
+        c.drawText(ctx.getString(R.string.share_title) + (s.label?.let { " · $it" } ?: ""), cx, 200f, p(44f, Color.WHITE, true))
         c.drawText(ctx.getString(R.string.share_since, s.since ?: "—", money(s.start)), cx, 260f, p(34f, Color.LTGRAY))
         c.drawText(money(s.equity), cx, 400f, p(120f, gold, true))
         c.drawText(pct(s.returnPct), cx, 480f, p(64f, if (s.returnPct >= 0) up else down, true))

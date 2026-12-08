@@ -1304,4 +1304,21 @@
     <string name="st_data_source">Data source</string>
     <string name="st_crash_title">Crash reports</string>
     <string name="st_security">Security</string>
+    <string name="follow_q">What if you followed the app?</string>
+    <string name="fl_title">What if you followed our app on %1$s?</string>
+    <string name="fl_sub">A virtual account: $1000 trading the app\'s ideas on this coin alone.</string>
+    <string name="fl_since">$1000 since %1$s · %2$d trades</string>
+    <string name="fl_in">In</string>
+    <string name="fl_out">Out</string>
+    <string name="fl_win">Took profit</string>
+    <string name="fl_stop">Stop loss</string>
+    <string name="fl_flat">Out near the entry price</string>
+    <string name="fl_none">No trades yet — waiting for the first buy idea</string>
+    <string name="fl_all">Show all trades (%1$d)</string>
+    <string name="fl_open">Open trade now</string>
+    <string name="fl_open_half">Open trade — half already sold at the target</string>
+    <string name="fl_note">Every trade is in the public record and is never changed after it is written. Times are your phone\'s; prices after fees.</string>
+    <string name="ch_where">Where the price is now</string>
+    <string name="ch_alert">🔔 Alert me at these levels</string>
+    <string name="ch_alert_on">✓ Alerts on at these levels</string>
 </resources>
