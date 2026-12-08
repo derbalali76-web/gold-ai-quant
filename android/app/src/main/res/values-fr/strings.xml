@@ -1208,4 +1208,7 @@
     <string name="ch_where">Où est le prix</string>
     <string name="ch_alert">🔔 M\'alerter à ces niveaux</string>
     <string name="ch_alert_on">✓ Alertes activées</string>
+    <string name="fl_time">24 heures écoulées</string>
+    <string name="tr_sub">Les mêmes trades que «Et si vous suiviez l\'app» : 1000 $ virtuels par crypto, un trade à la fois, depuis le registre public jamais modifié.</string>
+    <string name="tr_rules">Règles (depuis le 8 déc.) : achat sur les idées d\'achat de l\'app. Vente totale à l\'objectif (+0,65 % crypto, +15 $ or), ou au stop (niveau d\'annulation, jamais au-delà de −1,5 %, −25 $ pour l\'or), ou à la clôture après 24 heures. Frais inclus.</string>
 </resources>
