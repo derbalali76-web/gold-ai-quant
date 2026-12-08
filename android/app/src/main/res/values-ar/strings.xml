@@ -1278,4 +1278,10 @@
     <string name="set_crash_note">مجهولة الهوية: الخطأ نفسه، ونسخة التطبيق، وطراز الهاتف، ونسخة أندرويد فقط. بلا حساب ولا أسعار ولا مفاتيح.</string>
     <string name="notif_cost_near_title">%1$s: اقترب هدف بيعك</string>
     <string name="notif_cost_near_text">السعر %1$s وهدفك %2$s. نتيجتك الآن بعد الرسوم: %3$s.</string>
+    <string name="nbrief_title">خطة اليوم</string>
+    <string name="nlevel_title">السعر وصل إلى %1$s</string>
+    <string name="nsc_bull">صعود: إغلاق ساعة فوق %1$s يفتح الطريق نحو %2$s</string>
+    <string name="nsc_bull_open">صعود: إغلاق ساعة فوق %1$s يقوّي الصعود</string>
+    <string name="nsc_bear">هبوط: إغلاق ساعة تحت %1$s يفتح الطريق نحو %2$s</string>
+    <string name="nsc_bear_open">هبوط: إغلاق ساعة تحت %1$s يقوّي الهبوط</string>
 </resources>
