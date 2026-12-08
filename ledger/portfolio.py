@@ -81,11 +81,11 @@ def buy_units(asset: str, cash: float, price: float) -> float:
     return cash / (price + GOLD_FEE_USD) if asset == "XAU" else cash / (price * (1 + FEE_PCT))
 
 
-def _ideas(repo: Path) -> dict:
+def _ideas(repo: Path, mode: str = "cash") -> dict:
     out = {a: [] for a in ASSETS}
     for e in _load(repo / IDEAS):
         d = e["data"]
-        if e["kind"] != "IDEA" or d.get("horizon") != "HOURS" or d.get("mode") != "cash":
+        if e["kind"] != "IDEA" or d.get("horizon") != "HOURS" or d.get("mode") != mode:
             continue
         if _vnum(d.get("version", "")) < MIN_IDEAS_VERSION or d.get("asset") not in out:
             continue
@@ -175,7 +175,44 @@ def _stop_for(a: str, entry: float, invalid: float) -> float:
     return max(float(invalid), entry - GOLD_MAX_LOSS if a == "XAU" else entry * (1 - MAX_LOSS))
 
 
-def opportunities(a: str, ideas: list, bars: list, start: str, taken: set) -> dict:
+def sell_opportunities(a: str, ideas: list, bars: list, start: str) -> list:
+    """The holder side of «كل الفرص» (owner 2026-12-08: «كل فرصة شراء او بيع»): «بِع ثم اشترِ» succeeds when the price
+    comes down to the buy-back before rising 1.5 % (25 USD gold) above the sell; «بِع فوق» succeeds when the price
+    reaches the sell level before the cancel level."""
+    out = []
+    t0 = _ts(start)
+    for i in ideas:
+        if i["at"] < t0 or i["kind"] not in ("SELL_REBUY", "HOLD_SELL_ABOVE") or i.get("sell_at") is None:
+            continue
+        after = [b for b in bars if _ts(b[0]) >= i["at"]]
+        if not after:
+            continue
+        sell = float(i["sell_at"])
+        if i["kind"] == "SELL_REBUY":
+            if i.get("buy_at") is None:
+                continue
+            good, bad = float(i["buy_at"]), sell + GOLD_MAX_LOSS if a == "XAU" else sell * (1 + MAX_LOSS)
+            hit = lambda b: float(b[3]) <= good   # noqa: E731
+            miss = lambda b: float(b[2]) >= bad   # noqa: E731
+        else:
+            if i.get("invalid") is None:
+                continue
+            good, bad = sell, float(i["invalid"])
+            hit = lambda b: float(b[2]) >= good   # noqa: E731
+            miss = lambda b: float(b[3]) <= bad   # noqa: E731
+        why, at = None, None
+        for b in after:
+            if miss(b):
+                why, at = "STOP", b[0]; break
+            if hit(b):
+                why, at = "TARGET", b[0]; break
+        out.append({"at": after[0][0], "side": i["kind"], "entry": round(sell, 6), "target": round(good, 6),
+                    "stop": round(bad, 6), "why": why, "exit": None if why is None else round(good if why == "TARGET" else bad, 6),
+                    "exit_at": at, "taken": False, "holder": True})
+    return out
+
+
+def opportunities(a: str, ideas: list, bars: list, start: str, taken: set, sells: Optional[list] = None) -> dict:
     """«كل الفرص» (owner 2026-12-08): EVERY buy idea of the asset since `start`, played alone with the account's rules
     (entry like the account; all at the target, or at the capped stop; no time limit) — also those the account missed
     because it was already in a trade. A dip that never came is not an opportunity (nothing was bought)."""
@@ -207,8 +244,9 @@ def opportunities(a: str, ideas: list, bars: list, start: str, taken: set) -> di
                     why, px, at = "STOP", min(float(b[1]), stop), b[0]; break
                 if float(b[2]) >= target:
                     why, px, at = "TARGET", max(float(b[1]), target), b[0]; break
-        out.append({"at": bars[j][0], "entry": round(entry, 6), "target": round(target, 6), "stop": round(stop, 6),
+        out.append({"at": bars[j][0], "side": "BUY", "entry": round(entry, 6), "target": round(target, 6), "stop": round(stop, 6),
                     "why": why, "exit": None if px is None else round(px, 6), "exit_at": at, "taken": i["seq"] in taken})
+    out += sells or []
     out.sort(key=lambda x: x["at"], reverse=True)
     done = [o for o in out if o["why"]]
     hit = sum(1 for o in done if o["why"] == "TARGET")
@@ -316,10 +354,12 @@ def apply(repo: str = ".", now: Optional[datetime] = None) -> dict:
     sp.write_text(json.dumps(state, sort_keys=True) + "\n")
     out = stats(rp, lines, state, last_close)
     taken = {e["data"]["idea"] for e in lines if e["kind"] == "BUY"}
+    hold_ideas = _ideas(rp, "holder")
     for a in ASSETS:
         if a in out["assets"]:
             start = max(state[a].get("start_bar") or OPPS_FROM, OPPS_FROM)
-            out["assets"][a]["opps"] = opportunities(a, ideas[a], allbars.get(a, []), start, taken)
+            out["assets"][a]["opps"] = opportunities(a, ideas[a], allbars.get(a, []), start, taken,
+                                                     sell_opportunities(a, hold_ideas[a], allbars.get(a, []), start))
     out["last_run"] = _fmt(now)
     (rp / STATS).write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     return out

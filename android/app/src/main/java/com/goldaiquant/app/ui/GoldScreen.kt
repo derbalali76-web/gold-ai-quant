@@ -2777,6 +2777,15 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
             built.committedAt?.let { t ->
                 val hm = java.time.format.DateTimeFormatter.ofPattern("HH:mm").withZone(java.time.ZoneId.systemDefault())
                     .format(java.time.Instant.ofEpochMilli(t))
+                if (built.recorded) {
+                    Column(Modifier.fillMaxWidth().background(Color(0xFF2A230F), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        Row {
+                            Text(stringResource(R.string.sa_plan_at, ltr(hm)), color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text(" · " + stringResource(R.string.sa_recorded), color = BuyGreen, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Text(stringResource(R.string.sa_recorded_note), color = TextMain, fontSize = 12.sp, lineHeight = 18.sp)
+                    }
+                } else
                 Text(stringResource(R.string.sa_committed, ltr(hm)), color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             if (rows.isNotEmpty()) {

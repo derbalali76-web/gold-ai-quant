@@ -1335,11 +1335,11 @@
     <string name="rec_trades_go">See ←</string>
     <string name="fl_tab_account">💵 $1000 account</string>
     <string name="fl_tab_opps">🎯 All opportunities</string>
-    <string name="op_wait">Every time the app says «buy» on %1$s it appears here, even when the account is already in a trade.</string>
+    <string name="op_wait">Every time the app says «buy» or «sell» on %1$s it appears here, even when the account is already in a trade.</string>
     <string name="op_rate">Success rate</string>
     <string name="op_rate_of">%1$d of %2$d finished</string>
     <string name="op_none_done">None finished yet</string>
-    <string name="op_head">Since %1$s the app said «buy» on %2$s %3$d times: %4$d hit the target, %5$d fell, %6$d still open.</string>
+    <string name="op_head">Since %1$s the app said «buy» or «sell» on %2$s %3$d times: %4$d hit the target, %5$d failed, %6$d still open.</string>
     <string name="op_note">Success rate = opportunities that hit the target out of those that finished (open ones are not counted). The account takes one at a time, so it misses some while it is in a trade.</string>
     <string name="op_buy">Buy</string>
     <string name="op_sell">Sell</string>
@@ -1348,4 +1348,14 @@
     <string name="op_open">⏳ Open — target %1$s</string>
     <string name="op_taken">✓ The account took it</string>
     <string name="op_missed">Missed: the account was in a trade</string>
+    <string name="sa_plan_at">Plan of %1$s</string>
+    <string name="sa_recorded">recorded in the public record ✓</string>
+    <string name="sa_recorded_note">Updated about every hour when the market changes or the opportunity ends. Every plan shown here is recorded and appears in «All opportunities».</string>
+    <string name="op_sell_rebuy">Sell then buy back</string>
+    <string name="op_rebuy">Buy back</string>
+    <string name="op_sell_above">Sell higher</string>
+    <string name="op_since">Since</string>
+    <string name="op_rose">✕ Price rose</string>
+    <string name="op_open_rebuy">⏳ Open — waiting for %1$s</string>
+    <string name="op_holder">For holders of %1$s</string>
 </resources>
