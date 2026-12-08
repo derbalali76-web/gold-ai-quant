@@ -31,6 +31,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
     }
 
     private suspend fun work(): Result {
+        LedgerPlans.refresh(force = true)   // 2026-12-08: alerts follow the recorded plan too
         val prefs = applicationContext.getSharedPreferences("gold_ai_quant", Context.MODE_PRIVATE)
         if (prefs.getBoolean("te_notify", false)) try { checkTrade(prefs) } catch (e: Exception) { }
         if (!prefs.getBoolean("notify", false)) return Result.success()

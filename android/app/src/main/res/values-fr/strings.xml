@@ -1224,11 +1224,11 @@
     <string name="rec_trades_go">Voir ←</string>
     <string name="fl_tab_account">💵 Compte 1000 $</string>
     <string name="fl_tab_opps">🎯 Toutes les opportunités</string>
-    <string name="op_wait">Chaque fois que l\'app dit «acheter» sur %1$s, cela apparaît ici, même si le compte est déjà en position.</string>
+    <string name="op_wait">Chaque fois que l\'app dit «acheter» ou «vendre» sur %1$s, cela apparaît ici, même si le compte est déjà en position.</string>
     <string name="op_rate">Taux de réussite</string>
     <string name="op_rate_of">%1$d sur %2$d terminées</string>
     <string name="op_none_done">Aucune terminée</string>
-    <string name="op_head">Depuis le %1$s, l\'app a dit «acheter» sur %2$s %3$d fois : %4$d à l\'objectif, %5$d en baisse, %6$d encore ouvertes.</string>
+    <string name="op_head">Depuis le %1$s, l\'app a dit «acheter» ou «vendre» sur %2$s %3$d fois : %4$d à l\'objectif, %5$d échouées, %6$d encore ouvertes.</string>
     <string name="op_note">Taux de réussite = opportunités à l\'objectif parmi celles terminées (les ouvertes ne comptent pas). Le compte en prend une à la fois et en rate donc certaines.</string>
     <string name="op_buy">Achat</string>
     <string name="op_sell">Vente</string>
@@ -1237,4 +1237,14 @@
     <string name="op_open">⏳ Ouverte — objectif %1$s</string>
     <string name="op_taken">✓ Prise par le compte</string>
     <string name="op_missed">Ratée : compte déjà en position</string>
+    <string name="sa_plan_at">Plan de %1$s</string>
+    <string name="sa_recorded">inscrit au registre public ✓</string>
+    <string name="sa_recorded_note">Mis à jour environ chaque heure si le marché change ou si l\'opportunité se termine. Chaque plan affiché ici est inscrit et apparaît dans «Toutes les opportunités».</string>
+    <string name="op_sell_rebuy">Vendre puis racheter</string>
+    <string name="op_rebuy">Racheter</string>
+    <string name="op_sell_above">Vendre plus haut</string>
+    <string name="op_since">Depuis</string>
+    <string name="op_rose">✕ Le prix a monté</string>
+    <string name="op_open_rebuy">⏳ Ouverte — attend %1$s</string>
+    <string name="op_holder">Pour qui détient %1$s</string>
 </resources>

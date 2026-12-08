@@ -19,7 +19,7 @@ object Portfolio {
                         val openTarget: Double? = null, val openStop: Double? = null, val opps: Opps? = null)
     /** «كل الفرص»: every buy idea since 0.2 began, played alone with the account's rules (taken = the account bought it). */
     data class Opp(val at: String, val entry: Double, val target: Double, val stop: Double, val why: String?, val exit: Double?,
-                   val exitAt: String?, val taken: Boolean)
+                   val exitAt: String?, val taken: Boolean, val side: String = "BUY", val holder: Boolean = false)
     data class Opps(val n: Int, val target: Int, val stop: Int, val open: Int, val rate: Double?, val list: List<Opp>)
     /** One closed trade of one asset (2026-12-08: every trade since the asset's start, newest first). */
     data class Hist(val opened: String, val closed: String, val entry: Double, val exit: Double?, val halfAt: Double?,
@@ -73,7 +73,8 @@ object Portfolio {
                                 val x = l!!.getJSONObject(i)
                                 Opp(x.optString("at"), x.d("entry") ?: 0.0, x.d("target") ?: 0.0, x.d("stop") ?: 0.0,
                                     x.optString("why").ifBlank { null }?.takeIf { it != "null" }, x.d("exit"),
-                                    x.optString("exit_at").ifBlank { null }?.takeIf { it != "null" }, x.optBoolean("taken"))
+                                    x.optString("exit_at").ifBlank { null }?.takeIf { it != "null" }, x.optBoolean("taken"),
+                                    x.optString("side", "BUY").ifBlank { "BUY" }, x.optBoolean("holder"))
                             })
                     })
             }

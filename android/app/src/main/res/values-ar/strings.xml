@@ -1334,11 +1334,11 @@
     <string name="rec_trades_go">شاهد ←</string>
     <string name="fl_tab_account">💵 حساب 1000$</string>
     <string name="fl_tab_opps">🎯 كل الفرص</string>
-    <string name="op_wait">كل مرة يقول التطبيق «اشترِ» في %1$s تظهر هنا، حتى لو كان الحساب في صفقة.</string>
+    <string name="op_wait">كل مرة يقول التطبيق «اشترِ» أو «بِع» في %1$s تظهر هنا، حتى لو كان الحساب في صفقة.</string>
     <string name="op_rate">نسبة النجاح</string>
     <string name="op_rate_of">%1$d من %2$d فرص انتهت</string>
     <string name="op_none_done">لم تنتهِ أي فرصة بعد</string>
-    <string name="op_head">منذ %1$s قال التطبيق «اشترِ» في %2$s %3$d مرات: %4$d وصلت الهدف، %5$d نزلت، و%6$d ما زالت مفتوحة.</string>
+    <string name="op_head">منذ %1$s قال التطبيق «اشترِ» أو «بِع» في %2$s %3$d مرات: %4$d وصلت الهدف، %5$d لم تنجح، و%6$d ما زالت مفتوحة.</string>
     <string name="op_note">نسبة النجاح = الفرص التي وصلت الهدف من الفرص التي انتهت (المفتوحة لا تُحسب). الحساب ينفّذ فرصة واحدة في كل مرة، فبعض الفرص تفوته وهو في صفقة.</string>
     <string name="op_buy">اشترِ</string>
     <string name="op_sell">بِع</string>
@@ -1347,4 +1347,14 @@
     <string name="op_open">⏳ مفتوحة — الهدف %1$s</string>
     <string name="op_taken">✓ نفّذها الحساب</string>
     <string name="op_missed">فاتت الحساب: كان في صفقة</string>
+    <string name="sa_plan_at">خطة الساعة %1$s</string>
+    <string name="sa_recorded">مسجلة في السجل العام ✓</string>
+    <string name="sa_recorded_note">تُحدَّث كل ساعة تقريباً إن تغيّر السوق أو انتهت الفرصة. كل خطة تظهر هنا تُسجَّل وتظهر في «كل الفرص».</string>
+    <string name="op_sell_rebuy">بِع ثم اشترِ</string>
+    <string name="op_rebuy">أعد الشراء</string>
+    <string name="op_sell_above">بِع فوق</string>
+    <string name="op_since">منذ</string>
+    <string name="op_rose">✕ صعد السعر</string>
+    <string name="op_open_rebuy">⏳ مفتوحة — ينتظر %1$s</string>
+    <string name="op_holder">لمن يملك %1$s</string>
 </resources>

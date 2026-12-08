@@ -204,3 +204,17 @@ def test_opportunity_open_and_stop_count(tmp_path):
     st = run(tmp_path, 5)
     o = st["assets"]["SOL"]["opps"]
     assert (o["n"], o["stop"], o["open"], o["rate"]) == (2, 1, 1, 0.0)
+
+
+def test_sell_opportunities_for_holders():
+    from datetime import timezone as tz
+    t0 = ts(0)
+    ideas = [{"seq": 9, "at": P._ts(ts(1)), "exp": P._ts(ts(30)), "kind": "SELL_REBUY", "buy_at": 98.0, "sell_at": 100.0,
+              "invalid": None, "price": 100.0},
+             {"seq": 10, "at": P._ts(ts(1)), "exp": P._ts(ts(30)), "kind": "HOLD_SELL_ABOVE", "buy_at": None, "sell_at": 102.0,
+              "invalid": 99.5, "price": 100.0}]
+    bars = [bar(1, 100, 100.4, 99.6, 100), bar(2, 100, 100.1, 97.9, 98.2)]
+    out = P.sell_opportunities("SOL", ideas, bars, t0)
+    got = {o["side"]: o for o in out}
+    assert got["SELL_REBUY"]["why"] == "TARGET" and got["SELL_REBUY"]["holder"] is True
+    assert got["HOLD_SELL_ABOVE"]["why"] == "STOP"

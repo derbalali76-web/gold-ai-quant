@@ -1,0 +1,78 @@
+package com.goldaiquant.app
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URI
+
+/**
+ * The plan the public record holds right now (owner 2026-12-08: «اريد ان يسجل كل فرصة شراء او بيع»): the app shows
+ * exactly the recorded HOURS plan, so what it says is what is recorded. studies/current_plans.json, written by the
+ * ledger at every run (about three an hour). Kept in memory; a missing or old file leaves the phone's own plan.
+ */
+object LedgerPlans {
+    private const val URL = "https://raw.githubusercontent.com/derbalali76-web/ai-quant-ledger/main/studies/current_plans.json"
+    data class Plan(val seq: Int, val at: Long, val kind: SimpleAdvice.Kind, val price: Double?, val buyAt: Double?,
+                    val sellAt: Double?, val invalid: Double?, val expires: Long, val finished: String?)
+
+    @Volatile private var plans: Map<String, Plan> = emptyMap()
+    @Volatile private var fileAt: Long = 0L
+    @Volatile private var fetchedAt: Long = 0L
+
+    fun parse(body: String): Pair<Long, Map<String, Plan>>? = try {
+        val o = JSONObject(body)
+        val at = java.time.Instant.parse(o.getString("at")).toEpochMilli()
+        val out = mutableMapOf<String, Plan>()
+        val ps = o.optJSONObject("plans")
+        ps?.keys()?.forEach { a ->
+            val m = ps.getJSONObject(a)
+            m.keys().forEach { mode ->
+                val x = m.getJSONObject(mode)
+                val kind = try { SimpleAdvice.Kind.valueOf(x.getString("kind")) } catch (e: Exception) { null }
+                if (kind != null) {
+                    fun d(k: String) = if (x.has(k) && !x.isNull(k)) x.getDouble(k) else null
+                    out["$a|$mode"] = Plan(x.getInt("seq"), java.time.Instant.parse(x.getString("at")).toEpochMilli(), kind,
+                        d("price"), d("buy_at"), d("sell_at"), d("invalid"),
+                        java.time.Instant.parse(x.getString("expires")).toEpochMilli(),
+                        x.optString("finished").ifBlank { null }?.takeIf { it != "null" })
+                }
+            }
+        }
+        at to out
+    } catch (e: Exception) { null }
+
+    /** Refresh at most once a minute (raw GitHub files are cached for a few minutes anyway). */
+    suspend fun refresh(force: Boolean = false) = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        if (!force && now - fetchedAt < 60_000) return@withContext
+        fetchedAt = now
+        try {
+            val c = (URI(URL).toURL().openConnection() as HttpURLConnection).apply {
+                connectTimeout = 8_000; readTimeout = 15_000; useCaches = false
+            }
+            try {
+                if (c.responseCode == 200) parse(c.inputStream.bufferedReader().use { it.readText() })?.let { (at, p) ->
+                    fileAt = at; plans = p
+                }
+            } finally { c.disconnect() }
+        } catch (e: Exception) { }
+    }
+
+    /** The recorded plan for this asset and side, if the file is recent (≤ 90 min) and the plan is still running. */
+    fun current(asset: String, hold: Boolean, nowMs: Long = System.currentTimeMillis(), price: Double? = null): Plan? {
+        if (nowMs - fileAt > 90 * 60_000L) return null
+        val p = plans["$asset|${if (hold) "holder" else "cash"}"] ?: return null
+        if (p.expires <= nowMs || p.finished != null) return null
+        // the live price already ended it: the next run records the next one (a few minutes)
+        if (price != null && ended(p, price)) return null
+        return p
+    }
+
+    fun ended(p: Plan, price: Double): Boolean = when (p.kind) {
+        SimpleAdvice.Kind.BUY_NOW -> (p.sellAt != null && price >= p.sellAt) || (p.invalid != null && price <= p.invalid)
+        SimpleAdvice.Kind.HOLD_SELL_ABOVE -> (p.sellAt != null && price >= p.sellAt) || (p.invalid != null && price <= p.invalid)
+        SimpleAdvice.Kind.SELL_REBUY -> p.buyAt != null && price <= p.buyAt
+        else -> false
+    }
+}

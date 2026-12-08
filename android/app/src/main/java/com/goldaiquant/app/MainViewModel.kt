@@ -308,6 +308,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** One live-price poll for the current crypto asset (called every few seconds while the screen is visible). */
     suspend fun pollLive() {
+        LedgerPlans.refresh()   // 2026-12-08: the recorded plan (at most once a minute)
         val a = _state.value.asset
         val p = MarketClient.livePrice(a) ?: return
         _state.update { it.copy(live = it.live + (a to LiveTick(p, System.currentTimeMillis()))) }

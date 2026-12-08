@@ -99,7 +99,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
-VERSION = "beginner-ideas-0.7"  # 0.7 (2026-12-07): tested chances; 0.6 (2026-12-06): WEEK / MONTH gaps from a daily range; 0.5.1 (2026-12-03): no target / support on the wrong side of the price; 0.4 (2026-11-27): buyers filter; 0.5 (2026-11-29): buy at support; 0.2 (2026-11-24): sell-and-rebuy gap 15 USD / 0.65 %; 0.3 (2026-11-26): ATR, BTC filter
+VERSION = "beginner-ideas-0.8"  # 0.8 (2026-12-08): HOURS ideas recorded on every change and after each finish; 0.7 (2026-12-07): tested chances; 0.6 (2026-12-06): WEEK / MONTH gaps from a daily range; 0.5.1 (2026-12-03): no target / support on the wrong side of the price; 0.4 (2026-11-27): buyers filter; 0.5 (2026-11-29): buy at support; 0.2 (2026-11-24): sell-and-rebuy gap 15 USD / 0.65 %; 0.3 (2026-11-26): ATR, BTC filter
 GOLD_MIN_GAP_USD, CRYPTO_MIN_GAP_PCT = 15.0, 0.0065
 ATR_GAP_K, ATR_INV_K = 1.0, 1.5
 FOLLOWS_BTC = ("ETH", "SOL", "XRP", "BNB", "DOGE")
@@ -361,11 +361,80 @@ def keep_bars(snaps: dict, repo: Path) -> None:
             f.write_text(json.dumps(keep, separators=(",", ":")), encoding="utf-8")
 
 
+# ADDENDUM 2026-12-08 (owner: «اريد ان يسجل كل فرصة شراء او بيع … واذا نجحت الفكرة قبل انتهاء الساعة يبحث عن فرصة
+# اخرى»), beginner-ideas-0.8, HOURS only (WEEK / MONTH keep one idea per window): at every run (about three an hour) a
+# new idea is recorded for (asset, mode) when there is no active one, when the active one FINISHED (its target or its
+# cancel level was reached, or a dip was bought and then finished), or when the analysis CHANGED (another kind, or its
+# own level moved by more than a quarter of an hourly range). The new line names the one it replaces. Every idea is still
+# scored alone at its own expiry, as before. studies/current_plans.json holds the active plan per asset and mode: the
+# app shows exactly that plan, so what the app says is what is recorded.
+CHANGE_ATR = 0.25
+PLANS = Path("studies") / "current_plans.json"
+
+
+def _bars_since(repo: Path, a: str, t0: datetime) -> list:
+    f = repo / BARS[a]
+    try:
+        bars = json.loads(f.read_text()) if f.exists() else []
+    except ValueError:
+        return []
+    return [b for b in bars if _ts(b[0]) >= t0.replace(minute=0, second=0, microsecond=0)]
+
+
+def finished(d: dict, bars: list, price: Optional[float]) -> Optional[str]:
+    """Has this HOURS idea ended (target / cancel / buy-back reached) on the closed bars since it, or at `price`?"""
+    k, buy, sell, inv = d.get("kind"), d.get("buy_at"), d.get("sell_at"), d.get("invalid")
+    pts = [(float(b[2]), float(b[3])) for b in bars] + ([(price, price)] if price is not None else [])
+    filled = k != "WAIT_DIP"
+    for hi, lo in pts:
+        if k in ("BUY_NOW", "WAIT_DIP"):
+            if not filled:
+                if inv is not None and lo <= inv:
+                    return "CANCELLED"
+                if buy is not None and lo <= buy:
+                    filled = True
+                    continue
+            else:
+                if inv is not None and lo <= inv:
+                    return "STOP"
+                if sell is not None and hi >= sell:
+                    return "TARGET"
+        elif k == "SELL_REBUY":
+            if buy is not None and lo <= buy:
+                return "TARGET"
+            if sell is not None and hi >= _sell_cancel(d):
+                return "STOP"
+        elif k == "HOLD_SELL_ABOVE":
+            if sell is not None and hi >= sell:
+                return "TARGET"
+            if inv is not None and lo <= inv:
+                return "STOP"
+    return None
+
+
+def _sell_cancel(d: dict) -> float:
+    """A sell-and-rebuy is wrong when the price goes up instead: 1.5 % (25 USD for gold) above the sell."""
+    s = float(d["sell_at"])
+    return s + 25.0 if d.get("asset") == "XAU" else s * 1.015
+
+
+def changed(old: dict, new: dict, atr: Optional[float]) -> bool:
+    if old.get("kind") != new.get("kind"):
+        return True
+    tol = CHANGE_ATR * atr if atr else 0.001 * float(old.get("price") or 0)
+    keys = {"WAIT_DIP": ("buy_at",), "HOLD_SELL_ABOVE": ("sell_at",), "SELL_REBUY": ("buy_at",)}.get(new.get("kind"), ())
+    return any(old.get(k) is not None and new.get(k) is not None and abs(float(old[k]) - float(new[k])) > tol for k in keys)
+
+
 def record(snaps: dict, repo: Path, now: datetime, lines: list) -> int:
     """Record new IDEAs from {asset: snapshot}. Returns how many were added."""
     p = repo / FILE
     open_keys = {(e["data"]["asset"], e["data"]["horizon"], e["data"]["mode"]) for e in lines
-                 if e["kind"] == "IDEA" and _ts(e["data"]["expires"]) > now}
+                 if e["kind"] == "IDEA" and _ts(e["data"]["expires"]) > now and e["data"]["horizon"] != "HOURS"}
+    last_h = {}
+    for e in lines:
+        if e["kind"] == "IDEA" and e["data"].get("horizon") == "HOURS":
+            last_h[(e["data"]["asset"], e["data"]["mode"])] = e
     added = 0
     btc_trends = {o.get("horizon"): o.get("trend") for o in (snaps.get("BTC") or {}).get("outlooks") or []}
     for a in ASSETS:
@@ -394,6 +463,19 @@ def record(snaps: dict, repo: Path, now: datetime, lines: list) -> int:
                 zones = o.get("support_zones") if h == "HOURS" else None
                 atr_h = atr if h == "HOURS" or atr is None else atr * DAY_K
                 i = decide(o.get("trend"), s["price"], sup, res, mode == "holder", a, atr_h, btc_trend, bp, zones)
+                why_new, prev = None, None
+                if h == "HOURS":
+                    prev = last_h.get((a, mode))
+                    live = prev is not None and _ts(prev["data"]["expires"]) > now
+                    if live:
+                        pd = prev["data"]
+                        end = finished(pd, _bars_since(repo, a, _ts(prev["recorded_at"])), float(s["price"]))
+                        if end:
+                            why_new = "FINISHED_" + end
+                        elif changed(pd, i, atr):
+                            why_new = "CHANGED"
+                        else:
+                            continue
                 if i["kind"] == "NONE":
                     continue
                 if h == "HOURS" and mode == "cash" and "support_price" in i:  # 0.7: tested chances
@@ -408,13 +490,38 @@ def record(snaps: dict, repo: Path, now: datetime, lines: list) -> int:
                 if i.get("note") in ("BTC_DOWN", "SELLERS"):
                     sh = decide(o.get("trend"), s["price"], sup, res, mode == "holder", a, atr_h, None, None, zones)
                     extra["shadow"] = {k: sh[k] for k in ("kind", "buy_at", "sell_at", "invalid")}
+                if why_new:
+                    extra["replaces"] = prev["seq"]
+                    extra["why_new"] = why_new
                 data = {"version": VERSION, "asset": a, "horizon": h, "mode": mode, "price": float(s["price"]),
                         "trend": o.get("trend"), "supports": sup, "resistances": res, **i, **extra,
                         "source_as_of": s["as_of"], "expires": (now + timedelta(hours=HORIZONS[h])).strftime("%Y-%m-%dT%H:%M:%SZ")}
                 _append(p, lines, "IDEA", data, now)
                 open_keys.add((a, h, mode))
+                if h == "HOURS":
+                    last_h[(a, mode)] = lines[-1]
                 added += 1
     return added
+
+
+def write_plans(repo: Path, now: datetime, lines: list) -> dict:
+    """studies/current_plans.json: the active HOURS plan per asset and mode, as the app shows it."""
+    last = {}
+    for e in lines:
+        if e["kind"] == "IDEA" and e["data"].get("horizon") == "HOURS":
+            last[(e["data"]["asset"], e["data"]["mode"])] = e
+    out = {"version": VERSION, "at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "plans": {}}
+    for (a, mode), e in sorted(last.items()):
+        d = e["data"]
+        if _ts(d["expires"]) <= now:
+            continue
+        end = finished(d, _bars_since(repo, a, _ts(e["recorded_at"])), None)
+        out["plans"].setdefault(a, {})[mode] = {
+            "seq": e["seq"], "at": e["recorded_at"], "kind": d["kind"], "price": d.get("price"),
+            "buy_at": d.get("buy_at"), "sell_at": d.get("sell_at"), "invalid": d.get("invalid"),
+            "expires": d["expires"], "finished": end}
+    (repo / PLANS).write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return out
 
 
 def settle(repo: Path, now: datetime, lines: list) -> int:
@@ -513,6 +620,10 @@ def apply(inp: str, repo: str = ".", now: Optional[datetime] = None) -> dict:
                 pass
     keep_bars(snaps, repo_p)
     added = record(snaps, repo_p, now, lines)
+    try:
+        write_plans(repo_p, now, lines)
+    except Exception:  # noqa: BLE001 — the record itself never depends on this file
+        pass
     scored = settle(repo_p, now, lines)
     st = stats(lines)
     st["last_run"] = {"at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "added": added, "scored": scored,

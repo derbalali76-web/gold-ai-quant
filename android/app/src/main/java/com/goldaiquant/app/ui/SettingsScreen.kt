@@ -456,19 +456,31 @@ private fun OppsCard(row: com.goldaiquant.app.Portfolio.AssetRow, name: String, 
         var all by remember(row.asset) { mutableStateOf(false) }
         (if (all) o.list else o.list.take(10)).forEach { x ->
             TradeBox {
-                TradeLine(stringResource(R.string.op_buy), x.at, x.entry)
-                if (x.why != null) TradeLine(stringResource(R.string.op_sell), x.exitAt, x.exit)
+                val sellSide = x.side == "SELL_REBUY" || x.side == "HOLD_SELL_ABOVE"
+                if (x.side == "SELL_REBUY") {
+                    Text(stringResource(R.string.op_sell_rebuy), color = FlDown, fontFamily = Cairo, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                    TradeLine(stringResource(R.string.op_sell), x.at, x.entry)
+                    TradeLine(stringResource(R.string.op_rebuy), if (x.why == "TARGET") x.exitAt else null, x.target)
+                } else if (x.side == "HOLD_SELL_ABOVE") {
+                    Text(stringResource(R.string.op_sell_above), color = FlUp, fontFamily = Cairo, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                    TradeLine(stringResource(R.string.op_since), x.at, null)
+                    TradeLine(stringResource(R.string.op_sell), if (x.why == "TARGET") x.exitAt else null, x.target)
+                } else {
+                    TradeLine(stringResource(R.string.op_buy), x.at, x.entry)
+                    if (x.why != null) TradeLine(stringResource(R.string.op_sell), x.exitAt, x.exit)
+                }
                 Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                     val (lbl, col) = when (x.why) {
                         "TARGET" -> stringResource(R.string.op_hit) to FlUp
-                        "STOP" -> stringResource(R.string.op_fell) to FlDown
-                        else -> stringResource(R.string.op_open, ltr(com.goldaiquant.app.Assets.fmt(x.target, group = true))) to H2Gold
+                        "STOP" -> stringResource(if (x.side == "SELL_REBUY") R.string.op_rose else R.string.op_fell) to FlDown
+                        else -> stringResource(if (sellSide && x.side == "SELL_REBUY") R.string.op_open_rebuy else R.string.op_open,
+                            ltr(com.goldaiquant.app.Assets.fmt(x.target, group = true))) to H2Gold
                     }
                     Text(lbl, color = col, fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 12.sp,
                         modifier = Modifier.background(col.copy(alpha = 0.15f), RoundedCornerShape(8.dp)).padding(horizontal = 9.dp, vertical = 2.dp))
                     Spacer(Modifier.weight(1f))
                     val tc = if (x.taken) Color(0xFF8AB8FF) else Color(0xFFC9B98A)
-                    Text(stringResource(if (x.taken) R.string.op_taken else R.string.op_missed), color = tc, fontFamily = Cairo,
+                    Text(if (x.holder) stringResource(R.string.op_holder, name) else stringResource(if (x.taken) R.string.op_taken else R.string.op_missed), color = tc, fontFamily = Cairo,
                         fontWeight = FontWeight.Bold, fontSize = 11.5.sp,
                         modifier = Modifier.background(if (x.taken) Color(0xFF20304A) else Color(0xFF2A2620), RoundedCornerShape(8.dp))
                             .padding(horizontal = 8.dp, vertical = 2.dp))
