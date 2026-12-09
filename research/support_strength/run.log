@@ -1,0 +1,99 @@
+XAU 2866
+BTC 7077
+ETH 11443
+SOL 15814
+{
+ "MEDIUM": {
+  "n": 328,
+  "reach": 65.9,
+  "bounce": 46.8,
+  "win_1d": 79.2,
+  "win_7d": 88.4,
+  "win_30d": 90.7,
+  "profit_med": 0.66,
+  "days_to_win_med": 0.1,
+  "open_30d": 9.3,
+  "open_loss_med": -26.26,
+  "worst_med": -0.85,
+  "by_asset": {
+   "BTC": [
+    47.2,
+    36
+   ],
+   "ETH": [
+    58.7,
+    63
+   ],
+   "SOL": [
+    46.3,
+    82
+   ],
+   "XAU": [
+    25.7,
+    35
+   ]
+  }
+ },
+ "STRONG": {
+  "n": 3244,
+  "reach": 63.7,
+  "bounce": 54.8,
+  "win_1d": 75.6,
+  "win_7d": 89.5,
+  "win_30d": 92.1,
+  "profit_med": 0.66,
+  "days_to_win_med": 0.2,
+  "open_30d": 7.9,
+  "open_loss_med": -20.91,
+  "worst_med": -0.74,
+  "by_asset": {
+   "BTC": [
+    48.4,
+    531
+   ],
+   "ETH": [
+    56.7,
+    559
+   ],
+   "SOL": [
+    61.3,
+    581
+   ],
+   "XAU": [
+    51.3,
+    394
+   ]
+  }
+ },
+ "WEAK": {
+  "n": 425,
+  "reach": 67.3,
+  "bounce": 38.5,
+  "win_1d": 83.2,
+  "win_7d": 90.9,
+  "win_30d": 97.2,
+  "profit_med": 0.7,
+  "days_to_win_med": 0.1,
+  "open_30d": 2.8,
+  "open_loss_med": -36.24,
+  "worst_med": -0.89,
+  "by_asset": {
+   "BTC": [
+    40.3,
+    62
+   ],
+   "ETH": [
+    33.9,
+    56
+   ],
+   "SOL": [
+    40.7,
+    86
+   ],
+   "XAU": [
+    37.8,
+    82
+   ]
+  }
+ }
+}

@@ -1,0 +1,287 @@
+{
+ "dev": {
+  "MEDIUM": {
+   "n": 749,
+   "reach": 62.5,
+   "bounce": 45.9,
+   "win_1d": 81.4,
+   "win_7d": 93.4,
+   "win_30d": 96.8,
+   "profit_med": 0.77,
+   "days_to_win_med": 0.1,
+   "open_30d": 3.2,
+   "open_loss_med": -21.69,
+   "worst_med": -0.95,
+   "by_asset": {
+    "BTC": [
+     39.8,
+     103
+    ],
+    "ETH": [
+     49.0,
+     147
+    ],
+    "SOL": [
+     45.5,
+     112
+    ],
+    "XAU": [
+     48.1,
+     106
+    ]
+   }
+  },
+  "STRONG": {
+   "n": 10016,
+   "reach": 63.7,
+   "bounce": 59.3,
+   "win_1d": 77.5,
+   "win_7d": 91.2,
+   "win_30d": 95.1,
+   "profit_med": 0.72,
+   "days_to_win_med": 0.2,
+   "open_30d": 4.9,
+   "open_loss_med": -22.15,
+   "worst_med": -0.85,
+   "by_asset": {
+    "BTC": [
+     52.3,
+     1587
+    ],
+    "ETH": [
+     61.6,
+     1865
+    ],
+    "SOL": [
+     64.7,
+     2087
+    ],
+    "XAU": [
+     54.0,
+     844
+    ]
+   }
+  },
+  "WEAK": {
+   "n": 1052,
+   "reach": 59.0,
+   "bounce": 37.4,
+   "win_1d": 83.1,
+   "win_7d": 93.6,
+   "win_30d": 96.0,
+   "profit_med": 0.77,
+   "days_to_win_med": 0.1,
+   "open_30d": 4.0,
+   "open_loss_med": -10.76,
+   "worst_med": -0.96,
+   "by_asset": {
+    "BTC": [
+     23.4,
+     141
+    ],
+    "ETH": [
+     48.4,
+     188
+    ],
+    "SOL": [
+     48.8,
+     125
+    ],
+    "XAU": [
+     28.1,
+     167
+    ]
+   }
+  }
+ },
+ "hold": {
+  "MEDIUM": {
+   "n": 328,
+   "reach": 65.9,
+   "bounce": 46.8,
+   "win_1d": 79.2,
+   "win_7d": 88.4,
+   "win_30d": 90.7,
+   "profit_med": 0.66,
+   "days_to_win_med": 0.1,
+   "open_30d": 9.3,
+   "open_loss_med": -26.26,
+   "worst_med": -0.85,
+   "by_asset": {
+    "BTC": [
+     47.2,
+     36
+    ],
+    "ETH": [
+     58.7,
+     63
+    ],
+    "SOL": [
+     46.3,
+     82
+    ],
+    "XAU": [
+     25.7,
+     35
+    ]
+   }
+  },
+  "STRONG": {
+   "n": 3244,
+   "reach": 63.7,
+   "bounce": 54.8,
+   "win_1d": 75.6,
+   "win_7d": 89.5,
+   "win_30d": 92.1,
+   "profit_med": 0.66,
+   "days_to_win_med": 0.2,
+   "open_30d": 7.9,
+   "open_loss_med": -20.91,
+   "worst_med": -0.74,
+   "by_asset": {
+    "BTC": [
+     48.4,
+     531
+    ],
+    "ETH": [
+     56.7,
+     559
+    ],
+    "SOL": [
+     61.3,
+     581
+    ],
+    "XAU": [
+     51.3,
+     394
+    ]
+   }
+  },
+  "WEAK": {
+   "n": 425,
+   "reach": 67.3,
+   "bounce": 38.5,
+   "win_1d": 83.2,
+   "win_7d": 90.9,
+   "win_30d": 97.2,
+   "profit_med": 0.7,
+   "days_to_win_med": 0.1,
+   "open_30d": 2.8,
+   "open_loss_med": -36.24,
+   "worst_med": -0.89,
+   "by_asset": {
+    "BTC": [
+     40.3,
+     62
+    ],
+    "ETH": [
+     33.9,
+     56
+    ],
+    "SOL": [
+     40.7,
+     86
+    ],
+    "XAU": [
+     37.8,
+     82
+    ]
+   }
+  }
+ },
+ "all": {
+  "MEDIUM": {
+   "n": 1077,
+   "reach": 63.5,
+   "bounce": 46.2,
+   "win_1d": 80.7,
+   "win_7d": 91.8,
+   "win_30d": 94.9,
+   "profit_med": 0.74,
+   "days_to_win_med": 0.1,
+   "open_30d": 5.1,
+   "open_loss_med": -21.69,
+   "worst_med": -0.93,
+   "by_asset": {
+    "BTC": [
+     41.7,
+     139
+    ],
+    "ETH": [
+     51.9,
+     210
+    ],
+    "SOL": [
+     45.9,
+     194
+    ],
+    "XAU": [
+     42.6,
+     141
+    ]
+   }
+  },
+  "STRONG": {
+   "n": 13260,
+   "reach": 63.7,
+   "bounce": 58.2,
+   "win_1d": 77.0,
+   "win_7d": 90.8,
+   "win_30d": 94.4,
+   "profit_med": 0.7,
+   "days_to_win_med": 0.2,
+   "open_30d": 5.6,
+   "open_loss_med": -22.01,
+   "worst_med": -0.83,
+   "by_asset": {
+    "BTC": [
+     51.3,
+     2118
+    ],
+    "ETH": [
+     60.5,
+     2424
+    ],
+    "SOL": [
+     64.0,
+     2668
+    ],
+    "XAU": [
+     53.2,
+     1238
+    ]
+   }
+  },
+  "WEAK": {
+   "n": 1477,
+   "reach": 61.4,
+   "bounce": 37.7,
+   "win_1d": 83.1,
+   "win_7d": 92.7,
+   "win_30d": 96.4,
+   "profit_med": 0.74,
+   "days_to_win_med": 0.1,
+   "open_30d": 3.6,
+   "open_loss_med": -18.5,
+   "worst_med": -0.94,
+   "by_asset": {
+    "BTC": [
+     28.6,
+     203
+    ],
+    "ETH": [
+     45.1,
+     244
+    ],
+    "SOL": [
+     45.5,
+     211
+    ],
+    "XAU": [
+     31.3,
+     249
+    ]
+   }
+  }
+ }
+}
