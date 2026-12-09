@@ -127,12 +127,12 @@ def test_view_plan_1_1_one_forecast_for_both_modes():
     h = I.view_plan("SOL", True, 70.0, sup, res, 0.4, m, touch={})
     assert c["forecast"] == h["forecast"] == "DOWN" and c["level"] == h["level"] == 69.4 and c["other"] == h["other"] == 70.8
     assert c["kind"] == "WAIT_DIP" and c["buy_at"] == 69.4 and h["kind"] == "SELL_REBUY" and h["buy_at"] == 69.4
-    assert c["bounce"] == 61.0 and c["rule"] == "VIEW-1.1" and c["reach"] == 0.724
+    assert c["bounce"] == 64.0 and c["rule"] == "VIEW-1.1" and c["reach"] == 0.637 and c["strength"] == "STRONG"
     # nearer the resistance: UP for both
     c = I.view_plan("SOL", False, 70.25, sup, res, 0.4, m, touch={})
     h = I.view_plan("SOL", True, 70.25, sup, res, 0.4, m, touch={})
     assert c["forecast"] == h["forecast"] == "UP" and c["kind"] == "BUY_NOW" and h["kind"] == "HOLD_SELL_ABOVE"
-    assert c["sell_at"] == h["sell_at"] == c["level"] == 70.8 and c["bounce"] == 67.0
+    assert c["sell_at"] == h["sell_at"] == c["level"] == 70.8 and c["bounce"] == 63.8
     # nearly equal distances: the daily market decides
     assert I.view_plan("SOL", False, 70.1, sup, res, 0.4, m, touch={})["forecast"] == "DOWN"
     assert I.view_plan("SOL", False, 70.1, sup, res, 0.4, {"up": True}, touch={})["forecast"] == "UP"
@@ -176,9 +176,9 @@ def test_week_month_follow_the_forecast(tmp_path):
     I.record({"SOL": s_(T0, 70.0, [z(66.0, 67.0, 4)], [z(75.0, 76.0, 3)])}, tmp_path, T0, lines)
     wk = [e["data"] for e in lines if e["kind"] == "IDEA" and e["data"]["horizon"] == "WEEK"]
     assert {d["mode"] for d in wk} == {"cash", "holder"} and all(d["rule"] == "VIEW-1.1" for d in wk)
-    assert all(d["forecast"] == "DOWN" and d["level"] == 67.0 and d["bounce"] == 51.4 for d in wk)
+    assert all(d["forecast"] == "DOWN" and d["level"] == 67.0 and d["bounce"] == 52.3 and d["strength"] == "STRONG" for d in wk)
     mo = [e["data"] for e in lines if e["kind"] == "IDEA" and e["data"]["horizon"] == "MONTH"]
-    assert all(d["reach"] == 0.622 and d["bounce"] == 30.1 for d in mo)
+    assert all(d["reach"] == 0.694 and d["bounce"] == 30.8 for d in mo)
     n = len(lines)
     t1 = T0 + timedelta(minutes=20)
     I.record({"SOL": s_(t1, 70.1, [z(66.0, 67.0, 4)], [z(75.0, 76.0, 3)])}, tmp_path, t1, lines)
@@ -189,3 +189,14 @@ def test_week_month_follow_the_forecast(tmp_path):
     assert wk2 and all(d["forecast"] == "UP" and d["level"] == 75.0 for d in wk2)
     plans = I.write_plans(tmp_path, t2, lines)["plans"]["SOL"]
     assert plans["WEEK|cash"]["forecast"] == plans["WEEK|holder"]["forecast"] == "UP" and "MONTH|cash" in plans
+
+
+def test_view_1_2_any_strength_with_its_strength():
+    """1.2 (owner «لا اشترط ان يكون الدعم قويا»): the nearest level of any strength, its strength and tested bounce."""
+    weak = [{"price": 69.1, "zone_low": 68.8, "zone_high": 69.4, "tests": 1, "timeframes": ["H1"]}]
+    mid = [{"price": 69.1, "zone_low": 68.8, "zone_high": 69.4, "tests": 3, "timeframes": ["H1"]}]
+    p = I.view_plan("SOL", False, 70.0, weak, [], 0.4, {"up": False}, touch={})
+    assert p["level"] == 69.4 and p["strength"] == "WEAK" and p["bounce"] == 45.5 and p["reach"] == 0.614
+    p = I.view_plan("XRP", False, 70.0, mid, [], 0.4, {"up": False}, touch={})
+    assert p["strength"] == "MEDIUM" and p["bounce"] == 46.2
+    assert I.level_strength({"tests": 2}, days=True) == "MEDIUM"

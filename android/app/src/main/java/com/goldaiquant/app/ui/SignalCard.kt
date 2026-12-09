@@ -317,6 +317,10 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         }
         sub?.let { Text(it, color = TextMain, fontSize = 15.sp) }
         Text(f(lv), color = if (hold && down) OppRed else OppGreen, fontSize = 40.sp, fontWeight = FontWeight.Black)
+        strengthText(pl.strength)?.let { t ->   // 1.2: the level's strength (●●● strong · ●●○ medium · ●○○ weak)
+            Text(t, color = WaitGold, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.background(Color(0xFF2A230F), RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 4.dp))
+        }
         if (hold && down) Text(stringResource(R.string.vw_sell_now_better), color = TextMain, fontSize = 15.sp, textAlign = TextAlign.Center)
         val phone = if (pl.reach == null) reachChance(asset, lv, price) else null
         val reach = pl.reach ?: phone

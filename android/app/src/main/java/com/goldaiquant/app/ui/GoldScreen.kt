@@ -410,7 +410,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             s.position == "HOLD") { sheet = null }
         Sheet.Settings -> SettingsScreen(s, lang, onLanguage, onNotify, onAlertAsset,
             onHow = { sheet = Sheet.HowSheet }, onTdKey = onTdKey) { sheet = null }
-        Sheet.FollowSheet -> FollowDialog(s.asset) { sheet = null }
+        Sheet.FollowSheet -> OurTradesPage(s.asset) { sheet = null }   // 2026-12-09: «صفقاتنا» replaces «ماذا لو اتبعت التطبيق»
         Sheet.HowSheet -> HowDialog { sheet = null }
         Sheet.ScalpSheet -> if (d != null) ScalpDialog(d) { sheet = null }
         Sheet.WhatSheet -> if (d != null && card != null) WhatDialog(d, card, s, onPosition,

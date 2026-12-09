@@ -1446,4 +1446,28 @@
     <string name="vw_n_chances">gets there %1$d%% · bounces %2$d%%</string>
     <string name="vw_updating">⏳ Updating the forecast</string>
     <string name="vw_updating_sub">The price has moved since the forecast. The new one comes within the hour.</string>
+    <string name="ot_title" formatted="false">Our trades</string>
+    <string name="ot_page">Our trades · %1$s</string>
+    <string name="ot_sub" formatted="false">Every trade was recorded in the public record the moment the app said «buy».</string>
+    <string name="ot_all" formatted="false">All trades</string>
+    <string name="ot_won" formatted="false">Won</string>
+    <string name="ot_open" formatted="false">Open</string>
+    <string name="ot_rate" formatted="false">Success rate</string>
+    <string name="ot_net_line">Profit taken %1$s · open trades now %2$s</string>
+    <string name="ot_net">Net %1$s</string>
+    <string name="ot_net_warn" formatted="false">many wins do not always mean profit</string>
+    <string name="ot_tab_won">✓ Won (%1$d)</string>
+    <string name="ot_tab_open">⏳ Open (%1$d)</string>
+    <string name="ot_none_won" formatted="false">No won trade yet.</string>
+    <string name="ot_none_open" formatted="false">No open trade.</string>
+    <string name="ot_bought">Bought %1$s · %2$s</string>
+    <string name="ot_sold">Sold %1$s · %2$s</string>
+    <string name="ot_waited" formatted="false">it waited because the rise went on</string>
+    <string name="ot_open_days">Open for %1$d days</string>
+    <string name="ot_open_hours">Open for %1$d h</string>
+    <string name="ot_wins_at">Wins at %1$s · price now %2$s</string>
+    <string name="ot_rules" formatted="false">Bought at the level the app named. After +0.65 % (gold +15 $) it waits while the price keeps rising, then sells. No stop: a trade that has not bounced stays open and is counted with its loss now.</string>
+    <string name="ot_strong" formatted="false">strong level</string>
+    <string name="ot_medium" formatted="false">medium level</string>
+    <string name="ot_weak" formatted="false">weak level</string>
 </resources>

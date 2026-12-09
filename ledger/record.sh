@@ -43,6 +43,8 @@ for attempt in 1 2 3 4; do
   [ -f portfolio.py ] && { python3 portfolio.py . || true; }
   # «صفقاتنا» (2026-12-04): every buy-then-sell / sell-then-buy idea as a trade with its duration (display only)
   [ -f trades.py ] && { python3 trades.py . || true; }
+  # «صفقاتنا» our-trades-0.1 (2026-12-09): a trade every time the app said «اشترِ عند X»; wins and open trades
+  [ -f ourtrades.py ] && { python3 ourtrades.py . || true; }
   python3 monitor.py --issuer "$IN/issuer.txt" "$IN"/snap_XAU.json "$IN"/snap_BTC.json "$IN"/snap_ETH.json \
     "$IN"/snap_SOL.json | tee monitor.txt
   # daily external anchor (OpenTimestamps -> Bitcoin; best effort, never blocks the record)
