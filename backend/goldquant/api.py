@@ -586,6 +586,10 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
                               "support_zones": [{"price": lv.price, "zone_low": lv.zone_low, "zone_high": lv.zone_high,
                                                  "tests": lv.tests, "timeframes": list(lv.timeframes)}
                                                 for lv in _lv(d, o)[0]][:3],
+                              # beginner-ideas-1.0: resistance zones too («🔴 بيع ثم شراء» at a strong resistance)
+                              "resistance_zones": [{"price": lv.price, "zone_low": lv.zone_low, "zone_high": lv.zone_high,
+                                                    "tests": lv.tests, "timeframes": list(lv.timeframes)}
+                                                   for lv in _lv(d, o)[1]][:3],
                               # beginner-ideas-0.1: the trend the app shows under this horizon (HOURS: the decision's)
                               "trend": _tr(d, o)}
                              for o in d.outlooks]}

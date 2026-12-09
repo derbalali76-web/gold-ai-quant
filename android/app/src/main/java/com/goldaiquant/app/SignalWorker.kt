@@ -52,6 +52,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             if (asset in follow) check(prefs, asset, f, pushOn)
             if (asset in follow) try { checkIdea(prefs, asset, f) } catch (e: Exception) { }
             if (asset in follow) try { checkZone(prefs, asset, f) } catch (e: Exception) { }
+            if (asset in follow) try { checkOpportunity(prefs, asset, f.decision.quote) } catch (e: Exception) { }
             if (!pushOn) checkPriceAlerts(prefs, asset, f)
             try { checkCostNear(prefs, asset, f) } catch (e: Exception) { }
         }
@@ -248,6 +249,35 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             .setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .coin(applicationContext, "BTC").setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
         NotificationManagerCompat.from(applicationContext).notify(("te" + o.seq).hashCode(), n)
+    }
+
+    /** 2026-12-09 (owner): a new hours opportunity in the public record («شراء ثم بيع» / «بيع ثم شراء») — once per
+     *  recorded opportunity, only while it is fresh (≤ 2 h). */
+    private fun checkOpportunity(prefs: android.content.SharedPreferences, asset: String, price: Double?) {
+        val now = System.currentTimeMillis()
+        for (hold in listOf(false, true)) {
+            val p = LedgerPlans.current(asset, hold, now, price) ?: continue
+            if (!p.opportunity || now - p.at > 2 * 3_600_000L) continue
+            val key = "sg_notified_$asset|$hold"
+            if (prefs.getInt(key, 0) >= p.seq) continue
+            prefs.edit().putInt(key, p.seq).apply()
+            val ctx = LanguageStore.wrap(applicationContext, LanguageStore.resolve(applicationContext))
+            if (!ready(ctx)) return
+            val name = ctx.getString(Assets.nameRes(asset))
+            val fx = { v: Double? -> v?.let { Assets.fmt(it, group = true) } ?: "—" }
+            val buy = p.kind == SimpleAdvice.Kind.WAIT_DIP
+            val title = ctx.getString(if (buy) R.string.sg_n_buy_title else R.string.sg_n_sell_title, name)
+            val text = if (buy) ctx.getString(R.string.sg_n_buy_text, fx(p.buyAt), fx(p.sellAt), fx(p.invalid), Math.round(p.tested ?: 0.0).toInt())
+                else ctx.getString(R.string.sg_n_sell_text, fx(p.sellAt), fx(p.buyAt), fx(p.invalid), Math.round(p.tested ?: 0.0).toInt())
+            val open = PendingIntent.getActivity(applicationContext, 9,
+                Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                PendingIntent.FLAG_IMMUTABLE)
+            val n = NotificationCompat.Builder(applicationContext, CHANNEL)
+                .setSmallIcon(android.R.drawable.stat_notify_more).setContentTitle(title)
+                .setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text))
+                .coin(applicationContext, asset).setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
+            NotificationManagerCompat.from(applicationContext).notify(("sg$asset$hold" + p.seq).hashCode(), n)
+        }
     }
 
     private fun ready(ctx: Context): Boolean {

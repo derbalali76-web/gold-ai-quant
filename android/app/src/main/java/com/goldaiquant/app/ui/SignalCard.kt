@@ -1,0 +1,274 @@
+package com.goldaiquant.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.goldaiquant.app.Assets
+import com.goldaiquant.app.LedgerPlans
+import com.goldaiquant.app.LocalDecision
+import com.goldaiquant.app.Portfolio
+import com.goldaiquant.app.R
+import com.goldaiquant.app.SimpleAdvice
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * The hours opportunities (owner 2026-12-09, beginner-ideas-1.0): «🟢 شراء ثم بيع» at a strong support,
+ * «🔴 بيع ثم شراء» at a strong resistance — three numbers, the possible profit and loss, the chance the price reaches the
+ * level within 24 h (touch model), how often it bounced from such a level in the test (نجحت X من كل 100), the daily
+ * market, and «القرار لك». Every opportunity is in the public record before its result.
+ */
+private val OppGreen = Color(0xFF2ECC71)
+private val OppRed = Color(0xFFFF6B6B)
+private val Card2 = Color(0xFF161618)
+
+private fun f(v: Double?) = v?.let { ltr(Assets.fmt(it, group = true)) } ?: "—"
+private fun hm(ms: Long) = java.time.format.DateTimeFormatter.ofPattern("HH:mm").withZone(java.time.ZoneId.systemDefault())
+    .format(java.time.Instant.ofEpochMilli(ms))
+
+/** The 24 h chance that the price reaches [level] (touch model on the phone); null when the model is not ready. */
+@Composable
+internal fun reachChance(asset: String, level: Double?, price: Double?): Double? {
+    val v by produceState<Double?>(null, asset, level, price?.let { Math.round(it * 100) }) {
+        value = if (level == null) null else withContext(Dispatchers.IO) {
+            try {
+                LocalDecision.touchInfo(asset, listOf(level), price)?.horizons?.get("24")?.results?.firstOrNull()?.probability
+            } catch (e: Exception) { null }
+        }
+    }
+    return v
+}
+
+private fun pct(x: Double?) = x?.let { ltr("${Math.round(it * 100)}%") } ?: "—"
+
+/** profit and loss of the opportunity, in USD per ounce for gold and in % otherwise */
+@Composable
+private fun profitLoss(asset: String, pl: LedgerPlans.Plan): String {
+    val buy = pl.kind == SimpleAdvice.Kind.WAIT_DIP
+    val e = (if (buy) pl.buyAt else pl.sellAt) ?: return ""
+    val win = (if (buy) pl.sellAt else pl.buyAt)?.let { kotlin.math.abs(it - e) } ?: return ""
+    val loss = pl.invalid?.let { kotlin.math.abs(it - e) } ?: return ""
+    return if (asset == "XAU") stringResource(R.string.sg_pl_gold, ltr("+$" + Math.round(win)), ltr("−$" + Math.round(loss)))
+    else stringResource(R.string.sg_pl_pct, ltr("+" + String.format(java.util.Locale.US, "%.2f", win / e * 100) + "%"),
+        ltr("−" + String.format(java.util.Locale.US, "%.2f", loss / e * 100) + "%"))
+}
+
+@Composable
+private fun NumBox(label: String, value: String, col: Color, m: Modifier) {
+    Column(m.background(Color(0xFF0F0F11), RoundedCornerShape(12.dp)).padding(vertical = 8.dp, horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(label, color = TextDim, fontSize = 12.sp, textAlign = TextAlign.Center)
+        Text(value, color = col, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+    }
+}
+
+@Composable
+private fun RateBar(rate: Double) {
+    Box(Modifier.fillMaxWidth().height(8.dp).background(Color(0xFF3B1A17), RoundedCornerShape(4.dp))) {
+        Box(Modifier.fillMaxWidth(rate.toFloat().coerceIn(0f, 1f)).height(8.dp).background(OppGreen, RoundedCornerShape(4.dp))
+            .align(Alignment.CenterStart))
+    }
+}
+
+@Composable
+private fun Chip(text: String, col: Color) {
+    Text(text, color = col, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+        modifier = Modifier.background(col.copy(alpha = 0.15f), RoundedCornerShape(8.dp)).padding(horizontal = 9.dp, vertical = 3.dp))
+}
+
+/** One opportunity, as on «ماذا أفعل؟» (with the reach chance) and on «فرص الساعات» (with the asset name). */
+@Composable
+internal fun OppCard(asset: String, pl: LedgerPlans.Plan, price: Double?, showAsset: Boolean, reach: Double?) {
+    val buy = pl.kind == SimpleAdvice.Kind.WAIT_DIP
+    val col = if (buy) OppGreen else OppRed
+    val box = RoundedCornerShape(18.dp)
+    Column(Modifier.fillMaxWidth().background(Card2, box).border(1.5.dp, col.copy(alpha = 0.7f), box).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            val t = stringResource(if (buy) R.string.sg_buy_sell else R.string.sg_sell_buy) +
+                (if (showAsset) " · " + stringResource(Assets.nameRes(asset)) else "")
+            Text((if (buy) "🟢 " else "🔴 ") + t, color = col, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.weight(1f))
+            Chip(stringResource(R.string.sg_new_at, ltr(hm(pl.at))), OppGreen)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (buy) {
+                NumBox(stringResource(R.string.sg_buy_at), f(pl.buyAt), Color.White, Modifier.weight(1f))
+                NumBox(stringResource(R.string.sg_sell_at), f(pl.sellAt), OppGreen, Modifier.weight(1f))
+                NumBox(stringResource(R.string.sg_cancel_below), f(pl.invalid), OppRed, Modifier.weight(1f))
+            } else {
+                NumBox(stringResource(R.string.sg_sell_at), f(pl.sellAt), Color.White, Modifier.weight(1f))
+                NumBox(stringResource(R.string.sg_rebuy_at), f(pl.buyAt), OppGreen, Modifier.weight(1f))
+                NumBox(stringResource(R.string.sg_cancel_above), f(pl.invalid), OppRed, Modifier.weight(1f))
+            }
+        }
+        Text((if (!buy) stringResource(R.string.sg_for_holder, stringResource(Assets.nameRes(asset))) + " · " else "") +
+            profitLoss(asset, pl), color = TextDim, fontSize = 13.sp)
+        if (reach != null) Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.sg_reach, f(if (buy) pl.buyAt else pl.sellAt)), color = TextDim, fontSize = 14.sp,
+                modifier = Modifier.weight(1f))
+            Text(pct(reach), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        }
+        pl.tested?.let { t ->
+            val n = Math.round(t).toInt()
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.sg_bounce), color = TextDim, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                Text(ltr("$n%"), color = if (n >= 50) OppGreen else OppRed, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            }
+            RateBar(t / 100.0)
+            Text(stringResource(R.string.sg_tested, n), color = TextDim, fontSize = 12.sp)
+        }
+        pl.market?.let { m ->
+            val with = (m == "UP") == buy
+            Chip(stringResource(if (with) R.string.sg_with_market else R.string.sg_against_market), if (with) OppGreen else WaitGold)
+        }
+        Text(stringResource(R.string.sg_recorded), color = TextDim, fontSize = 12.sp)
+    }
+}
+
+/** «ماذا أفعل؟» with the opportunities: the one of the selected side, or «لا فرصة الآن» with both levels. */
+@Composable
+internal fun SignalCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price: Double?, onAll: () -> Unit) {
+    val level = if (pl.kind == SimpleAdvice.Kind.WAIT_DIP) pl.buyAt else if (pl.kind == SimpleAdvice.Kind.SELL_REBUY) pl.sellAt else null
+    val reach = reachChance(asset, level, price)
+    // shown when it is an opportunity and the price is likely (≥ 50 %) to reach its level within 24 h
+    if (pl.opportunity && (reach == null || reach >= 0.5)) {
+        OppCard(asset, pl, price, showAsset = false, reach = reach)
+    } else {
+        val now = System.currentTimeMillis()
+        val cash = LedgerPlans.current(asset, false, now, price)?.takeIf { it.signal && it.kind == SimpleAdvice.Kind.WAIT_DIP }
+        val hld = LedgerPlans.current(asset, true, now, price)?.takeIf { it.signal && it.kind == SimpleAdvice.Kind.SELL_REBUY }
+        val rb = reachChance(asset, cash?.buyAt, price)
+        val rs = reachChance(asset, hld?.sellAt, price)
+        val box = RoundedCornerShape(18.dp)
+        Column(Modifier.fillMaxWidth().background(Card2, box).border(1.dp, CardEdge, box).padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.sg_none), color = Color(0xFFDDDDDD), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.sg_none_why), color = TextMain, fontSize = 14.sp, lineHeight = 21.sp)
+            if (cash != null) LevelLine("🟢 " + stringResource(R.string.sg_buy_if_down), f(cash.buyAt), rb, cash.tested)
+            if (hld != null) LevelLine("🔴 " + stringResource(R.string.sg_sell_if_up), f(hld.sellAt), rs, hld.tested)
+            if (cash == null && hld == null) Text(stringResource(R.string.sg_no_levels), color = TextDim, fontSize = 13.sp)
+            Text(stringResource(R.string.sg_notify_note), color = TextDim, fontSize = 12.sp)
+        }
+    }
+    AllButton(onAll)
+}
+
+@Composable
+private fun LevelLine(label: String, value: String, reach: Double?, tested: Double?) {
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, color = TextMain, fontSize = 14.sp, modifier = Modifier.weight(1f))
+            Text(value, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        }
+        Text(stringResource(R.string.sg_reach_bounce, pct(reach), tested?.let { ltr("${Math.round(it)}%") } ?: "—"),
+            color = TextDim, fontSize = 12.sp)
+    }
+}
+
+@Composable
+private fun AllButton(onAll: () -> Unit) {
+    val n = remember { LedgerPlans.opportunities().size }
+    Text(stringResource(R.string.sg_all_btn, n), color = Gold, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold,
+        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().border(1.5.dp, Gold, RoundedCornerShape(16.dp))
+            .clickable(role = Role.Button, onClick = onAll).padding(vertical = 12.dp))
+}
+
+/** «فرص الساعات»: the week's summary and every opportunity of every asset — new, active, won, failed. */
+@Composable
+internal fun AllSignalsPage(onClose: () -> Unit) {
+    var st by remember { mutableStateOf<Portfolio.Stats?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) { LedgerPlans.refresh(); st = Portfolio.load(); loading = false }
+    FullPage(stringResource(R.string.sg_page_title), onClose) {
+        val weekAgo = java.time.Instant.now().minus(java.time.Duration.ofDays(7))
+        fun ts(s: String?) = try { s?.let { java.time.Instant.parse(it) } } catch (e: Exception) { null }
+        val opps = (st?.assets ?: emptyList()).flatMap { r -> r.opps?.list.orEmpty().map { (it.asset ?: r.asset) to it } }
+            .filter { (_, o) -> ts(o.at)?.isAfter(weekAgo) == true }.sortedByDescending { it.second.at }
+        val fresh = LedgerPlans.opportunities()
+        val won = opps.count { it.second.why == "TARGET" }
+        val failed = opps.count { it.second.why == "STOP" }
+        val open = opps.count { it.second.why == null }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Stat("${opps.size + fresh.size}", stringResource(R.string.sg_week), Color.White, Modifier.weight(1f))
+            Stat("$won", stringResource(R.string.sg_won), OppGreen, Modifier.weight(1f))
+            Stat("$failed", stringResource(R.string.sg_failed), OppRed, Modifier.weight(1f))
+            Stat("${open + fresh.size}", stringResource(R.string.sg_open), WaitGold, Modifier.weight(1f))
+        }
+        if (loading) Text(stringResource(R.string.sg_loading), color = TextDim, fontSize = 13.sp)
+        fresh.forEach { (a, p) -> OppCard(a, p, null, showAsset = true, reach = null) }
+        opps.forEach { (a, o) -> DoneCard(a, o) }
+        if (!loading && fresh.isEmpty() && opps.isEmpty())
+            Text(stringResource(R.string.sg_empty), color = TextDim, fontSize = 14.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp))
+        Text(stringResource(R.string.sg_footer), color = TextDim, fontSize = 12.sp, lineHeight = 18.sp, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun Stat(v: String, label: String, col: Color, m: Modifier) {
+    Column(m.background(Card2, RoundedCornerShape(14.dp)).padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(v, color = col, fontSize = 22.sp, fontWeight = FontWeight.Black)
+        Text(label, color = TextDim, fontSize = 12.sp, textAlign = TextAlign.Center)
+    }
+}
+
+/** An opportunity whose level was reached: active (waiting for its result), won or failed. */
+@Composable
+private fun DoneCard(asset: String, o: Portfolio.Opp) {
+    val sell = o.side == "SELL_REBUY"
+    val box = RoundedCornerShape(16.dp)
+    fun t(s: String?) = try {
+        s?.let { java.time.format.DateTimeFormatter.ofPattern("dd/MM HH:mm").withZone(java.time.ZoneId.systemDefault())
+            .format(java.time.Instant.parse(it)) }
+    } catch (e: Exception) { null } ?: "—"
+    Column(Modifier.fillMaxWidth().background(Card2, box).border(1.dp, CardEdge, box).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text((if (sell) "🔴 " else "🟢 ") + stringResource(if (sell) R.string.sg_sell_buy else R.string.sg_buy_sell) + " · " +
+                stringResource(Assets.nameRes(asset)), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.weight(1f))
+            when (o.why) {
+                "TARGET" -> Chip(stringResource(R.string.sg_won_chip), OppGreen)
+                "STOP" -> Chip(stringResource(R.string.sg_failed_chip), OppRed)
+                else -> Chip(stringResource(R.string.sg_active_chip), WaitGold)
+            }
+        }
+        Text(stringResource(if (sell) R.string.sg_line_sell else R.string.sg_line_buy, f(o.entry), ltr(t(o.at)),
+            f(o.target), f(o.stop)), color = TextDim, fontSize = 13.sp, lineHeight = 19.sp)
+        if (o.why != null) {
+            val p = (if (sell) (o.entry - (o.exit ?: o.entry)) else ((o.exit ?: o.entry) - o.entry)) / o.entry * 100
+            Text(stringResource(if (o.why == "TARGET") R.string.sg_ended_won else R.string.sg_ended_failed, ltr(t(o.exitAt)),
+                ltr((if (p >= 0) "+" else "−") + String.format(java.util.Locale.US, "%.2f", kotlin.math.abs(p)) + "%")),
+                color = if (o.why == "TARGET") OppGreen else OppRed, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}

@@ -94,3 +94,25 @@ def test_market_change_replaces_the_plan():
     old = {"kind": "WAIT", "market": "UP", "rule": "TREND-0.9"}
     assert I.changed(old, {"kind": "WAIT", "market": "DOWN", "rule": "TREND-0.9"}, 1.0)
     assert not I.changed(old, dict(old), 1.0)
+
+
+def test_signal_plan_1_0():
+    m = {"up": False, "ma50": 80.0}
+    sup = [{"price": 69.5, "zone_low": 69.2, "zone_high": 69.8, "tests": 4, "timeframes": ["H1", "H4"]}]
+    res = [{"price": 71.0, "zone_low": 70.8, "zone_high": 71.2, "tests": 3, "timeframes": ["H1", "M15"]},
+           {"price": 70.5, "zone_low": 70.4, "zone_high": 70.6, "tests": 1, "timeframes": ["M15"]}]
+    b = I.signal_plan("SOL", False, 70.0, sup, res, 0.4, m)
+    assert b["kind"] == "WAIT_DIP" and b["buy_at"] == 69.8 and abs(b["invalid"] - 69.0) < 1e-9 and b["tested"] == 61.0
+    assert b["market"] == "DOWN" and b["rule"] == "SIGNAL-1.0" and b["side"] == "BUY"
+    s = I.signal_plan("SOL", True, 70.0, sup, res, 0.4, m)
+    assert s["kind"] == "SELL_REBUY" and s["sell_at"] == 70.8 and abs(s["buy_at"] - 70.8 * 0.9935) < 1e-6
+    assert abs(s["invalid"] - 71.4) < 1e-9 and s["tested"] == 67.0
+    assert I.signal_plan("SOL", True, 70.0, sup, [], 0.4, m)["kind"] == "HOLD_SELL_ABOVE"
+    assert I.signal_plan("XRP", False, 70.0, sup, res, 0.4, m)["tested"] == 56.2
+
+
+def test_signal_sell_finishes_only_after_the_sale():
+    d = {"kind": "SELL_REBUY", "rule": "SIGNAL-1.0", "sell_at": 100.0, "buy_at": 99.35, "invalid": 100.6}
+    assert I.finished(d, [["t", 99.5, 99.8, 99.0, 99.2]], None) is None          # never sold: nothing ends
+    assert I.finished(d, [["t", 99.5, 100.1, 99.6, 99.9], ["t", 99.9, 99.9, 99.3, 99.4]], None) == "TARGET"
+    assert I.finished(d, [["t", 99.5, 100.1, 99.6, 99.9], ["t", 99.9, 100.7, 99.8, 100.5]], None) == "STOP"
