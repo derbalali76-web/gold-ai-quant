@@ -1428,4 +1428,20 @@
     <string name="sg_n_sell_title">🔴 Sell-then-buy opportunity · %1$s</string>
     <string name="sg_n_buy_text">Buy at %1$s · sell at %2$s · cancel below %3$s. Succeeded %4$d of 100 in the test — your decision.</string>
     <string name="sg_n_sell_text">Sell at %1$s · buy back at %2$s · cancel above %3$s. Succeeded %4$d of 100 in the test — your decision.</string>
+    <string name="vw_wait">⏳ Wait</string>
+    <string name="vw_buy_now">⬆ Buy now</string>
+    <string name="vw_down">⬇ Expected to fall to</string>
+    <string name="vw_keep">✋ Keep</string>
+    <string name="vw_buy_at">Buy at</string>
+    <string name="vw_up_to">Expected to rise to</string>
+    <string name="vw_sell_at">Sell at</string>
+    <string name="vw_sell_now_better">If you want to sell, now is better</string>
+    <string name="vw_reach">Gets there</string>
+    <string name="vw_bounce">Bounces from it</string>
+    <string name="vw_decide">Your decision</string>
+    <string name="vw_none">No strong level near the price now</string>
+    <string name="vw_none_sub">We will tell you when there is one.</string>
+    <string name="vw_n_down">%1$s: expected to fall to %2$s</string>
+    <string name="vw_n_up">%1$s: expected to rise to %2$s</string>
+    <string name="vw_n_chances">gets there %1$d%% · bounces %2$d%%</string>
 </resources>

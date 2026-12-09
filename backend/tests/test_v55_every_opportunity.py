@@ -116,3 +116,36 @@ def test_signal_sell_finishes_only_after_the_sale():
     assert I.finished(d, [["t", 99.5, 99.8, 99.0, 99.2]], None) is None          # never sold: nothing ends
     assert I.finished(d, [["t", 99.5, 100.1, 99.6, 99.9], ["t", 99.9, 99.9, 99.3, 99.4]], None) == "TARGET"
     assert I.finished(d, [["t", 99.5, 100.1, 99.6, 99.9], ["t", 99.9, 100.7, 99.8, 100.5]], None) == "STOP"
+
+
+def test_view_plan_1_1_one_forecast_for_both_modes():
+    """1.1 (owner «تناغم بين املك اصل واملك سيولة»): cash and holder get the same forecast and the same level."""
+    m = {"up": False, "ma50": 80.0}
+    sup = [{"price": 69.5, "zone_low": 69.2, "zone_high": 69.8, "tests": 4, "timeframes": ["H1", "H4"]}]
+    res = [{"price": 71.0, "zone_low": 70.8, "zone_high": 71.2, "tests": 3, "timeframes": ["H1", "M15"]}]
+    c = I.view_plan("SOL", False, 70.0, sup, res, 0.4, m, touch={})
+    h = I.view_plan("SOL", True, 70.0, sup, res, 0.4, m, touch={})
+    assert c["forecast"] == h["forecast"] == "DOWN" and c["level"] == h["level"] == 69.8 and c["other"] == h["other"] == 70.8
+    assert c["kind"] == "WAIT_DIP" and c["buy_at"] == 69.8 and h["kind"] == "SELL_REBUY" and h["buy_at"] == 69.8
+    assert c["bounce"] == 61.0 and c["rule"] == "VIEW-1.1" and c["reach"] == 0.899
+    # the price near the resistance: UP for both
+    c = I.view_plan("SOL", False, 70.7, sup, res, 0.4, m, touch={})
+    h = I.view_plan("SOL", True, 70.7, sup, res, 0.4, m, touch={})
+    assert c["forecast"] == h["forecast"] == "UP" and c["kind"] == "BUY_NOW" and h["kind"] == "HOLD_SELL_ABOVE"
+    assert c["sell_at"] == h["sell_at"] == c["level"] == 70.8 and c["bounce"] == 67.0
+    # nearly equal distances: the daily market decides
+    assert I.view_plan("SOL", False, 70.3, sup, res, 0.4, m, touch={})["forecast"] == "DOWN"
+    assert I.view_plan("SOL", False, 70.3, sup, res, 0.4, {"up": True}, touch={})["forecast"] == "UP"
+    assert I.view_plan("SOL", True, 70.0, [], [], 0.4, m, touch={})["kind"] == "HOLD_SELL_ABOVE"
+
+
+def test_view_finishes_on_the_level_or_the_other():
+    d = {"kind": "WAIT_DIP", "rule": "VIEW-1.1", "forecast": "DOWN", "level": 69.8, "other": 70.8, "buy_at": 69.8}
+    assert I.finished(d, [["t", 70, 70.5, 69.9, 70.1]], None) is None
+    assert I.finished(d, [["t", 70, 70.2, 69.7, 69.9]], None) == "TARGET"
+    assert I.finished(d, [["t", 70, 70.9, 69.9, 70.5]], None) == "STOP"
+    u = dict(d, forecast="UP", level=70.8, other=69.8)
+    assert I.finished(u, [["t", 70, 70.9, 69.9, 70.5]], None) == "TARGET"
+    old = {"kind": "SELL_REBUY", "rule": "VIEW-1.1", "forecast": "DOWN", "level": 69.8, "other": 70.8, "sell_at": 70.0, "price": 70}
+    assert not I.changed(old, dict(old, sell_at=70.2), 0.4)            # the price moved, the forecast did not
+    assert I.changed(old, dict(old, forecast="UP"), 0.4)

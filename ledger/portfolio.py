@@ -57,6 +57,7 @@ SINCE = {a: "2026-12-09" for a in ASSETS}   # 0.3: every asset starts with the f
 
 VERSION = "paper-portfolio-0.3"
 TREND_RULE = "TREND-0.9"
+VIEW_RULE = "VIEW-1.1"       # beginner-ideas-1.1: one forecast; the account buys its DOWN cash plans (WAIT_DIP)
 SIGNAL_RULE = "SIGNAL-1.0"   # beginner-ideas-1.0: the account buys the same «شراء ثم بيع» opportunities, its own way
 PARTS = 2
 TARGET_PCT, GOLD_TARGET_USD = 0.0065, 15.0
@@ -189,7 +190,7 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
     pos = st["pos"]
     if pos is None:
         if act is None or act["seq"] in st["used"] or act.get("kind") != "WAIT_DIP" or act.get("buy_at") is None \
-                or act.get("rule") not in (TREND_RULE, SIGNAL_RULE) or not (lo <= act["buy_at"]):
+                or act.get("rule") not in (TREND_RULE, SIGNAL_RULE, VIEW_RULE) or not (lo <= act["buy_at"]):
             return
         _buy(repo, lines, st, a, min(o, float(act["buy_at"])), st["cash"] / PARTS, act, t, bar, now)
     elif len(pos["buys"]) < PARTS and pos["floor"] is None and pos.get("buy2") is not None \
@@ -237,7 +238,7 @@ def sell_opportunities(a: str, ideas: list, bars: list, start: str) -> list:
                 if o:
                     out.append(o)
             continue
-        if i.get("rule") == TREND_RULE:
+        if i.get("rule") in (TREND_RULE, VIEW_RULE):
             continue
         if i["at"] < t0 or i["kind"] not in ("SELL_REBUY", "HOLD_SELL_ABOVE") or i.get("sell_at") is None:
             continue
@@ -316,7 +317,7 @@ def opportunities(a: str, ideas: list, bars: list, start: str, taken: set, sells
                 j, entry = k, min(float(b[1]), float(i["buy_at"])); break
         if j is None or entry <= i["invalid"] or entry >= i["sell_at"]:
             continue
-        stop = float(i["invalid"]) if i.get("rule") == SIGNAL_RULE else _stop_for(a, entry, i["invalid"])
+        stop = float(i["invalid"]) if i.get("rule") in (SIGNAL_RULE, VIEW_RULE) else _stop_for(a, entry, i["invalid"])
         target = float(i["sell_at"])
         why, px, at = None, None, None
         if i["kind"] == "WAIT_DIP" and float(bars[j][3]) <= stop:
