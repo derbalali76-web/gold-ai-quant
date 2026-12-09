@@ -1,0 +1,107 @@
+{
+ "dev": {
+  "MEDIUM": {
+   "n": 717,
+   "reach": 62.2,
+   "bounce": 45.5,
+   "by_asset": {
+    "BTC": 34.9,
+    "ETH": 52.1,
+    "SOL": 58.3,
+    "XAU": 39.4
+   }
+  },
+  "STRONG": {
+   "n": 9774,
+   "reach": 63.9,
+   "bounce": 60.4,
+   "by_asset": {
+    "BTC": 56.1,
+    "ETH": 63.5,
+    "SOL": 64.0,
+    "XAU": 52.5
+   }
+  },
+  "WEAK": {
+   "n": 1088,
+   "reach": 66.3,
+   "bounce": 37.2,
+   "by_asset": {
+    "BTC": 41.4,
+    "ETH": 44.4,
+    "SOL": 43.3,
+    "XAU": 24.7
+   }
+  }
+ },
+ "hold": {
+  "MEDIUM": {
+   "n": 285,
+   "reach": 68.8,
+   "bounce": 45.4,
+   "by_asset": {
+    "BTC": 27.1,
+    "ETH": 49.1,
+    "SOL": 45.8,
+    "XAU": 60.0
+   }
+  },
+  "STRONG": {
+   "n": 3391,
+   "reach": 59.9,
+   "bounce": 56.7,
+   "by_asset": {
+    "BTC": 53.7,
+    "ETH": 53.7,
+    "SOL": 63.3,
+    "XAU": 54.6
+   }
+  },
+  "WEAK": {
+   "n": 320,
+   "reach": 63.4,
+   "bounce": 35.0,
+   "by_asset": {
+    "BTC": 34.8,
+    "ETH": 40.0,
+    "SOL": 41.7,
+    "XAU": 18.8
+   }
+  }
+ },
+ "all": {
+  "MEDIUM": {
+   "n": 1002,
+   "reach": 64.1,
+   "bounce": 45.5,
+   "by_asset": {
+    "BTC": 32.8,
+    "ETH": 51.2,
+    "SOL": 54.2,
+    "XAU": 45.6
+   }
+  },
+  "STRONG": {
+   "n": 13165,
+   "reach": 62.9,
+   "bounce": 59.5,
+   "by_asset": {
+    "BTC": 55.6,
+    "ETH": 61.3,
+    "SOL": 63.8,
+    "XAU": 53.2
+   }
+  },
+  "WEAK": {
+   "n": 1408,
+   "reach": 65.6,
+   "bounce": 36.7,
+   "by_asset": {
+    "BTC": 40.6,
+    "ETH": 43.3,
+    "SOL": 42.7,
+    "XAU": 23.7
+   }
+  }
+ }
+}

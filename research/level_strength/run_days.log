@@ -1,0 +1,78 @@
+XAU 1186
+BTC 2594
+ETH 4002
+SOL 5410
+{
+ "MONTH/DOWN/MEDIUM": {
+  "n": 175,
+  "reach": 38.3,
+  "acc": 59.8,
+  "bounce": 62.7
+ },
+ "MONTH/DOWN/STRONG": {
+  "n": 1250,
+  "reach": 69.4,
+  "acc": 64.1,
+  "bounce": 30.8
+ },
+ "MONTH/DOWN/WEAK": {
+  "n": 29,
+  "reach": 27.6,
+  "acc": 27.6,
+  "bounce": 12.5
+ },
+ "MONTH/UP/MEDIUM": {
+  "n": 96,
+  "reach": 72.9,
+  "acc": 71.7,
+  "bounce": 52.1
+ },
+ "MONTH/UP/STRONG": {
+  "n": 1045,
+  "reach": 72.1,
+  "acc": 68.6,
+  "bounce": 37.8
+ },
+ "MONTH/UP/WEAK": {
+  "n": 110,
+  "reach": 51.8,
+  "acc": 53.5,
+  "bounce": 31.6
+ },
+ "WEEK/DOWN/MEDIUM": {
+  "n": 275,
+  "reach": 49.5,
+  "acc": 68.4,
+  "bounce": 43.9
+ },
+ "WEEK/DOWN/STRONG": {
+  "n": 1013,
+  "reach": 53.4,
+  "acc": 63.0,
+  "bounce": 52.3
+ },
+ "WEEK/DOWN/WEAK": {
+  "n": 188,
+  "reach": 46.8,
+  "acc": 66.1,
+  "bounce": 36.8
+ },
+ "WEEK/UP/MEDIUM": {
+  "n": 207,
+  "reach": 44.0,
+  "acc": 51.5,
+  "bounce": 47.8
+ },
+ "WEEK/UP/STRONG": {
+  "n": 867,
+  "reach": 57.6,
+  "acc": 66.7,
+  "bounce": 48.0
+ },
+ "WEEK/UP/WEAK": {
+  "n": 155,
+  "reach": 58.7,
+  "acc": 66.1,
+  "bounce": 44.7
+ }
+}

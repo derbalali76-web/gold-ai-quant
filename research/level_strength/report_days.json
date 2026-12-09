@@ -1,0 +1,218 @@
+{
+ "dev": {
+  "MONTH/DOWN/MEDIUM": {
+   "n": 159,
+   "reach": 35.8,
+   "acc": 60.2,
+   "bounce": 70.2
+  },
+  "MONTH/DOWN/STRONG": {
+   "n": 980,
+   "reach": 68.2,
+   "acc": 63.5,
+   "bounce": 28.4
+  },
+  "MONTH/DOWN/WEAK": {
+   "n": 19,
+   "reach": 26.3,
+   "acc": 26.3,
+   "bounce": 0.0
+  },
+  "MONTH/UP/MEDIUM": {
+   "n": 91,
+   "reach": 71.4,
+   "acc": 71.3,
+   "bounce": 58.1
+  },
+  "MONTH/UP/STRONG": {
+   "n": 741,
+   "reach": 72.5,
+   "acc": 71.0,
+   "bounce": 37.3
+  },
+  "MONTH/UP/WEAK": {
+   "n": 110,
+   "reach": 51.8,
+   "acc": 53.5,
+   "bounce": 31.6
+  },
+  "WEEK/DOWN/MEDIUM": {
+   "n": 216,
+   "reach": 47.7,
+   "acc": 71.6,
+   "bounce": 40.4
+  },
+  "WEEK/DOWN/STRONG": {
+   "n": 789,
+   "reach": 49.8,
+   "acc": 60.4,
+   "bounce": 48.8
+  },
+  "WEEK/DOWN/WEAK": {
+   "n": 151,
+   "reach": 44.4,
+   "acc": 68.5,
+   "bounce": 35.7
+  },
+  "WEEK/UP/MEDIUM": {
+   "n": 169,
+   "reach": 43.2,
+   "acc": 50.0,
+   "bounce": 47.1
+  },
+  "WEEK/UP/STRONG": {
+   "n": 661,
+   "reach": 57.0,
+   "acc": 66.2,
+   "bounce": 48.2
+  },
+  "WEEK/UP/WEAK": {
+   "n": 114,
+   "reach": 62.3,
+   "acc": 69.5,
+   "bounce": 39.0
+  }
+ },
+ "hold": {
+  "MONTH/DOWN/MEDIUM": {
+   "n": 16,
+   "reach": 62.5,
+   "acc": 57.1,
+   "bounce": 20.0
+  },
+  "MONTH/DOWN/STRONG": {
+   "n": 270,
+   "reach": 73.7,
+   "acc": 65.9,
+   "bounce": 38.4
+  },
+  "MONTH/DOWN/WEAK": {
+   "n": 10,
+   "reach": 30.0,
+   "acc": 30.0,
+   "bounce": 33.3
+  },
+  "MONTH/UP/MEDIUM": {
+   "n": 5,
+   "reach": 100.0,
+   "acc": 80.0,
+   "bounce": 0.0
+  },
+  "MONTH/UP/STRONG": {
+   "n": 304,
+   "reach": 71.1,
+   "acc": 63.0,
+   "bounce": 38.9
+  },
+  "WEEK/DOWN/MEDIUM": {
+   "n": 59,
+   "reach": 55.9,
+   "acc": 59.2,
+   "bounce": 56.0
+  },
+  "WEEK/DOWN/STRONG": {
+   "n": 224,
+   "reach": 66.1,
+   "acc": 71.4,
+   "bounce": 62.4
+  },
+  "WEEK/DOWN/WEAK": {
+   "n": 37,
+   "reach": 56.8,
+   "acc": 60.0,
+   "bounce": 40.0
+  },
+  "WEEK/UP/MEDIUM": {
+   "n": 38,
+   "reach": 47.4,
+   "acc": 58.1,
+   "bounce": 50.0
+  },
+  "WEEK/UP/STRONG": {
+   "n": 206,
+   "reach": 59.2,
+   "acc": 68.5,
+   "bounce": 47.4
+  },
+  "WEEK/UP/WEAK": {
+   "n": 41,
+   "reach": 48.8,
+   "acc": 56.2,
+   "bounce": 64.7
+  }
+ },
+ "all": {
+  "MONTH/DOWN/MEDIUM": {
+   "n": 175,
+   "reach": 38.3,
+   "acc": 59.8,
+   "bounce": 62.7
+  },
+  "MONTH/DOWN/STRONG": {
+   "n": 1250,
+   "reach": 69.4,
+   "acc": 64.1,
+   "bounce": 30.8
+  },
+  "MONTH/DOWN/WEAK": {
+   "n": 29,
+   "reach": 27.6,
+   "acc": 27.6,
+   "bounce": 12.5
+  },
+  "MONTH/UP/MEDIUM": {
+   "n": 96,
+   "reach": 72.9,
+   "acc": 71.7,
+   "bounce": 52.1
+  },
+  "MONTH/UP/STRONG": {
+   "n": 1045,
+   "reach": 72.1,
+   "acc": 68.6,
+   "bounce": 37.8
+  },
+  "MONTH/UP/WEAK": {
+   "n": 110,
+   "reach": 51.8,
+   "acc": 53.5,
+   "bounce": 31.6
+  },
+  "WEEK/DOWN/MEDIUM": {
+   "n": 275,
+   "reach": 49.5,
+   "acc": 68.4,
+   "bounce": 43.9
+  },
+  "WEEK/DOWN/STRONG": {
+   "n": 1013,
+   "reach": 53.4,
+   "acc": 63.0,
+   "bounce": 52.3
+  },
+  "WEEK/DOWN/WEAK": {
+   "n": 188,
+   "reach": 46.8,
+   "acc": 66.1,
+   "bounce": 36.8
+  },
+  "WEEK/UP/MEDIUM": {
+   "n": 207,
+   "reach": 44.0,
+   "acc": 51.5,
+   "bounce": 47.8
+  },
+  "WEEK/UP/STRONG": {
+   "n": 867,
+   "reach": 57.6,
+   "acc": 66.7,
+   "bounce": 48.0
+  },
+  "WEEK/UP/WEAK": {
+   "n": 155,
+   "reach": 58.7,
+   "acc": 66.1,
+   "bounce": 44.7
+  }
+ }
+}
