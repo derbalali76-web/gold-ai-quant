@@ -544,7 +544,7 @@ def signal_plan(a: str, holder: bool, price: float, sup_z: Optional[list], res_z
 VIEW_RULE = "VIEW-1.1"
 # research/one_view holdout: the forecast level (the nearer strong one) touched within 24 h, % — used when the asset
 # has no validated 24 h touch model (BTC, SOL, XRP, BNB, DOGE)
-REACH = {"DOWN": {"XAU": 88.9, "BTC": 90.5, "ETH": 88.4, "SOL": 89.9, "*": 89.5},
+VIEW_REACH = {"DOWN": {"XAU": 88.9, "BTC": 90.5, "ETH": 88.4, "SOL": 89.9, "*": 89.5},
          "UP": {"XAU": 86.6, "BTC": 88.7, "ETH": 89.7, "SOL": 87.9, "*": 88.4}}
 
 
@@ -591,7 +591,7 @@ def view_plan(a: str, holder: bool, price: float, sup_z: Optional[list], res_z: 
     except Exception:  # noqa: BLE001 — no live reach: the tested one below
         reach = None
     if reach is None:
-        reach = round(REACH[fc].get(a, REACH[fc]["*"]) / 100, 3)
+        reach = round(VIEW_REACH[fc].get(a, VIEW_REACH[fc]["*"]) / 100, 3)
     return {**i, "forecast": fc, "level": round(lv, 6), "other": None if other is None else round(other, 6),
             "reach": reach, "bounce": bounce, "tested": bounce, "level_tests": int(z.get("tests") or 0),
             "side": "BUY" if fc == "DOWN" else "SELL", **mk}
