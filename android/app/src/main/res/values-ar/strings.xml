@@ -1443,4 +1443,6 @@
     <string name="vw_n_down">%1$s: متوقع نزول إلى %2$s</string>
     <string name="vw_n_up">%1$s: متوقع صعود إلى %2$s</string>
     <string name="vw_n_chances">يصل إليه %1$d%% · يرتد منه %2$d%%</string>
+    <string name="vw_updating">⏳ يُحدَّث التوقّع</string>
+    <string name="vw_updating_sub">تحرك السعر منذ التوقّع. يصل التوقّع الجديد خلال أقل من ساعة.</string>
 </resources>

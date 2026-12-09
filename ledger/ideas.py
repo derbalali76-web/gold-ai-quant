@@ -544,17 +544,17 @@ def signal_plan(a: str, holder: bool, price: float, sup_z: Optional[list], res_z
 # touch model of the level (chances.touch_live, when the asset has one); bounce = the tested share of TESTED.
 # finished(): TARGET = level touched, STOP = other touched. No strong level at all = WAIT / HOLD_SELL_ABOVE empty.
 VIEW_RULE = "VIEW-1.1"
-# research/one_view holdout: the forecast level (the nearer strong one) touched within 24 h, % — used when the asset
+# research/one_view_gap (2024-12 → 2026-12, minimum gap): the forecast level touched within 24 h, % — used when the asset
 # has no validated 24 h touch model (BTC, SOL, XRP, BNB, DOGE)
-VIEW_REACH = {"DOWN": {"XAU": 88.9, "BTC": 90.5, "ETH": 88.4, "SOL": 89.9, "*": 89.5},
-         "UP": {"XAU": 86.6, "BTC": 88.7, "ETH": 89.7, "SOL": 87.9, "*": 88.4}}
+VIEW_REACH = {"DOWN": {"XAU": 56.2, "BTC": 62.5, "ETH": 68.7, "SOL": 72.4, "*": 66.0},
+              "UP": {"XAU": 62.9, "BTC": 61.4, "ETH": 66.5, "SOL": 70.0, "*": 65.4}}
 
 
 # ADDENDUM 2026-12-09 (owner «نعم», research/one_view_days): WEEK and MONTH get the same single forecast from their own
 # daily levels (outlook.horizon_levels: one timeframe, so STRONG = tests ≥ 3), ATR = the WEEK / MONTH one (ATR(H1)·√24),
 # and are recorded like HOURS (on change and after each finish). reach / bounce = the tested shares below (all four
-# assets, 2024-12 → 2026-12: level touched in 7 / 30 days; bounce = back 1 / 2 daily ATR before a 0.5 ATR break).
-DAYS_TESTED = {"WEEK": {"DOWN": (67.7, 47.4), "UP": (74.8, 53.0)}, "MONTH": {"DOWN": (71.7, 35.2), "UP": (81.0, 39.4)}}
+# assets, 2024-12 → 2026-12, research/one_view_gap with the minimum gap: level touched in 7 / 30 days; bounce = back 1 / 2 daily ATR before a 0.5 ATR break).
+DAYS_TESTED = {"WEEK": {"DOWN": (48.1, 51.4), "UP": (52.4, 50.9)}, "MONTH": {"DOWN": (62.2, 30.1), "UP": (69.3, 37.6)}}
 
 
 def view_plan(a: str, holder: bool, price: float, sup_z: Optional[list], res_z: Optional[list], atr: Optional[float],
@@ -568,8 +568,11 @@ def view_plan(a: str, holder: bool, price: float, sup_z: Optional[list], res_z: 
     days = horizon != "HOURS"
     strong = (lambda zs: [z for z in zs or [] if z.get("zone_high") is not None and z.get("zone_low") is not None
                           and int(z.get("tests") or 0) >= STRONG_TESTS]) if days else _strong
-    ss = sorted((z for z in strong(sup_z) if float(z["zone_high"]) < price), key=lambda z: -float(z["zone_high"]))
-    rr = sorted((z for z in strong(res_z) if float(z["zone_low"]) > price), key=lambda z: float(z["zone_low"]))
+    # owner 2026-12-09 («الفارق 5 دولار فقط»): a level nearer than the minimum gap is not a forecast — HOURS: 15 USD
+    # gold / 0.65 % crypto (the app's gap); WEEK / MONTH: half their ATR. The next strong level beyond it is used.
+    gap = (0.5 * atr) if days else (15.0 if gold else price * 0.0065)
+    ss = sorted((z for z in strong(sup_z) if float(z["zone_high"]) <= price - gap), key=lambda z: -float(z["zone_high"]))
+    rr = sorted((z for z in strong(res_z) if float(z["zone_low"]) >= price + gap), key=lambda z: float(z["zone_low"]))
     S, R = (ss[0] if ss else None), (rr[0] if rr else None)
     if not S and not R:
         return empty

@@ -290,6 +290,18 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             return@Column
         }
         val down = pl.forecast == "DOWN"
+        // owner 2026-12-09: the live price already reached the level, passed the other one, or is too near the level
+        // (HOURS gap 15 USD gold / 0.65 %; WEEK / MONTH half of their range) — the recorded forecast is old: say so
+        val gap = if (asset == "XAU") 15.0 else lv * 0.0065
+        val ot = pl.other
+        val stale = price != null && ((if (down) price <= lv + gap else price >= lv - gap) ||
+            (ot != null && (if (down) price >= ot else price <= ot)))
+        if (stale && pl.forecast != null) {
+            Text(stringResource(R.string.vw_updating), color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center)
+            Text(stringResource(R.string.vw_updating_sub), color = TextDim, fontSize = 13.sp, textAlign = TextAlign.Center)
+            return@Column
+        }
         val (title, col) = when {
             !hold && down -> stringResource(R.string.vw_wait) to WaitGold
             !hold -> stringResource(R.string.vw_buy_now) to OppGreen
