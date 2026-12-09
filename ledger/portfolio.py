@@ -57,6 +57,7 @@ SINCE = {a: "2026-12-09" for a in ASSETS}   # 0.3: every asset starts with the f
 
 VERSION = "paper-portfolio-0.3"
 TREND_RULE = "TREND-0.9"
+SIGNAL_RULE = "SIGNAL-1.0"   # beginner-ideas-1.0: the account buys the same «شراء ثم بيع» opportunities, its own way
 PARTS = 2
 TARGET_PCT, GOLD_TARGET_USD = 0.0065, 15.0
 TRAIL_PCT, GOLD_TRAIL_USD = 0.015, 25.0
@@ -141,7 +142,7 @@ def _buy(repo, lines, st, a, price, money, act, t, bar, now):
     p = st["pos"]
     if p is None:
         p = st["pos"] = {"units": 0.0, "invested": 0.0, "buys": [], "idea": act["seq"], "opened": _fmt(t),
-                         "buy2": act.get("buy2_at"), "floor": None, "peak": None}
+                         "buy2": act.get("buy2_at") or (price - 25.0 if a == "XAU" else price * 0.985), "floor": None, "peak": None}
     p["units"] += units
     p["invested"] += money
     p["cost_px"] = p.get("cost_px", 0.0) + units * price
@@ -188,7 +189,7 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
     pos = st["pos"]
     if pos is None:
         if act is None or act["seq"] in st["used"] or act.get("kind") != "WAIT_DIP" or act.get("buy_at") is None \
-                or act.get("rule") != TREND_RULE or not (lo <= act["buy_at"]):
+                or act.get("rule") not in (TREND_RULE, SIGNAL_RULE) or not (lo <= act["buy_at"]):
             return
         _buy(repo, lines, st, a, min(o, float(act["buy_at"])), st["cash"] / PARTS, act, t, bar, now)
     elif len(pos["buys"]) < PARTS and pos["floor"] is None and pos.get("buy2") is not None \
@@ -196,11 +197,31 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
         _buy(repo, lines, st, a, min(o, float(pos["buy2"])), st["cash"], {"seq": pos["idea"], "kind": "PART2"}, t, bar, now)
 
 
-OPPS_FROM = "2026-12-08T22:00:00Z"   # 0.3: «كل الفرص» counts the trend-method plans from here   # 0.2's first run: «كل الفرص» counts the buy ideas from here
+OPPS_FROM = "2026-12-09T09:00:00Z"   # 1.0: «كل الفرص» counts the opportunities (beginner-ideas-1.0) from here   # 0.2's first run: «كل الفرص» counts the buy ideas from here
 
 
 def _stop_for(a: str, entry: float, invalid: float) -> float:
     return max(float(invalid), entry - GOLD_MAX_LOSS if a == "XAU" else entry * (1 - MAX_LOSS))
+
+
+def _signal_sell(a: str, i: dict, bars: list) -> Optional[dict]:
+    """1.0: «🔴 بيع ثم شراء» — sold when the price reached sell_at during the plan; WIN = the buy-back level first,
+    FAIL = the cancel level above first."""
+    j = next((k for k, b in enumerate(bars) if i["at"] <= _ts(b[0]) < i["exp"] and float(b[2]) >= float(i["sell_at"])), None)
+    if j is None:
+        return None
+    sell, back, bad = float(i["sell_at"]), float(i["buy_at"]), float(i["invalid"])
+    why, at = ("STOP", bars[j][0]) if float(bars[j][2]) >= bad else (None, None)
+    for b in bars[j + 1:]:
+        if why:
+            break
+        if float(b[2]) >= bad:
+            why, at = "STOP", b[0]
+        elif float(b[3]) <= back:
+            why, at = "TARGET", b[0]
+    return {"at": bars[j][0], "side": "SELL_REBUY", "entry": round(sell, 6), "target": round(back, 6), "stop": round(bad, 6),
+            "why": why, "exit": None if why is None else round(back if why == "TARGET" else bad, 6), "exit_at": at,
+            "taken": False, "holder": True, "asset": a}
 
 
 def sell_opportunities(a: str, ideas: list, bars: list, start: str) -> list:
@@ -210,6 +231,14 @@ def sell_opportunities(a: str, ideas: list, bars: list, start: str) -> list:
     out = []
     t0 = _ts(start)
     for i in ideas:
+        if i.get("rule") == SIGNAL_RULE:
+            if i["at"] >= t0 and i["kind"] == "SELL_REBUY" and None not in (i.get("sell_at"), i.get("buy_at"), i.get("invalid")):
+                o = _signal_sell(a, i, bars)
+                if o:
+                    out.append(o)
+            continue
+        if i.get("rule") == TREND_RULE:
+            continue
         if i["at"] < t0 or i["kind"] not in ("SELL_REBUY", "HOLD_SELL_ABOVE") or i.get("sell_at") is None:
             continue
         after = [b for b in bars if _ts(b[0]) >= i["at"]]
@@ -287,7 +316,8 @@ def opportunities(a: str, ideas: list, bars: list, start: str, taken: set, sells
                 j, entry = k, min(float(b[1]), float(i["buy_at"])); break
         if j is None or entry <= i["invalid"] or entry >= i["sell_at"]:
             continue
-        stop, target = _stop_for(a, entry, i["invalid"]), float(i["sell_at"])
+        stop = float(i["invalid"]) if i.get("rule") == SIGNAL_RULE else _stop_for(a, entry, i["invalid"])
+        target = float(i["sell_at"])
         why, px, at = None, None, None
         if i["kind"] == "WAIT_DIP" and float(bars[j][3]) <= stop:
             why, px, at = "STOP", stop, bars[j][0]
@@ -297,7 +327,7 @@ def opportunities(a: str, ideas: list, bars: list, start: str, taken: set, sells
                     why, px, at = "STOP", min(float(b[1]), stop), b[0]; break
                 if float(b[2]) >= target:
                     why, px, at = "TARGET", max(float(b[1]), target), b[0]; break
-        out.append({"at": bars[j][0], "side": "BUY", "entry": round(entry, 6), "target": round(target, 6), "stop": round(stop, 6),
+        out.append({"at": bars[j][0], "side": "BUY", "asset": a, "entry": round(entry, 6), "target": round(target, 6), "stop": round(stop, 6),
                     "why": why, "exit": None if px is None else round(px, 6), "exit_at": at, "taken": i["seq"] in taken})
     out += sells or []
     out.sort(key=lambda x: x["at"], reverse=True)

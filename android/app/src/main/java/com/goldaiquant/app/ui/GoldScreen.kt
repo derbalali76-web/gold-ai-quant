@@ -302,6 +302,7 @@ private sealed interface Sheet {
     data object WhatSheet : Sheet
     data object CostSheet : Sheet
     data object FollowSheet : Sheet
+    data object SignalsSheet : Sheet
 }
 
 /** Stateless screen (also used by the UI tests on several screen sizes). */
@@ -412,7 +413,9 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
         Sheet.FollowSheet -> FollowDialog(s.asset) { sheet = null }
         Sheet.HowSheet -> HowDialog { sheet = null }
         Sheet.ScalpSheet -> if (d != null) ScalpDialog(d) { sheet = null }
-        Sheet.WhatSheet -> if (d != null && card != null) WhatDialog(d, card, s, onPosition) { sheet = null }
+        Sheet.WhatSheet -> if (d != null && card != null) WhatDialog(d, card, s, onPosition,
+            onAll = { sheet = Sheet.SignalsSheet }) { sheet = null }
+        Sheet.SignalsSheet -> AllSignalsPage { sheet = Sheet.WhatSheet }
         Sheet.RadarSheet -> RadarSheet(s.unified?.assets?.get(s.asset), onPaper = { sheet = Sheet.TradeSheet }) { sheet = null }
         Sheet.TradeSheet -> TradeSheet(s.te, s.teNotify, onTeNotify, onCalc = { _ ->
             s.te?.active?.let { o -> sheet = Sheet.TradeCalc(o.limit, o.stop, o.target) } }) { sheet = null }
@@ -2679,7 +2682,8 @@ internal fun looseLikely(v: HorizonScenarios.View, trend: String?): HorizonScena
 }
 
 @Composable
-private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (String) -> Unit, onClose: () -> Unit) {
+private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (String) -> Unit, onAll: () -> Unit = {},
+                       onClose: () -> Unit) {
     // beginner «ماذا أفعل؟» (owner-approved 2026-11-22): trend × price position on the selected horizon, cash or holder.
     val hold = s.position == "HOLD"
     val price = s.live[s.asset]?.price ?: d.quote
@@ -2700,6 +2704,11 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
                         RoundedCornerShape(10.dp)).clickable(role = Role.Button) { onPosition(if (h) "HOLD" else "CASH") }
                         .padding(vertical = 11.dp))
             }
+        }
+        // 2026-12-09 (owner): the hours opportunities — «شراء ثم بيع» / «بيع ثم شراء», the user decides
+        built.plan?.takeIf { it.signal }?.let { pl ->
+            SignalCard(pl, s.asset, hold, price, onAll)
+            return@DialogFrame
         }
         // 2026-12-08 (owner): the trend method — a short card, no probabilities or scenarios
         built.plan?.takeIf { it.trend }?.let { pl ->

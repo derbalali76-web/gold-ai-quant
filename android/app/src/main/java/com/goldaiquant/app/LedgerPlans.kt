@@ -15,8 +15,13 @@ object LedgerPlans {
     private const val URL = "https://raw.githubusercontent.com/derbalali76-web/ai-quant-ledger/main/studies/current_plans.json"
     data class Plan(val seq: Int, val at: Long, val kind: SimpleAdvice.Kind, val price: Double?, val buyAt: Double?,
                     val sellAt: Double?, val invalid: Double?, val expires: Long, val finished: String?,
-                    val rule: String? = null, val market: String? = null, val upLevel: Double? = null, val buy2At: Double? = null) {
+                    val rule: String? = null, val market: String? = null, val upLevel: Double? = null, val buy2At: Double? = null,
+                    val tested: Double? = null, val side: String? = null) {
         val trend: Boolean get() = rule == "TREND-0.9"
+        /** beginner-ideas-1.0 (owner 2026-12-09): an hours opportunity — «شراء ثم بيع» at a strong support, «بيع ثم شراء»
+         *  at a strong resistance — with its tested success rate; the user decides. */
+        val signal: Boolean get() = rule == "SIGNAL-1.0"
+        val opportunity: Boolean get() = signal && (kind == SimpleAdvice.Kind.WAIT_DIP || kind == SimpleAdvice.Kind.SELL_REBUY)
     }
 
     @Volatile private var plans: Map<String, Plan> = emptyMap()
@@ -40,7 +45,8 @@ object LedgerPlans {
                         java.time.Instant.parse(x.getString("expires")).toEpochMilli(),
                         x.optString("finished").ifBlank { null }?.takeIf { it != "null" },
                         x.optString("rule").ifBlank { null }?.takeIf { it != "null" },
-                        x.optString("market").ifBlank { null }?.takeIf { it != "null" }, d("up_level"), d("buy2_at"))
+                        x.optString("market").ifBlank { null }?.takeIf { it != "null" }, d("up_level"), d("buy2_at"),
+                        d("tested"), x.optString("side").ifBlank { null }?.takeIf { it != "null" })
                 }
             }
         }
@@ -70,8 +76,15 @@ object LedgerPlans {
         val p = plans["$asset|${if (hold) "holder" else "cash"}"] ?: return null
         if (p.expires <= nowMs || (p.finished != null && !p.trend)) return null
         // the live price already ended it: the next run records the next one (a few minutes)
-        if (price != null && !p.trend && ended(p, price)) return null
+        if (price != null && !p.trend && !p.signal && ended(p, price)) return null
         return p
+    }
+
+    /** Every running opportunity in the public record (all assets), newest first — «كل الفرص». */
+    fun opportunities(nowMs: Long = System.currentTimeMillis()): List<Pair<String, Plan>> {
+        if (nowMs - fileAt > 90 * 60_000L) return emptyList()
+        return plans.filter { (_, p) -> p.opportunity && p.expires > nowMs && p.finished == null }
+            .map { (k, p) -> k.substringBefore('|') to p }.sortedByDescending { it.second.at }
     }
 
     fun ended(p: Plan, price: Double): Boolean = when (p.kind) {

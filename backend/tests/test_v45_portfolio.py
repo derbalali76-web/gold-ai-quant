@@ -184,3 +184,27 @@ def test_sell_opportunities_for_holders():
               "invalid": None, "price": 100.0}]
     out = P.sell_opportunities("SOL", ideas, [bar(1, 100, 100.4, 99.6, 100), bar(2, 100, 100.1, 97.9, 98.2)], ts(0))
     assert out[0]["why"] == "TARGET" and out[0]["holder"] is True
+
+
+def test_signal_opportunities_buy_and_sell():
+    buy = {"seq": 1, "at": P._ts(ts(1)), "exp": P._ts(ts(30)), "kind": "WAIT_DIP", "rule": "SIGNAL-1.0", "buy_at": 100.0,
+           "sell_at": 100.65, "invalid": 99.0, "price": 101.0}
+    sell = {"seq": 2, "at": P._ts(ts(1)), "exp": P._ts(ts(30)), "kind": "SELL_REBUY", "rule": "SIGNAL-1.0",
+            "sell_at": 101.5, "buy_at": 101.5 * 0.9935, "invalid": 102.2, "price": 101.0}
+    bars = [bar(1, 101, 101.1, 99.9, 100.2), bar(2, 100.2, 100.8, 100.1, 100.7), bar(3, 100.7, 101.6, 100.6, 101.4),
+            bar(4, 101.4, 101.4, 100.7, 100.8)]
+    o = P.opportunities("SOL", [buy], bars, ts(0), set(), P.sell_opportunities("SOL", [sell], bars, ts(0)))
+    got = {x["side"]: x for x in o["list"]}
+    assert got["BUY"]["why"] == "TARGET" and got["SELL_REBUY"]["why"] == "TARGET" and o["rate"] == 1.0
+    assert got["SELL_REBUY"]["asset"] == "SOL" and got["BUY"]["asset"] == "SOL"
+
+
+def test_account_buys_signal_opportunities_with_the_trend_rules(tmp_path):
+    bars = [bar(0, 101, 101, 101, 101)]
+    setup(tmp_path, bars, [(1, dict(plan(100.0), rule="SIGNAL-1.0", invalid=99.0, buy2_at=None))])
+    lines = I._load(tmp_path / P.IDEAS)
+    run(tmp_path, 1)
+    bars += [bar(1, 101, 101.2, 99.9, 100.5), bar(2, 100.5, 100.6, 98.4, 98.6)]   # part 1 at 100, part 2 at 98.5
+    (tmp_path / I.BARS["SOL"]).write_text(json.dumps(bars))
+    st = run(tmp_path, 3)
+    assert len(st["assets"]["SOL"]["open"]["buys"]) == 2 and len(lines) == 1
