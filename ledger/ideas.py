@@ -448,7 +448,8 @@ def changed(old: dict, new: dict, atr: Optional[float]) -> bool:
     if old.get("kind") != new.get("kind") or old.get("market") != new.get("market") or old.get("rule") != new.get("rule"):
         return True
     tol = CHANGE_ATR * atr if atr else 0.001 * float(old.get("price") or 0)
-    if new.get("rule") == "VIEW-1.1" and (old.get("forecast") != new.get("forecast")):
+    if new.get("rule") == "VIEW-1.1" and (old.get("forecast") != new.get("forecast")
+                                          or old.get("strength") != new.get("strength")):   # 1.2: a new strength too
         return True
     if new.get("rule") == "VIEW-1.1":
         return any(old.get(k) is not None and new.get(k) is not None and abs(float(old[k]) - float(new[k])) > tol
