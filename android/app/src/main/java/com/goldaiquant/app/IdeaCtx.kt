@@ -89,7 +89,7 @@ object IdeaCtx {
         val fresh = SimpleAdvice.withEvent(SimpleAdvice.resolve(chanced, testedUp), ev)
         // 2026-12-04: once a plan was announced it is what the screen and the widget show until it ends
         // 2026-12-08 (owner): the plan the public record holds comes first — what the app says is what is recorded
-        val led = if (c.horizon == "HOURS") LedgerPlans.current(asset, hold, now.toEpochMilli(), price) else null
+        val led = LedgerPlans.current(asset, hold, now.toEpochMilli(), price, c.horizon)   // 1.1: WEEK / MONTH too
         if (led != null) {
             val li = SimpleAdvice.Idea(led.kind, led.buyAt ?: led.price, led.sellAt,
                 if (led.kind == SimpleAdvice.Kind.SELL_REBUY) null else led.invalid,

@@ -149,3 +149,34 @@ def test_view_finishes_on_the_level_or_the_other():
     old = {"kind": "SELL_REBUY", "rule": "VIEW-1.1", "forecast": "DOWN", "level": 69.8, "other": 70.8, "sell_at": 70.0, "price": 70}
     assert not I.changed(old, dict(old, sell_at=70.2), 0.4)            # the price moved, the forecast did not
     assert I.changed(old, dict(old, forecast="UP"), 0.4)
+
+
+def test_week_month_follow_the_forecast(tmp_path):
+    """1.1 (owner «في الشهر والاسبوع لا يظهر كالساعات»): WEEK / MONTH = the same single forecast, re-recorded on change."""
+    sys.path.insert(0, str(ROOT / "ledger"))
+    import market as MK
+    (tmp_path / MK.STATE).parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / MK.STATE).write_text(json.dumps({"assets": {"SOL": {"up": False, "ma50": 80.0}}}))
+    z = lambda lo, hi, t: {"price": (lo + hi) / 2, "zone_low": lo, "zone_high": hi, "tests": t, "timeframes": ["D1"]}  # noqa: E731
+
+    def s_(now, price, sup, res):
+        o = [{"horizon": h, "trend": "DOWN", "supports": [], "resistances": [], "support_zones": sup,
+              "resistance_zones": res} for h in ("HOURS", "WEEK", "MONTH")]
+        return {"price": price, "as_of": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "mode": "LIVE", "atr_h1": 0.4, "outlooks": o}
+    lines = []
+    I.record({"SOL": s_(T0, 70.0, [z(66.0, 67.0, 4)], [z(75.0, 76.0, 3)])}, tmp_path, T0, lines)
+    wk = [e["data"] for e in lines if e["kind"] == "IDEA" and e["data"]["horizon"] == "WEEK"]
+    assert {d["mode"] for d in wk} == {"cash", "holder"} and all(d["rule"] == "VIEW-1.1" for d in wk)
+    assert all(d["forecast"] == "DOWN" and d["level"] == 67.0 and d["bounce"] == 47.4 for d in wk)
+    mo = [e["data"] for e in lines if e["kind"] == "IDEA" and e["data"]["horizon"] == "MONTH"]
+    assert all(d["reach"] == 0.717 and d["bounce"] == 35.2 for d in mo)
+    n = len(lines)
+    t1 = T0 + timedelta(minutes=20)
+    I.record({"SOL": s_(t1, 70.1, [z(66.0, 67.0, 4)], [z(75.0, 76.0, 3)])}, tmp_path, t1, lines)
+    assert len(lines) == n                                            # nothing changed: nothing recorded
+    t2 = T0 + timedelta(minutes=40)
+    I.record({"SOL": s_(t2, 74.5, [z(66.0, 67.0, 4)], [z(75.0, 76.0, 3)])}, tmp_path, t2, lines)
+    wk2 = [e["data"] for e in lines[n:] if e["kind"] == "IDEA" and e["data"]["horizon"] == "WEEK"]
+    assert wk2 and all(d["forecast"] == "UP" and d["level"] == 75.0 for d in wk2)
+    plans = I.write_plans(tmp_path, t2, lines)["plans"]["SOL"]
+    assert plans["WEEK|cash"]["forecast"] == plans["WEEK|holder"]["forecast"] == "UP" and "MONTH|cash" in plans
