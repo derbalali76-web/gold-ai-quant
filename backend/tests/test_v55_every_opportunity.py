@@ -200,3 +200,9 @@ def test_view_1_2_any_strength_with_its_strength():
     p = I.view_plan("XRP", False, 70.0, mid, [], 0.4, {"up": False}, touch={})
     assert p["strength"] == "MEDIUM" and p["bounce"] == 46.2
     assert I.level_strength({"tests": 2}, days=True) == "MEDIUM"
+
+
+def test_view_strength_change_is_a_new_forecast():
+    old = {"kind": "WAIT_DIP", "rule": "VIEW-1.1", "forecast": "DOWN", "level": 69.8, "other": 70.8}
+    assert I.changed(old, dict(old, strength="WEAK"), 0.4)      # a 1.1 plan without a strength is re-recorded once
+    assert not I.changed(dict(old, strength="WEAK"), dict(old, strength="WEAK"), 0.4)
