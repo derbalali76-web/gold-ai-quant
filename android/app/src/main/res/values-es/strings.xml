@@ -1333,4 +1333,6 @@
     <string name="vw_n_down">%1$s: se espera bajada a %2$s</string>
     <string name="vw_n_up">%1$s: se espera subida a %2$s</string>
     <string name="vw_n_chances">llega %1$d%% · rebota %2$d%%</string>
+    <string name="vw_updating">⏳ Actualizando la previsión</string>
+    <string name="vw_updating_sub">El precio se movió desde la previsión. La nueva llega en menos de una hora.</string>
 </resources>

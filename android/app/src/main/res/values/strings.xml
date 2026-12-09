@@ -1444,4 +1444,6 @@
     <string name="vw_n_down">%1$s: expected to fall to %2$s</string>
     <string name="vw_n_up">%1$s: expected to rise to %2$s</string>
     <string name="vw_n_chances">gets there %1$d%% · bounces %2$d%%</string>
+    <string name="vw_updating">⏳ Updating the forecast</string>
+    <string name="vw_updating_sub">The price has moved since the forecast. The new one comes within the hour.</string>
 </resources>

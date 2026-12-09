@@ -75,9 +75,13 @@ object LedgerPlans {
     }
 
     /** The recorded plan for this asset and side, if the file is recent (≤ 90 min) and the plan is still running. */
-    fun current(asset: String, hold: Boolean, nowMs: Long = System.currentTimeMillis(), price: Double? = null): Plan? {
+    fun current(asset: String, hold: Boolean, nowMs: Long = System.currentTimeMillis(), price: Double? = null,
+                horizon: String = "HOURS"): Plan? {
         if (nowMs - fileAt > 90 * 60_000L) return null
-        val p = plans["$asset|${if (hold) "holder" else "cash"}"] ?: return null
+        val mode = if (hold) "holder" else "cash"
+        // 1.1: WEEK / MONTH forecasts are kept as «WEEK|cash», «MONTH|holder», … and are only shown as forecasts
+        val p = plans[if (horizon == "HOURS") "$asset|$mode" else "$asset|$horizon|$mode"] ?: return null
+        if (horizon != "HOURS" && !p.view) return null
         if (p.expires <= nowMs || (p.finished != null && !p.trend && !p.view)) return null
         // the live price already ended it: the next run records the next one (a few minutes)
         if (price != null && !p.trend && !p.signal && !p.view && ended(p, price)) return null

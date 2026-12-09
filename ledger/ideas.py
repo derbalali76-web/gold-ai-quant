@@ -263,6 +263,8 @@ def score(idea: dict, bars: list) -> Optional[dict]:
     end = bars[-1][4]
     hold_ret = end * (1 - f) / (p0 * (1 + f)) - 1
     out: dict = {"end_close": end}
+    if idea.get("rule") == "VIEW-1.1":   # 1.1: was the forecast right? (level first / the other one first / neither)
+        out["forecast"] = finished(idea, bars, None) or "NEITHER"
     if k == "BUY_NOW":
         r, how = _long(bars, p0, idea["sell_at"], idea["invalid"], f)
         out.update(idea_pct=r, alt_pct=0.0, exit=how)
@@ -542,22 +544,35 @@ def signal_plan(a: str, holder: bool, price: float, sup_z: Optional[list], res_z
 # touch model of the level (chances.touch_live, when the asset has one); bounce = the tested share of TESTED.
 # finished(): TARGET = level touched, STOP = other touched. No strong level at all = WAIT / HOLD_SELL_ABOVE empty.
 VIEW_RULE = "VIEW-1.1"
-# research/one_view holdout: the forecast level (the nearer strong one) touched within 24 h, % — used when the asset
+# research/one_view_gap (2024-12 → 2026-12, minimum gap): the forecast level touched within 24 h, % — used when the asset
 # has no validated 24 h touch model (BTC, SOL, XRP, BNB, DOGE)
-VIEW_REACH = {"DOWN": {"XAU": 88.9, "BTC": 90.5, "ETH": 88.4, "SOL": 89.9, "*": 89.5},
-         "UP": {"XAU": 86.6, "BTC": 88.7, "ETH": 89.7, "SOL": 87.9, "*": 88.4}}
+VIEW_REACH = {"DOWN": {"XAU": 56.2, "BTC": 62.5, "ETH": 68.7, "SOL": 72.4, "*": 66.0},
+              "UP": {"XAU": 62.9, "BTC": 61.4, "ETH": 66.5, "SOL": 70.0, "*": 65.4}}
+
+
+# ADDENDUM 2026-12-09 (owner «نعم», research/one_view_days): WEEK and MONTH get the same single forecast from their own
+# daily levels (outlook.horizon_levels: one timeframe, so STRONG = tests ≥ 3), ATR = the WEEK / MONTH one (ATR(H1)·√24),
+# and are recorded like HOURS (on change and after each finish). reach / bounce = the tested shares below (all four
+# assets, 2024-12 → 2026-12, research/one_view_gap with the minimum gap: level touched in 7 / 30 days; bounce = back 1 / 2 daily ATR before a 0.5 ATR break).
+DAYS_TESTED = {"WEEK": {"DOWN": (48.1, 51.4), "UP": (52.4, 50.9)}, "MONTH": {"DOWN": (62.2, 30.1), "UP": (69.3, 37.6)}}
 
 
 def view_plan(a: str, holder: bool, price: float, sup_z: Optional[list], res_z: Optional[list], atr: Optional[float],
-              m: Optional[dict], bars: Optional[list] = None, touch=None) -> dict:
+              m: Optional[dict], bars: Optional[list] = None, touch=None, horizon: str = "HOURS") -> dict:
     mk = {"rule": VIEW_RULE, "market": None if not m else ("UP" if m.get("up") else "DOWN"),
           "up_level": (m or {}).get("ma50"), "position": None}
     gold = a == "XAU"
     empty = {"kind": "HOLD_SELL_ABOVE" if holder else "WAIT", "buy_at": None, "sell_at": None, "invalid": None, **mk}
     if not atr:
         return empty
-    ss = sorted((z for z in _strong(sup_z) if float(z["zone_high"]) < price), key=lambda z: -float(z["zone_high"]))
-    rr = sorted((z for z in _strong(res_z) if float(z["zone_low"]) > price), key=lambda z: float(z["zone_low"]))
+    days = horizon != "HOURS"
+    strong = (lambda zs: [z for z in zs or [] if z.get("zone_high") is not None and z.get("zone_low") is not None
+                          and int(z.get("tests") or 0) >= STRONG_TESTS]) if days else _strong
+    # owner 2026-12-09 («الفارق 5 دولار فقط»): a level nearer than the minimum gap is not a forecast — HOURS: 15 USD
+    # gold / 0.65 % crypto (the app's gap); WEEK / MONTH: half their ATR. The next strong level beyond it is used.
+    gap = (0.5 * atr) if days else (15.0 if gold else price * 0.0065)
+    ss = sorted((z for z in strong(sup_z) if float(z["zone_high"]) <= price - gap), key=lambda z: -float(z["zone_high"]))
+    rr = sorted((z for z in strong(res_z) if float(z["zone_low"]) >= price + gap), key=lambda z: float(z["zone_low"]))
     S, R = (ss[0] if ss else None), (rr[0] if rr else None)
     if not S and not R:
         return empty
@@ -571,7 +586,8 @@ def view_plan(a: str, holder: bool, price: float, sup_z: Optional[list], res_z: 
         lv, other, z = float(S["zone_high"]), (float(R["zone_low"]) if R else None), S
         bounce = TESTED["BUY"].get(a, TESTED["BUY"]["*"])
         if holder:
-            i = {"kind": "SELL_REBUY", "sell_at": round(float(price), 6), "buy_at": round(lv, 6), "invalid": other}
+            i = {"kind": "SELL_REBUY", "sell_at": round(float(price), 6), "buy_at": round(lv, 6),
+                 "invalid": other if other is not None else round(2 * price - lv, 6)}
         else:
             i = {"kind": "WAIT_DIP", "buy_at": round(lv, 6), "sell_at": round(lv + 15.0 if gold else lv * 1.0065, 6),
                  "invalid": round(float(S["zone_low"]) - 0.5 * atr, 6)}
@@ -579,8 +595,13 @@ def view_plan(a: str, holder: bool, price: float, sup_z: Optional[list], res_z: 
         lv, other, z = float(R["zone_low"]), (float(S["zone_high"]) if S else None), R
         bounce = TESTED["SELL"].get(a, TESTED["SELL"]["*"])
         i = {"kind": "HOLD_SELL_ABOVE" if holder else "BUY_NOW", "buy_at": None if holder else round(float(price), 6),
-             "sell_at": round(lv, 6), "invalid": other}
+             "sell_at": round(lv, 6), "invalid": other if other is not None else round(2 * price - lv, 6)}
     reach = None
+    if days:
+        r_, b_ = DAYS_TESTED[horizon][fc]
+        return {**i, "forecast": fc, "level": round(lv, 6), "other": None if other is None else round(other, 6),
+                "reach": round(r_ / 100, 3), "bounce": b_, "tested": b_, "level_tests": int(z.get("tests") or 0),
+                "side": "BUY" if fc == "DOWN" else "SELL", **mk}
     try:
         import chances
         tm = (chances.model("touch_models.json") if bars else None) if touch is None else touch
@@ -605,12 +626,14 @@ def record(snaps: dict, repo: Path, now: datetime, lines: list) -> int:
     except Exception:  # noqa: BLE001
         mstate = {}
     p = repo / FILE
+    live_h = ("HOURS", "WEEK", "MONTH") if mstate else ("HOURS",)   # 1.1: WEEK / MONTH follow the forecast too
     open_keys = {(e["data"]["asset"], e["data"]["horizon"], e["data"]["mode"]) for e in lines
-                 if e["kind"] == "IDEA" and _ts(e["data"]["expires"]) > now and e["data"]["horizon"] != "HOURS"}
+                 if e["kind"] == "IDEA" and _ts(e["data"]["expires"]) > now and e["data"]["horizon"] not in live_h}
     last_h = {}
     for e in lines:
-        if e["kind"] == "IDEA" and e["data"].get("horizon") == "HOURS":
-            last_h[(e["data"]["asset"], e["data"]["mode"])] = e
+        if e["kind"] == "IDEA" and e["data"].get("horizon") in live_h:
+            last_h[(e["data"]["asset"], e["data"]["mode"]) if e["data"]["horizon"] == "HOURS"
+                   else (e["data"]["asset"], e["data"]["horizon"], e["data"]["mode"])] = e
     added = 0
     btc_trends = {o.get("horizon"): o.get("trend") for o in (snaps.get("BTC") or {}).get("outlooks") or []}
     SKIPPED.clear()
@@ -643,7 +666,11 @@ def record(snaps: dict, repo: Path, now: datetime, lines: list) -> int:
                 bp = float(bp) if isinstance(bp, (int, float)) else None
                 zones = o.get("support_zones") if h == "HOURS" else None
                 atr_h = atr if h == "HOURS" or atr is None else atr * DAY_K
-                if h == "HOURS" and mstate:   # no market file at all (old repos, tests): the 0.8 rule
+                hk = (a, mode) if h == "HOURS" else (a, h, mode)
+                if h != "HOURS" and mstate:
+                    i = view_plan(a, mode == "holder", float(s["price"]), o.get("support_zones"),
+                                  o.get("resistance_zones"), atr_h, mstate.get(a), horizon=h)
+                elif h == "HOURS" and mstate:   # no market file at all (old repos, tests): the 0.8 rule
                     try:
                         f = repo / BARS[a]
                         hbars = json.loads(f.read_text()) if f.exists() else None
@@ -654,15 +681,15 @@ def record(snaps: dict, repo: Path, now: datetime, lines: list) -> int:
                 else:
                     i = decide(o.get("trend"), s["price"], sup, res, mode == "holder", a, atr_h, btc_trend, bp, zones)
                 why_new, prev = None, None
-                if h == "HOURS":
-                    prev = last_h.get((a, mode))
+                if h in live_h:
+                    prev = last_h.get(hk)
                     live = prev is not None and _ts(prev["data"]["expires"]) > now
                     if live:
                         pd = prev["data"]
                         end = finished(pd, _bars_since(repo, a, _ts(prev["recorded_at"])), float(s["price"]))
                         if end:
                             why_new = "FINISHED_" + end
-                        elif changed(pd, i, atr):
+                        elif changed(pd, i, atr_h if h != "HOURS" else atr):
                             why_new = "CHANGED"
                         else:
                             continue
@@ -688,8 +715,8 @@ def record(snaps: dict, repo: Path, now: datetime, lines: list) -> int:
                         "source_as_of": s["as_of"], "expires": (now + timedelta(hours=HORIZONS[h])).strftime("%Y-%m-%dT%H:%M:%SZ")}
                 _append(p, lines, "IDEA", data, now)
                 open_keys.add((a, h, mode))
-                if h == "HOURS":
-                    last_h[(a, mode)] = lines[-1]
+                if h in live_h:
+                    last_h[hk] = lines[-1]
                 added += 1
     return added
 
@@ -700,6 +727,8 @@ def write_plans(repo: Path, now: datetime, lines: list) -> dict:
     for e in lines:
         if e["kind"] == "IDEA" and e["data"].get("horizon") == "HOURS":
             last[(e["data"]["asset"], e["data"]["mode"])] = e
+        elif e["kind"] == "IDEA" and e["data"].get("rule") == VIEW_RULE:   # 1.1: «WEEK|cash», «MONTH|holder», …
+            last[(e["data"]["asset"], e["data"]["horizon"] + "|" + e["data"]["mode"])] = e
     out = {"version": VERSION, "at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "plans": {}}
     for (a, mode), e in sorted(last.items()):
         d = e["data"]
