@@ -17,7 +17,7 @@ def d(trend, p, zones=Z, bp=None, btc=None):
 
 
 def test_version():
-    assert I.VERSION == "beginner-ideas-1.1"
+    assert I.VERSION == "beginner-ideas-1.2"
 
 
 def test_wait_for_strong_support():

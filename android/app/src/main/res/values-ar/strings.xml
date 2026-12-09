@@ -1445,4 +1445,28 @@
     <string name="vw_n_chances">يصل إليه %1$d%% · يرتد منه %2$d%%</string>
     <string name="vw_updating">⏳ يُحدَّث التوقّع</string>
     <string name="vw_updating_sub">تحرك السعر منذ التوقّع. يصل التوقّع الجديد خلال أقل من ساعة.</string>
+    <string name="ot_title" formatted="false">صفقاتنا</string>
+    <string name="ot_page">صفقاتنا · %1$s</string>
+    <string name="ot_sub" formatted="false">كل صفقة سُجّلت في السجل العام لحظة قال التطبيق «اشترِ».</string>
+    <string name="ot_all" formatted="false">كل الصفقات</string>
+    <string name="ot_won" formatted="false">رابحة</string>
+    <string name="ot_open" formatted="false">معلقة</string>
+    <string name="ot_rate" formatted="false">نسبة النجاح</string>
+    <string name="ot_net_line">الربح المحقق %1$s · خسارة المعلقة الآن %2$s</string>
+    <string name="ot_net">الصافي %1$s</string>
+    <string name="ot_net_warn" formatted="false">النجاح الكثير لا يعني ربحاً دائماً</string>
+    <string name="ot_tab_won">✓ رابحة (%1$d)</string>
+    <string name="ot_tab_open">⏳ معلقة (%1$d)</string>
+    <string name="ot_none_won" formatted="false">لا صفقات رابحة بعد.</string>
+    <string name="ot_none_open" formatted="false">لا صفقات معلقة.</string>
+    <string name="ot_bought">اشترى %1$s · %2$s</string>
+    <string name="ot_sold">باع %1$s · %2$s</string>
+    <string name="ot_waited" formatted="false">انتظر لأن الصعود استمر</string>
+    <string name="ot_open_days">معلقة منذ %1$d يوم</string>
+    <string name="ot_open_hours">معلقة منذ %1$d ساعة</string>
+    <string name="ot_wins_at">تنجح عند %1$s · السعر الآن %2$s</string>
+    <string name="ot_rules" formatted="false">يشتري عند المستوى الذي حدده التطبيق. بعد +0.65% (الذهب +15$) ينتظر ما دام السعر صاعداً ثم يبيع. بلا وقف خسارة: الصفقة التي لم ترتد تبقى معلقة وتُحسب بخسارتها الحالية.</string>
+    <string name="ot_strong" formatted="false">مستوى قوي</string>
+    <string name="ot_medium" formatted="false">مستوى متوسط</string>
+    <string name="ot_weak" formatted="false">مستوى ضعيف</string>
 </resources>

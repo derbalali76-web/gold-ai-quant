@@ -99,7 +99,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
-VERSION = "beginner-ideas-1.1"  # 1.1 (2026-12-09): HOURS = one forecast per asset for cash and holder (VIEW-1.1); 1.0 (2026-12-09): HOURS = opportunities at strong levels; 0.9 (2026-12-08): HOURS = the trend method (market.py); 0.8 (2026-12-08): HOURS ideas recorded on every change and after each finish; 0.7 (2026-12-07): tested chances; 0.6 (2026-12-06): WEEK / MONTH gaps from a daily range; 0.5.1 (2026-12-03): no target / support on the wrong side of the price; 0.4 (2026-11-27): buyers filter; 0.5 (2026-11-29): buy at support; 0.2 (2026-11-24): sell-and-rebuy gap 15 USD / 0.65 %; 0.3 (2026-11-26): ATR, BTC filter
+VERSION = "beginner-ideas-1.2"  # 1.2 (2026-12-09): any strength, its strength and its tested bounce; 1.1 (2026-12-09): HOURS = one forecast per asset for cash and holder (VIEW-1.1); 1.0 (2026-12-09): HOURS = opportunities at strong levels; 0.9 (2026-12-08): HOURS = the trend method (market.py); 0.8 (2026-12-08): HOURS ideas recorded on every change and after each finish; 0.7 (2026-12-07): tested chances; 0.6 (2026-12-06): WEEK / MONTH gaps from a daily range; 0.5.1 (2026-12-03): no target / support on the wrong side of the price; 0.4 (2026-11-27): buyers filter; 0.5 (2026-11-29): buy at support; 0.2 (2026-11-24): sell-and-rebuy gap 15 USD / 0.65 %; 0.3 (2026-11-26): ATR, BTC filter
 GOLD_MIN_GAP_USD, CRYPTO_MIN_GAP_PCT = 15.0, 0.0065
 ATR_GAP_K, ATR_INV_K = 1.0, 1.5
 FOLLOWS_BTC = ("ETH", "SOL", "XRP", "BNB", "DOGE")
@@ -557,6 +557,34 @@ VIEW_REACH = {"DOWN": {"XAU": 56.2, "BTC": 62.5, "ETH": 68.7, "SOL": 72.4, "*": 
 DAYS_TESTED = {"WEEK": {"DOWN": (48.1, 51.4), "UP": (52.4, 50.9)}, "MONTH": {"DOWN": (62.2, 30.1), "UP": (69.3, 37.6)}}
 
 
+# 1.2 tables. HOURS supports: research/support_strength (2024-12 → 2026-12); HOURS resistances: research/level_strength
+# A; WEEK / MONTH: research/level_strength B (a cell with fewer than 100 cases falls back to DAYS_TESTED).
+def level_strength(z: dict, days: bool = False) -> str:
+    t = int(z.get("tests") or 0)
+    n = len(z.get("timeframes") or z.get("tfs") or [])
+    if days:   # daily levels carry one timeframe
+        return "STRONG" if t >= 3 else ("MEDIUM" if t == 2 else "WEAK")
+    if t >= 3 and n >= 2:
+        return "STRONG"
+    if (t >= 3 and n == 1) or (t == 2 and n >= 2):
+        return "MEDIUM"
+    return "WEAK"
+
+
+HOURS_STRENGTH = {
+    "DOWN": {"STRONG": {"reach": 63.7, "bounce": {"XAU": 53.2, "BTC": 51.3, "ETH": 60.5, "SOL": 64.0, "*": 58.2}},
+             "MEDIUM": {"reach": 63.5, "bounce": {"XAU": 42.6, "BTC": 41.7, "ETH": 51.9, "SOL": 45.9, "*": 46.2}},
+             "WEAK": {"reach": 61.4, "bounce": {"XAU": 31.3, "BTC": 28.6, "ETH": 45.1, "SOL": 45.5, "*": 37.7}}},
+    "UP": {"STRONG": {"reach": 62.9, "bounce": {"XAU": 53.2, "BTC": 55.6, "ETH": 61.3, "SOL": 63.8, "*": 59.5}},
+           "MEDIUM": {"reach": 64.1, "bounce": {"XAU": 45.6, "BTC": 32.8, "ETH": 51.2, "SOL": 54.2, "*": 45.5}},
+           "WEAK": {"reach": 65.6, "bounce": {"XAU": 23.7, "BTC": 40.6, "ETH": 43.3, "SOL": 42.7, "*": 36.7}}},
+}
+DAYS_STRENGTH = {"WEEK": {"DOWN": {"STRONG": (53.4, 52.3), "MEDIUM": (49.5, 43.9), "WEAK": (46.8, 36.8)},
+                          "UP": {"STRONG": (57.6, 48.0), "MEDIUM": (44.0, 47.8), "WEAK": (58.7, 44.7)}},
+                 "MONTH": {"DOWN": {"STRONG": (69.4, 30.8), "MEDIUM": (38.3, 62.7)},
+                           "UP": {"STRONG": (72.1, 37.8), "WEAK": (51.8, 31.6)}}}
+
+
 def view_plan(a: str, holder: bool, price: float, sup_z: Optional[list], res_z: Optional[list], atr: Optional[float],
               m: Optional[dict], bars: Optional[list] = None, touch=None, horizon: str = "HOURS") -> dict:
     mk = {"rule": VIEW_RULE, "market": None if not m else ("UP" if m.get("up") else "DOWN"),
@@ -566,10 +594,11 @@ def view_plan(a: str, holder: bool, price: float, sup_z: Optional[list], res_z: 
     if not atr:
         return empty
     days = horizon != "HOURS"
-    strong = (lambda zs: [z for z in zs or [] if z.get("zone_high") is not None and z.get("zone_low") is not None
-                          and int(z.get("tests") or 0) >= STRONG_TESTS]) if days else _strong
+    # 1.2 (owner 2026-12-09 «لا اشترط ان يكون الدعم قويا ... احسب قوة الدعم ونسبة ارتداد السعر منه»): EVERY level, the
+    # nearest one beyond the gap, with its strength (level_strength) and that strength's tested reach / bounce.
+    strong = lambda zs: [z for z in zs or [] if z.get("zone_high") is not None and z.get("zone_low") is not None]  # noqa: E731
     # owner 2026-12-09 («الفارق 5 دولار فقط»): a level nearer than the minimum gap is not a forecast — HOURS: 15 USD
-    # gold / 0.65 % crypto (the app's gap); WEEK / MONTH: half their ATR. The next strong level beyond it is used.
+    # gold / 0.65 % crypto (the app's gap); WEEK / MONTH: half their ATR. The next level beyond it is used.
     gap = (0.5 * atr) if days else (15.0 if gold else price * 0.0065)
     ss = sorted((z for z in strong(sup_z) if float(z["zone_high"]) <= price - gap), key=lambda z: -float(z["zone_high"]))
     rr = sorted((z for z in strong(res_z) if float(z["zone_low"]) >= price + gap), key=lambda z: float(z["zone_low"]))
@@ -584,7 +613,6 @@ def view_plan(a: str, holder: bool, price: float, sup_z: Optional[list], res_z: 
         fc = "DOWN" if dS < dR else "UP"
     if fc == "DOWN":
         lv, other, z = float(S["zone_high"]), (float(R["zone_low"]) if R else None), S
-        bounce = TESTED["BUY"].get(a, TESTED["BUY"]["*"])
         if holder:
             i = {"kind": "SELL_REBUY", "sell_at": round(float(price), 6), "buy_at": round(lv, 6),
                  "invalid": other if other is not None else round(2 * price - lv, 6)}
@@ -593,15 +621,17 @@ def view_plan(a: str, holder: bool, price: float, sup_z: Optional[list], res_z: 
                  "invalid": round(float(S["zone_low"]) - 0.5 * atr, 6)}
     else:
         lv, other, z = float(R["zone_low"]), (float(S["zone_high"]) if S else None), R
-        bounce = TESTED["SELL"].get(a, TESTED["SELL"]["*"])
         i = {"kind": "HOLD_SELL_ABOVE" if holder else "BUY_NOW", "buy_at": None if holder else round(float(price), 6),
              "sell_at": round(lv, 6), "invalid": other if other is not None else round(2 * price - lv, 6)}
+    st = level_strength(z, days)
     reach = None
     if days:
-        r_, b_ = DAYS_TESTED[horizon][fc]
+        r_, b_ = DAYS_STRENGTH[horizon][fc].get(st) or DAYS_TESTED[horizon][fc]
         return {**i, "forecast": fc, "level": round(lv, 6), "other": None if other is None else round(other, 6),
                 "reach": round(r_ / 100, 3), "bounce": b_, "tested": b_, "level_tests": int(z.get("tests") or 0),
-                "side": "BUY" if fc == "DOWN" else "SELL", **mk}
+                "strength": st, "side": "BUY" if fc == "DOWN" else "SELL", **mk}
+    tb = HOURS_STRENGTH[fc][st]
+    bounce = tb["bounce"].get(a, tb["bounce"]["*"])
     try:
         import chances
         tm = (chances.model("touch_models.json") if bars else None) if touch is None else touch
@@ -612,10 +642,10 @@ def view_plan(a: str, holder: bool, price: float, sup_z: Optional[list], res_z: 
     except Exception:  # noqa: BLE001 — no live reach: the tested one below
         reach = None
     if reach is None:
-        reach = round(VIEW_REACH[fc].get(a, VIEW_REACH[fc]["*"]) / 100, 3)
+        reach = round(tb["reach"] / 100, 3)
     return {**i, "forecast": fc, "level": round(lv, 6), "other": None if other is None else round(other, 6),
             "reach": reach, "bounce": bounce, "tested": bounce, "level_tests": int(z.get("tests") or 0),
-            "side": "BUY" if fc == "DOWN" else "SELL", **mk}
+            "strength": st, "side": "BUY" if fc == "DOWN" else "SELL", **mk}
 
 
 def record(snaps: dict, repo: Path, now: datetime, lines: list) -> int:
@@ -741,7 +771,7 @@ def write_plans(repo: Path, now: datetime, lines: list) -> dict:
             "expires": d["expires"], "finished": end, "rule": d.get("rule"), "market": d.get("market"),
             "up_level": d.get("up_level"), "buy2_at": d.get("buy2_at"), "tested": d.get("tested"), "side": d.get("side"),
             "forecast": d.get("forecast"), "level": d.get("level"), "other": d.get("other"), "reach": d.get("reach"),
-            "bounce": d.get("bounce")}
+            "bounce": d.get("bounce"), "strength": d.get("strength")}
     (repo / PLANS).write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return out
 

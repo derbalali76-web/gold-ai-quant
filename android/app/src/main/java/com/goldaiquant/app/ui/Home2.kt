@@ -509,7 +509,7 @@ internal fun H2Bottom(s: UiState, radarText: String, journalText: String, onRada
         }
         GlowCard(Modifier.weight(1f).fillMaxHeight()) {
             Box(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
-                BottomTile(R.drawable.hi_target, stringResource(R.string.follow_q), null, H2Gold, Modifier, onFollow)
+                BottomTile(R.drawable.hi_target, stringResource(R.string.ot_title), null, H2Gold, Modifier, onFollow)
             }
         }
     }

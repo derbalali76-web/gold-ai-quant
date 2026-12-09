@@ -1335,4 +1335,28 @@
     <string name="vw_n_chances">l’atteint %1$d%% · rebondit %2$d%%</string>
     <string name="vw_updating">⏳ Mise à jour de la prévision</string>
     <string name="vw_updating_sub">Le prix a bougé depuis la prévision. La nouvelle arrive dans l’heure.</string>
+    <string name="ot_title" formatted="false">Nos trades</string>
+    <string name="ot_page">Nos trades · %1$s</string>
+    <string name="ot_sub" formatted="false">Chaque trade est enregistré dans le registre public dès que l’app dit « achetez ».</string>
+    <string name="ot_all" formatted="false">Tous</string>
+    <string name="ot_won" formatted="false">Gagnants</string>
+    <string name="ot_open" formatted="false">Ouverts</string>
+    <string name="ot_rate" formatted="false">Taux de réussite</string>
+    <string name="ot_net_line">Gains réalisés %1$s · trades ouverts maintenant %2$s</string>
+    <string name="ot_net">Net %1$s</string>
+    <string name="ot_net_warn" formatted="false">beaucoup de gains ne veut pas dire profit</string>
+    <string name="ot_tab_won">✓ Gagnants (%1$d)</string>
+    <string name="ot_tab_open">⏳ Ouverts (%1$d)</string>
+    <string name="ot_none_won" formatted="false">Aucun trade gagnant pour l’instant.</string>
+    <string name="ot_none_open" formatted="false">Aucun trade ouvert.</string>
+    <string name="ot_bought">Acheté %1$s · %2$s</string>
+    <string name="ot_sold">Vendu %1$s · %2$s</string>
+    <string name="ot_waited" formatted="false">attendu car la hausse continuait</string>
+    <string name="ot_open_days">Ouvert depuis %1$d jours</string>
+    <string name="ot_open_hours">Ouvert depuis %1$d h</string>
+    <string name="ot_wins_at">Gagne à %1$s · prix actuel %2$s</string>
+    <string name="ot_rules" formatted="false">Achat au niveau donné par l’app. Après +0,65 % (or +15 $) il attend tant que le prix monte, puis vend. Sans stop : un trade qui n’a pas rebondi reste ouvert et compte avec sa perte actuelle.</string>
+    <string name="ot_strong" formatted="false">niveau fort</string>
+    <string name="ot_medium" formatted="false">niveau moyen</string>
+    <string name="ot_weak" formatted="false">niveau faible</string>
 </resources>
