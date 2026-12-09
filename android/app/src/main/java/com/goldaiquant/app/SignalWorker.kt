@@ -251,33 +251,35 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         NotificationManagerCompat.from(applicationContext).notify(("te" + o.seq).hashCode(), n)
     }
 
-    /** 2026-12-09 (owner): a new hours opportunity in the public record («شراء ثم بيع» / «بيع ثم شراء») — once per
-     *  recorded opportunity, only while it is fresh (≤ 2 h). */
+    /** 2026-12-09 (owner): a new hours forecast in the public record (one per asset, VIEW-1.1) — once per recorded
+     *  forecast, only while it is fresh (≤ 2 h), at most one every 3 h per asset. */
     private fun checkOpportunity(prefs: android.content.SharedPreferences, asset: String, price: Double?) {
         val now = System.currentTimeMillis()
-        for (hold in listOf(false, true)) {
-            val p = LedgerPlans.current(asset, hold, now, price) ?: continue
-            if (!p.opportunity || now - p.at > 2 * 3_600_000L) continue
-            val key = "sg_notified_$asset|$hold"
-            if (prefs.getInt(key, 0) >= p.seq) continue
-            prefs.edit().putInt(key, p.seq).apply()
-            val ctx = LanguageStore.wrap(applicationContext, LanguageStore.resolve(applicationContext))
-            if (!ready(ctx)) return
-            val name = ctx.getString(Assets.nameRes(asset))
-            val fx = { v: Double? -> v?.let { Assets.fmt(it, group = true) } ?: "—" }
-            val buy = p.kind == SimpleAdvice.Kind.WAIT_DIP
-            val title = ctx.getString(if (buy) R.string.sg_n_buy_title else R.string.sg_n_sell_title, name)
-            val text = if (buy) ctx.getString(R.string.sg_n_buy_text, fx(p.buyAt), fx(p.sellAt), fx(p.invalid), Math.round(p.tested ?: 0.0).toInt())
-                else ctx.getString(R.string.sg_n_sell_text, fx(p.sellAt), fx(p.buyAt), fx(p.invalid), Math.round(p.tested ?: 0.0).toInt())
-            val open = PendingIntent.getActivity(applicationContext, 9,
-                Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-                PendingIntent.FLAG_IMMUTABLE)
-            val n = NotificationCompat.Builder(applicationContext, CHANNEL)
-                .setSmallIcon(android.R.drawable.stat_notify_more).setContentTitle(title)
-                .setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text))
-                .coin(applicationContext, asset).setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
-            NotificationManagerCompat.from(applicationContext).notify(("sg$asset$hold" + p.seq).hashCode(), n)
-        }
+        val hold = prefs.getString("position_$asset", "CASH") == "HOLD"
+        val p = LedgerPlans.current(asset, hold, now, price) ?: return
+        if (!p.view || p.level == null || p.forecast == null || p.finished != null || now - p.at > 2 * 3_600_000L) return
+        val key = "vw_notified_$asset"
+        if (prefs.getInt(key, 0) >= p.seq || now - prefs.getLong(key + "_at", 0L) < 3 * 3_600_000L) return
+        prefs.edit().putInt(key, p.seq).putLong(key + "_at", now).apply()
+        val ctx = LanguageStore.wrap(applicationContext, LanguageStore.resolve(applicationContext))
+        if (!ready(ctx)) return
+        val name = ctx.getString(Assets.nameRes(asset))
+        val lv = Assets.fmt(p.level, group = true)
+        val down = p.forecast == "DOWN"
+        val title = ctx.getString(if (down) R.string.vw_n_down else R.string.vw_n_up, name, lv)
+        val line = ctx.getString(when {
+            !hold && down -> R.string.vw_wait; !hold -> R.string.vw_buy_now; down -> R.string.vw_sell_now_better
+            else -> R.string.vw_keep })
+        val text = line + " · " + ctx.getString(R.string.vw_n_chances, Math.round((p.reach ?: 0.0) * 100).toInt(),
+            Math.round(p.bounce ?: 0.0).toInt())
+        val open = PendingIntent.getActivity(applicationContext, 9,
+            Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_IMMUTABLE)
+        val n = NotificationCompat.Builder(applicationContext, CHANNEL)
+            .setSmallIcon(android.R.drawable.stat_notify_more).setContentTitle(title)
+            .setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .coin(applicationContext, asset).setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
+        NotificationManagerCompat.from(applicationContext).notify(("vw$asset" + p.seq).hashCode(), n)
     }
 
     private fun ready(ctx: Context): Boolean {

@@ -2705,6 +2705,11 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
                         .padding(vertical = 11.dp))
             }
         }
+        // 2026-12-09 (owner «طبق»): one forecast per asset, very simple — the same level for cash and holder
+        built.plan?.takeIf { it.view }?.let { pl ->
+            ViewCard(pl, s.asset, hold, price)
+            return@DialogFrame
+        }
         // 2026-12-09 (owner): the hours opportunities — «شراء ثم بيع» / «بيع ثم شراء», the user decides
         built.plan?.takeIf { it.signal }?.let { pl ->
             SignalCard(pl, s.asset, hold, price, onAll)

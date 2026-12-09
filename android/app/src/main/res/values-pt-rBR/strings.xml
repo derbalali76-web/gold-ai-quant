@@ -1317,4 +1317,20 @@
     <string name="sg_n_sell_title">🔴 Oportunidade vender e recomprar · %1$s</string>
     <string name="sg_n_buy_text">Comprar em %1$s · vender em %2$s · cancelar abaixo de %3$s. %4$d de 100 deram certo no teste — a decisão é sua.</string>
     <string name="sg_n_sell_text">Vender em %1$s · recomprar em %2$s · cancelar acima de %3$s. %4$d de 100 deram certo no teste — a decisão é sua.</string>
+    <string name="vw_wait">⏳ Espere</string>
+    <string name="vw_buy_now">⬆ Compre agora</string>
+    <string name="vw_down">⬇ Queda esperada até</string>
+    <string name="vw_keep">✋ Mantenha</string>
+    <string name="vw_buy_at">Compre em</string>
+    <string name="vw_up_to">Alta esperada até</string>
+    <string name="vw_sell_at">Venda em</string>
+    <string name="vw_sell_now_better">Se quiser vender, agora é melhor</string>
+    <string name="vw_reach">Chega lá</string>
+    <string name="vw_bounce">Volta dali</string>
+    <string name="vw_decide">A decisão é sua</string>
+    <string name="vw_none">Nenhum nível forte perto agora</string>
+    <string name="vw_none_sub">Avisaremos quando surgir.</string>
+    <string name="vw_n_down">%1$s: queda esperada até %2$s</string>
+    <string name="vw_n_up">%1$s: alta esperada até %2$s</string>
+    <string name="vw_n_chances">chega %1$d%% · volta %2$d%%</string>
 </resources>

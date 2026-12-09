@@ -1427,4 +1427,20 @@
     <string name="sg_n_sell_title">🔴 فرصة بيع ثم شراء · %1$s</string>
     <string name="sg_n_buy_text">اشترِ عند %1$s · بِع عند %2$s · ألغِ تحت %3$s. نجحت %4$d من كل 100 في الاختبار — القرار لك.</string>
     <string name="sg_n_sell_text">بِع عند %1$s · أعد الشراء عند %2$s · ألغِ فوق %3$s. نجحت %4$d من كل 100 في الاختبار — القرار لك.</string>
+    <string name="vw_wait">⏳ انتظر</string>
+    <string name="vw_buy_now">⬆ اشترِ الآن</string>
+    <string name="vw_down">⬇ متوقع نزول إلى</string>
+    <string name="vw_keep">✋ احتفظ</string>
+    <string name="vw_buy_at">اشترِ عند</string>
+    <string name="vw_up_to">متوقع صعود إلى</string>
+    <string name="vw_sell_at">بِع عند</string>
+    <string name="vw_sell_now_better">إن أردت البيع، فالآن أفضل</string>
+    <string name="vw_reach">يصل إليه</string>
+    <string name="vw_bounce">يرتد منه</string>
+    <string name="vw_decide">القرار لك</string>
+    <string name="vw_none">لا يوجد مستوى قوي قريب الآن</string>
+    <string name="vw_none_sub">سنخبرك عندما يظهر.</string>
+    <string name="vw_n_down">%1$s: متوقع نزول إلى %2$s</string>
+    <string name="vw_n_up">%1$s: متوقع صعود إلى %2$s</string>
+    <string name="vw_n_chances">يصل إليه %1$d%% · يرتد منه %2$d%%</string>
 </resources>

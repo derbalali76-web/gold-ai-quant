@@ -272,3 +272,55 @@ private fun DoneCard(asset: String, o: Portfolio.Opp) {
         }
     }
 }
+
+/**
+ * «ماذا أفعل؟» 1.1 (owner 2026-12-09: «اريدها بسيطة جدا» + «تناغم بين املك اصل واملك سيولة»): one forecast per asset —
+ * a word, one big number, the reach and bounce chances, «القرار لك». Cash and holder show the same level.
+ */
+@Composable
+internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price: Double?) {
+    val lv = pl.level
+    val box = RoundedCornerShape(18.dp)
+    Column(Modifier.fillMaxWidth().background(Card2, box).border(1.dp, CardEdge, box).padding(vertical = 20.dp, horizontal = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (lv == null || pl.forecast == null) {
+            Text(stringResource(R.string.vw_none), color = Color(0xFFDDDDDD), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center)
+            Text(stringResource(R.string.vw_none_sub), color = TextDim, fontSize = 13.sp, textAlign = TextAlign.Center)
+            return@Column
+        }
+        val down = pl.forecast == "DOWN"
+        val (title, col) = when {
+            !hold && down -> stringResource(R.string.vw_wait) to WaitGold
+            !hold -> stringResource(R.string.vw_buy_now) to OppGreen
+            down -> stringResource(R.string.vw_down) to OppRed
+            else -> stringResource(R.string.vw_keep) to OppGreen
+        }
+        Text(title, color = col, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+        val sub = when {
+            !hold && down -> stringResource(R.string.vw_buy_at)
+            !hold -> stringResource(R.string.vw_up_to)
+            down -> null
+            else -> stringResource(R.string.vw_sell_at)
+        }
+        sub?.let { Text(it, color = TextMain, fontSize = 15.sp) }
+        Text(f(lv), color = if (hold && down) OppRed else OppGreen, fontSize = 40.sp, fontWeight = FontWeight.Black)
+        if (hold && down) Text(stringResource(R.string.vw_sell_now_better), color = TextMain, fontSize = 15.sp, textAlign = TextAlign.Center)
+        val phone = if (pl.reach == null) reachChance(asset, lv, price) else null
+        val reach = pl.reach ?: phone
+        Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Chance(stringResource(R.string.vw_reach), reach?.let { "${Math.round(it * 100)}%" } ?: "—", Color.White)
+            Chance(stringResource(R.string.vw_bounce), pl.bounce?.let { "${Math.round(it)}%" } ?: "—", OppGreen)
+        }
+        Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
+    }
+}
+
+@Composable
+private fun Chance(label: String, v: String, col: Color) {
+    Column(Modifier.background(Color(0xFF0F0F11), RoundedCornerShape(12.dp)).padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(label, color = TextDim, fontSize = 12.sp)
+        Text(ltr(v), color = col, fontSize = 20.sp, fontWeight = FontWeight.Black)
+    }
+}
