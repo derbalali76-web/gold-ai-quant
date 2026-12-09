@@ -1,0 +1,386 @@
+{
+ "dev": {
+  "D50": {
+   "XAU": {
+    "per_week": 1.73,
+    "return_pct": 10.18,
+    "buy_hold_pct": 71.1,
+    "max_dd_pct": -10.98,
+    "win_pct": 80.0,
+    "turns": 9,
+    "sells": 135
+   },
+   "BTC": {
+    "per_week": 1.96,
+    "return_pct": -7.22,
+    "buy_hold_pct": -23.58,
+    "max_dd_pct": -19.85,
+    "win_pct": 73.2,
+    "turns": 13,
+    "sells": 153
+   },
+   "ETH": {
+    "per_week": 1.92,
+    "return_pct": -9.45,
+    "buy_hold_pct": -45.81,
+    "max_dd_pct": -28.83,
+    "win_pct": 70.0,
+    "turns": 11,
+    "sells": 150
+   },
+   "SOL": {
+    "per_week": 2.19,
+    "return_pct": -65.91,
+    "buy_hold_pct": -65.3,
+    "max_dd_pct": -67.87,
+    "win_pct": 60.8,
+    "turns": 15,
+    "sells": 171
+   }
+  },
+  "D20": {
+   "XAU": {
+    "per_week": 1.91,
+    "return_pct": -13.38,
+    "buy_hold_pct": 71.1,
+    "max_dd_pct": -20.99,
+    "win_pct": 71.1,
+    "turns": 23,
+    "sells": 149
+   },
+   "BTC": {
+    "per_week": 2.17,
+    "return_pct": -1.97,
+    "buy_hold_pct": -23.58,
+    "max_dd_pct": -23.78,
+    "win_pct": 72.8,
+    "turns": 17,
+    "sells": 169
+   },
+   "ETH": {
+    "per_week": 2.24,
+    "return_pct": -16.84,
+    "buy_hold_pct": -45.81,
+    "max_dd_pct": -33.26,
+    "win_pct": 65.1,
+    "turns": 18,
+    "sells": 175
+   },
+   "SOL": {
+    "per_week": 2.69,
+    "return_pct": -7.58,
+    "buy_hold_pct": -65.3,
+    "max_dd_pct": -29.5,
+    "win_pct": 62.4,
+    "turns": 15,
+    "sells": 210
+   }
+  },
+  "H4-50": {
+   "XAU": {
+    "per_week": 2.21,
+    "return_pct": -2.79,
+    "buy_hold_pct": 71.1,
+    "max_dd_pct": -12.1,
+    "win_pct": 63.4,
+    "turns": 49,
+    "sells": 172
+   },
+   "BTC": {
+    "per_week": 3.21,
+    "return_pct": -6.49,
+    "buy_hold_pct": -23.58,
+    "max_dd_pct": -20.19,
+    "win_pct": 57.6,
+    "turns": 70,
+    "sells": 250
+   },
+   "ETH": {
+    "per_week": 3.83,
+    "return_pct": -46.61,
+    "buy_hold_pct": -45.81,
+    "max_dd_pct": -51.16,
+    "win_pct": 53.2,
+    "turns": 75,
+    "sells": 299
+   },
+   "SOL": {
+    "per_week": 4.47,
+    "return_pct": -51.2,
+    "buy_hold_pct": -65.3,
+    "max_dd_pct": -56.01,
+    "win_pct": 49.9,
+    "turns": 80,
+    "sells": 349
+   }
+  },
+  "H1-100": {
+   "XAU": {
+    "per_week": 2.76,
+    "return_pct": -1.36,
+    "buy_hold_pct": 71.1,
+    "max_dd_pct": -8.1,
+    "win_pct": 52.1,
+    "turns": 90,
+    "sells": 215
+   },
+   "BTC": {
+    "per_week": 4.46,
+    "return_pct": -36.76,
+    "buy_hold_pct": -23.58,
+    "max_dd_pct": -39.02,
+    "win_pct": 41.4,
+    "turns": 177,
+    "sells": 348
+   },
+   "ETH": {
+    "per_week": 4.67,
+    "return_pct": -53.5,
+    "buy_hold_pct": -45.81,
+    "max_dd_pct": -56.62,
+    "win_pct": 47.5,
+    "turns": 131,
+    "sells": 364
+   },
+   "SOL": {
+    "per_week": 5.19,
+    "return_pct": -51.67,
+    "buy_hold_pct": -65.3,
+    "max_dd_pct": -54.42,
+    "win_pct": 46.7,
+    "turns": 127,
+    "sells": 405
+   }
+  },
+  "H1-50": {
+   "XAU": {
+    "per_week": 3.12,
+    "return_pct": -8.53,
+    "buy_hold_pct": 71.1,
+    "max_dd_pct": -10.34,
+    "win_pct": 40.3,
+    "turns": 132,
+    "sells": 243
+   },
+   "BTC": {
+    "per_week": 5.38,
+    "return_pct": -42.49,
+    "buy_hold_pct": -23.58,
+    "max_dd_pct": -44.59,
+    "win_pct": 40.0,
+    "turns": 225,
+    "sells": 420
+   },
+   "ETH": {
+    "per_week": 6.0,
+    "return_pct": -52.6,
+    "buy_hold_pct": -45.81,
+    "max_dd_pct": -53.35,
+    "win_pct": 42.3,
+    "turns": 217,
+    "sells": 468
+   },
+   "SOL": {
+    "per_week": 6.44,
+    "return_pct": -65.07,
+    "buy_hold_pct": -65.3,
+    "max_dd_pct": -66.24,
+    "win_pct": 40.6,
+    "turns": 208,
+    "sells": 502
+   }
+  }
+ },
+ "holdout": {
+  "D50": {
+   "XAU": {
+    "per_week": 0.81,
+    "return_pct": -3.83,
+    "buy_hold_pct": -16.78,
+    "max_dd_pct": -7.74,
+    "win_pct": 54.5,
+    "turns": 2,
+    "sells": 22
+   },
+   "BTC": {
+    "per_week": 1.09,
+    "return_pct": 6.63,
+    "buy_hold_pct": -41.53,
+    "max_dd_pct": -6.89,
+    "win_pct": 72.4,
+    "turns": 4,
+    "sells": 29
+   },
+   "ETH": {
+    "per_week": 2.7,
+    "return_pct": 7.52,
+    "buy_hold_pct": -33.74,
+    "max_dd_pct": -10.1,
+    "win_pct": 70.8,
+    "turns": 1,
+    "sells": 72
+   },
+   "SOL": {
+    "per_week": 2.47,
+    "return_pct": 25.45,
+    "buy_hold_pct": -31.32,
+    "max_dd_pct": -11.95,
+    "win_pct": 72.7,
+    "turns": 4,
+    "sells": 66
+   }
+  },
+  "D20": {
+   "XAU": {
+    "per_week": 0.89,
+    "return_pct": 1.98,
+    "buy_hold_pct": -16.78,
+    "max_dd_pct": -3.71,
+    "win_pct": 54.2,
+    "turns": 2,
+    "sells": 24
+   },
+   "BTC": {
+    "per_week": 1.16,
+    "return_pct": -3.35,
+    "buy_hold_pct": -41.53,
+    "max_dd_pct": -7.54,
+    "win_pct": 64.5,
+    "turns": 6,
+    "sells": 31
+   },
+   "ETH": {
+    "per_week": 2.84,
+    "return_pct": 2.52,
+    "buy_hold_pct": -33.74,
+    "max_dd_pct": -10.22,
+    "win_pct": 67.1,
+    "turns": 5,
+    "sells": 76
+   },
+   "SOL": {
+    "per_week": 3.11,
+    "return_pct": 20.81,
+    "buy_hold_pct": -31.32,
+    "max_dd_pct": -8.89,
+    "win_pct": 73.5,
+    "turns": 4,
+    "sells": 83
+   }
+  },
+  "H4-50": {
+   "XAU": {
+    "per_week": 1.81,
+    "return_pct": 2.66,
+    "buy_hold_pct": -16.78,
+    "max_dd_pct": -4.79,
+    "win_pct": 51.0,
+    "turns": 10,
+    "sells": 49
+   },
+   "BTC": {
+    "per_week": 1.95,
+    "return_pct": -10.34,
+    "buy_hold_pct": -41.53,
+    "max_dd_pct": -12.69,
+    "win_pct": 51.9,
+    "turns": 18,
+    "sells": 52
+   },
+   "ETH": {
+    "per_week": 3.22,
+    "return_pct": -7.45,
+    "buy_hold_pct": -33.74,
+    "max_dd_pct": -12.83,
+    "win_pct": 50.0,
+    "turns": 27,
+    "sells": 86
+   },
+   "SOL": {
+    "per_week": 3.48,
+    "return_pct": 8.73,
+    "buy_hold_pct": -31.32,
+    "max_dd_pct": -12.1,
+    "win_pct": 55.9,
+    "turns": 17,
+    "sells": 93
+   }
+  },
+  "H1-100": {
+   "XAU": {
+    "per_week": 2.63,
+    "return_pct": -4.39,
+    "buy_hold_pct": -16.78,
+    "max_dd_pct": -6.99,
+    "win_pct": 45.1,
+    "turns": 26,
+    "sells": 71
+   },
+   "BTC": {
+    "per_week": 2.84,
+    "return_pct": -15.12,
+    "buy_hold_pct": -41.53,
+    "max_dd_pct": -16.35,
+    "win_pct": 43.4,
+    "turns": 37,
+    "sells": 76
+   },
+   "ETH": {
+    "per_week": 4.42,
+    "return_pct": -17.44,
+    "buy_hold_pct": -33.74,
+    "max_dd_pct": -18.25,
+    "win_pct": 40.7,
+    "turns": 55,
+    "sells": 118
+   },
+   "SOL": {
+    "per_week": 4.3,
+    "return_pct": 3.35,
+    "buy_hold_pct": -31.32,
+    "max_dd_pct": -12.89,
+    "win_pct": 49.6,
+    "turns": 43,
+    "sells": 115
+   }
+  },
+  "H1-50": {
+   "XAU": {
+    "per_week": 2.85,
+    "return_pct": -5.97,
+    "buy_hold_pct": -16.78,
+    "max_dd_pct": -9.02,
+    "win_pct": 36.4,
+    "turns": 36,
+    "sells": 77
+   },
+   "BTC": {
+    "per_week": 4.42,
+    "return_pct": -18.67,
+    "buy_hold_pct": -41.53,
+    "max_dd_pct": -20.21,
+    "win_pct": 36.4,
+    "turns": 71,
+    "sells": 118
+   },
+   "ETH": {
+    "per_week": 5.65,
+    "return_pct": -14.07,
+    "buy_hold_pct": -33.74,
+    "max_dd_pct": -16.4,
+    "win_pct": 33.1,
+    "turns": 82,
+    "sells": 151
+   },
+   "SOL": {
+    "per_week": 5.32,
+    "return_pct": -3.35,
+    "buy_hold_pct": -31.32,
+    "max_dd_pct": -14.03,
+    "win_pct": 38.7,
+    "turns": 69,
+    "sells": 142
+   }
+  }
+ }
+}

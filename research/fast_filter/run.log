@@ -1,0 +1,12 @@
+== dev
+D50     XAU  +10.2% 1.73/w win80.0 dd-10.98 t9 | BTC   -7.2% 1.96/w win73.2 dd-19.85 t13 | ETH   -9.4% 1.92/w win70.0 dd-28.83 t11 | SOL  -65.9% 2.19/w win60.8 dd-67.87 t15
+D20     XAU  -13.4% 1.91/w win71.1 dd-20.99 t23 | BTC   -2.0% 2.17/w win72.8 dd-23.78 t17 | ETH  -16.8% 2.24/w win65.1 dd-33.26 t18 | SOL   -7.6% 2.69/w win62.4 dd-29.5 t15
+H4-50   XAU   -2.8% 2.21/w win63.4 dd-12.1 t49 | BTC   -6.5% 3.21/w win57.6 dd-20.19 t70 | ETH  -46.6% 3.83/w win53.2 dd-51.16 t75 | SOL  -51.2% 4.47/w win49.9 dd-56.01 t80
+H1-100  XAU   -1.4% 2.76/w win52.1 dd-8.1 t90 | BTC  -36.8% 4.46/w win41.4 dd-39.02 t177 | ETH  -53.5% 4.67/w win47.5 dd-56.62 t131 | SOL  -51.7% 5.19/w win46.7 dd-54.42 t127
+H1-50   XAU   -8.5% 3.12/w win40.3 dd-10.34 t132 | BTC  -42.5% 5.38/w win40.0 dd-44.59 t225 | ETH  -52.6% 6.0/w win42.3 dd-53.35 t217 | SOL  -65.1% 6.44/w win40.6 dd-66.24 t208
+== holdout
+D50     XAU   -3.8% 0.81/w win54.5 dd-7.74 t2 | BTC   +6.6% 1.09/w win72.4 dd-6.89 t4 | ETH   +7.5% 2.7/w win70.8 dd-10.1 t1 | SOL  +25.4% 2.47/w win72.7 dd-11.95 t4
+D20     XAU   +2.0% 0.89/w win54.2 dd-3.71 t2 | BTC   -3.4% 1.16/w win64.5 dd-7.54 t6 | ETH   +2.5% 2.84/w win67.1 dd-10.22 t5 | SOL  +20.8% 3.11/w win73.5 dd-8.89 t4
+H4-50   XAU   +2.7% 1.81/w win51.0 dd-4.79 t10 | BTC  -10.3% 1.95/w win51.9 dd-12.69 t18 | ETH   -7.5% 3.22/w win50.0 dd-12.83 t27 | SOL   +8.7% 3.48/w win55.9 dd-12.1 t17
+H1-100  XAU   -4.4% 2.63/w win45.1 dd-6.99 t26 | BTC  -15.1% 2.84/w win43.4 dd-16.35 t37 | ETH  -17.4% 4.42/w win40.7 dd-18.25 t55 | SOL   +3.4% 4.3/w win49.6 dd-12.89 t43
+H1-50   XAU   -6.0% 2.85/w win36.4 dd-9.02 t36 | BTC  -18.7% 4.42/w win36.4 dd-20.21 t71 | ETH  -14.1% 5.65/w win33.1 dd-16.4 t82 | SOL   -3.4% 5.32/w win38.7 dd-14.03 t69
