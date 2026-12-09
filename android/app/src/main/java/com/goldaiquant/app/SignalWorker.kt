@@ -52,7 +52,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             if (asset in follow) check(prefs, asset, f, pushOn)
             if (asset in follow) try { checkIdea(prefs, asset, f) } catch (e: Exception) { }
             if (asset in follow) try { checkZone(prefs, asset, f) } catch (e: Exception) { }
-            if (asset in follow) try { checkOpportunity(prefs, asset, f.quote) } catch (e: Exception) { }
+            if (asset in follow) try { checkOpportunity(prefs, asset, f.decision.quote) } catch (e: Exception) { }
             if (!pushOn) checkPriceAlerts(prefs, asset, f)
             try { checkCostNear(prefs, asset, f) } catch (e: Exception) { }
         }
