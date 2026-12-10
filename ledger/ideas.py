@@ -768,7 +768,9 @@ def write_plans(repo: Path, now: datetime, lines: list) -> dict:
         elif e["kind"] == "IDEA" and e["data"].get("rule") == VIEW_RULE:   # 1.1: «WEEK|cash», «MONTH|holder», …
             last[(e["data"]["asset"], e["data"]["horizon"] + "|" + e["data"]["mode"])] = e
     out = {"version": VERSION, "at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "plans": {},
-           "paused": {a: r for a, r in SKIPPED.items() if r.startswith("data paused")}}
+           # 2026-12-10: any asset the server gave no usable analysis this run (not a closed market) — the app then
+           # computes the forecast itself instead of showing an old empty plan
+           "paused": {a: r for a, r in SKIPPED.items() if not r.startswith(("market closed", "mode "))}}
     for (a, mode), e in sorted(last.items()):
         d = e["data"]
         if _ts(d["expires"]) <= now:

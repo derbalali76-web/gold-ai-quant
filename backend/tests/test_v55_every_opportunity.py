@@ -225,3 +225,11 @@ def test_blocked_analysis_is_paused_not_no_level(tmp_path):
     (tmp_path / "studies").mkdir(exist_ok=True)
     out = I.write_plans(tmp_path, T0, lines)
     assert "SOL" in out["paused"] and "outliers" in out["paused"]["SOL"]
+
+
+def test_no_price_is_paused_too(tmp_path):
+    lines = []
+    s = dict(snap(T0, 70.0)); s["price"] = None
+    I.record({"SOL": s}, tmp_path, T0, lines)
+    (tmp_path / "studies").mkdir(exist_ok=True)
+    assert I.write_plans(tmp_path, T0, lines)["paused"].get("SOL") == "no price"
