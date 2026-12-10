@@ -10,7 +10,7 @@ Rules (research/support_strength, written before its run):
   OPEN  — at a closed H1 bar, the active HOURS «أملك سيولة» idea of the asset is a VIEW WAIT_DIP («⏳ انتظر — اشترِ عند X»)
           and the bar's low reaches X: bought at X (or the open if lower). One trade per idea.
   WIN   — after the price is T above the entry (0.65 %, gold 15 USD) it trails: sold when a later bar falls 0.4 % (gold
-          8 USD) under the highest high since — «انتظر لأن الصعود استمر» when that is above entry + T. Fees as ideas.FEE.
+          8 USD) under the highest high since, never under the target itself (from 2026-12-10) — «انتظر لأن الصعود استمر» when that is above entry + T. Fees as ideas.FEE.
   OPEN stays open, without a stop, until it wins. Its loss now = the last close against the entry.
 Files: studies/our_trades_01.jsonl (append-only, hash-chained OPEN / WIN lines), studies/our_trades_01_state.json,
 studies/our_trades_v2.json (what the app reads). Starts at its first run (no backfill).
@@ -35,8 +35,11 @@ def target(a: str, e: float) -> float:
     return e + 15.0 if a == "XAU" else e * 1.0065
 
 
-def trail(a: str, peak: float) -> float:
-    return peak - 8.0 if a == "XAU" else peak * 0.996
+def trail(a: str, peak: float, entry: Optional[float] = None) -> float:
+    """The sell level once the target is reached: 0.4 % (gold 8 USD) under the highest high — and, from 2026-12-10
+    (owner «نعم» to protecting the target), never under the target itself."""
+    t = peak - 8.0 if a == "XAU" else peak * 0.996
+    return max(t, target(a, entry)) if entry is not None else t
 
 
 def _iso(t: datetime) -> str:
@@ -74,8 +77,8 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
     for tr in st["open"]:
         if tr["asset"] != a or tr["bar"] == bar[0]:
             keep.append(tr); continue
-        if tr["peak"] is not None and lo <= trail(a, tr["peak"]):
-            px = min(trail(a, tr["peak"]), o)
+        if tr["peak"] is not None and lo <= trail(a, tr["peak"], tr["entry"]):
+            px = min(trail(a, tr["peak"], tr["entry"]), o)
             _append(repo / FILE, lines, "WIN", {"asset": a, "id": tr["id"], "idea": tr["idea"], "entry": tr["entry"],
                                                 "opened": tr["opened"], "exit": round(px, 6), "closed": bar[0],
                                                 "pnl_pct": round(_pct(a, tr["entry"], px), 4),
@@ -111,7 +114,7 @@ def stats(lines: list, st: dict, last: dict, now: datetime) -> dict:
                       "now": c, "now_pct": round(_pct(tr["asset"], tr["entry"], c), 4) if c else None,
                       "days": round((now - _ts(tr["opened"])).total_seconds() / 86400, 1),
                       # target reached: it now waits while the price rises and sells at this level (2026-12-10)
-                      "peak": tr.get("peak"), "sell_if": round(trail(tr["asset"], tr["peak"]), 6) if tr.get("peak") else None})
+                      "peak": tr.get("peak"), "sell_if": round(trail(tr["asset"], tr["peak"], tr["entry"]), 6) if tr.get("peak") else None})
 
     def summ(ws, os_):
         n = len(ws) + len(os_)
