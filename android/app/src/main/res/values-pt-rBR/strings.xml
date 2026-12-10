@@ -1431,4 +1431,10 @@
     <string name="vw_paused_sub">Os dados deste ativo não passaram na checagem automática de qualidade, então nenhum nível é calculado agora. Volta sozinha quando os dados estiverem bons.</string>
     <string name="vw_paused_short">em pausa (checagem de dados)</string>
     <string name="vw_local">📱 Calculado no seu celular com a mesma regra — não registrado (o registro público deste ativo está em pausa).</string>
+    <string name="fr_title">Quanto tempo você costuma manter uma operação?</string>
+    <string name="fr_sub">O app sempre abre neste período. Você pode mudá-lo quando quiser no botão do período.</string>
+    <string name="fr_hours">Compro e vendo no mesmo dia</string>
+    <string name="fr_week">Mantenho por dias</string>
+    <string name="fr_month">Invisto por semanas</string>
+    <string name="fr_go">Continuar</string>
 </resources>

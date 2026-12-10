@@ -1542,4 +1542,10 @@
     <string name="vw_paused_sub">The data feed for this asset failed its automatic quality check, so no level is computed now. It comes back by itself when the data is clean again.</string>
     <string name="vw_paused_short">paused (data check)</string>
     <string name="vw_local">📱 Computed on your phone with the same rule — not recorded (the public record for this asset is paused).</string>
+    <string name="fr_title">How long do you usually keep a trade?</string>
+    <string name="fr_sub">The app always opens on this frame. You can change it any time from the frame button.</string>
+    <string name="fr_hours">I buy and sell the same day</string>
+    <string name="fr_week">I keep it for days</string>
+    <string name="fr_month">I invest for weeks</string>
+    <string name="fr_go">Continue</string>
 </resources>

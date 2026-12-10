@@ -1541,4 +1541,10 @@
     <string name="vw_paused_sub">بيانات هذا الأصل لم تجتز الفحص الآلي للجودة، فلا نحسب مستوى الآن. يعود التوقّع وحده عندما تصبح البيانات سليمة.</string>
     <string name="vw_paused_short">متوقف مؤقتاً (فحص البيانات)</string>
     <string name="vw_local">📱 محسوب على هاتفك بنفس القاعدة — غير مسجَّل (السجل العام لهذا الأصل متوقف مؤقتاً).</string>
+    <string name="fr_title">كم تبقي صفقتك عادةً؟</string>
+    <string name="fr_sub">يفتح التطبيق دائماً على هذا الإطار. يمكنك تغييره متى شئت من زر الإطار.</string>
+    <string name="fr_hours">أشتري وأبيع في نفس اليوم</string>
+    <string name="fr_week">أبقى أياماً</string>
+    <string name="fr_month">أستثمر لأسابيع</string>
+    <string name="fr_go">متابعة</string>
 </resources>
