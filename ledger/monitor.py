@@ -39,7 +39,8 @@ def check(asset: str, snap: dict, now: datetime) -> list[str]:
         if age > timedelta(minutes=45):
             out.append(f"{asset}: price is {int(age.total_seconds() // 60)} min old")
     if snap.get("health") == "FAIL":
-        out.append(f"{asset}: data-quality gate FAILED (decisions blocked)")
+        why = ", ".join(snap.get("health_fail") or [])
+        out.append(f"{asset}: data-quality gate FAILED (decisions blocked)" + (f" — {why}" if why else ""))
     if asset == "XAU" and (snap.get("app_crashes_7d") or 0) > 0:
         out.append(f"app: {snap['app_crashes_7d']} crash report(s) in the last 7 days (details: GET /crashes)")
     if market_open and snap.get("action") == "UNAVAILABLE" and asset != "XAU":

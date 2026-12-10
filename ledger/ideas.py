@@ -676,6 +676,11 @@ def record(snaps: dict, repo: Path, now: datetime, lines: list) -> int:
             SKIPPED[a] = ("no snapshot" if not s else "no price" if s.get("price") is None else
                           "market closed" if s.get("market_closed") else f"mode {s.get('mode')}")
             continue
+        # owner 2026-12-10 («لا يوجد مستوى قريب» while the levels are on screen): the server's data-quality gate blocks
+        # the analysis (no levels in the snapshot) — that is not «no level»; nothing is recorded and the app says why
+        if s.get("health") == "FAIL" or s.get("action") == "UNAVAILABLE":
+            SKIPPED[a] = "data paused: " + ",".join(s.get("health_fail") or []) if s.get("health") == "FAIL" else "data paused"
+            continue
         try:
             if not timedelta(0) <= now - _ts(s["as_of"]) <= STALE:
                 SKIPPED[a] = f"stale as_of {s.get('as_of')}"
@@ -762,7 +767,8 @@ def write_plans(repo: Path, now: datetime, lines: list) -> dict:
             last[(e["data"]["asset"], e["data"]["mode"])] = e
         elif e["kind"] == "IDEA" and e["data"].get("rule") == VIEW_RULE:   # 1.1: «WEEK|cash», «MONTH|holder», …
             last[(e["data"]["asset"], e["data"]["horizon"] + "|" + e["data"]["mode"])] = e
-    out = {"version": VERSION, "at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "plans": {}}
+    out = {"version": VERSION, "at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "plans": {},
+           "paused": {a: r for a, r in SKIPPED.items() if r.startswith("data paused")}}
     for (a, mode), e in sorted(last.items()):
         d = e["data"]
         if _ts(d["expires"]) <= now:

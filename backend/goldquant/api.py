@@ -570,6 +570,9 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
                 "brief": d.daily_brief.model_dump(mode="json") if d.daily_brief else None, "bars": bars,
                 # for the public monitor: is the analysis healthy right now?
                 "health": d.data_health.status if d.data_health else None, "action": d.action.value,
+                # 2026-12-10: which check blocks it (the public monitor names it)
+                "health_fail": ([f"{c.code}/{getattr(c, 'tf', None) or ''}={c.value}" for c in d.data_health.checks
+                                 if c.status == "FAIL"] if d.data_health else []),
                 "quote_time": d.quote_timestamp_utc.isoformat() if d.quote_timestamp_utc else None,
                 "app_crashes_7d": crashes_recent(),
                 # beginner-ideas-0.3: the hourly range the app scales its gaps and cancel levels with

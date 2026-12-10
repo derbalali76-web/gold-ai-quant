@@ -300,6 +300,13 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
     Column(Modifier.fillMaxWidth().background(Card2, box).border(1.dp, CardEdge, box).padding(vertical = 20.dp, horizontal = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (lv == null || pl.forecast == null) {
+            if (com.goldaiquant.app.LedgerPlans.paused(asset)) {
+                Text(stringResource(R.string.vw_paused), color = WaitGold, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Center)
+                Text(stringResource(R.string.vw_paused_sub), color = TextDim, fontSize = 13.sp, textAlign = TextAlign.Center,
+                    lineHeight = 19.sp)
+                return@Column
+            }
             Text(stringResource(R.string.vw_none), color = Color(0xFFDDDDDD), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center)
             Text(stringResource(R.string.vw_none_sub), color = TextDim, fontSize = 13.sp, textAlign = TextAlign.Center)

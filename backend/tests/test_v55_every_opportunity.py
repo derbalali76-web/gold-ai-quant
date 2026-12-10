@@ -215,3 +215,13 @@ def test_view_no_support_under_the_price_is_wait_for_cash():
     h = I.view_plan("SOL", True, 70.0, [], res, 0.4, {"up": False}, touch={})
     assert c["forecast"] == h["forecast"] == "UP" and c["kind"] == "WAIT" and c["buy_at"] is None and c["other"] is None
     assert h["kind"] == "HOLD_SELL_ABOVE" and h["sell_at"] == 70.8
+
+
+def test_blocked_analysis_is_paused_not_no_level(tmp_path):
+    """owner 2026-12-10: the server's data gate blocked gold; the app said «لا يوجد مستوى قريب» — it is «paused»."""
+    lines = []
+    s = dict(snap(T0, 70.0), health="FAIL", action="UNAVAILABLE", health_fail=["outliers/M15=3"])
+    assert I.record({"SOL": s}, tmp_path, T0, lines) == 0
+    (tmp_path / "studies").mkdir(exist_ok=True)
+    out = I.write_plans(tmp_path, T0, lines)
+    assert "SOL" in out["paused"] and "outliers" in out["paused"]["SOL"]

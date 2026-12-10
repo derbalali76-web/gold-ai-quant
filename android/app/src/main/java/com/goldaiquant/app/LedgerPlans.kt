@@ -31,6 +31,13 @@ object LedgerPlans {
     @Volatile private var plans: Map<String, Plan> = emptyMap()
     @Volatile private var fileAt: Long = 0L
     @Volatile private var fetchedAt: Long = 0L
+    /** 2026-12-10: assets whose server analysis is blocked right now (data-quality gate): no forecast, and the app
+     *  says why instead of «لا يوجد مستوى قريب». */
+    @Volatile private var pausedSet: Set<String> = emptySet()
+    fun paused(asset: String): Boolean = asset in pausedSet
+    fun parsePaused(body: String): Set<String> = try {
+        JSONObject(body).optJSONObject("paused")?.keys()?.asSequence()?.toSet().orEmpty()
+    } catch (e: Exception) { emptySet() }
 
     fun parse(body: String): Pair<Long, Map<String, Plan>>? = try {
         val o = JSONObject(body)
@@ -69,8 +76,9 @@ object LedgerPlans {
                 connectTimeout = 8_000; readTimeout = 15_000; useCaches = false
             }
             try {
-                if (c.responseCode == 200) parse(c.inputStream.bufferedReader().use { it.readText() })?.let { (at, p) ->
-                    fileAt = at; plans = p
+                if (c.responseCode == 200) {
+                    val body = c.inputStream.bufferedReader().use { it.readText() }
+                    parse(body)?.let { (at, p) -> fileAt = at; plans = p; pausedSet = parsePaused(body) }
                 }
             } finally { c.disconnect() }
         } catch (e: Exception) { }
