@@ -72,3 +72,38 @@ def test_after_the_target_it_never_sells_under_the_target(tmp_path):
     out = OT.apply(str(tmp_path), T0 + timedelta(hours=5))
     w = out["wins"][0]
     assert w["exit"] == 3790.0 and not w["waited"]
+
+
+def test_a_fall_inside_the_hour_sells_at_the_level_not_at_the_next_open(tmp_path):
+    """owner screenshot 2026-12-10: SOL «رابحة» at −0.57 % — the hour reached +T, closed lower, the next opened lower."""
+    lines = []
+    idea = {"asset": "SOL", "horizon": "HOURS", "mode": "cash", "kind": "WAIT_DIP", "rule": "VIEW-1.1", "buy_at": 100.0,
+            "expires": _iso(T0 + timedelta(hours=24)), "strength": "STRONG", "version": "beginner-ideas-1.2"}
+    I._append(tmp_path / I.FILE, lines, "IDEA", idea, T0)
+    f = tmp_path / I.BARS["SOL"]
+    f.write_text(json.dumps(_bars([[101, 101.5, 100.5, 101]])))
+    OT.apply(str(tmp_path), T0 + timedelta(hours=1))
+    rows = [[101, 101.5, 100.5, 101], [100.6, 100.8, 99.8, 100.2],   # bought 100
+            [100.2, 100.8, 99.5, 99.6],                              # up to 100.8 (≥ 100.65), closes 99.6
+            [99.6, 99.7, 99.4, 99.5]]
+    f.write_text(json.dumps(_bars(rows)))
+    w = OT.apply(str(tmp_path), T0 + timedelta(hours=5))["wins"][0]
+    assert abs(w["exit"] - 100.65) < 1e-6 and w["pnl_pct"] > 0
+
+
+def test_an_old_win_under_its_target_is_corrected_in_the_record(tmp_path):
+    lines = []
+    I._append(tmp_path / OT.FILE, lines, "WIN", {"asset": "SOL", "id": 1, "idea": 5, "entry": 100.0,
+              "opened": _iso(T0 + timedelta(hours=1)), "exit": 99.5, "closed": _iso(T0 + timedelta(hours=3)),
+              "pnl_pct": -0.6, "waited": False, "strength": "STRONG", "version": "our-trades-0.1"}, T0)
+    (tmp_path / OT.STATE).write_text(json.dumps({"seq": 1, "open": [], "used": [5], "since": _iso(T0),
+                                                 "last_bar": {"SOL": _iso(T0 + timedelta(hours=3))}}))
+    f = tmp_path / I.BARS["SOL"]
+    f.write_text(json.dumps(_bars([[100, 100.2, 99.8, 100], [100.6, 100.8, 99.8, 100.2], [100.2, 100.8, 99.5, 99.6],
+                                   [99.5, 99.6, 99.4, 99.5]])))
+    out = OT.apply(str(tmp_path), T0 + timedelta(hours=4))
+    w = out["wins"][0]
+    assert w.get("corrected") and abs(w["exit"] - 100.65) < 1e-6 and w["pnl_pct"] > 0
+    assert [e["kind"] for e in I._load(tmp_path / OT.FILE)] == ["WIN", "CORRECT"]
+    OT.apply(str(tmp_path), T0 + timedelta(hours=4))
+    assert [e["kind"] for e in I._load(tmp_path / OT.FILE)] == ["WIN", "CORRECT"]   # once

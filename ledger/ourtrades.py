@@ -24,7 +24,7 @@ from typing import Optional
 
 from ideas import BARS, FEE, FILE as IDEAS, _append, _load, _ts
 
-VERSION = "our-trades-0.1"
+VERSION = "our-trades-0.2"   # 0.2 (2026-12-10): a fall back under the sell level INSIDE an hour sells at that level
 ASSETS = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
 FILE = Path("studies") / "our_trades_01.jsonl"
 STATE = Path("studies") / "our_trades_01_state.json"
@@ -72,7 +72,7 @@ def _active(ideas: list, t: datetime) -> Optional[dict]:
 
 
 def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now: datetime) -> None:
-    t = _ts(bar[0]); o, h, lo = float(bar[1]), float(bar[2]), float(bar[3])
+    t = _ts(bar[0]); o, h, lo, c = float(bar[1]), float(bar[2]), float(bar[3]), float(bar[4])
     keep = []
     for tr in st["open"]:
         if tr["asset"] != a or tr["bar"] == bar[0]:
@@ -89,6 +89,16 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
             tr["peak"] = max(tr["peak"], h)
         elif h >= target(a, tr["entry"]):
             tr["peak"] = h
+        # 0.2 (owner screenshot 2026-12-10: SOL «رابحة −0.57%»): the hour rose to its high and CLOSED under the sell
+        # level — the price crossed that level inside the hour, so the sale is there, never at the next open under it
+        if tr["peak"] is not None and c <= trail(a, tr["peak"], tr["entry"]):
+            px = trail(a, tr["peak"], tr["entry"])
+            _append(repo / FILE, lines, "WIN", {"asset": a, "id": tr["id"], "idea": tr["idea"], "entry": tr["entry"],
+                                                "opened": tr["opened"], "exit": round(px, 6), "closed": bar[0],
+                                                "pnl_pct": round(_pct(a, tr["entry"], px), 4),
+                                                "waited": px > target(a, tr["entry"]), "strength": tr.get("strength"),
+                                                "version": VERSION}, now)
+            continue
         keep.append(tr)
     st["open"] = keep
     i = _active(ideas, t)
@@ -104,8 +114,54 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
         st["open"].append(tr)
 
 
+def correct(repo: Path, lines: list, st: dict, bars: dict, now: datetime) -> int:
+    """0.2, once per trade: a 0.1 win sold under its target (the hour fell back under the sell level and the next
+    hour opened lower) is replayed on the same bars with the 0.2 rule. The record is append-only: a CORRECT line says
+    what the 0.1 line should have said; a trade the replay still holds goes back to the open trades."""
+    done = {e["data"]["id"] for e in lines if e["kind"] == "CORRECT"}
+    n = 0
+    for e in [x for x in lines if x["kind"] == "WIN"]:
+        d = e["data"]
+        a = d["asset"]
+        if d.get("version") != "our-trades-0.1" or d["id"] in done or d["exit"] >= target(a, d["entry"]) - 1e-9:
+            continue
+        bs = [b for b in bars.get(a) or [] if b[0] > d["opened"]]
+        if not bs:
+            continue
+        peak, out = None, None
+        for b in bs:
+            o, h, lo, c = (float(v) for v in b[1:5])
+            if peak is not None and lo <= trail(a, peak, d["entry"]):
+                out = (min(trail(a, peak, d["entry"]), o), b[0]); break
+            peak = max(peak, h) if peak is not None else (h if h >= target(a, d["entry"]) else None)
+            if peak is not None and c <= trail(a, peak, d["entry"]):
+                out = (trail(a, peak, d["entry"]), b[0]); break
+        fix = {"id": d["id"], "asset": a, "was_exit": d["exit"], "reason": "0.2: fell back under the sell level inside the hour",
+               "version": VERSION}
+        if out:
+            fix |= {"exit": round(out[0], 6), "closed": out[1], "pnl_pct": round(_pct(a, d["entry"], out[0]), 4),
+                    "waited": out[0] > target(a, d["entry"])}
+        else:
+            fix |= {"reopen": True}
+            st["open"].append({"id": d["id"], "asset": a, "idea": d["idea"], "entry": d["entry"], "opened": d["opened"],
+                               "bar": bs[-1][0], "peak": peak, "strength": d.get("strength")})
+        _append(repo / FILE, lines, "CORRECT", fix, now)
+        n += 1
+    return n
+
+
 def stats(lines: list, st: dict, last: dict, now: datetime) -> dict:
-    wins = [e["data"] for e in lines if e["kind"] == "WIN"]
+    fixes = {e["data"]["id"]: e["data"] for e in lines if e["kind"] == "CORRECT"}
+    wins = []
+    for e in lines:
+        if e["kind"] != "WIN":
+            continue
+        d, f = e["data"], fixes.get(e["data"]["id"])
+        if f and f.get("reopen") and d.get("version") == "our-trades-0.1":
+            continue
+        if f and d.get("version") == "our-trades-0.1":
+            d = dict(d, exit=f["exit"], closed=f["closed"], pnl_pct=f["pnl_pct"], waited=f["waited"], corrected=True)
+        wins.append(d)
     opens = []
     for tr in st["open"]:
         c = last.get(tr["asset"])
@@ -136,11 +192,15 @@ def apply(repo: str = ".", now: Optional[datetime] = None) -> dict:
     sp = rp / STATE
     st = json.loads(sp.read_text()) if sp.exists() else {"seq": 0, "open": [], "used": [], "last_bar": {}, "since": _iso(now)}
     ideas = _ideas(rp)
-    last = {}
+    last, allb = {}, {}
     for a in ASSETS:
         f = rp / BARS[a]
         bars = json.loads(f.read_text()) if f.exists() else []
         bars = [b for b in bars if _ts(b[0]) + timedelta(hours=1) <= now]
+        allb[a] = bars
+    correct(rp, lines, st, allb, now)
+    for a in ASSETS:
+        bars = allb[a]
         if not bars:
             continue
         last[a] = float(bars[-1][4])
