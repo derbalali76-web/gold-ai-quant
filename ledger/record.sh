@@ -45,6 +45,8 @@ for attempt in 1 2 3 4; do
   [ -f trades.py ] && { python3 trades.py . || true; }
   # «صفقاتنا» our-trades-0.1 (2026-12-09): a trade every time the app said «اشترِ عند X»; wins and open trades
   [ -f ourtrades.py ] && { python3 ourtrades.py . || true; }
+  # the public results page (results-page-0.1, 2026-12-10): per-frame forecast results, latest and running ones
+  [ -f results.py ] && { python3 results.py . || true; }
   python3 monitor.py --issuer "$IN/issuer.txt" "$IN"/snap_XAU.json "$IN"/snap_BTC.json "$IN"/snap_ETH.json \
     "$IN"/snap_SOL.json | tee monitor.txt
   # daily external anchor (OpenTimestamps -> Bitcoin; best effort, never blocks the record)
