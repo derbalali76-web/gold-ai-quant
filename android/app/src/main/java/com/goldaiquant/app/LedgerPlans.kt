@@ -89,9 +89,13 @@ object LedgerPlans {
                 horizon: String = "HOURS", allowLocal: Boolean = true): Plan? {
         val rec = recorded(asset, hold, nowMs, price, horizon)
         // 2026-12-10 (owner «نعم»): the record paused for this asset, old or missing → the same rule on the phone
-        if (!allowLocal || (rec != null && !paused(asset) && nowMs - fileAt <= 90 * 60_000L)) return rec
+        // a recorded view with no level (e.g. written while the server had no price) is not trusted over the phone's
+        // own levels: when the phone finds a level with the same rule, that one is shown (marked «غير مسجَّل»)
+        val emptyView = rec != null && rec.view && rec.level == null
+        if (!allowLocal || (rec != null && !emptyView && !paused(asset) && nowMs - fileAt <= 90 * 60_000L)) return rec
         val mk = plans[if (horizon == "HOURS") "$asset|cash" else "$asset|$horizon|cash"]?.market
-        return LocalView.plan(asset, hold, horizon, nowMs, price, mk) ?: rec
+        val loc = LocalView.plan(asset, hold, horizon, nowMs, price, mk)
+        return if (emptyView && !paused(asset) && loc?.level == null) rec else loc ?: rec
     }
 
     private fun recorded(asset: String, hold: Boolean, nowMs: Long, price: Double?, horizon: String): Plan? {
