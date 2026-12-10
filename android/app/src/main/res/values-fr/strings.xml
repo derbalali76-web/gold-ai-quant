@@ -1437,4 +1437,15 @@
     <string name="fr_week">Je garde quelques jours</string>
     <string name="fr_month">J’investis sur des semaines</string>
     <string name="fr_go">Continuer</string>
+    <string name="ot_pick_hint">Touchez pour changer d’actif</string>
+    <string name="ot_pick_title">Choisissez l’actif</string>
+    <string name="ot_count">%1$d gagnés · %2$d ouverts</string>
+    <string name="ot_net_now">Net maintenant</string>
+    <string name="ot_buy_price">Prix d’achat</string>
+    <string name="ot_sold_at">Vendu à</string>
+    <string name="ot_dur">Durée du trade</string>
+    <string name="ot_since">Ouvert depuis</string>
+    <string name="ot_now_target">Prix actuel · cible</string>
+    <string name="ot_when">Acheté %1$s · vendu %2$s</string>
+    <string name="ot_bought_at">Acheté %1$s</string>
 </resources>

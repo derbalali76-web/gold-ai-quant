@@ -1548,4 +1548,15 @@
     <string name="fr_week">I keep it for days</string>
     <string name="fr_month">I invest for weeks</string>
     <string name="fr_go">Continue</string>
+    <string name="ot_pick_hint">Tap to change the asset</string>
+    <string name="ot_pick_title">Choose the asset</string>
+    <string name="ot_count">%1$d won · %2$d open</string>
+    <string name="ot_net_now">Net now</string>
+    <string name="ot_buy_price">Buy price</string>
+    <string name="ot_sold_at">Sold at</string>
+    <string name="ot_dur">Trade duration</string>
+    <string name="ot_since">Open for</string>
+    <string name="ot_now_target">Price now · target</string>
+    <string name="ot_when">Bought %1$s · sold %2$s</string>
+    <string name="ot_bought_at">Bought %1$s</string>
 </resources>
