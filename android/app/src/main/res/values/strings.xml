@@ -1516,7 +1516,7 @@
     <string name="nw_since">What happened since the release:</string>
     <string name="nw_footer">Educational analysis, not a recommendation · your decision</string>
     <string name="td_title">⏱ When does the trade work?</string>
-    <string name="td_sub">Chance the buy reaches its profit within (tested):</string>
+    <string name="td_sub">Chance the trade succeeds within:</string>
     <string name="td_6h">6 hours</string>
     <string name="td_1d">1 day</string>
     <string name="td_3d">3 days</string>

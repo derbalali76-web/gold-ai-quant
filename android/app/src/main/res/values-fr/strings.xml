@@ -1405,7 +1405,7 @@
     <string name="nw_since">Ce qui s’est passé depuis :</string>
     <string name="nw_footer">Analyse éducative, pas une recommandation · à vous de décider</string>
     <string name="td_title">⏱ Quand le trade réussit-il ?</string>
-    <string name="td_sub">Chance d’atteindre le gain en (testé) :</string>
+    <string name="td_sub">Chance que le trade réussisse en :</string>
     <string name="td_6h">6 heures</string>
     <string name="td_1d">1 jour</string>
     <string name="td_3d">3 jours</string>

@@ -1515,7 +1515,7 @@
     <string name="nw_since">ما حدث منذ الخبر:</string>
     <string name="nw_footer">تحليل تعليمي وليس توصية · القرار لك</string>
     <string name="td_title">⏱ متى تنجح الصفقة؟</string>
-    <string name="td_sub">احتمال أن تصل الصفقة إلى الربح خلال (من الاختبار):</string>
+    <string name="td_sub">احتمال نجاح الصفقة خلال:</string>
     <string name="td_6h">6 ساعات</string>
     <string name="td_1d">يوم</string>
     <string name="td_3d">3 أيام</string>

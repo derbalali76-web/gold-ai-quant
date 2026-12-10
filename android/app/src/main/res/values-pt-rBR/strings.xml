@@ -1405,7 +1405,7 @@
     <string name="nw_since">O que aconteceu desde então:</string>
     <string name="nw_footer">Análise educativa, não uma recomendação · a decisão é sua</string>
     <string name="td_title">⏱ Quando a operação dá certo?</string>
-    <string name="td_sub">Chance de chegar ao lucro em (testado):</string>
+    <string name="td_sub">Chance de a operação dar certo em:</string>
     <string name="td_6h">6 horas</string>
     <string name="td_1d">1 dia</string>
     <string name="td_3d">3 dias</string>
