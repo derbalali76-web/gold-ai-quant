@@ -1355,7 +1355,7 @@
     <string name="ot_open_days">Aberta há %1$d dias</string>
     <string name="ot_open_hours">Aberta há %1$d h</string>
     <string name="ot_wins_at">Ganha em %1$s · preço agora %2$s</string>
-    <string name="ot_rules" formatted="false">Compra no nível indicado. Após +0,65% (ouro +15 $) espera enquanto sobe e então vende. Sem stop: a que não voltou fica aberta e conta com a perda atual.</string>
+    <string name="ot_rules" formatted="false">Compra no nível indicado. Após +0,65% (ouro +15 $) espera enquanto sobe e então vende, nunca abaixo desse alvo. Sem stop: a que não voltou fica aberta e conta com o resultado atual.</string>
     <string name="ot_strong" formatted="false">nível forte</string>
     <string name="ot_medium" formatted="false">nível médio</string>
     <string name="ot_weak" formatted="false">nível fraco</string>
