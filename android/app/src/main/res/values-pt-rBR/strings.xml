@@ -1414,4 +1414,9 @@
     <string name="td_open_compare">%1$d%% das operações parecidas já tinham dado certo</string>
     <string name="err_bad_gold_key">Sua chave da Twelve Data foi recusada ou atingiu o limite diário (Ajustes).</string>
     <string name="vw_no_support">Ainda não há suporte abaixo do preço — comprar agora não tem nível de apoio.</string>
+    <string name="nw_if_above">Se vier ACIMA de %1$s: %2$s</string>
+    <string name="nw_if_below">Se vier ABAIXO de %1$s: %2$s</string>
+    <string name="nw_case_bad">⬇ em geral queda do ouro e das criptos</string>
+    <string name="nw_case_good">⬆ em geral alta do ouro e das criptos</string>
+    <string name="nw_after">O que move os preços é a surpresa em relação ao ESPERADO, não ao anterior (a mudança esperada já está no preço). Ninguém sabe o número antes de sair — vamos avisar o que saiu e o que os preços fizeram.</string>
 </resources>
