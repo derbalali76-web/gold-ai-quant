@@ -1328,7 +1328,7 @@
     <string name="vw_reach">L’atteint</string>
     <string name="vw_bounce">Rebondit</string>
     <string name="vw_decide">À vous de décider</string>
-    <string name="vw_none">Aucun niveau fort près du prix</string>
+    <string name="vw_none">Aucun niveau proche pour l’instant</string>
     <string name="vw_none_sub">Nous vous préviendrons.</string>
     <string name="vw_n_down">%1$s : baisse attendue vers %2$s</string>
     <string name="vw_n_up">%1$s : hausse attendue vers %2$s</string>
@@ -1427,4 +1427,7 @@
     <string name="vw_event_after_cash">Une annonce majeure vient de sortir, le prix peut bouger fortement. Pas d’idée «acheter maintenant» avant %1$s.</string>
     <string name="ot_trailing">🎯 Cible %1$s atteinte — il attend tant que le prix monte, vend s’il retombe à %2$s</string>
     <string name="ot_hourly">Mis à jour chaque heure.</string>
+    <string name="vw_paused">⏸ Prévision en pause</string>
+    <string name="vw_paused_sub">Les données de cet actif ont échoué au contrôle qualité automatique : aucun niveau n’est calculé pour l’instant. Elle revient seule quand les données sont saines.</string>
+    <string name="vw_paused_short">en pause (contrôle des données)</string>
 </resources>

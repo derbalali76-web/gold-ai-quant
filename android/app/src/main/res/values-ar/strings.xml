@@ -1438,7 +1438,7 @@
     <string name="vw_reach">يصل إليه</string>
     <string name="vw_bounce">يرتد منه</string>
     <string name="vw_decide">القرار لك</string>
-    <string name="vw_none">لا يوجد مستوى قوي قريب الآن</string>
+    <string name="vw_none">لا يوجد مستوى قريب الآن</string>
     <string name="vw_none_sub">سنخبرك عندما يظهر.</string>
     <string name="vw_n_down">%1$s: متوقع نزول إلى %2$s</string>
     <string name="vw_n_up">%1$s: متوقع صعود إلى %2$s</string>
@@ -1537,4 +1537,7 @@
     <string name="vw_event_after_cash">صدر خبر اقتصادي كبير منذ قليل والسعر قد يتحرك بقوة. لا فكرة «اشترِ الآن» حتى %1$s.</string>
     <string name="ot_trailing">🎯 وصلت الهدف %1$s — تنتظر ما دام السعر صاعداً، وتُباع إن نزل إلى %2$s</string>
     <string name="ot_hourly">يُحدَّث كل ساعة.</string>
+    <string name="vw_paused">⏸ التوقّع متوقف مؤقتاً</string>
+    <string name="vw_paused_sub">بيانات هذا الأصل لم تجتز الفحص الآلي للجودة، فلا نحسب مستوى الآن. يعود التوقّع وحده عندما تصبح البيانات سليمة.</string>
+    <string name="vw_paused_short">متوقف مؤقتاً (فحص البيانات)</string>
 </resources>

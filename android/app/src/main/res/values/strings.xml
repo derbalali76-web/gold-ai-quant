@@ -1439,7 +1439,7 @@
     <string name="vw_reach">Gets there</string>
     <string name="vw_bounce">Bounces from it</string>
     <string name="vw_decide">Your decision</string>
-    <string name="vw_none">No strong level near the price now</string>
+    <string name="vw_none">No level near right now</string>
     <string name="vw_none_sub">We will tell you when there is one.</string>
     <string name="vw_n_down">%1$s: expected to fall to %2$s</string>
     <string name="vw_n_up">%1$s: expected to rise to %2$s</string>
@@ -1538,4 +1538,7 @@
     <string name="vw_event_after_cash">A major release just came out and the price can move sharply. No «buy now» idea until %1$s.</string>
     <string name="ot_trailing">🎯 Target %1$s reached — it waits while the price rises, sells if it falls to %2$s</string>
     <string name="ot_hourly">Updated every hour.</string>
+    <string name="vw_paused">⏸ Forecast paused</string>
+    <string name="vw_paused_sub">The data feed for this asset failed its automatic quality check, so no level is computed now. It comes back by itself when the data is clean again.</string>
+    <string name="vw_paused_short">paused (data check)</string>
 </resources>
