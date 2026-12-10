@@ -123,6 +123,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     init {
+        // 2026-12-10: news alerts are on by default, so the background check runs even with signal alerts off
+        if (prefs.getBoolean("news_notify", true)) SignalWorker.schedule(getApplication(), true)
         LocalDecision.load(prefs, getApplication())
         // 2026-12-07: a user who never picked an asset starts on BTC unless he already added his own gold key
         // (gold needs it): no «add your key» strip as the very first screen

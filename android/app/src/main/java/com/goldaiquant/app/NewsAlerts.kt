@@ -91,7 +91,14 @@ object NewsAlerts {
 
     data class Note(val id: Int, val title: String, val text: String)
 
-    fun run(ctx: Context, p: SharedPreferences, prices: Map<String, Double>, now: Instant = Instant.now()): List<Note> {
+    /** The next moment worth an extra check: 6 min after the coming release (once per release). */
+    fun nextWake(p: SharedPreferences, now: Instant = Instant.now()): Long? =
+        p.getString("ff_json", null)?.let(::parse).orEmpty().map { it.time.epochSecond + 6 * 60 }
+            .filter { it > now.epochSecond && it - now.epochSecond < 26 * 3600 }.minOrNull()
+
+    /** [priceAt] (asset, epoch sec) = the price just before the release, when the phone slept through it. */
+    fun run(ctx: Context, p: SharedPreferences, prices: Map<String, Double>, now: Instant = Instant.now(),
+            priceAt: (String, Long) -> Double? = { _, _ -> null }): List<Note> {
         val out = mutableListOf<Note>()
         val zone = ZoneId.systemDefault()
         val hm = DateTimeFormatter.ofPattern("HH:mm").withZone(zone)
@@ -123,8 +130,10 @@ object NewsAlerts {
                 out += Note(("nwpre$key").hashCode(), ctx.getString(R.string.nw_pre_title, name, day, hm.format(e.time)), sb.toString())
             }
             if (-dt in (5 * 60)..(3 * 3600) && !p.getBoolean("nw_post_$key", false)) {
-                val before = prices.keys.mapNotNull { a -> p.getFloat("nw_px_${key}_$a", -1f).takeIf { it > 0 }?.let { a to it.toDouble() } }
-                if (before.isEmpty() && e.actual == null) continue
+                val before = prices.keys.mapNotNull { a ->
+                    (p.getFloat("nw_px_${key}_$a", -1f).takeIf { it > 0 }?.toDouble()
+                        ?: try { priceAt(a, e.time.epochSecond) } catch (x: Exception) { null })?.let { a to it } }
+                // 2026-12-10: never silent — with no price and no actual value it still says the release is out
                 p.edit().putBoolean("nw_post_$key", true).apply()
                 val sb = StringBuilder()
                 val act = num(e.actual); val fc = num(e.forecast); val pv = num(e.previous)
@@ -141,6 +150,7 @@ object NewsAlerts {
                     effect?.let { sb.append(" — ").append(ctx.getString(it)) }
                     sb.append('\n')
                 }
+                if (before.isEmpty() && e.actual == null) sb.append(ctx.getString(R.string.nw_out)).append('\n')
                 if (before.isNotEmpty()) {
                     sb.append(ctx.getString(R.string.nw_since)).append('\n')
                     for ((a, b0) in before) {

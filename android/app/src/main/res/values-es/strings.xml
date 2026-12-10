@@ -1419,4 +1419,5 @@
     <string name="nw_case_bad">⬇ suele bajar el oro y las criptos</string>
     <string name="nw_case_good">⬆ suele subir el oro y las criptos</string>
     <string name="nw_after">Lo que mueve los precios es la sorpresa frente a lo ESPERADO, no frente al dato anterior (el cambio esperado ya está en el precio). Nadie conoce la cifra antes de salir: te diremos qué salió y qué hicieron los precios.</string>
+    <string name="nw_out">El dato ya salió. Abre la app para ver su efecto en el precio.</string>
 </resources>
