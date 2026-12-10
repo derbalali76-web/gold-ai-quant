@@ -17,6 +17,8 @@ services:
     envVars:
       - key: TWELVEDATA_API_KEY
         sync: false          # paste your free key in the Render dashboard
+      - key: TWELVEDATA_API_KEY2
+        sync: false          # optional second free key: used when the first runs out of its daily credits
       - key: GOLDQUANT_TOKEN
         sync: false          # a long random secret; enter the same value in the app settings
       - key: GOLDQUANT_DATA_REPO
