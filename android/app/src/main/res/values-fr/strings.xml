@@ -1364,4 +1364,12 @@
     <string name="vw_event">📅 Annonce majeure à %1$s</string>
     <string name="vw_event_sub">Le prix saute souvent dans les deux sens.</string>
     <string name="vw_event_wait">⏳ Attendez l’annonce</string>
+    <string name="vw_at_buy">🎯 Le prix est au niveau d’achat</string>
+    <string name="vw_at_buy_sub">C’est le niveau indiqué. S’il rebondit, il remonte d’ici.</string>
+    <string name="vw_at_target">🎯 Le prix a atteint la cible</string>
+    <string name="vw_at_target_sub">La hausse attendue a eu lieu. Prochaine prévision dans l’heure.</string>
+    <string name="vw_at_support">🎯 Le prix est sur le support</string>
+    <string name="vw_at_support_sub">La baisse attendue a eu lieu. Vendre ici est tardif : c’est là qu’il peut rebondir.</string>
+    <string name="vw_at_sell">🎯 Le prix est au niveau de vente</string>
+    <string name="vw_at_sell_sub">C’est le niveau de vente indiqué.</string>
 </resources>

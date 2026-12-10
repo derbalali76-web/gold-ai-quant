@@ -1475,4 +1475,12 @@
     <string name="vw_event">📅 Major news at %1$s</string>
     <string name="vw_event_sub">The price often jumps both ways around it.</string>
     <string name="vw_event_wait">⏳ Wait for the news</string>
+    <string name="vw_at_buy">🎯 The price is at the buy level</string>
+    <string name="vw_at_buy_sub">This is the level the app named. If it bounces, it goes up from here.</string>
+    <string name="vw_at_target">🎯 The price reached the target</string>
+    <string name="vw_at_target_sub">The rise the app expected has happened. The next forecast comes within the hour.</string>
+    <string name="vw_at_support">🎯 The price is at the support</string>
+    <string name="vw_at_support_sub">The drop the app expected has happened. Selling here is late — this is where it may bounce.</string>
+    <string name="vw_at_sell">🎯 The price is at the sell level</string>
+    <string name="vw_at_sell_sub">This is the level the app named to sell.</string>
 </resources>

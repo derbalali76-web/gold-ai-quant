@@ -1364,4 +1364,12 @@
     <string name="vw_event">📅 Notícia importante às %1$s</string>
     <string name="vw_event_sub">O preço costuma saltar nos dois sentidos.</string>
     <string name="vw_event_wait">⏳ Espere a notícia</string>
+    <string name="vw_at_buy">🎯 O preço está no nível de compra</string>
+    <string name="vw_at_buy_sub">É o nível indicado. Se voltar, sobe daqui.</string>
+    <string name="vw_at_target">🎯 O preço chegou ao alvo</string>
+    <string name="vw_at_target_sub">A alta esperada aconteceu. A próxima previsão chega em menos de uma hora.</string>
+    <string name="vw_at_support">🎯 O preço está no suporte</string>
+    <string name="vw_at_support_sub">A queda esperada aconteceu. Vender aqui é tarde: é onde pode voltar.</string>
+    <string name="vw_at_sell">🎯 O preço está no nível de venda</string>
+    <string name="vw_at_sell_sub">É o nível de venda indicado.</string>
 </resources>
