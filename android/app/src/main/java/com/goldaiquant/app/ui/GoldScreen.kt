@@ -2693,7 +2693,11 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
     val idea = built.idea
     val down = SimpleAdvice.trendCodeOf(c.trend?.direction) != "UP"
     DialogFrame(stringResource(R.string.ask), onClose) {
-        Text(stringResource(R.string.sa_frame, scHorizon(c.horizon)), color = TextDim, fontSize = 13.sp)
+        // owner 2026-12-10: «الفريم في الاعلى غير ظاهر اجعله بارزا» — a big frame chip, one colour per frame
+        val fc = when (c.horizon) { "WEEK" -> Color(0xFF5DADE2); "MONTH" -> Color(0xFFBB8FCE); else -> Color(0xFFF2C94C) }
+        Text("⏱ " + stringResource(R.string.sa_frame, scHorizon(c.horizon)), color = Color(0xFF111111), fontSize = 17.sp,
+            fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().background(fc, RoundedCornerShape(12.dp)).padding(vertical = 8.dp))
         FrameDivergence(d)
         Row(Modifier.fillMaxWidth().background(Color(0xFF161618), RoundedCornerShape(14.dp))
             .border(1.dp, CardEdge, RoundedCornerShape(14.dp)).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {

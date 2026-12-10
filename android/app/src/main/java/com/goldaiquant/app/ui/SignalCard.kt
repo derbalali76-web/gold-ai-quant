@@ -287,7 +287,9 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         val eb = RoundedCornerShape(14.dp)
         Column(Modifier.fillMaxWidth().background(Color(0xFF2A230F), eb).border(1.dp, WaitGold, eb).padding(horizontal = 12.dp, vertical = 9.dp)) {
             Text(stringResource(R.string.vw_event, ltr(t)), color = WaitGold, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-            Text(ltr(event.name), color = Color.White, fontSize = 13.sp)
+            val local = (com.goldaiquant.app.NewsAlerts.kindOf(event.name)
+                ?: if (event.name.contains("CPI")) com.goldaiquant.app.NewsAlerts.Kind.CPI else null)?.let { stringResource(it.nameRes) }
+            Text(local ?: ltr(event.name), color = Color.White, fontSize = 13.sp)
             Text(stringResource(R.string.vw_event_sub), color = TextDim, fontSize = 12.5.sp, lineHeight = 18.sp)
         }
     }
