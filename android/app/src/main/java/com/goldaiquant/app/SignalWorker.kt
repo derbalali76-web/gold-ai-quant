@@ -107,7 +107,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
     private fun checkIdea(prefs: android.content.SharedPreferences, asset: String, f: Fetched) { synchronized(LOCK) {
         val price = f.decision.quote ?: return
         val hold = prefs.getString("position_$asset", "CASH") == "HOLD"
-        val n = IdeaAlerts.now(f.decision, asset, hold, price, prefs) ?: return
+        val n = IdeaAlerts.now(f.decision, asset, hold, price, prefs, alert = true) ?: return
         val key = "idea_${asset}_" + if (hold) "H" else "C"
         val ck = "idea_cool_$asset"
         val prev = IdeaAlerts.decode(prefs.getString(key, null))
@@ -258,6 +258,9 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val hold = prefs.getString("position_$asset", "CASH") == "HOLD"
         val p = LedgerPlans.current(asset, hold, now, price) ?: return
         if (!p.view || p.level == null || p.forecast == null || p.finished != null || now - p.at > 2 * 3_600_000L) return
+        // nothing to tell when the price is already within the minimum gap of the level (15 USD gold / 0.65 %)
+        val gap = if (asset == "XAU") 15.0 else p.level * 0.0065
+        if (price != null && kotlin.math.abs(price - p.level) < gap) return
         val key = "vw_notified_$asset"
         if (prefs.getInt(key, 0) >= p.seq || now - prefs.getLong(key + "_at", 0L) < 3 * 3_600_000L) return
         prefs.edit().putInt(key, p.seq).putLong(key + "_at", now).apply()

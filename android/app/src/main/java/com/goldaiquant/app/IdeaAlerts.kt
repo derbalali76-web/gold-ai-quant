@@ -65,9 +65,12 @@ object IdeaAlerts {
     data class Now(val idea: SimpleAdvice.Idea, val upStop: Double?, val testedUp: Boolean?, val trend: String?)
 
     fun now(d: Decision, asset: String, hold: Boolean, price: Double? = d.quote,
-            prefs: android.content.SharedPreferences? = null, sticky: Boolean = false): Now? {
+            prefs: android.content.SharedPreferences? = null, sticky: Boolean = false, alert: Boolean = false): Now? {
         if (d.isDemo || d.marketClosed || price == null) return null
         val b = IdeaCtx.build(d, HorizonModel.card(d, "HOURS"), asset, hold, price, prefs, sticky = sticky)
+        // 2026-12-10 (owner «الاشعار خاطئ كيف يبيع والفرق دولار واحد؟»): the 1.1 forecast is notified by
+        // SignalWorker.checkOpportunity only — the old «بِع الآن … وانتظر شراء قرب X» alert is not sent for it
+        if (alert && b.plan?.view == true) return null
         return Now(b.idea, b.upStop, b.testedUp, b.trend)
     }
 
