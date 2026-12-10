@@ -278,9 +278,19 @@ private fun DoneCard(asset: String, o: Portfolio.Opp) {
  * a word, one big number, the reach and bounce chances, «القرار لك». Cash and holder show the same level.
  */
 @Composable
-internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price: Double?) {
+internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price: Double?,
+                      event: com.goldaiquant.app.CalEvent? = null, eventNow: Boolean = false) {
     val lv = pl.level
     val box = RoundedCornerShape(18.dp)
+    if (event != null) {
+        val t = java.time.format.DateTimeFormatter.ofPattern("HH:mm").withZone(java.time.ZoneId.systemDefault()).format(event.time)
+        val eb = RoundedCornerShape(14.dp)
+        Column(Modifier.fillMaxWidth().background(Color(0xFF2A230F), eb).border(1.dp, WaitGold, eb).padding(horizontal = 12.dp, vertical = 9.dp)) {
+            Text(stringResource(R.string.vw_event, ltr(t)), color = WaitGold, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+            Text(ltr(event.name), color = Color.White, fontSize = 13.sp)
+            Text(stringResource(R.string.vw_event_sub), color = TextDim, fontSize = 12.5.sp, lineHeight = 18.sp)
+        }
+    }
     Column(Modifier.fillMaxWidth().background(Card2, box).border(1.dp, CardEdge, box).padding(vertical = 20.dp, horizontal = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (lv == null || pl.forecast == null) {
@@ -300,6 +310,14 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             Text(stringResource(R.string.vw_updating), color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center)
             Text(stringResource(R.string.vw_updating_sub), color = TextDim, fontSize = 13.sp, textAlign = TextAlign.Center)
+            return@Column
+        }
+        // a major event 2 h before → 1 h after: no «اشترِ الآن» / «بِع الآن» (as SimpleAdvice.withEvent)
+        if (eventNow && ((!hold && !down) || (hold && down))) {
+            Text(stringResource(R.string.vw_event_wait), color = WaitGold, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center)
+            Text(stringResource(if (hold) R.string.sa_l_event_hold else R.string.sa_l_event_cash), color = TextMain, fontSize = 14.sp,
+                textAlign = TextAlign.Center, lineHeight = 21.sp)
             return@Column
         }
         val (title, col) = when {

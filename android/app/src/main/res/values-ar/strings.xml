@@ -1471,4 +1471,7 @@
     <string name="ot_weak" formatted="false">مستوى ضعيف</string>
     <string name="h2_forecast">التوقّع</string>
     <string name="h2_forecast_acc">صحّ %1$d من 100</string>
+    <string name="vw_event">📅 خبر مهم الساعة %1$s</string>
+    <string name="vw_event_sub">السعر يقفز غالباً في الاتجاهين حوله.</string>
+    <string name="vw_event_wait">⏳ انتظر الخبر</string>
 </resources>
