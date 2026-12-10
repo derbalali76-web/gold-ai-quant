@@ -22,6 +22,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
+        env: { TOUR_TOKEN: "${{ secrets.APP_TOKEN }}" }
         with:
           api-level: 34
           target: google_apis
@@ -29,6 +30,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: |
+            python3 -c "import os,html;p='tools/tour/prefs.xml';s=open(p).read();t=os.environ.get('TOUR_TOKEN','');s=s.replace('</map>','    <string name=\"token\">'+html.escape(t)+'</string>\n</map>') if t else s;open(p,'w').write(s)"
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
             adb shell pm grant com.goldaiquant.app android.permission.POST_NOTIFICATIONS || true
             adb push tools/tour/prefs.xml /data/local/tmp/gold_ai_quant.xml

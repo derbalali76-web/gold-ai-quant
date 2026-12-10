@@ -60,7 +60,7 @@ def tap(text, exact=False, timeout=8, last=False):
             sh("shell", "input", "tap", str(x), str(y)); time.sleep(1.5)
             return True
         time.sleep(1)
-    print("NOT FOUND:", text, flush=True)
+    print("NOT FOUND:", text, "| on screen:", " · ".join(t for t, _, _ in nodes(dump()))[:400], flush=True)
     return False
 
 
