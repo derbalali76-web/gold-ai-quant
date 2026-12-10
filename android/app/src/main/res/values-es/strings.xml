@@ -1359,4 +1359,6 @@
     <string name="ot_strong" formatted="false">nivel fuerte</string>
     <string name="ot_medium" formatted="false">nivel medio</string>
     <string name="ot_weak" formatted="false">nivel débil</string>
+    <string name="h2_forecast">Previsión</string>
+    <string name="h2_forecast_acc">acierta %1$d/100</string>
 </resources>

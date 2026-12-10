@@ -1469,4 +1469,6 @@
     <string name="ot_strong" formatted="false">مستوى قوي</string>
     <string name="ot_medium" formatted="false">مستوى متوسط</string>
     <string name="ot_weak" formatted="false">مستوى ضعيف</string>
+    <string name="h2_forecast">التوقّع</string>
+    <string name="h2_forecast_acc">صحّ %1$d من 100</string>
 </resources>

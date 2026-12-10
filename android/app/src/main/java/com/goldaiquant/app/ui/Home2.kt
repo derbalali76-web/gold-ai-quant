@@ -339,7 +339,12 @@ internal fun h2View(c0: HorizonCard, s: UiState, d: Decision): H2View {
 /** One slim line (owner 2026-11-26: keep the price-lean line, but light): «الاتجاه الحالي (ساعات): ⬆ صعود نحو X».
  *  «السيناريو المرجّح» only with tested evidence. */
 @Composable
-internal fun H2TrendBar(x: H2View, onClick: () -> Unit) {
+internal fun H2TrendBar(x: H2View, asset: String? = null, price: Double? = null, onClick: () -> Unit) {
+    // 2026-12-10 (owner: «الاتجاه الحالي هابط لكن ماذا افعل يقول اشتر الان»; research/trend_vs_near: the nearer-level
+    // forecast beat the trend on every frame, 57–63 % vs 54–56 %): the strip shows the SAME forecast as «ماذا أفعل؟».
+    val pl = asset?.let { com.goldaiquant.app.LedgerPlans.current(it, false, System.currentTimeMillis(), price, x.c.horizon) }
+        ?.takeIf { it.view && it.forecast != null && it.level != null }
+    if (pl != null) { ForecastBar(pl, x.c.horizon, onClick); return }
     val (word, color, up) = when (x.v.likely) {
         HorizonScenarios.Likely.UP -> Triple(R.string.h2_up, H2Green, true)
         HorizonScenarios.Likely.DOWN -> Triple(R.string.h2_down, H2Red, false)
@@ -367,6 +372,32 @@ internal fun H2TrendBar(x: H2View, onClick: () -> Unit) {
         }
         Spacer(Modifier.weight(1f))
         if (!x.tested && up != null) Text(stringResource(R.string.h2_untested), color = Color(0xFF9A9A9A), fontFamily = Cairo,
+            fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1)
+    }
+}
+
+/** The forecast strip: «التوقّع (شهر): ⬆ صعود نحو X · صحّ 63 من 100» — the same level as «ماذا أفعل؟». */
+@Composable
+private fun ForecastBar(pl: com.goldaiquant.app.LedgerPlans.Plan, horizon: String, onClick: () -> Unit) {
+    val up = pl.forecast == "UP"
+    val color = if (up) H2Green else H2Red
+    val acc = when (horizon) { "WEEK" -> 62; "MONTH" -> 63; else -> 57 }   // research/trend_vs_near, all periods
+    val shape = RoundedCornerShape(14.dp)
+    Row(Modifier.fillMaxWidth().clip(shape).background(color.copy(alpha = 0.10f)).border(1.dp, color.copy(alpha = 0.7f), shape)
+        .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.h2_forecast) + " (" + horizonName(horizon) + "):", color = Color.White, fontFamily = Cairo,
+            fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 16.sp, maxLines = 1)
+        Spacer(Modifier.width(6.dp))
+        Text((if (up) "⬆ " else "⬇ ") + stringResource(if (up) R.string.h2_up else R.string.h2_down), color = color,
+            fontFamily = Cairo, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, lineHeight = 16.sp, maxLines = 1)
+        Spacer(Modifier.width(4.dp))
+        Text(stringResource(R.string.h2_toward), color = Color.White, fontFamily = Cairo, fontSize = 13.sp, lineHeight = 16.sp)
+        Spacer(Modifier.width(4.dp))
+        Text(ltr(pl.level!!.p2()), color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.Black, fontSize = 16.sp,
+            lineHeight = 18.sp, maxLines = 1)
+        Spacer(Modifier.weight(1f))
+        Text(stringResource(R.string.h2_forecast_acc, acc), color = Color(0xFF9A9A9A), fontFamily = Cairo,
             fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1)
     }
 }
