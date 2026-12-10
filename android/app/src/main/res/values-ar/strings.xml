@@ -1452,7 +1452,7 @@
     <string name="ot_won" formatted="false">رابحة</string>
     <string name="ot_open" formatted="false">معلقة</string>
     <string name="ot_rate" formatted="false">نسبة النجاح</string>
-    <string name="ot_net_line">الربح المحقق %1$s · خسارة المعلقة الآن %2$s</string>
+    <string name="ot_net_line">الربح المحقق %1$s · المعلقة الآن %2$s</string>
     <string name="ot_net">الصافي %1$s</string>
     <string name="ot_net_warn" formatted="false">النجاح الكثير لا يعني ربحاً دائماً</string>
     <string name="ot_tab_won">✓ رابحة (%1$d)</string>
@@ -1530,4 +1530,6 @@
     <string name="nw_case_good">⬆ عادةً صعود للذهب والعملات الرقمية</string>
     <string name="nw_after">ما يحرك الأسعار هو المفاجأة مقارنة بـ«المتوقّع»، لا بـ«السابق» (التغيّر المتوقّع محسوب في السعر مسبقاً). لا أحد يعرف الرقم قبل صدوره — سنخبرك بما صدر وماذا فعلت الأسعار.</string>
     <string name="nw_out">صدر الخبر. افتح التطبيق لترى أثره على السعر.</string>
+    <string name="ot_trailing">🎯 وصلت الهدف %1$s — تنتظر ما دام السعر صاعداً، وتُباع إن نزل إلى %2$s</string>
+    <string name="ot_hourly">يُحدَّث كل ساعة.</string>
 </resources>

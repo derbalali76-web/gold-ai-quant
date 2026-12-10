@@ -77,7 +77,7 @@ internal fun OurTradesPage(startAsset: String, onClose: () -> Unit) {
                         .clickable(role = Role.Tab) { asset = a }.padding(horizontal = 14.dp, vertical = 7.dp))
             }
         }
-        Text(stringResource(R.string.ot_sub), color = TextDim, fontSize = 12.5.sp)
+        Text(stringResource(R.string.ot_sub) + " " + stringResource(R.string.ot_hourly), color = TextDim, fontSize = 12.5.sp)
         val sm = s.byAsset[asset] ?: s.total
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Box4("${sm.n}", stringResource(R.string.ot_all), Color.White, Modifier.weight(1f))
@@ -134,7 +134,10 @@ internal fun OurTradesPage(startAsset: String, onClose: () -> Unit) {
                         o.nowPct?.let { Text(pc(it), color = if (it < 0) Dn else Up, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold) }
                     }
                     Text(stringResource(R.string.ot_bought, px(o.entry), ltr(at(o.opened))), color = TextMain, fontSize = 13.5.sp)
-                    Text(stringResource(R.string.ot_wins_at, px(o.target), o.now?.let { px(it) } ?: "—"), color = TextDim, fontSize = 13.sp)
+                    if (o.sellIf != null)   // 2026-12-10: the target was reached — it waits while the price rises
+                        Text(stringResource(R.string.ot_trailing, px(o.target), px(o.sellIf)), color = Up, fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold, lineHeight = 19.sp)
+                    else Text(stringResource(R.string.ot_wins_at, px(o.target), o.now?.let { px(it) } ?: "—"), color = TextDim, fontSize = 13.sp)
                     com.goldaiquant.app.TradeDuration.doneBy(o.strength, o.days * 24)?.let { p ->
                         Text(stringResource(R.string.td_open_compare, p), color = TextDim, fontSize = 12.5.sp, lineHeight = 18.sp)
                     }
