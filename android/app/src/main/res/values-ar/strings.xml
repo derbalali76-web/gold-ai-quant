@@ -155,7 +155,7 @@
     <string name="err_bad_scheme">يجب أن يبدأ العنوان بـ http:// أو https://</string>
     <string name="err_timeout_waking">الخادم السحابي يستيقظ من السكون — أعد المحاولة بعد دقيقة.</string>
     <string name="err_no_connection">تعذر الاتصال بخادم التحليل. تحقق من الإنترنت ومن عنوان الخادم في الإعدادات.</string>
-    <string name="err_bad_token">الرمز السري غير صحيح أو مفقود (الإعدادات)</string>
+    <string name="err_bad_token">تعذّر الوصول إلى البيانات (رفض الخادم الاتصال). إن كنت وضعت رمزاً سرياً فتحقق منه في الإعدادات.</string>
     <string name="err_server_starting">الخادم السحابي يبدأ التشغيل — أعد المحاولة بعد دقيقة.</string>
     <string name="err_server_error">الخادم أعاد خطأ</string>
     <string name="err_too_large">استجابة كبيرة بشكل غير طبيعي — رُفضت</string>
@@ -1522,4 +1522,6 @@
     <string name="td_30d">شهر</string>
     <string name="td_stuck">⚠ ⁦%1$d%%⁩ بقيت معلقة أكثر من شهر، بخسارة حوالي ⁦−%2$d%%⁩</string>
     <string name="td_open_compare">%1$d%% من الصفقات المشابهة كانت قد نجحت خلال هذه المدة</string>
+    <string name="err_bad_gold_key">مفتاح Twelve Data مرفوض أو انتهى حدّه اليومي (الإعدادات).</string>
+    <string name="vw_no_support">لا يوجد دعم تحت السعر بعد — الشراء الآن بلا مستوى يستند إليه.</string>
 </resources>

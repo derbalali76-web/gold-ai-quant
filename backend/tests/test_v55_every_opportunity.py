@@ -206,3 +206,12 @@ def test_view_strength_change_is_a_new_forecast():
     old = {"kind": "WAIT_DIP", "rule": "VIEW-1.1", "forecast": "DOWN", "level": 69.8, "other": 70.8}
     assert I.changed(old, dict(old, strength="WEAK"), 0.4)      # a 1.1 plan without a strength is re-recorded once
     assert not I.changed(dict(old, strength="WEAK"), dict(old, strength="WEAK"), 0.4)
+
+
+def test_view_no_support_under_the_price_is_wait_for_cash():
+    """audit 2026-12-10: no support under the price — the cash idea is WAIT, not «اشترِ الآن»; the holder keeps «بِع عند»."""
+    res = [{"price": 71.0, "zone_low": 70.8, "zone_high": 71.2, "tests": 3, "timeframes": ["H1", "M15"]}]
+    c = I.view_plan("SOL", False, 70.0, [], res, 0.4, {"up": False}, touch={})
+    h = I.view_plan("SOL", True, 70.0, [], res, 0.4, {"up": False}, touch={})
+    assert c["forecast"] == h["forecast"] == "UP" and c["kind"] == "WAIT" and c["buy_at"] is None and c["other"] is None
+    assert h["kind"] == "HOLD_SELL_ABOVE" and h["sell_at"] == 70.8

@@ -155,7 +155,7 @@
     <string name="err_bad_scheme">La dirección debe empezar por http:// o https://</string>
     <string name="err_timeout_waking">El servidor en la nube se está despertando — vuelve a intentarlo en un minuto.</string>
     <string name="err_no_connection">No se pudo conectar con el servidor de análisis. Revisa tu conexión a Internet y la dirección del servidor en Ajustes.</string>
-    <string name="err_bad_token">El token secreto es incorrecto o falta (Ajustes)</string>
+    <string name="err_bad_token">No se pudo acceder a los datos (el servidor lo rechazó). Si pusiste un código secreto, revísalo en Ajustes.</string>
     <string name="err_server_starting">El servidor en la nube está arrancando — vuelve a intentarlo en un minuto.</string>
     <string name="err_server_error">El servidor devolvió un error</string>
     <string name="err_too_large">Respuesta anormalmente grande — rechazada</string>
@@ -1412,4 +1412,6 @@
     <string name="td_30d">1 mes</string>
     <string name="td_stuck">⚠ ⁦%1$d %%⁩ siguió abierta más de un mes, con cerca de ⁦−%2$d %%⁩</string>
     <string name="td_open_compare">el %1$d %% de las operaciones similares ya había funcionado</string>
+    <string name="err_bad_gold_key">Tu clave de Twelve Data fue rechazada o agotó su límite diario (Ajustes).</string>
+    <string name="vw_no_support">Aún no hay soporte bajo el precio: comprar ahora no tiene un nivel de apoyo.</string>
 </resources>

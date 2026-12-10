@@ -156,7 +156,7 @@
     <string name="err_bad_scheme">The address must start with http:// or https://</string>
     <string name="err_timeout_waking">The cloud server is waking up — try again in a minute.</string>
     <string name="err_no_connection">Could not reach the analysis server. Check your internet connection and the server address in Settings.</string>
-    <string name="err_bad_token">The secret token is wrong or missing (Settings)</string>
+    <string name="err_bad_token">Could not reach the data (the server refused). If you set a secret code, check it in Settings.</string>
     <string name="err_server_starting">The cloud server is starting — try again in a minute.</string>
     <string name="err_server_error">The server returned an error</string>
     <string name="err_too_large">Abnormally large response — rejected</string>
@@ -1523,4 +1523,6 @@
     <string name="td_30d">1 month</string>
     <string name="td_stuck">⚠ ⁦%1$d%%⁩ stayed open more than a month, at about ⁦−%2$d%%⁩</string>
     <string name="td_open_compare">%1$d%% of trades like it had already worked by now</string>
+    <string name="err_bad_gold_key">Your Twelve Data key was refused or used its daily limit (Settings).</string>
+    <string name="vw_no_support">No support under the price yet — buying now has no level to lean on.</string>
 </resources>

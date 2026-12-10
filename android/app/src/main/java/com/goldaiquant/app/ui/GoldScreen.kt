@@ -215,6 +215,7 @@ private fun errorText(e: ApiException): String {
         ErrorKind.NO_CONNECTION -> R.string.err_no_connection
         ErrorKind.BAD_TOKEN -> R.string.err_bad_token
         ErrorKind.NEEDS_GOLD_KEY -> R.string.err_needs_gold_key
+        ErrorKind.BAD_GOLD_KEY -> R.string.err_bad_gold_key
         ErrorKind.SERVER_STARTING -> R.string.err_server_starting
         ErrorKind.SERVER_ERROR -> R.string.err_server_error
         ErrorKind.TOO_LARGE -> R.string.err_too_large
@@ -776,7 +777,7 @@ private fun AskButton(loading: Boolean, compact: Boolean, onClick: () -> Unit) {
 
 @Composable
 internal fun ErrorStrip(e: ApiException, onRetry: () -> Unit, onKey: () -> Unit = {}) {
-    val key = e.kind == ErrorKind.NEEDS_GOLD_KEY
+    val key = e.kind == ErrorKind.NEEDS_GOLD_KEY || e.kind == ErrorKind.BAD_GOLD_KEY
     Row(Modifier.fillMaxWidth().background((if (key) Gold else SellRed).copy(alpha = 0.18f), RoundedCornerShape(10.dp)).padding(8.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Text(errorText(e), color = TextMain, fontSize = 13.sp, modifier = Modifier.weight(1f))

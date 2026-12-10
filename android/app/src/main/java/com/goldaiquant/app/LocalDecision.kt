@@ -338,7 +338,8 @@ object LocalDecision {
     fun parseTd(body: String, stepSec: Long, nowSec: Long): List<LocalEngine.Bar> {
         val o = JSONObject(body)
         if (o.optString("status") == "error") throw ApiException(
-            if (o.optInt("code") == 401 || o.optInt("code") == 403) ErrorKind.BAD_TOKEN else ErrorKind.SERVER_ERROR,
+            if (o.optInt("code") == 401 || o.optInt("code") == 403 || o.optInt("code") == 429) ErrorKind.BAD_GOLD_KEY
+            else ErrorKind.SERVER_ERROR,
             "twelvedata: " + o.optString("message").take(120))
         val a = o.optJSONArray("values") ?: return emptyList()
         val out = ArrayList<LocalEngine.Bar>(a.length())
@@ -444,7 +445,7 @@ object LocalDecision {
     }
 
     suspend fun fetchGold(): Fetched = withContext(Dispatchers.IO) {
-        val key = tdKey?.takeIf { it.isNotBlank() } ?: throw ApiException(ErrorKind.BAD_TOKEN, "no Twelve Data key")
+        val key = tdKey?.takeIf { it.isNotBlank() } ?: throw ApiException(ErrorKind.NEEDS_GOLD_KEY, "no Twelve Data key")
         val now = Instant.now(); val ns = now.epochSecond
         val frames = linkedMapOf<String, List<LocalEngine.Bar>>()
         for (tf in listOf("M15", "M30", "H1", "H4")) frames[tf] = goldBars(key, tf, ns)  // sequential: 8 calls / minute

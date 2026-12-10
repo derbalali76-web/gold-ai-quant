@@ -155,7 +155,7 @@
     <string name="err_bad_scheme">L\'adresse doit commencer par http:// ou https://</string>
     <string name="err_timeout_waking">Le serveur cloud se réveille — réessayez dans une minute.</string>
     <string name="err_no_connection">Impossible de joindre le serveur d\'analyse. Vérifiez votre connexion Internet et l\'adresse du serveur dans les paramètres.</string>
-    <string name="err_bad_token">Le jeton secret est incorrect ou manquant (Paramètres)</string>
+    <string name="err_bad_token">Données inaccessibles (le serveur a refusé). Si vous avez saisi un code secret, vérifiez-le dans les Réglages.</string>
     <string name="err_server_starting">Le serveur cloud démarre — réessayez dans une minute.</string>
     <string name="err_server_error">Le serveur a renvoyé une erreur</string>
     <string name="err_too_large">Réponse anormalement volumineuse — rejetée</string>
@@ -1412,4 +1412,6 @@
     <string name="td_30d">1 mois</string>
     <string name="td_stuck">⚠ ⁦%1$d %%⁩ restés ouverts plus d’un mois, vers ⁦−%2$d %%⁩</string>
     <string name="td_open_compare">%1$d %% des trades semblables avaient déjà réussi à ce stade</string>
+    <string name="err_bad_gold_key">Votre clé Twelve Data est refusée ou a atteint sa limite du jour (Réglages).</string>
+    <string name="vw_no_support">Pas encore de support sous le prix — acheter maintenant n’a aucun niveau d’appui.</string>
 </resources>
