@@ -1514,4 +1514,12 @@
     <string name="nw_fed_was_hold">تثبيت</string>
     <string name="nw_since">ما حدث منذ الخبر:</string>
     <string name="nw_footer">تحليل تعليمي وليس توصية · القرار لك</string>
+    <string name="td_title">⏱ متى تنجح الصفقة؟</string>
+    <string name="td_sub">احتمال أن تصل الصفقة إلى الربح خلال (من الاختبار):</string>
+    <string name="td_6h">6 ساعات</string>
+    <string name="td_1d">يوم</string>
+    <string name="td_3d">3 أيام</string>
+    <string name="td_30d">شهر</string>
+    <string name="td_stuck">⚠ %1$d%% بقيت معلقة أكثر من شهر، بخسارة حوالي −%2$d%%</string>
+    <string name="td_open_compare">%1$d%% من الصفقات المشابهة كانت قد نجحت خلال هذه المدة</string>
 </resources>

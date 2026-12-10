@@ -1404,4 +1404,12 @@
     <string name="nw_fed_was_hold">maintien</string>
     <string name="nw_since">Ce qui s’est passé depuis :</string>
     <string name="nw_footer">Analyse éducative, pas une recommandation · à vous de décider</string>
+    <string name="td_title">⏱ Quand le trade réussit-il ?</string>
+    <string name="td_sub">Chance d’atteindre le gain en (testé) :</string>
+    <string name="td_6h">6 heures</string>
+    <string name="td_1d">1 jour</string>
+    <string name="td_3d">3 jours</string>
+    <string name="td_30d">1 mois</string>
+    <string name="td_stuck">⚠ %1$d %% restés ouverts plus d’un mois, vers −%2$d %%</string>
+    <string name="td_open_compare">%1$d %% des trades semblables avaient déjà réussi à ce stade</string>
 </resources>

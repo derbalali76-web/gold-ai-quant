@@ -135,6 +135,9 @@ internal fun OurTradesPage(startAsset: String, onClose: () -> Unit) {
                     }
                     Text(stringResource(R.string.ot_bought, px(o.entry), ltr(at(o.opened))), color = TextMain, fontSize = 13.5.sp)
                     Text(stringResource(R.string.ot_wins_at, px(o.target), o.now?.let { px(it) } ?: "—"), color = TextDim, fontSize = 13.sp)
+                    com.goldaiquant.app.TradeDuration.doneBy(o.strength, o.days * 24)?.let { p ->
+                        Text(stringResource(R.string.td_open_compare, p), color = TextDim, fontSize = 12.5.sp, lineHeight = 18.sp)
+                    }
                     strengthText(o.strength)?.let { Text(it, color = TextDim, fontSize = 12.5.sp) }
                 }
             }

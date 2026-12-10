@@ -322,6 +322,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Chance(stringResource(R.string.vw_bounce), pl.bounce?.let { "${Math.round(it)}%" } ?: "—", OppGreen)
             }
+            if (!hold && down) DurationBox(pl.strength)
             Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
             return@Column
         }
@@ -365,7 +366,30 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             Chance(stringResource(R.string.vw_reach), reach?.let { "${Math.round(it * 100)}%" } ?: "—", Color.White)
             Chance(stringResource(R.string.vw_bounce), pl.bounce?.let { "${Math.round(it)}%" } ?: "—", OppGreen)
         }
+        if (!hold && down) DurationBox(pl.strength)   // owner 2026-12-10: how long a buy at a support usually takes
         Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
+    }
+}
+
+/** «⏱ متى تنجح الصفقة؟» — the tested share of buys at a support that reached the profit within 6 h … 30 d. */
+@Composable
+internal fun DurationBox(strength: String?) {
+    val r = com.goldaiquant.app.TradeDuration.of(strength)
+    val box = RoundedCornerShape(14.dp)
+    Column(Modifier.fillMaxWidth().padding(top = 10.dp).background(Color(0xFF16161B), box).padding(horizontal = 10.dp, vertical = 9.dp)) {
+        Text(stringResource(R.string.td_title), color = Color.White, fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.td_sub), color = TextDim, fontSize = 12.sp)
+        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            listOf(R.string.td_6h to r.h6, R.string.td_1d to r.d1, R.string.td_3d to r.d3, R.string.td_30d to r.d30).forEach { (l, v) ->
+                Column(Modifier.weight(1f).background(Color(0xFF0F0F11), RoundedCornerShape(10.dp)).padding(vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(stringResource(l), color = TextDim, fontSize = 11.sp, textAlign = TextAlign.Center)
+                    Text(ltr("$v%"), color = OppGreen, fontSize = 16.sp, fontWeight = FontWeight.Black)
+                }
+            }
+        }
+        Text(stringResource(R.string.td_stuck, r.stuck, r.stuckLoss), color = Color(0xFFFF8A80), fontSize = 12.5.sp,
+            lineHeight = 18.sp, modifier = Modifier.padding(top = 6.dp))
     }
 }
 
