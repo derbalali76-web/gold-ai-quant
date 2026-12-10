@@ -109,7 +109,9 @@ def stats(lines: list, st: dict, last: dict, now: datetime) -> dict:
         opens.append({"asset": tr["asset"], "id": tr["id"], "entry": tr["entry"], "opened": tr["opened"],
                       "strength": tr.get("strength"), "target": round(target(tr["asset"], tr["entry"]), 6),
                       "now": c, "now_pct": round(_pct(tr["asset"], tr["entry"], c), 4) if c else None,
-                      "days": round((now - _ts(tr["opened"])).total_seconds() / 86400, 1)})
+                      "days": round((now - _ts(tr["opened"])).total_seconds() / 86400, 1),
+                      # target reached: it now waits while the price rises and sells at this level (2026-12-10)
+                      "peak": tr.get("peak"), "sell_if": round(trail(tr["asset"], tr["peak"]), 6) if tr.get("peak") else None})
 
     def summ(ws, os_):
         n = len(ws) + len(os_)

@@ -1419,4 +1419,6 @@
     <string name="nw_case_bad">⬇ em geral queda do ouro e das criptos</string>
     <string name="nw_case_good">⬆ em geral alta do ouro e das criptos</string>
     <string name="nw_after">O que move os preços é a surpresa em relação ao ESPERADO, não ao anterior (a mudança esperada já está no preço). Ninguém sabe o número antes de sair — vamos avisar o que saiu e o que os preços fizeram.</string>
+    <string name="ot_trailing">🎯 Alvo %1$s atingido — espera enquanto sobe e vende se cair para %2$s</string>
+    <string name="ot_hourly">Atualizado a cada hora.</string>
 </resources>
