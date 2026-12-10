@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="language">ar</string>
+    <boolean name="onboarded" value="true" />
+    <boolean name="notify" value="true" />
+    <boolean name="news_notify" value="true" />
+    <string name="watch_list">XAU,BTC,ETH,SOL,XRP,BNB,DOGE</string>
+    <string name="alert_assets">XAU,BTC,ETH,SOL,XRP,BNB,DOGE</string>
+</map>
