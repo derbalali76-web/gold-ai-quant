@@ -73,7 +73,7 @@ def back():
     else:
         sh("shell", "input", "keyevent", "4")
     time.sleep(1.5)
-    if not any("AI QUANT" == t.strip() or "ماذا أفعل" in t for t, _, _ in nodes(dump())):
+    if not any("ماذا أفعل" in t or "الإعدادات" == t.strip() for t, _, _ in nodes(dump())):
         sh("shell", "am", "start", "-n", f"{PKG}/.MainActivity"); time.sleep(4)
 
 
