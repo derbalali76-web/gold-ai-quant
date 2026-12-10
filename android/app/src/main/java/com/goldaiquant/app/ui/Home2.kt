@@ -342,9 +342,12 @@ internal fun h2View(c0: HorizonCard, s: UiState, d: Decision): H2View {
 internal fun H2TrendBar(x: H2View, asset: String? = null, price: Double? = null, onClick: () -> Unit) {
     // 2026-12-10 (owner: «الاتجاه الحالي هابط لكن ماذا افعل يقول اشتر الان»; research/trend_vs_near: the nearer-level
     // forecast beat the trend on every frame, 57–63 % vs 54–56 %): the strip shows the SAME forecast as «ماذا أفعل؟».
-    val pl = asset?.let { com.goldaiquant.app.LedgerPlans.current(it, false, System.currentTimeMillis(), price, x.c.horizon) }
-        ?.takeIf { it.view && it.forecast != null && it.level != null }
+    val pl0 = asset?.let { com.goldaiquant.app.LedgerPlans.current(it, false, System.currentTimeMillis(), price, x.c.horizon) }
+        ?.takeIf { it.view }
+    val pl = pl0?.takeIf { it.forecast != null && it.level != null }
     if (pl != null) { ForecastBar(pl, x.c.horizon, onClick); return }
+    // audit 2026-12-10: the recorded forecast says «no level near» — the strip says the same (not the old scenario)
+    if (pl0 != null) { NoForecastBar(x.c.horizon, onClick); return }
     val (word, color, up) = when (x.v.likely) {
         HorizonScenarios.Likely.UP -> Triple(R.string.h2_up, H2Green, true)
         HorizonScenarios.Likely.DOWN -> Triple(R.string.h2_down, H2Red, false)
@@ -373,6 +376,17 @@ internal fun H2TrendBar(x: H2View, asset: String? = null, price: Double? = null,
         Spacer(Modifier.weight(1f))
         if (!x.tested && up != null) Text(stringResource(R.string.h2_untested), color = Color(0xFF9A9A9A), fontFamily = Cairo,
             fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1)
+    }
+}
+
+@Composable
+private fun NoForecastBar(horizon: String, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    Row(Modifier.fillMaxWidth().clip(shape).background(H2Gold.copy(alpha = 0.10f)).border(1.dp, H2Gold.copy(alpha = 0.7f), shape)
+        .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.h2_forecast) + " (" + horizonName(horizon) + "): " + stringResource(R.string.vw_none),
+            color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 16.sp, maxLines = 1)
     }
 }
 
