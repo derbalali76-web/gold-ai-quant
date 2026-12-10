@@ -1466,7 +1466,7 @@
     <string name="ot_open_days">Open for %1$d days</string>
     <string name="ot_open_hours">Open for %1$d h</string>
     <string name="ot_wins_at">Wins at %1$s · price now %2$s</string>
-    <string name="ot_rules" formatted="false">Bought at the level the app named. After +0.65 % (gold +15 $) it waits while the price keeps rising, then sells. No stop: a trade that has not bounced stays open and is counted with its loss now.</string>
+    <string name="ot_rules" formatted="false">Bought at the level the app named. After +0.65 % (gold +15 $) it waits while the price keeps rising, then sells — never under that target. No stop: a trade that has not bounced stays open and is counted with its result now.</string>
     <string name="ot_strong" formatted="false">strong level</string>
     <string name="ot_medium" formatted="false">medium level</string>
     <string name="ot_weak" formatted="false">weak level</string>
@@ -1536,4 +1536,6 @@
     <string name="vw_event_wait_past">⏳ Wait until %1$s</string>
     <string name="vw_event_after_hold">A major release just came out and the price can move sharply. No «sell now» idea until %1$s.</string>
     <string name="vw_event_after_cash">A major release just came out and the price can move sharply. No «buy now» idea until %1$s.</string>
+    <string name="ot_trailing">🎯 Target %1$s reached — it waits while the price rises, sells if it falls to %2$s</string>
+    <string name="ot_hourly">Updated every hour.</string>
 </resources>

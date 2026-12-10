@@ -17,7 +17,8 @@ object OurTrades {
     data class Win(val asset: String, val entry: Double, val opened: String, val exit: Double, val closed: String,
                    val pct: Double, val waited: Boolean, val strength: String?)
     data class Open(val asset: String, val entry: Double, val opened: String, val target: Double, val now: Double?,
-                    val nowPct: Double?, val days: Double, val strength: String?)
+                    val nowPct: Double?, val days: Double, val strength: String?,
+                    val sellIf: Double? = null)
     data class Stats(val total: Sum, val byAsset: Map<String, Sum>, val wins: List<Win>, val open: List<Open>, val since: String?)
 
     private fun sum(o: JSONObject?) = Sum(o?.optInt("n") ?: 0, o?.optInt("wins") ?: 0, o?.optInt("open") ?: 0,
@@ -38,7 +39,7 @@ object OurTrades {
             (0 until (op?.length() ?: 0)).map { i -> val x = op!!.getJSONObject(i)
                 Open(x.optString("asset"), x.optDouble("entry"), x.optString("opened"), x.optDouble("target"),
                     if (x.isNull("now")) null else x.optDouble("now"), if (x.isNull("now_pct")) null else x.optDouble("now_pct"),
-                    x.optDouble("days"), s(x, "strength")) },
+                    x.optDouble("days"), s(x, "strength"), if (x.isNull("sell_if")) null else x.optDouble("sell_if", Double.NaN).takeIf { !it.isNaN() }) },
             s(o, "since"))
     } catch (e: Exception) { null }
 
