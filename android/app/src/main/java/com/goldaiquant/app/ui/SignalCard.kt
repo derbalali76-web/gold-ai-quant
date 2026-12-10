@@ -282,15 +282,19 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
                       event: com.goldaiquant.app.CalEvent? = null, eventNow: Boolean = false) {
     val lv = pl.level
     val box = RoundedCornerShape(18.dp)
+    // owner 2026-12-10 «الخبر انتهى والتطبيق لا يزال يعرض خبر مهم»: after the release the card says it is out
+    val hmF = java.time.format.DateTimeFormatter.ofPattern("HH:mm").withZone(java.time.ZoneId.systemDefault())
+    val past = event != null && !event.time.isAfter(java.time.Instant.now())
+    val calm = event?.let { ltr(hmF.format(it.time.plusSeconds(3600))) } ?: ""
     if (event != null) {
-        val t = java.time.format.DateTimeFormatter.ofPattern("HH:mm").withZone(java.time.ZoneId.systemDefault()).format(event.time)
+        val t = hmF.format(event.time)
         val eb = RoundedCornerShape(14.dp)
         Column(Modifier.fillMaxWidth().background(Color(0xFF2A230F), eb).border(1.dp, WaitGold, eb).padding(horizontal = 12.dp, vertical = 9.dp)) {
-            Text(stringResource(R.string.vw_event, ltr(t)), color = WaitGold, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(if (past) R.string.vw_event_past else R.string.vw_event, ltr(t)), color = WaitGold, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
             val local = (com.goldaiquant.app.NewsAlerts.kindOf(event.name)
                 ?: if (event.name.contains("CPI")) com.goldaiquant.app.NewsAlerts.Kind.CPI else null)?.let { stringResource(it.nameRes) }
             Text(local ?: ltr(event.name), color = Color.White, fontSize = 13.sp)
-            Text(stringResource(R.string.vw_event_sub), color = TextDim, fontSize = 12.5.sp, lineHeight = 18.sp)
+            Text(if (past) stringResource(R.string.vw_event_sub_past, calm) else stringResource(R.string.vw_event_sub), color = TextDim, fontSize = 12.5.sp, lineHeight = 18.sp)
         }
     }
     Column(Modifier.fillMaxWidth().background(Card2, box).border(1.dp, CardEdge, box).padding(vertical = 20.dp, horizontal = 14.dp),
@@ -336,9 +340,10 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         }
         // a major event 2 h before → 1 h after: no «اشترِ الآن» / «بِع الآن» (as SimpleAdvice.withEvent)
         if (eventNow && ((!hold && !down) || (hold && down))) {
-            Text(stringResource(R.string.vw_event_wait), color = WaitGold, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold,
-                textAlign = TextAlign.Center)
-            Text(stringResource(if (hold) R.string.sa_l_event_hold else R.string.sa_l_event_cash), color = TextMain, fontSize = 14.sp,
+            Text(if (past) stringResource(R.string.vw_event_wait_past, calm) else stringResource(R.string.vw_event_wait),
+                color = WaitGold, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+            Text(if (past) stringResource(if (hold) R.string.vw_event_after_hold else R.string.vw_event_after_cash, calm)
+                else stringResource(if (hold) R.string.sa_l_event_hold else R.string.sa_l_event_cash), color = TextMain, fontSize = 14.sp,
                 textAlign = TextAlign.Center, lineHeight = 21.sp)
             return@Column
         }

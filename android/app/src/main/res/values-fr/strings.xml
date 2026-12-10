@@ -1420,4 +1420,9 @@
     <string name="nw_case_good">⬆ en général hausse de l’or et des cryptos</string>
     <string name="nw_after">Ce qui fait bouger les prix, c’est la surprise par rapport au chiffre ATTENDU, pas au précédent (le changement attendu est déjà dans le prix). Personne ne connaît le chiffre avant sa sortie — nous vous dirons ce qui est sorti et ce qu’ont fait les prix.</string>
     <string name="nw_out">La publication est sortie. Ouvrez l’app pour voir son effet sur le prix.</string>
+    <string name="vw_event_past">📅 Annonce majeure publiée à %1$s</string>
+    <string name="vw_event_sub_past">Le prix peut bouger fortement jusqu’à %1$s.</string>
+    <string name="vw_event_wait_past">⏳ Attendez jusqu’à %1$s</string>
+    <string name="vw_event_after_hold">Une annonce majeure vient de sortir, le prix peut bouger fortement. Pas d’idée «vendre maintenant» avant %1$s.</string>
+    <string name="vw_event_after_cash">Une annonce majeure vient de sortir, le prix peut bouger fortement. Pas d’idée «acheter maintenant» avant %1$s.</string>
 </resources>

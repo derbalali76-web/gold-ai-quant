@@ -1420,4 +1420,9 @@
     <string name="nw_case_good">⬆ em geral alta do ouro e das criptos</string>
     <string name="nw_after">O que move os preços é a surpresa em relação ao ESPERADO, não ao anterior (a mudança esperada já está no preço). Ninguém sabe o número antes de sair — vamos avisar o que saiu e o que os preços fizeram.</string>
     <string name="nw_out">O dado saiu. Abra o app para ver o efeito no preço.</string>
+    <string name="vw_event_past">📅 Dado importante saiu às %1$s</string>
+    <string name="vw_event_sub_past">O preço pode se mover forte até %1$s.</string>
+    <string name="vw_event_wait_past">⏳ Espere até %1$s</string>
+    <string name="vw_event_after_hold">Acabou de sair um dado importante e o preço pode se mover forte. Sem ideia de «vender agora» até %1$s.</string>
+    <string name="vw_event_after_cash">Acabou de sair um dado importante e o preço pode se mover forte. Sem ideia de «comprar agora» até %1$s.</string>
 </resources>

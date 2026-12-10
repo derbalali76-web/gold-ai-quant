@@ -1530,4 +1530,9 @@
     <string name="nw_case_good">⬆ عادةً صعود للذهب والعملات الرقمية</string>
     <string name="nw_after">ما يحرك الأسعار هو المفاجأة مقارنة بـ«المتوقّع»، لا بـ«السابق» (التغيّر المتوقّع محسوب في السعر مسبقاً). لا أحد يعرف الرقم قبل صدوره — سنخبرك بما صدر وماذا فعلت الأسعار.</string>
     <string name="nw_out">صدر الخبر. افتح التطبيق لترى أثره على السعر.</string>
+    <string name="vw_event_past">📅 صدر خبر مهم الساعة %1$s</string>
+    <string name="vw_event_sub_past">السعر قد يتحرك بقوة حتى %1$s.</string>
+    <string name="vw_event_wait_past">⏳ انتظر حتى %1$s</string>
+    <string name="vw_event_after_hold">صدر خبر اقتصادي كبير منذ قليل والسعر قد يتحرك بقوة. لا فكرة «بِع الآن» حتى %1$s.</string>
+    <string name="vw_event_after_cash">صدر خبر اقتصادي كبير منذ قليل والسعر قد يتحرك بقوة. لا فكرة «اشترِ الآن» حتى %1$s.</string>
 </resources>
