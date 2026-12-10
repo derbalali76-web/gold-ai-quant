@@ -1416,5 +1416,5 @@
     <string name="nw_if_below">S’il sort EN DESSOUS de %1$s : %2$s</string>
     <string name="nw_case_bad">⬇ en général baisse de l’or et des cryptos</string>
     <string name="nw_case_good">⬆ en général hausse de l’or et des cryptos</string>
-    <string name="nw_after">Personne ne connaît le chiffre avant sa sortie — nous vous dirons ce qui est sorti et ce qu’ont fait les prix.</string>
+    <string name="nw_after">Ce qui fait bouger les prix, c’est la surprise par rapport au chiffre ATTENDU, pas au précédent (le changement attendu est déjà dans le prix). Personne ne connaît le chiffre avant sa sortie — nous vous dirons ce qui est sorti et ce qu’ont fait les prix.</string>
 </resources>
