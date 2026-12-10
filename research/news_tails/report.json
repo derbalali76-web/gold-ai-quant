@@ -1,0 +1,656 @@
+{
+ "dev": {
+  "BASE/BUY/1/P0": {
+   "days": 1552,
+   "fill": 33.5,
+   "n": 520,
+   "win": 83.1,
+   "open": 16.9,
+   "open_loss": -4.09,
+   "mean_net": -0.027
+  },
+  "BASE/BUY/1/T": {
+   "days": 1552,
+   "fill": 33.5,
+   "n": 520,
+   "win": 85.8,
+   "open": 14.2,
+   "open_loss": -3.94,
+   "mean_net": -0.155
+  },
+  "BASE/BUY/2/P0": {
+   "days": 1552,
+   "fill": 10.1,
+   "n": 156,
+   "win": 69.2,
+   "open": 30.8,
+   "open_loss": -3.09,
+   "mean_net": 0.33
+  },
+  "BASE/BUY/2/T": {
+   "days": 1552,
+   "fill": 10.1,
+   "n": 156,
+   "win": 92.3,
+   "open": 7.7,
+   "open_loss": -3.86,
+   "mean_net": 0.147
+  },
+  "BASE/BUY/3/P0": {
+   "days": 1552,
+   "fill": 3.0,
+   "n": 47,
+   "win": 53.2,
+   "open": 46.8,
+   "open_loss": -2.33,
+   "mean_net": 0.262
+  },
+  "BASE/BUY/3/T": {
+   "days": 1552,
+   "fill": 3.0,
+   "n": 47,
+   "win": 91.5,
+   "open": 8.5,
+   "open_loss": -3.91,
+   "mean_net": 0.108
+  },
+  "BASE/SELL/1/P0": {
+   "days": 1552,
+   "fill": 31.2,
+   "n": 485,
+   "win": 77.7,
+   "open": 22.3,
+   "open_loss": -3.28,
+   "mean_net": -0.154
+  },
+  "BASE/SELL/1/T": {
+   "days": 1552,
+   "fill": 31.2,
+   "n": 485,
+   "win": 79.8,
+   "open": 20.2,
+   "open_loss": -3.06,
+   "mean_net": -0.235
+  },
+  "BASE/SELL/2/P0": {
+   "days": 1552,
+   "fill": 7.9,
+   "n": 122,
+   "win": 61.5,
+   "open": 38.5,
+   "open_loss": -2.38,
+   "mean_net": 0.126
+  },
+  "BASE/SELL/2/T": {
+   "days": 1552,
+   "fill": 7.9,
+   "n": 122,
+   "win": 86.9,
+   "open": 13.1,
+   "open_loss": -3.98,
+   "mean_net": -0.093
+  },
+  "BASE/SELL/3/P0": {
+   "days": 1552,
+   "fill": 1.7,
+   "n": 26,
+   "win": 46.2,
+   "open": 53.8,
+   "open_loss": -2.37,
+   "mean_net": -0.204
+  },
+  "BASE/SELL/3/T": {
+   "days": 1552,
+   "fill": 1.7,
+   "n": 26,
+   "win": 88.5,
+   "open": 11.5,
+   "open_loss": -2.87,
+   "mean_net": 0.11
+  },
+  "NEWS/BUY/1/P0": {
+   "days": 1552,
+   "fill": 44.3,
+   "n": 687,
+   "win": 83.4,
+   "open": 16.6,
+   "open_loss": -4.94,
+   "mean_net": -0.306
+  },
+  "NEWS/BUY/1/T": {
+   "days": 1552,
+   "fill": 44.3,
+   "n": 687,
+   "win": 83.6,
+   "open": 16.4,
+   "open_loss": -4.15,
+   "mean_net": -0.292
+  },
+  "NEWS/BUY/2/P0": {
+   "days": 1552,
+   "fill": 14.4,
+   "n": 223,
+   "win": 69.1,
+   "open": 30.9,
+   "open_loss": -3.6,
+   "mean_net": -0.283
+  },
+  "NEWS/BUY/2/T": {
+   "days": 1552,
+   "fill": 14.4,
+   "n": 223,
+   "win": 81.2,
+   "open": 18.8,
+   "open_loss": -3.73,
+   "mean_net": -0.329
+  },
+  "NEWS/BUY/3/P0": {
+   "days": 1552,
+   "fill": 4.6,
+   "n": 71,
+   "win": 57.7,
+   "open": 42.3,
+   "open_loss": -2.24,
+   "mean_net": 0.037
+  },
+  "NEWS/BUY/3/T": {
+   "days": 1552,
+   "fill": 4.6,
+   "n": 71,
+   "win": 87.3,
+   "open": 12.7,
+   "open_loss": -3.29,
+   "mean_net": -0.03
+  },
+  "NEWS/SELL/1/P0": {
+   "days": 1552,
+   "fill": 39.9,
+   "n": 619,
+   "win": 82.6,
+   "open": 17.4,
+   "open_loss": -3.69,
+   "mean_net": -0.13
+  },
+  "NEWS/SELL/1/T": {
+   "days": 1552,
+   "fill": 39.9,
+   "n": 619,
+   "win": 83.5,
+   "open": 16.5,
+   "open_loss": -3.15,
+   "mean_net": -0.128
+  },
+  "NEWS/SELL/2/P0": {
+   "days": 1552,
+   "fill": 11.9,
+   "n": 184,
+   "win": 67.9,
+   "open": 32.1,
+   "open_loss": -3.03,
+   "mean_net": -0.155
+  },
+  "NEWS/SELL/2/T": {
+   "days": 1552,
+   "fill": 11.9,
+   "n": 184,
+   "win": 82.6,
+   "open": 17.4,
+   "open_loss": -2.82,
+   "mean_net": -0.099
+  },
+  "NEWS/SELL/3/P0": {
+   "days": 1552,
+   "fill": 3.8,
+   "n": 59,
+   "win": 54.2,
+   "open": 45.8,
+   "open_loss": -2.48,
+   "mean_net": -0.252
+  },
+  "NEWS/SELL/3/T": {
+   "days": 1552,
+   "fill": 3.8,
+   "n": 59,
+   "win": 76.3,
+   "open": 23.7,
+   "open_loss": -3.72,
+   "mean_net": -0.526
+  }
+ },
+ "hold": {
+  "BASE/BUY/1/P0": {
+   "days": 526,
+   "fill": 30.4,
+   "n": 160,
+   "win": 74.4,
+   "open": 25.6,
+   "open_loss": -3.63,
+   "mean_net": -0.467
+  },
+  "BASE/BUY/1/T": {
+   "days": 526,
+   "fill": 30.4,
+   "n": 160,
+   "win": 79.4,
+   "open": 20.6,
+   "open_loss": -3.34,
+   "mean_net": -0.326
+  },
+  "BASE/BUY/2/P0": {
+   "days": 526,
+   "fill": 8.9,
+   "n": 47,
+   "win": 57.4,
+   "open": 42.6,
+   "open_loss": -3.21,
+   "mean_net": -0.574
+  },
+  "BASE/BUY/2/T": {
+   "days": 526,
+   "fill": 8.9,
+   "n": 47,
+   "win": 83.0,
+   "open": 17.0,
+   "open_loss": -3.03,
+   "mean_net": -0.117
+  },
+  "BASE/BUY/3/P0": {
+   "days": 526,
+   "fill": 3.6,
+   "n": 19,
+   "win": 52.6,
+   "open": 47.4,
+   "open_loss": -0.3,
+   "mean_net": 1.091
+  },
+  "BASE/BUY/3/T": {
+   "days": 526,
+   "fill": 3.6,
+   "n": 19,
+   "win": 94.7,
+   "open": 5.3,
+   "open_loss": -3.93,
+   "mean_net": 0.256
+  },
+  "BASE/SELL/1/P0": {
+   "days": 526,
+   "fill": 28.7,
+   "n": 151,
+   "win": 80.1,
+   "open": 19.9,
+   "open_loss": -3.77,
+   "mean_net": -0.243
+  },
+  "BASE/SELL/1/T": {
+   "days": 526,
+   "fill": 28.7,
+   "n": 151,
+   "win": 85.4,
+   "open": 14.6,
+   "open_loss": -4.22,
+   "mean_net": -0.223
+  },
+  "BASE/SELL/2/P0": {
+   "days": 526,
+   "fill": 6.3,
+   "n": 33,
+   "win": 57.6,
+   "open": 42.4,
+   "open_loss": -4.76,
+   "mean_net": -1.185
+  },
+  "BASE/SELL/2/T": {
+   "days": 526,
+   "fill": 6.3,
+   "n": 33,
+   "win": 72.7,
+   "open": 27.3,
+   "open_loss": -5.08,
+   "mean_net": -1.032
+  },
+  "BASE/SELL/3/P0": {
+   "days": 526,
+   "fill": 1.7,
+   "n": 9,
+   "win": 55.6,
+   "open": 44.4,
+   "open_loss": -10.13,
+   "mean_net": -3.236
+  },
+  "BASE/SELL/3/T": {
+   "days": 526,
+   "fill": 1.7,
+   "n": 9,
+   "win": 77.8,
+   "open": 22.2,
+   "open_loss": -15.08,
+   "mean_net": -2.959
+  },
+  "NEWS/BUY/1/P0": {
+   "days": 526,
+   "fill": 52.5,
+   "n": 276,
+   "win": 83.0,
+   "open": 17.0,
+   "open_loss": -2.85,
+   "mean_net": -0.049
+  },
+  "NEWS/BUY/1/T": {
+   "days": 526,
+   "fill": 52.5,
+   "n": 276,
+   "win": 83.0,
+   "open": 17.0,
+   "open_loss": -2.76,
+   "mean_net": -0.096
+  },
+  "NEWS/BUY/2/P0": {
+   "days": 526,
+   "fill": 19.8,
+   "n": 104,
+   "win": 67.3,
+   "open": 32.7,
+   "open_loss": -2.71,
+   "mean_net": -0.166
+  },
+  "NEWS/BUY/2/T": {
+   "days": 526,
+   "fill": 19.8,
+   "n": 104,
+   "win": 79.8,
+   "open": 20.2,
+   "open_loss": -2.91,
+   "mean_net": -0.222
+  },
+  "NEWS/BUY/3/P0": {
+   "days": 526,
+   "fill": 7.4,
+   "n": 39,
+   "win": 51.3,
+   "open": 48.7,
+   "open_loss": -2.1,
+   "mean_net": -0.177
+  },
+  "NEWS/BUY/3/T": {
+   "days": 526,
+   "fill": 7.4,
+   "n": 39,
+   "win": 74.4,
+   "open": 25.6,
+   "open_loss": -1.66,
+   "mean_net": -0.096
+  },
+  "NEWS/SELL/1/P0": {
+   "days": 526,
+   "fill": 38.0,
+   "n": 200,
+   "win": 83.5,
+   "open": 16.5,
+   "open_loss": -4.11,
+   "mean_net": -0.235
+  },
+  "NEWS/SELL/1/T": {
+   "days": 526,
+   "fill": 38.0,
+   "n": 200,
+   "win": 84.0,
+   "open": 16.0,
+   "open_loss": -4.11,
+   "mean_net": -0.28
+  },
+  "NEWS/SELL/2/P0": {
+   "days": 526,
+   "fill": 13.9,
+   "n": 73,
+   "win": 67.1,
+   "open": 32.9,
+   "open_loss": -3.88,
+   "mean_net": -0.479
+  },
+  "NEWS/SELL/2/T": {
+   "days": 526,
+   "fill": 13.9,
+   "n": 73,
+   "win": 76.7,
+   "open": 23.3,
+   "open_loss": -5.21,
+   "mean_net": -0.865
+  },
+  "NEWS/SELL/3/P0": {
+   "days": 526,
+   "fill": 6.3,
+   "n": 33,
+   "win": 57.6,
+   "open": 42.4,
+   "open_loss": -3.29,
+   "mean_net": -0.359
+  },
+  "NEWS/SELL/3/T": {
+   "days": 526,
+   "fill": 6.3,
+   "n": 33,
+   "win": 72.7,
+   "open": 27.3,
+   "open_loss": -5.05,
+   "mean_net": -1.049
+  }
+ },
+ "all": {
+  "BASE/BUY/1/P0": {
+   "days": 2078,
+   "fill": 32.7,
+   "n": 680,
+   "win": 81.0,
+   "open": 19.0,
+   "open_loss": -3.94,
+   "mean_net": -0.131
+  },
+  "BASE/BUY/1/T": {
+   "days": 2078,
+   "fill": 32.7,
+   "n": 680,
+   "win": 84.3,
+   "open": 15.7,
+   "open_loss": -3.75,
+   "mean_net": -0.195
+  },
+  "BASE/BUY/2/P0": {
+   "days": 2078,
+   "fill": 9.8,
+   "n": 203,
+   "win": 66.5,
+   "open": 33.5,
+   "open_loss": -3.13,
+   "mean_net": 0.121
+  },
+  "BASE/BUY/2/T": {
+   "days": 2078,
+   "fill": 9.8,
+   "n": 203,
+   "win": 90.1,
+   "open": 9.9,
+   "open_loss": -3.53,
+   "mean_net": 0.085
+  },
+  "BASE/BUY/3/P0": {
+   "days": 2078,
+   "fill": 3.2,
+   "n": 66,
+   "win": 53.0,
+   "open": 47.0,
+   "open_loss": -1.74,
+   "mean_net": 0.501
+  },
+  "BASE/BUY/3/T": {
+   "days": 2078,
+   "fill": 3.2,
+   "n": 66,
+   "win": 92.4,
+   "open": 7.6,
+   "open_loss": -3.92,
+   "mean_net": 0.151
+  },
+  "BASE/SELL/1/P0": {
+   "days": 2078,
+   "fill": 30.6,
+   "n": 636,
+   "win": 78.3,
+   "open": 21.7,
+   "open_loss": -3.39,
+   "mean_net": -0.175
+  },
+  "BASE/SELL/1/T": {
+   "days": 2078,
+   "fill": 30.6,
+   "n": 636,
+   "win": 81.1,
+   "open": 18.9,
+   "open_loss": -3.27,
+   "mean_net": -0.232
+  },
+  "BASE/SELL/2/P0": {
+   "days": 2078,
+   "fill": 7.5,
+   "n": 155,
+   "win": 60.6,
+   "open": 39.4,
+   "open_loss": -2.93,
+   "mean_net": -0.153
+  },
+  "BASE/SELL/2/T": {
+   "days": 2078,
+   "fill": 7.5,
+   "n": 155,
+   "win": 83.9,
+   "open": 16.1,
+   "open_loss": -4.37,
+   "mean_net": -0.293
+  },
+  "BASE/SELL/3/P0": {
+   "days": 2078,
+   "fill": 1.7,
+   "n": 35,
+   "win": 48.6,
+   "open": 51.4,
+   "open_loss": -4.1,
+   "mean_net": -0.984
+  },
+  "BASE/SELL/3/T": {
+   "days": 2078,
+   "fill": 1.7,
+   "n": 35,
+   "win": 85.7,
+   "open": 14.3,
+   "open_loss": -7.75,
+   "mean_net": -0.679
+  },
+  "NEWS/BUY/1/P0": {
+   "days": 2078,
+   "fill": 46.3,
+   "n": 963,
+   "win": 83.3,
+   "open": 16.7,
+   "open_loss": -4.33,
+   "mean_net": -0.232
+  },
+  "NEWS/BUY/1/T": {
+   "days": 2078,
+   "fill": 46.3,
+   "n": 963,
+   "win": 83.4,
+   "open": 16.6,
+   "open_loss": -3.74,
+   "mean_net": -0.236
+  },
+  "NEWS/BUY/2/P0": {
+   "days": 2078,
+   "fill": 15.7,
+   "n": 327,
+   "win": 68.5,
+   "open": 31.5,
+   "open_loss": -3.31,
+   "mean_net": -0.246
+  },
+  "NEWS/BUY/2/T": {
+   "days": 2078,
+   "fill": 15.7,
+   "n": 327,
+   "win": 80.7,
+   "open": 19.3,
+   "open_loss": -3.45,
+   "mean_net": -0.295
+  },
+  "NEWS/BUY/3/P0": {
+   "days": 2078,
+   "fill": 5.3,
+   "n": 110,
+   "win": 55.5,
+   "open": 44.5,
+   "open_loss": -2.19,
+   "mean_net": -0.039
+  },
+  "NEWS/BUY/3/T": {
+   "days": 2078,
+   "fill": 5.3,
+   "n": 110,
+   "win": 82.7,
+   "open": 17.3,
+   "open_loss": -2.43,
+   "mean_net": -0.053
+  },
+  "NEWS/SELL/1/P0": {
+   "days": 2078,
+   "fill": 39.4,
+   "n": 819,
+   "win": 82.8,
+   "open": 17.2,
+   "open_loss": -3.79,
+   "mean_net": -0.155
+  },
+  "NEWS/SELL/1/T": {
+   "days": 2078,
+   "fill": 39.4,
+   "n": 819,
+   "win": 83.6,
+   "open": 16.4,
+   "open_loss": -3.38,
+   "mean_net": -0.165
+  },
+  "NEWS/SELL/2/P0": {
+   "days": 2078,
+   "fill": 12.4,
+   "n": 257,
+   "win": 67.7,
+   "open": 32.3,
+   "open_loss": -3.28,
+   "mean_net": -0.247
+  },
+  "NEWS/SELL/2/T": {
+   "days": 2078,
+   "fill": 12.4,
+   "n": 257,
+   "win": 80.9,
+   "open": 19.1,
+   "open_loss": -3.65,
+   "mean_net": -0.317
+  },
+  "NEWS/SELL/3/P0": {
+   "days": 2078,
+   "fill": 4.4,
+   "n": 92,
+   "win": 55.4,
+   "open": 44.6,
+   "open_loss": -2.76,
+   "mean_net": -0.29
+  },
+  "NEWS/SELL/3/T": {
+   "days": 2078,
+   "fill": 4.4,
+   "n": 92,
+   "win": 75.0,
+   "open": 25.0,
+   "open_loss": -4.24,
+   "mean_net": -0.714
+  }
+ }
+}
