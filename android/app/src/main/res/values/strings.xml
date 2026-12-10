@@ -1521,6 +1521,6 @@
     <string name="td_1d">1 day</string>
     <string name="td_3d">3 days</string>
     <string name="td_30d">1 month</string>
-    <string name="td_stuck">⚠ %1$d%% stayed open more than a month, at about −%2$d%%</string>
+    <string name="td_stuck">⚠ ⁦%1$d%%⁩ stayed open more than a month, at about ⁦−%2$d%%⁩</string>
     <string name="td_open_compare">%1$d%% of trades like it had already worked by now</string>
 </resources>
