@@ -103,7 +103,22 @@ def check_bars(df: pd.DataFrame, tf: str, now: datetime, window_days: Optional[f
             floor = float((r - r.median()).abs().median() * 1.4826) * 0.5  # quiet stretches must not inflate z
             z = ((r - med) / np.maximum(mad.fillna(floor), floor if floor > 0 else 1e-12)).abs()
             n15 = int((z > 15).sum())
-            n25 = int((z > 25).sum())
+            # owner 2026-12-10 (gold «متوقف مؤقتاً» on every frame after US CPI): a big bar the price then STAYS at is a
+            # real move (a news release), not bad data. Only a jump that is given back within the next two bars (a bad
+            # tick) blocks; the newest two bars are not judged yet (WARN), so a release never blocks for 7 days.
+            pos = {t: i for i, t in enumerate(c.index)}
+            n25 = 0
+            for t in z[z > 25].index:
+                i = pos.get(t)
+                if i is None or i < 1:
+                    continue
+                if i + 2 >= len(c):
+                    n15 = max(n15, 1)
+                    continue
+                jump = float(c.iloc[i] - c.iloc[i - 1])
+                kept = (float(c.iloc[i + 2] - c.iloc[i - 1]) / jump) if jump else 0.0
+                if kept < 0.5:
+                    n25 += 1
             checks.append(_check("outliers", OK if n15 == 0 else FAIL if n25 > 0 and window_days is not None else WARN,
                                  n15))
 
