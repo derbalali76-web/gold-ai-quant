@@ -12,7 +12,11 @@ class ApiException(val kind: ErrorKind, val detail: String? = null) : Exception(
 data class Fetched(val raw: String, val decision: Decision)
 
 class ApiClient(private val baseUrl: String, private val token: String = "") {
-    suspend fun decision(mode: String, demoStep: Int, asset: String = "XAU"): Fetched = withContext(Dispatchers.IO) {
+    /** 2026-12-10: every live decision is kept for [LocalView] (the forecast computed here when the record is paused). */
+    suspend fun decision(mode: String, demoStep: Int, asset: String = "XAU"): Fetched =
+        decision0(mode, demoStep, asset).also { if (mode == "LIVE") LocalView.put(asset, it.decision) }
+
+    private suspend fun decision0(mode: String, demoStep: Int, asset: String = "XAU"): Fetched = withContext(Dispatchers.IO) {
         // 2026-12-04: coins can be analysed on the phone itself; the server stays the fallback
         if (mode == "LIVE" && asset in Assets.CRYPTO && LocalDecision.enabled) {
             try { return@withContext LocalDecision.fetch(asset) } catch (e: Exception) { }

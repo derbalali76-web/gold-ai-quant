@@ -282,7 +282,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
     private fun checkOpportunity(prefs: android.content.SharedPreferences, asset: String, price: Double?) {
         val now = System.currentTimeMillis()
         val hold = prefs.getString("position_$asset", "CASH") == "HOLD"
-        val p = LedgerPlans.current(asset, hold, now, price) ?: return
+        val p = LedgerPlans.current(asset, hold, now, price, allowLocal = false) ?: return   // alerts: recorded only
         if (!p.view || p.level == null || p.forecast == null || p.finished != null || now - p.at > 2 * 3_600_000L) return
         // nothing to tell when the price is already within the minimum gap of the level (15 USD gold / 0.65 %)
         val gap = if (asset == "XAU") 15.0 else p.level * 0.0065
