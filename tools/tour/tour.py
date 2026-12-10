@@ -65,7 +65,16 @@ def tap(text, exact=False, timeout=8, last=False):
 
 
 def back():
-    sh("shell", "input", "keyevent", "4"); time.sleep(1.2)
+    """Close a dialog with «إغلاق» when there is one; Back only otherwise; reopen the app if Back left it."""
+    ns = nodes(dump())
+    c = [n for n in ns if n[0].strip() in ("إغلاق", "رجوع", "←")]
+    if c:
+        sh("shell", "input", "tap", str(c[-1][1]), str(c[-1][2]))
+    else:
+        sh("shell", "input", "keyevent", "4")
+    time.sleep(1.5)
+    if not any("AI QUANT" == t.strip() or "ماذا أفعل" in t for t, _, _ in nodes(dump())):
+        sh("shell", "am", "start", "-n", f"{PKG}/.MainActivity"); time.sleep(4)
 
 
 def scroll_down():
@@ -89,6 +98,7 @@ M = [("cash", "أملك سيولة"), ("hold", "أملك أصلاً")]
 def main():
     sh("shell", "am", "start", "-n", f"{PKG}/.MainActivity"); time.sleep(5)
     print("ready:", wait_text("ماذا أفعل", 180), flush=True)
+    print("token error on screen:", any("الرمز السري" in t for t, _, _ in nodes(dump())), flush=True)
     time.sleep(20)
     shot("home_first")
     for a in ASSETS:
