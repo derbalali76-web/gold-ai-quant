@@ -23,7 +23,8 @@ object LanguageStore {
 
     /** Context whose resources, locale and layout direction follow [lang] (not the device setting). */
     fun wrap(base: Context, lang: Lang): Context {
-        val locale = Locale.forLanguageTag(lang.tag)
+        // 2026-12-10 audit: Arabic with Latin digits everywhere («37», not «٣٧») — the rest of the app writes 37
+        val locale = Locale.forLanguageTag(if (lang == Lang.AR) "ar-u-nu-latn" else lang.tag)
         Locale.setDefault(locale)
         val cfg = Configuration(base.resources.configuration)
         cfg.setLocale(locale)

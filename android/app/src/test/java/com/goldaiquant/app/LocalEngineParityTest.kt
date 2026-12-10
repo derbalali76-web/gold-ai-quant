@@ -249,7 +249,7 @@ class LocalEngineParityTest {
         val d = LocalDecision.parseTd("""{"values":[{"datetime":"2026-12-03","open":"1","high":"2","low":"0.5","close":"1.5"}],"status":"ok"}""", 86_400, now)
         assertEquals(java.time.LocalDate.parse("2026-12-03").atStartOfDay(java.time.ZoneOffset.UTC).toEpochSecond(), d[0].t)
         try { LocalDecision.parseTd("""{"code":401,"message":"bad key","status":"error"}""", 900, now); org.junit.Assert.fail() }
-        catch (e: ApiException) { assertEquals(ErrorKind.BAD_TOKEN, e.kind) }
+        catch (e: ApiException) { assertEquals(ErrorKind.BAD_GOLD_KEY, e.kind) }
         // gold market hours: Saturday closed, Sunday 22:00 open
         fun t(s: String) = java.time.LocalDateTime.parse(s).toEpochSecond(java.time.ZoneOffset.UTC)
         assertEquals(true, LocalDecision.goldClosed(t("2026-12-05T12:00:00")))   // Saturday

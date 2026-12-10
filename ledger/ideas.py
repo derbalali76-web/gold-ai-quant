@@ -622,7 +622,9 @@ def view_plan(a: str, holder: bool, price: float, sup_z: Optional[list], res_z: 
                  "invalid": round(float(S["zone_low"]) - 0.5 * atr, 6)}
     else:
         lv, other, z = float(R["zone_low"]), (float(S["zone_high"]) if S else None), R
-        i = {"kind": "HOLD_SELL_ABOVE" if holder else "BUY_NOW", "buy_at": None if holder else round(float(price), 6),
+        # audit 2026-12-10: no support under the price (at lows) — the cash idea is WAIT, not «اشترِ الآن»
+        i = {"kind": "HOLD_SELL_ABOVE" if holder else ("BUY_NOW" if S else "WAIT"),
+             "buy_at": None if (holder or not S) else round(float(price), 6),
              "sell_at": round(lv, 6), "invalid": other if other is not None else round(2 * price - lv, 6)}
     st = level_strength(z, days)
     reach = None

@@ -340,6 +340,14 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
                 textAlign = TextAlign.Center, lineHeight = 21.sp)
             return@Column
         }
+        // audit 2026-12-10: «اشترِ الآن» with no support under the price (lows) is not offered — wait
+        if (!hold && !down && pl.other == null) {
+            Text(stringResource(R.string.vw_wait), color = WaitGold, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.vw_no_support), color = TextMain, fontSize = 14.sp, textAlign = TextAlign.Center, lineHeight = 21.sp)
+            Text(stringResource(R.string.vw_up_to) + " " + f(lv), color = TextDim, fontSize = 13.sp)
+            Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
+            return@Column
+        }
         val (title, col) = when {
             !hold && down -> stringResource(R.string.vw_wait) to WaitGold
             !hold -> stringResource(R.string.vw_buy_now) to OppGreen
@@ -364,7 +372,8 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         val reach = pl.reach ?: phone
         Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Chance(stringResource(R.string.vw_reach), reach?.let { "${Math.round(it * 100)}%" } ?: "—", Color.White)
-            Chance(stringResource(R.string.vw_bounce), pl.bounce?.let { "${Math.round(it)}%" } ?: "—", OppGreen)
+            // audit 2026-12-10: the bounce at the TARGET means nothing to a buyer — only the holder (who sells there) sees it
+            if (hold || down) Chance(stringResource(R.string.vw_bounce), pl.bounce?.let { "${Math.round(it)}%" } ?: "—", OppGreen)
         }
         if (!hold && down) DurationBox(pl.strength)   // owner 2026-12-10: how long a buy at a support usually takes
         Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
