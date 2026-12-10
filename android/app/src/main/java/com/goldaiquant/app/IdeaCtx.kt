@@ -89,6 +89,7 @@ object IdeaCtx {
         val fresh = SimpleAdvice.withEvent(SimpleAdvice.resolve(chanced, testedUp), ev)
         // 2026-12-04: once a plan was announced it is what the screen and the widget show until it ends
         // 2026-12-08 (owner): the plan the public record holds comes first — what the app says is what is recorded
+        LocalView.put(asset, d)   // 2026-12-10: the phone's own forecast when the record is paused
         val led = LedgerPlans.current(asset, hold, now.toEpochMilli(), price, c.horizon)   // 1.1: WEEK / MONTH too
         if (led != null) {
             val li = SimpleAdvice.Idea(led.kind, led.buyAt ?: led.price, led.sellAt,
@@ -96,7 +97,7 @@ object IdeaCtx {
                 fresh.position, null, fresh.support, fresh.pReach, fresh.pBounce, fresh.pBreak)
             val up = if (led.kind == SimpleAdvice.Kind.SELL_REBUY && led.sellAt != null)
                 (if (asset == "XAU") led.sellAt + 25.0 else led.sellAt * 1.015) else price?.let { px -> res.filter { it > px }.minOrNull() }
-            return Built(li, testedUp, up, SimpleAdvice.trendCodeOf(c.trend?.direction), ev, led.at, recorded = true, plan = led)
+            return Built(li, testedUp, up, SimpleAdvice.trendCodeOf(c.trend?.direction), ev, led.at, recorded = !led.local, plan = led)
         }
         val com = if (sticky && p != null && c.horizon == "HOURS") IdeaAlerts.committed(p, asset, hold, now.toEpochMilli()) else null
         val idea = com?.let {

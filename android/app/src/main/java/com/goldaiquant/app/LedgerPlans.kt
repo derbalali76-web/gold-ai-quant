@@ -18,7 +18,7 @@ object LedgerPlans {
                     val rule: String? = null, val market: String? = null, val upLevel: Double? = null, val buy2At: Double? = null,
                     val tested: Double? = null, val side: String? = null, val forecast: String? = null,
                     val level: Double? = null, val other: Double? = null, val reach: Double? = null, val bounce: Double? = null,
-                    val strength: String? = null) {
+                    val strength: String? = null, val local: Boolean = false) {
         /** beginner-ideas-1.1 (owner 2026-12-09 «تناغم»): one forecast per asset, the same level for cash and holder. */
         val view: Boolean get() = rule == "VIEW-1.1"
         val trend: Boolean get() = rule == "TREND-0.9"
@@ -86,7 +86,15 @@ object LedgerPlans {
 
     /** The recorded plan for this asset and side, if the file is recent (≤ 90 min) and the plan is still running. */
     fun current(asset: String, hold: Boolean, nowMs: Long = System.currentTimeMillis(), price: Double? = null,
-                horizon: String = "HOURS"): Plan? {
+                horizon: String = "HOURS", allowLocal: Boolean = true): Plan? {
+        val rec = recorded(asset, hold, nowMs, price, horizon)
+        // 2026-12-10 (owner «نعم»): the record paused for this asset, old or missing → the same rule on the phone
+        if (!allowLocal || (rec != null && !paused(asset) && nowMs - fileAt <= 90 * 60_000L)) return rec
+        val mk = plans[if (horizon == "HOURS") "$asset|cash" else "$asset|$horizon|cash"]?.market
+        return LocalView.plan(asset, hold, horizon, nowMs, price, mk) ?: rec
+    }
+
+    private fun recorded(asset: String, hold: Boolean, nowMs: Long, price: Double?, horizon: String): Plan? {
         if (nowMs - fileAt > 90 * 60_000L) return null
         val mode = if (hold) "holder" else "cash"
         // 1.1: WEEK / MONTH forecasts are kept as «WEEK|cash», «MONTH|holder», … and are only shown as forecasts

@@ -1430,4 +1430,5 @@
     <string name="vw_paused">⏸ Previsão em pausa</string>
     <string name="vw_paused_sub">Os dados deste ativo não passaram na checagem automática de qualidade, então nenhum nível é calculado agora. Volta sozinha quando os dados estiverem bons.</string>
     <string name="vw_paused_short">em pausa (checagem de dados)</string>
+    <string name="vw_local">📱 Calculado no seu celular com a mesma regra — não registrado (o registro público deste ativo está em pausa).</string>
 </resources>

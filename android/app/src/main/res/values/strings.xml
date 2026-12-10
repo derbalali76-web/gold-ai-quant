@@ -1541,4 +1541,5 @@
     <string name="vw_paused">⏸ Forecast paused</string>
     <string name="vw_paused_sub">The data feed for this asset failed its automatic quality check, so no level is computed now. It comes back by itself when the data is clean again.</string>
     <string name="vw_paused_short">paused (data check)</string>
+    <string name="vw_local">📱 Computed on your phone with the same rule — not recorded (the public record for this asset is paused).</string>
 </resources>

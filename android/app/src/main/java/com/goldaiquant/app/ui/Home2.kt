@@ -347,7 +347,7 @@ internal fun H2TrendBar(x: H2View, asset: String? = null, price: Double? = null,
     val pl = pl0?.takeIf { it.forecast != null && it.level != null }
     if (pl != null) { ForecastBar(pl, x.c.horizon, onClick); return }
     // audit 2026-12-10: the recorded forecast says «no level near» — the strip says the same (not the old scenario)
-    if (pl0 != null) { NoForecastBar(x.c.horizon, asset != null && com.goldaiquant.app.LedgerPlans.paused(asset), onClick); return }
+    if (pl0 != null) { NoForecastBar(x.c.horizon, !pl0.local && asset != null && com.goldaiquant.app.LedgerPlans.paused(asset), onClick); return }
     val (word, color, up) = when (x.v.likely) {
         HorizonScenarios.Likely.UP -> Triple(R.string.h2_up, H2Green, true)
         HorizonScenarios.Likely.DOWN -> Triple(R.string.h2_down, H2Red, false)
@@ -412,7 +412,7 @@ private fun ForecastBar(pl: com.goldaiquant.app.LedgerPlans.Plan, horizon: Strin
         Text(ltr(pl.level!!.p2()), color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.Black, fontSize = 16.sp,
             lineHeight = 18.sp, maxLines = 1)
         Spacer(Modifier.weight(1f))
-        Text(stringResource(R.string.h2_forecast_acc, acc), color = Color(0xFF9A9A9A), fontFamily = Cairo,
+        Text((if (pl.local) "📱 " else "") + stringResource(R.string.h2_forecast_acc, acc), color = Color(0xFF9A9A9A), fontFamily = Cairo,
             fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1)
     }
 }
