@@ -1414,4 +1414,9 @@
     <string name="td_open_compare">el %1$d %% de las operaciones similares ya había funcionado</string>
     <string name="err_bad_gold_key">Tu clave de Twelve Data fue rechazada o agotó su límite diario (Ajustes).</string>
     <string name="vw_no_support">Aún no hay soporte bajo el precio: comprar ahora no tiene un nivel de apoyo.</string>
+    <string name="nw_if_above">Si sale POR ENCIMA de %1$s: %2$s</string>
+    <string name="nw_if_below">Si sale POR DEBAJO de %1$s: %2$s</string>
+    <string name="nw_case_bad">⬇ suele bajar el oro y las criptos</string>
+    <string name="nw_case_good">⬆ suele subir el oro y las criptos</string>
+    <string name="nw_after">Nadie conoce la cifra antes de salir: te diremos qué salió y qué hicieron los precios.</string>
 </resources>

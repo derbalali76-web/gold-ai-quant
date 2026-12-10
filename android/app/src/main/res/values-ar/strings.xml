@@ -1524,4 +1524,9 @@
     <string name="td_open_compare">%1$d%% من الصفقات المشابهة كانت قد نجحت خلال هذه المدة</string>
     <string name="err_bad_gold_key">مفتاح Twelve Data مرفوض أو انتهى حدّه اليومي (الإعدادات).</string>
     <string name="vw_no_support">لا يوجد دعم تحت السعر بعد — الشراء الآن بلا مستوى يستند إليه.</string>
+    <string name="nw_if_above">إن جاء أعلى من %1$s: %2$s</string>
+    <string name="nw_if_below">إن جاء أقل من %1$s: %2$s</string>
+    <string name="nw_case_bad">⬇ عادةً نزول للذهب والعملات الرقمية</string>
+    <string name="nw_case_good">⬆ عادةً صعود للذهب والعملات الرقمية</string>
+    <string name="nw_after">لا أحد يعرف الرقم قبل صدوره — سنخبرك بما صدر وماذا فعلت الأسعار.</string>
 </resources>

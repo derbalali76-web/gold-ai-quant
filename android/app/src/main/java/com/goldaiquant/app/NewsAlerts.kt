@@ -111,10 +111,15 @@ object NewsAlerts {
                     sb.append(ctx.getString(R.string.nw_fed_cut)).append('\n').append(ctx.getString(R.string.nw_fed_hike)).append('\n')
                         .append(ctx.getString(R.string.nw_fed_hold))
                 } else {
-                    sb.append(ctx.getString(R.string.nw_cons, e.forecast ?: "—", e.previous ?: "—")).append('\n')
-                    sb.append(ctx.getString(if (e.kind.sign < 0) R.string.nw_higher_bad else R.string.nw_higher_good))
+                    // owner 2026-12-10 «لم افهمه غير منظم»: one line per case, with the number in it
+                    val f = "\u2066" + (e.forecast ?: "—") + "\u2069"
+                    sb.append(ctx.getString(R.string.nw_cons, f, "\u2066" + (e.previous ?: "—") + "\u2069")).append('\n')
+                    val bad = e.kind.sign < 0
+                    sb.append(ctx.getString(R.string.nw_if_above, f, ctx.getString(if (bad) R.string.nw_case_bad else R.string.nw_case_good))).append('\n')
+                    sb.append(ctx.getString(R.string.nw_if_below, f, ctx.getString(if (bad) R.string.nw_case_good else R.string.nw_case_bad))).append('\n')
+                    sb.append(ctx.getString(R.string.nw_after))
                 }
-                sb.append('\n').append(ctx.getString(R.string.nw_crypto_note))
+                sb.append('\n').append(ctx.getString(R.string.nw_crypto_note))   // last line, after the cases
                 out += Note(("nwpre$key").hashCode(), ctx.getString(R.string.nw_pre_title, name, day, hm.format(e.time)), sb.toString())
             }
             if (-dt in (5 * 60)..(3 * 3600) && !p.getBoolean("nw_post_$key", false)) {
