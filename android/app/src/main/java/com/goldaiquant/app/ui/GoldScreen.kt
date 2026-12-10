@@ -2707,7 +2707,12 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
         }
         // 2026-12-09 (owner «طبق»): one forecast per asset, very simple — the same level for cash and holder
         built.plan?.takeIf { it.view }?.let { pl ->
-            ViewCard(pl, s.asset, hold, price)
+            // 2026-12-10 (owner «هل يأخذ التطبيق الاخبار على محمل الجد»): the next major event within 24 h, and the
+            // 2 h before → 1 h after hold on «اشترِ / بِع الآن» that the forecast card had lost
+            val nowI = java.time.Instant.now()
+            val nextEv = IdeaCtx.calendar(prefs)?.events?.filter { it.importance >= 3 &&
+                it.time.isAfter(nowI.minusSeconds(3600)) && it.time.isBefore(nowI.plusSeconds(24 * 3600)) }?.minByOrNull { it.time }
+            ViewCard(pl, s.asset, hold, price, nextEv, SimpleAdvice.eventSoon(IdeaCtx.calendar(prefs), nowI) != null)
             return@DialogFrame
         }
         // 2026-12-09 (owner): the hours opportunities — «شراء ثم بيع» / «بيع ثم شراء», the user decides

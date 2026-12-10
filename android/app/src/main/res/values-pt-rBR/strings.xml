@@ -1361,4 +1361,7 @@
     <string name="ot_weak" formatted="false">nível fraco</string>
     <string name="h2_forecast">Previsão</string>
     <string name="h2_forecast_acc">acerta %1$d/100</string>
+    <string name="vw_event">📅 Notícia importante às %1$s</string>
+    <string name="vw_event_sub">O preço costuma saltar nos dois sentidos.</string>
+    <string name="vw_event_wait">⏳ Espere a notícia</string>
 </resources>
