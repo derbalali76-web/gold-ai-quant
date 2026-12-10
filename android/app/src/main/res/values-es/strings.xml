@@ -1425,4 +1425,6 @@
     <string name="vw_event_wait_past">⏳ Espera hasta las %1$s</string>
     <string name="vw_event_after_hold">Acaba de salir un dato importante y el precio puede moverse fuerte. Sin idea de «vender ahora» hasta las %1$s.</string>
     <string name="vw_event_after_cash">Acaba de salir un dato importante y el precio puede moverse fuerte. Sin idea de «comprar ahora» hasta las %1$s.</string>
+    <string name="ot_trailing">🎯 Objetivo %1$s alcanzado: espera mientras sube y vende si baja a %2$s</string>
+    <string name="ot_hourly">Se actualiza cada hora.</string>
 </resources>

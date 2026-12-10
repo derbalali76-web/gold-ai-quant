@@ -1452,7 +1452,7 @@
     <string name="ot_won" formatted="false">رابحة</string>
     <string name="ot_open" formatted="false">معلقة</string>
     <string name="ot_rate" formatted="false">نسبة النجاح</string>
-    <string name="ot_net_line">الربح المحقق %1$s · خسارة المعلقة الآن %2$s</string>
+    <string name="ot_net_line">الربح المحقق %1$s · المعلقة الآن %2$s</string>
     <string name="ot_net">الصافي %1$s</string>
     <string name="ot_net_warn" formatted="false">النجاح الكثير لا يعني ربحاً دائماً</string>
     <string name="ot_tab_won">✓ رابحة (%1$d)</string>
@@ -1535,4 +1535,6 @@
     <string name="vw_event_wait_past">⏳ انتظر حتى %1$s</string>
     <string name="vw_event_after_hold">صدر خبر اقتصادي كبير منذ قليل والسعر قد يتحرك بقوة. لا فكرة «بِع الآن» حتى %1$s.</string>
     <string name="vw_event_after_cash">صدر خبر اقتصادي كبير منذ قليل والسعر قد يتحرك بقوة. لا فكرة «اشترِ الآن» حتى %1$s.</string>
+    <string name="ot_trailing">🎯 وصلت الهدف %1$s — تنتظر ما دام السعر صاعداً، وتُباع إن نزل إلى %2$s</string>
+    <string name="ot_hourly">يُحدَّث كل ساعة.</string>
 </resources>

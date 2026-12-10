@@ -1536,4 +1536,6 @@
     <string name="vw_event_wait_past">⏳ Wait until %1$s</string>
     <string name="vw_event_after_hold">A major release just came out and the price can move sharply. No «sell now» idea until %1$s.</string>
     <string name="vw_event_after_cash">A major release just came out and the price can move sharply. No «buy now» idea until %1$s.</string>
+    <string name="ot_trailing">🎯 Target %1$s reached — it waits while the price rises, sells if it falls to %2$s</string>
+    <string name="ot_hourly">Updated every hour.</string>
 </resources>
