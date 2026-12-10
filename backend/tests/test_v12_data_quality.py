@@ -67,3 +67,17 @@ def test_engine_reports_health():
     d = DecisionEngine(Store()).decide(demo, Mode.DEMO, t)
     assert d.data_health is not None and d.data_health.status in ("OK", "WARN")
     assert {c.code for c in d.data_health.checks} >= {"ohlc", "flat", "outliers"}
+
+
+def test_a_news_move_the_price_keeps_does_not_block():
+    """owner 2026-12-10: after US CPI gold stayed «متوقف مؤقتاً» on every frame — a real jump is not bad data."""
+    b = bars()
+    i = len(b) - 20
+    for k in ("open", "high", "low", "close"):
+        b.iloc[i:, b.columns.get_loc(k)] *= 1.03   # the price jumps 3 % and stays there
+    b.iloc[i, b.columns.get_loc("open")] = b.iloc[i - 1]["close"]
+    b.iloc[i, b.columns.get_loc("low")] = min(b.iloc[i]["open"], b.iloc[i]["close"]) - 0.3
+    now = b.index[-1].to_pydatetime() + pd.Timedelta(minutes=15)
+    rep = DQ.check_bars(b, "M15", now, 7.0)
+    assert status(rep, "outliers") == "WARN"
+    assert DQ.decision_gate({"M15": b}, now, True)["status"] != "FAIL"
