@@ -1,0 +1,291 @@
+XAU 3474
+BTC 8876
+ETH 14490
+SOL 20157
+{
+ "dev": {
+  "HOURS": {
+   "n": 11216,
+   "near": 57.1,
+   "trend": 53.8,
+   "n_disagree": 3186,
+   "disagree_near": 55.7,
+   "disagree_trend": 44.3,
+   "trend_dirs": {
+    "SIDEWAYS": 4652,
+    "DOWN": 3338,
+    "UP": 3226
+   },
+   "by_asset": {
+    "BTC": [
+     56.9,
+     53.8
+    ],
+    "ETH": [
+     57.4,
+     53.9
+    ],
+    "SOL": [
+     56.9,
+     53.2
+    ],
+    "XAU": [
+     57.1,
+     55.0
+    ]
+   }
+  },
+  "MONTH": {
+   "n": 1657,
+   "near": 62.5,
+   "trend": 55.9,
+   "n_disagree": 397,
+   "disagree_near": 63.7,
+   "disagree_trend": 36.3,
+   "trend_dirs": {
+    "SIDEWAYS": 809,
+    "UP": 495,
+    "DOWN": 353
+   },
+   "by_asset": {
+    "BTC": [
+     60.3,
+     53.9
+    ],
+    "ETH": [
+     61.3,
+     51.3
+    ],
+    "SOL": [
+     62.6,
+     52.6
+    ],
+    "XAU": [
+     68.6,
+     75.5
+    ]
+   }
+  },
+  "WEEK": {
+   "n": 1511,
+   "near": 61.5,
+   "trend": 56.7,
+   "n_disagree": 251,
+   "disagree_near": 64.5,
+   "disagree_trend": 35.5,
+   "trend_dirs": {
+    "SIDEWAYS": 777,
+    "UP": 374,
+    "DOWN": 360
+   },
+   "by_asset": {
+    "BTC": [
+     59.3,
+     56.5
+    ],
+    "ETH": [
+     61.4,
+     56.8
+    ],
+    "SOL": [
+     61.0,
+     54.4
+    ],
+    "XAU": [
+     66.3,
+     60.9
+    ]
+   }
+  }
+ },
+ "hold": {
+  "HOURS": {
+   "n": 3880,
+   "near": 56.3,
+   "trend": 54.5,
+   "n_disagree": 1098,
+   "disagree_near": 53.1,
+   "disagree_trend": 46.9,
+   "trend_dirs": {
+    "SIDEWAYS": 1565,
+    "DOWN": 1304,
+    "UP": 1011
+   },
+   "by_asset": {
+    "BTC": [
+     58.0,
+     56.4
+    ],
+    "ETH": [
+     54.3,
+     54.6
+    ],
+    "SOL": [
+     57.4,
+     55.4
+    ],
+    "XAU": [
+     55.3,
+     50.7
+    ]
+   }
+  },
+  "MONTH": {
+   "n": 564,
+   "near": 62.4,
+   "trend": 50.4,
+   "n_disagree": 94,
+   "disagree_near": 86.2,
+   "disagree_trend": 13.8,
+   "trend_dirs": {
+    "SIDEWAYS": 325,
+    "DOWN": 177,
+    "UP": 62
+   },
+   "by_asset": {
+    "BTC": [
+     64.6,
+     55.6
+    ],
+    "ETH": [
+     70.9,
+     59.5
+    ],
+    "SOL": [
+     53.7,
+     32.4
+    ],
+    "XAU": [
+     58.7,
+     52.4
+    ]
+   }
+  },
+  "WEEK": {
+   "n": 477,
+   "near": 64.8,
+   "trend": 55.1,
+   "n_disagree": 84,
+   "disagree_near": 77.4,
+   "disagree_trend": 22.6,
+   "trend_dirs": {
+    "SIDEWAYS": 246,
+    "DOWN": 142,
+    "UP": 89
+   },
+   "by_asset": {
+    "BTC": [
+     70.3,
+     55.5
+    ],
+    "ETH": [
+     68.5,
+     59.1
+    ],
+    "SOL": [
+     59.8,
+     49.5
+    ],
+    "XAU": [
+     59.1,
+     55.7
+    ]
+   }
+  }
+ },
+ "all": {
+  "HOURS": {
+   "n": 15096,
+   "near": 56.9,
+   "trend": 54.0,
+   "n_disagree": 4284,
+   "disagree_near": 55.1,
+   "disagree_trend": 44.9,
+   "trend_dirs": {
+    "SIDEWAYS": 6217,
+    "DOWN": 4642,
+    "UP": 4237
+   },
+   "by_asset": {
+    "BTC": [
+     57.2,
+     54.4
+    ],
+    "ETH": [
+     56.6,
+     54.1
+    ],
+    "SOL": [
+     57.1,
+     53.7
+    ],
+    "XAU": [
+     56.6,
+     53.8
+    ]
+   }
+  },
+  "MONTH": {
+   "n": 2221,
+   "near": 62.5,
+   "trend": 54.5,
+   "n_disagree": 491,
+   "disagree_near": 68.0,
+   "disagree_trend": 32.0,
+   "trend_dirs": {
+    "SIDEWAYS": 1134,
+    "UP": 557,
+    "DOWN": 530
+   },
+   "by_asset": {
+    "BTC": [
+     61.4,
+     54.3
+    ],
+    "ETH": [
+     63.7,
+     53.3
+    ],
+    "SOL": [
+     60.7,
+     48.3
+    ],
+    "XAU": [
+     65.2,
+     67.7
+    ]
+   }
+  },
+  "WEEK": {
+   "n": 1988,
+   "near": 62.3,
+   "trend": 56.3,
+   "n_disagree": 335,
+   "disagree_near": 67.8,
+   "disagree_trend": 32.2,
+   "trend_dirs": {
+    "SIDEWAYS": 1023,
+    "DOWN": 502,
+    "UP": 463
+   },
+   "by_asset": {
+    "BTC": [
+     61.9,
+     56.2
+    ],
+    "ETH": [
+     63.0,
+     57.3
+    ],
+    "SOL": [
+     60.8,
+     53.4
+    ],
+    "XAU": [
+     64.1,
+     59.2
+    ]
+   }
+  }
+ }
+}
