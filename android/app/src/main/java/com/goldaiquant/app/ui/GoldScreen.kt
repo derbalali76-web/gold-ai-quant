@@ -359,8 +359,9 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                 val fd = frameDivergenceText(d)
                 H2Divergence(fd) { fd?.let { sheet = Sheet.NoteSheet(it) } }
                 val x = h2View(card, s, d)
-                H2TrendBar(x, s.asset, s.live[s.asset]?.price ?: d.quote) { sheet = Sheet.Details }
-                H2ScenarioPair(x) { sheet = Sheet.Details }
+                // 2026-12-10 (owner «احذف هذه النافذة نهائيا»): no «التحليل الكامل» — a tap opens «ماذا أفعل؟»
+                H2TrendBar(x, s.asset, s.live[s.asset]?.price ?: d.quote) { sheet = Sheet.WhatSheet }
+                H2ScenarioPair(x) { sheet = Sheet.WhatSheet }
                 H2LevelsCard(x, s, Modifier.fillMaxWidth().weight(1f).heightIn(min = 96.dp)) {
                     if (s.candles["${s.asset}/H1"] == null) onBars(s.asset, "H1")
                     sheet = Sheet.LevelsAll
@@ -396,7 +397,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
         is Sheet.TouchSheet -> TouchDialog(s, card, sh.focus, onLoad = { ps -> onTouch(s.asset, ps) }) { sheet = null }
         Sheet.Probabilities -> if (card != null && d != null) ProbabilityDialog(card, d, s.track) { sheet = null }
         Sheet.TrendSheet -> if (card != null) TrendDialog(card) { sheet = null }
-        Sheet.Details -> if (card != null && d != null) DetailsDialog(card, d) { sheet = null }
+        Sheet.Details -> {}   // removed 2026-12-10
         Sheet.AssetSheet -> AssetDialog(s, { a -> sheet = null; onAssetPick(a) }, onRemove = onRemoveAsset,
             onAdd = { sheet = Sheet.AddAsset }) { sheet = null }
         Sheet.CostSheet -> CostDialog(s, shownPrice(s, d), onSave = { v -> onCost(v, shownPrice(s, d)); sheet = null }) { sheet = null }

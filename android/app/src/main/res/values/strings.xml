@@ -1471,7 +1471,7 @@
     <string name="ot_medium" formatted="false">medium level</string>
     <string name="ot_weak" formatted="false">weak level</string>
     <string name="h2_forecast">Forecast</string>
-    <string name="h2_forecast_acc">right %1$d/100</string>
+    <string name="h2_forecast_acc">accuracy %1$d%%</string>
     <string name="vw_event">📅 Major news at %1$s</string>
     <string name="vw_event_sub">The price often jumps both ways around it.</string>
     <string name="vw_event_wait">⏳ Wait for the news</string>
