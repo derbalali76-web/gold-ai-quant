@@ -54,3 +54,21 @@ def test_win_after_target_and_trailing_and_open_without_stop(tmp_path):
     out = OT.apply(str(tmp_path), T0 + timedelta(hours=10))
     assert out["total"]["n"] == 2
     assert [e["kind"] for e in I._load(tmp_path / OT.FILE)] == ["OPEN", "WIN", "OPEN"]
+
+
+def test_after_the_target_it_never_sells_under_the_target(tmp_path):
+    """owner 2026-12-10 «نعم»: once +T is reached the sale is at the target at worst."""
+    lines = []
+    idea = {"asset": "XAU", "horizon": "HOURS", "mode": "cash", "kind": "WAIT_DIP", "rule": "VIEW-1.1", "buy_at": 3775.0,
+            "expires": _iso(T0 + timedelta(hours=24)), "strength": "STRONG", "version": "beginner-ideas-1.2"}
+    I._append(tmp_path / I.FILE, lines, "IDEA", idea, T0)
+    f = tmp_path / I.BARS["XAU"]
+    f.write_text(json.dumps(_bars([[3780, 3781, 3779, 3780]])))
+    OT.apply(str(tmp_path), T0 + timedelta(hours=1))
+    rows = [[3780, 3781, 3779, 3780], [3778, 3779, 3774, 3776],   # bought 3775
+            [3776, 3791, 3776, 3790],                              # target 3790 reached, peak 3791 (trail 3783 → floor 3790)
+            [3790, 3790, 3784, 3785]]                              # falls: sold at the target 3790, not 3783
+    f.write_text(json.dumps(_bars(rows)))
+    out = OT.apply(str(tmp_path), T0 + timedelta(hours=5))
+    w = out["wins"][0]
+    assert w["exit"] == 3790.0 and not w["waited"]

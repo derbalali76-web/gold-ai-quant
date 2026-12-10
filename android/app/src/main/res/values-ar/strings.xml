@@ -1465,7 +1465,7 @@
     <string name="ot_open_days">معلقة منذ %1$d يوم</string>
     <string name="ot_open_hours">معلقة منذ %1$d ساعة</string>
     <string name="ot_wins_at">تنجح عند %1$s · السعر الآن %2$s</string>
-    <string name="ot_rules" formatted="false">يشتري عند المستوى الذي حدده التطبيق. بعد +0.65% (الذهب +15$) ينتظر ما دام السعر صاعداً ثم يبيع. بلا وقف خسارة: الصفقة التي لم ترتد تبقى معلقة وتُحسب بخسارتها الحالية.</string>
+    <string name="ot_rules" formatted="false">يشتري عند المستوى الذي حدده التطبيق. بعد +0.65% (الذهب +15$) ينتظر ما دام السعر صاعداً ثم يبيع، ولا يبيع أبداً تحت هذا الهدف. بلا وقف خسارة: الصفقة التي لم ترتد تبقى معلقة وتُحسب بنتيجتها الحالية.</string>
     <string name="ot_strong" formatted="false">مستوى قوي</string>
     <string name="ot_medium" formatted="false">مستوى متوسط</string>
     <string name="ot_weak" formatted="false">مستوى ضعيف</string>

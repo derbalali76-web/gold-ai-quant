@@ -1355,7 +1355,7 @@
     <string name="ot_open_days">Ouvert depuis %1$d jours</string>
     <string name="ot_open_hours">Ouvert depuis %1$d h</string>
     <string name="ot_wins_at">Gagne à %1$s · prix actuel %2$s</string>
-    <string name="ot_rules" formatted="false">Achat au niveau donné par l’app. Après +0,65 % (or +15 $) il attend tant que le prix monte, puis vend. Sans stop : un trade qui n’a pas rebondi reste ouvert et compte avec sa perte actuelle.</string>
+    <string name="ot_rules" formatted="false">Achat au niveau donné par l’app. Après +0,65 % (or +15 $) il attend tant que le prix monte, puis vend — jamais sous cette cible. Sans stop : un trade qui n’a pas rebondi reste ouvert et compte avec son résultat actuel.</string>
     <string name="ot_strong" formatted="false">niveau fort</string>
     <string name="ot_medium" formatted="false">niveau moyen</string>
     <string name="ot_weak" formatted="false">niveau faible</string>
