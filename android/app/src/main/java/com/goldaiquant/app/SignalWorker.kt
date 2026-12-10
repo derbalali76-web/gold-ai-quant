@@ -34,7 +34,8 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         LedgerPlans.refresh(force = true)   // 2026-12-08: alerts follow the recorded plan too
         val prefs = applicationContext.getSharedPreferences("gold_ai_quant", Context.MODE_PRIVATE)
         if (prefs.getBoolean("te_notify", false)) try { checkTrade(prefs) } catch (e: Exception) { }
-        if (!prefs.getBoolean("notify", false)) return Result.success()
+        // 2026-12-10 (owner «لم يعطي التطبيق اي اشعار ماذا حدث»): news alerts no longer depend on signal alerts
+        if (!prefs.getBoolean("notify", false)) { try { LocalDecision.load(prefs, applicationContext); news(prefs, emptyMap()) } catch (e: Exception) { }; return Result.success() }
         val url = prefs.getString("server_url", null) ?: return Result.success()
         LocalDecision.load(prefs, applicationContext)
         val api = ApiClient(url, prefs.getString("token", "") ?: "")
@@ -66,7 +67,12 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
     private fun news(prefs: android.content.SharedPreferences, quotes: Map<String, Double>) {
         if (!prefs.getBoolean("news_notify", true)) return
         val ctx = LanguageStore.wrap(applicationContext, LanguageStore.resolve(applicationContext))
-        val notes = NewsAlerts.run(ctx, prefs, quotes)
+        // a price that failed from the server comes from the last 1-minute bar (crypto) / cached bar (gold)
+        val now = System.currentTimeMillis() / 1000
+        val q = quotes.toMutableMap()
+        for (a in alertAssets(prefs)) if (a !in q) LocalDecision.alertBars(a, now - 3 * 3600, now).lastOrNull()?.let { q[a] = it.c }
+        val notes = NewsAlerts.run(ctx, prefs, q) { a, t -> LocalDecision.alertBars(a, t - 3600, now).lastOrNull { it.t < t }?.c }
+        NewsAlerts.nextWake(prefs)?.let { wakeAt(applicationContext, it) }
         if (notes.isEmpty() || !ready(ctx)) return
         val open = PendingIntent.getActivity(applicationContext, 11,
             Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
@@ -458,6 +464,17 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         private const val WORK = "signal-watch"
         private val LOCK = Any()
 
+        /** 2026-12-10: one extra check at a set time (the minutes after a major release), so «what happened» does not
+         *  wait for the 15-min timer, which Android delays when the phone sleeps. */
+        fun wakeAt(ctx: Context, atSec: Long) {
+            val d = atSec - System.currentTimeMillis() / 1000
+            if (d <= 0) return
+            val req = androidx.work.OneTimeWorkRequestBuilder<SignalWorker>().setInitialDelay(d, TimeUnit.SECONDS)
+                .setConstraints(androidx.work.Constraints.Builder()
+                    .setRequiredNetworkType(androidx.work.NetworkType.CONNECTED).build()).build()
+            WorkManager.getInstance(ctx).enqueueUniqueWork("news-$atSec", androidx.work.ExistingWorkPolicy.KEEP, req)
+        }
+
         /** One extra check now (the server asks for it when an hour closes across a level). */
         fun runNow(ctx: Context) {
             val req = androidx.work.OneTimeWorkRequestBuilder<SignalWorker>()
@@ -476,7 +493,8 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
 
         fun schedule(ctx: Context, on: Boolean) {
             val wm = WorkManager.getInstance(ctx)
-            if (!on) { wm.cancelUniqueWork(WORK); return }
+            val news = ctx.getSharedPreferences("gold_ai_quant", Context.MODE_PRIVATE).getBoolean("news_notify", true)
+            if (!on && !news) { wm.cancelUniqueWork(WORK); return }
             val req = PeriodicWorkRequestBuilder<SignalWorker>(15, TimeUnit.MINUTES)
                 .setConstraints(androidx.work.Constraints.Builder()
                     .setRequiredNetworkType(androidx.work.NetworkType.CONNECTED).build()).build()

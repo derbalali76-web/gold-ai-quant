@@ -1530,4 +1530,5 @@
     <string name="nw_case_bad">⬇ usually down for gold and crypto</string>
     <string name="nw_case_good">⬆ usually up for gold and crypto</string>
     <string name="nw_after">What moves prices is the surprise against the EXPECTED number, not against the previous one (the expected change is already in the price). Nobody knows the number before it is out — we will tell you what came out and what the prices did.</string>
+    <string name="nw_out">The release is out. Open the app to see its effect on the price.</string>
 </resources>
