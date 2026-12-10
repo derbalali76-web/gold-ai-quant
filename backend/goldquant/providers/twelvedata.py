@@ -60,7 +60,15 @@ class TwelveDataProvider(MarketDataProvider):
 
     def __init__(self, api_key: str | None = None, history: HistoryStore | None = None,
                  http: HttpClient | None = None, clock=utcnow):
-        self.api_key = api_key or os.environ.get("TWELVEDATA_API_KEY", "")
+        # 2026-12-10 (owner «نعم»): the free key runs out of its 800 daily credits by early afternoon UTC and gold
+        # then has no price. TWELVEDATA_API_KEY may hold several keys separated by commas, and TWELVEDATA_API_KEY2
+        # adds one: when a key is out of credits (or rate-limited) the next one is used until UTC midnight.
+        raw = api_key or os.environ.get("TWELVEDATA_API_KEY", "")
+        extra = os.environ.get("TWELVEDATA_API_KEY2", "")
+        self.keys = [k.strip() for k in (raw + "," + extra).split(",") if k.strip()]
+        self.api_key = self.keys[0] if self.keys else ""
+        self._spent: dict[str, str] = {}   # key -> UTC day it ran out
+        self._quote_cache: Optional[tuple[datetime, Quote]] = None
         self.history = history or HistoryStore()
         self.http = http or HttpClient(limiter=RateLimiter(calls=7, period=60.0))
         self.clock = clock
@@ -71,23 +79,47 @@ class TwelveDataProvider(MarketDataProvider):
     def configured(self) -> bool:
         return bool(self.api_key)
 
+    @staticmethod
+    def _out_of_credits(msg: str) -> bool:
+        m = msg.lower()
+        return "429" in m or "credits" in m or "limit" in m
+
     def _series(self, tf: str, outputsize: int) -> pd.DataFrame:
-        params = {"symbol": SYMBOL, "interval": INTERVALS[tf], "outputsize": outputsize, "timezone": "UTC",
-                  "order": "asc", "apikey": self.api_key}
         now = self.clock()
-        try:
-            r = self.http.get(f"{BASE}/time_series", params)
-            df = parse_time_series(r.text)
-            self.history.log_fetch(now, f"{self.meta.name}:{tf}", True, r.elapsed_ms, f"{len(df)} bars")
-            return df
-        except (HttpError, ProviderError) as exc:
-            self.last_error = str(exc)
-            self.history.log_fetch(now, f"{self.meta.name}:{tf}", False, None, str(exc))
-            raise
+        day = now.strftime("%Y-%m-%d")
+        keys = [k for k in self.keys if self._spent.get(k) != day] or self.keys[:1]
+        last_exc: Exception | None = None
+        for key in keys:
+            params = {"symbol": SYMBOL, "interval": INTERVALS[tf], "outputsize": outputsize, "timezone": "UTC",
+                      "order": "asc", "apikey": key}
+            try:
+                r = self.http.get(f"{BASE}/time_series", params)
+                df = parse_time_series(r.text)
+                self.history.log_fetch(now, f"{self.meta.name}:{tf}", True, r.elapsed_ms, f"{len(df)} bars")
+                self.api_key = key
+                return df
+            except (HttpError, ProviderError) as exc:
+                last_exc = exc
+                self.last_error = str(exc)
+                self.history.log_fetch(now, f"{self.meta.name}:{tf}", False, None, str(exc))
+                if not self._out_of_credits(str(exc)):
+                    raise
+                self._spent[key] = day   # this key is done for today: the next one
+        raise last_exc if last_exc else ProviderError("no key")
 
     def quote(self, as_of: datetime) -> Optional[Quote]:
         if not self.configured:
             return None
+        # one credit per call: a quote younger than 60 s is reused (several decisions a minute share it)
+        qc = self._quote_cache
+        if qc is not None and timedelta(0) <= self.clock() - qc[0] < timedelta(seconds=60) and qc[1].observed_at <= as_of:
+            return qc[1]
+        q = self._quote(as_of)
+        if q is not None:
+            self._quote_cache = (self.clock(), q)
+        return q
+
+    def _quote(self, as_of: datetime) -> Optional[Quote]:
         try:
             df = self._series("M1", 3)
         except (HttpError, ProviderError):

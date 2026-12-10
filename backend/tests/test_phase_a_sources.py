@@ -213,3 +213,25 @@ def test_calendar_connected_and_embargo(tmp_path):
     assert [e.name for e in cal.embargo(NOW)] == ["US CPI"]  # 30 min after release
     assert not cal.connected(NOW + timedelta(days=30))
     assert not CAL.load_calendar(tmp_path / "missing.json").connected(NOW)
+
+
+def test_twelvedata_second_key_when_the_first_is_out_of_credits():
+    """owner 2026-12-10: the free key ran out of its daily credits and gold had no price — the next key is used."""
+    now = pd.Timestamp("2026-01-07 14:00:30", tz="UTC")
+    ok = _td_transport(now.floor("min"))
+    used = []
+
+    def t(url, params, timeout):
+        used.append(params["apikey"])
+        if params["apikey"] == "A":
+            return Response(200, json.dumps({"status": "error", "code": 429,
+                                             "message": "You have run out of API credits for the day"}), url, 10)
+        return ok(url, params, timeout)
+    p = TwelveDataProvider("A,B", HistoryStore(), HttpClient(transport=t, sleep=lambda s: None),
+                           clock=lambda: now.to_pydatetime())
+    assert p.quote(now.to_pydatetime()) is not None and used == ["A", "B"]
+    p.bars("M15", now.to_pydatetime(), 10)
+    assert used[-1] == "B" and used.count("A") == 1   # A is not tried again today
+    n = len(used)
+    p.quote(now.to_pydatetime())
+    assert len(used) == n   # the quote younger than 60 s is reused
