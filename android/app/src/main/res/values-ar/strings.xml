@@ -1474,4 +1474,12 @@
     <string name="vw_event">📅 خبر مهم الساعة %1$s</string>
     <string name="vw_event_sub">السعر يقفز غالباً في الاتجاهين حوله.</string>
     <string name="vw_event_wait">⏳ انتظر الخبر</string>
+    <string name="vw_at_buy">🎯 السعر عند مستوى الشراء</string>
+    <string name="vw_at_buy_sub">هذا هو المستوى الذي حدده التطبيق. إن ارتد السعر، يصعد من هنا.</string>
+    <string name="vw_at_target">🎯 وصل السعر إلى الهدف</string>
+    <string name="vw_at_target_sub">الصعود الذي توقعه التطبيق تحقق. التوقّع التالي خلال أقل من ساعة.</string>
+    <string name="vw_at_support">🎯 السعر عند الدعم</string>
+    <string name="vw_at_support_sub">النزول الذي توقعه التطبيق تحقق. البيع هنا متأخر، فهذا مكان الارتداد المحتمل.</string>
+    <string name="vw_at_sell">🎯 السعر عند مستوى البيع</string>
+    <string name="vw_at_sell_sub">هذا هو المستوى الذي حدده التطبيق للبيع.</string>
 </resources>

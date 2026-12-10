@@ -304,8 +304,27 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         // (HOURS gap 15 USD gold / 0.65 %; WEEK / MONTH half of their range) — the recorded forecast is old: say so
         val gap = if (asset == "XAU") 15.0 else lv * 0.0065
         val ot = pl.other
-        val stale = price != null && ((if (down) price <= lv + gap else price >= lv - gap) ||
-            (ot != null && (if (down) price >= ot else price <= ot)))
+        // 2026-12-10 (owner «يحدث التوقع لماذا»): the price AT the level is the moment the card is about, not an old
+        // forecast — say so; only a price past the OTHER level makes the forecast old
+        val atLevel = price != null && (if (down) price <= lv + gap else price >= lv - gap)
+        val stale = price != null && ot != null && (if (down) price >= ot else price <= ot)
+        if (atLevel && !stale) {
+            val (t, sub) = when {
+                !hold && down -> stringResource(R.string.vw_at_buy) to stringResource(R.string.vw_at_buy_sub)
+                !hold -> stringResource(R.string.vw_at_target) to stringResource(R.string.vw_at_target_sub)
+                down -> stringResource(R.string.vw_at_support) to stringResource(R.string.vw_at_support_sub)
+                else -> stringResource(R.string.vw_at_sell) to stringResource(R.string.vw_at_sell_sub)
+            }
+            Text(t, color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+            Text(f(lv), color = if (down) OppGreen else OppRed, fontSize = 36.sp, fontWeight = FontWeight.Black)
+            strengthText(pl.strength)?.let { Text(it, color = WaitGold, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold) }
+            Text(sub, color = TextMain, fontSize = 14.sp, textAlign = TextAlign.Center, lineHeight = 21.sp)
+            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Chance(stringResource(R.string.vw_bounce), pl.bounce?.let { "${Math.round(it)}%" } ?: "—", OppGreen)
+            }
+            Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
+            return@Column
+        }
         if (stale && pl.forecast != null) {
             Text(stringResource(R.string.vw_updating), color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center)
