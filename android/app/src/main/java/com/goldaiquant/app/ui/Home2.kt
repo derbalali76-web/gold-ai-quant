@@ -675,16 +675,13 @@ internal fun FrameChooser(current: String, first: Boolean, onPick: (String) -> U
                     val on = pick == h; val c = frameColor(h); val bs = RoundedCornerShape(14.dp)
                     Column(Modifier.fillMaxWidth().clip(bs).background(if (on) c.copy(alpha = 0.12f) else Color.Transparent)
                         .border(if (on) 2.dp else 1.dp, if (on) c else c.copy(alpha = 0.45f), bs)
-                        .clickable(role = Role.RadioButton) { pick = h }.padding(horizontal = 12.dp, vertical = 9.dp)) {
+                        .clickable(role = Role.RadioButton) { pick = h; onPick(h) }.padding(horizontal = 12.dp, vertical = 9.dp)) {
                         Text("⏱ " + horizonName(h), color = c, fontFamily = Cairo, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
                         Text(stringResource(sub) + " · " + stringResource(R.string.h2_forecast_acc, acc), color = Color(0xFFBBBBBB),
                             fontFamily = Cairo, fontSize = 12.5.sp)
                     }
                 }
-            Text(stringResource(R.string.fr_go), color = Color(0xFF1A1400), fontFamily = Cairo, fontWeight = FontWeight.ExtraBold,
-                fontSize = 15.sp, textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(H2Gold)
-                    .clickable(role = Role.Button) { onPick(pick) }.padding(vertical = 10.dp))
+            // owner 2026-12-10: a tap applies the frame at once — no «متابعة» button
         }
     }
 }
