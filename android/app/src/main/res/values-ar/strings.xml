@@ -1547,4 +1547,15 @@
     <string name="fr_week">أبقى أياماً</string>
     <string name="fr_month">أستثمر لأسابيع</string>
     <string name="fr_go">متابعة</string>
+    <string name="ot_pick_hint">اضغط لتغيير الأصل</string>
+    <string name="ot_pick_title">اختر الأصل</string>
+    <string name="ot_count">%1$d رابحة · %2$d معلّقة</string>
+    <string name="ot_net_now">الصافي الآن</string>
+    <string name="ot_buy_price">سعر الشراء</string>
+    <string name="ot_sold_at">باع عند</string>
+    <string name="ot_dur">مدة الصفقة</string>
+    <string name="ot_since">مفتوحة منذ</string>
+    <string name="ot_now_target">السعر الآن · الهدف</string>
+    <string name="ot_when">اشترى %1$s · باع %2$s</string>
+    <string name="ot_bought_at">اشترى %1$s</string>
 </resources>
