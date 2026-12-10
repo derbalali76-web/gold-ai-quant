@@ -1522,4 +1522,9 @@
     <string name="td_30d">شهر</string>
     <string name="td_stuck">⚠ ⁦%1$d%%⁩ بقيت معلقة أكثر من شهر، بخسارة حوالي ⁦−%2$d%%⁩</string>
     <string name="td_open_compare">%1$d%% من الصفقات المشابهة كانت قد نجحت خلال هذه المدة</string>
+    <string name="nw_if_above">إن جاء أعلى من %1$s: %2$s</string>
+    <string name="nw_if_below">إن جاء أقل من %1$s: %2$s</string>
+    <string name="nw_case_bad">⬇ عادةً نزول للذهب والعملات الرقمية</string>
+    <string name="nw_case_good">⬆ عادةً صعود للذهب والعملات الرقمية</string>
+    <string name="nw_after">لا أحد يعرف الرقم قبل صدوره — سنخبرك بما صدر وماذا فعلت الأسعار.</string>
 </resources>

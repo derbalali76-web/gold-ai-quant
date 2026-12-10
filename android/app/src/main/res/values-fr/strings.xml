@@ -1412,4 +1412,9 @@
     <string name="td_30d">1 mois</string>
     <string name="td_stuck">⚠ ⁦%1$d %%⁩ restés ouverts plus d’un mois, vers ⁦−%2$d %%⁩</string>
     <string name="td_open_compare">%1$d %% des trades semblables avaient déjà réussi à ce stade</string>
+    <string name="nw_if_above">S’il sort AU-DESSUS de %1$s : %2$s</string>
+    <string name="nw_if_below">S’il sort EN DESSOUS de %1$s : %2$s</string>
+    <string name="nw_case_bad">⬇ en général baisse de l’or et des cryptos</string>
+    <string name="nw_case_good">⬆ en général hausse de l’or et des cryptos</string>
+    <string name="nw_after">Personne ne connaît le chiffre avant sa sortie — nous vous dirons ce qui est sorti et ce qu’ont fait les prix.</string>
 </resources>

@@ -1523,4 +1523,9 @@
     <string name="td_30d">1 month</string>
     <string name="td_stuck">⚠ ⁦%1$d%%⁩ stayed open more than a month, at about ⁦−%2$d%%⁩</string>
     <string name="td_open_compare">%1$d%% of trades like it had already worked by now</string>
+    <string name="nw_if_above">If it comes ABOVE %1$s: %2$s</string>
+    <string name="nw_if_below">If it comes BELOW %1$s: %2$s</string>
+    <string name="nw_case_bad">⬇ usually down for gold and crypto</string>
+    <string name="nw_case_good">⬆ usually up for gold and crypto</string>
+    <string name="nw_after">Nobody knows the number before it is out — we will tell you what came out and what the prices did.</string>
 </resources>

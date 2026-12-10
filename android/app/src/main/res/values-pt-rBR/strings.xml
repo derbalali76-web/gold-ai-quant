@@ -1412,4 +1412,9 @@
     <string name="td_30d">1 mês</string>
     <string name="td_stuck">⚠ ⁦%1$d%%⁩ ficou aberta mais de um mês, com cerca de ⁦−%2$d%%⁩</string>
     <string name="td_open_compare">%1$d%% das operações parecidas já tinham dado certo</string>
+    <string name="nw_if_above">Se vier ACIMA de %1$s: %2$s</string>
+    <string name="nw_if_below">Se vier ABAIXO de %1$s: %2$s</string>
+    <string name="nw_case_bad">⬇ em geral queda do ouro e das criptos</string>
+    <string name="nw_case_good">⬆ em geral alta do ouro e das criptos</string>
+    <string name="nw_after">Ninguém sabe o número antes de sair — vamos avisar o que saiu e o que os preços fizeram.</string>
 </resources>
