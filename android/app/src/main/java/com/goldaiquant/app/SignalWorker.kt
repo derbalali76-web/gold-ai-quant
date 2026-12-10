@@ -46,8 +46,10 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val alerts = if (pushOn) emptyList() else PriceAlerts.load(prefs)
         // bitcoin trend (altcoin filter), calendar (event filter), crowding and the public record: same inputs as the screen
         try { IdeaCtx.refresh(prefs, needBtc = follow.any { it in SimpleAdvice.FOLLOWS_BTC }) } catch (e: Exception) { }
+        val quotes = mutableMapOf<String, Double>()
         for (asset in follow + alerts.map { it.asset }.toSet()) {  // followed markets + markets with a "Alert me" alert
             val f = try { api.decision("LIVE", 0, asset) } catch (e: Exception) { continue }
+            if (asset in follow) f.decision.quote?.let { quotes[asset] = it }
             if (asset == "BTC") prefs.edit().putString("last_decision_BTC", f.raw).putLong("ctx_btc_at", System.currentTimeMillis()).apply()
             if (asset in follow) check(prefs, asset, f, pushOn)
             if (asset in follow) try { checkIdea(prefs, asset, f) } catch (e: Exception) { }
@@ -56,8 +58,26 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             if (!pushOn) checkPriceAlerts(prefs, asset, f)
             try { checkCostNear(prefs, asset, f) } catch (e: Exception) { }
         }
+        try { news(prefs, quotes) } catch (e: Exception) { }   // 2026-12-10: news before / after a major release
         try { PriceWidget.refresh(applicationContext) } catch (e: Exception) { }
         return Result.success()
+    }
+
+    private fun news(prefs: android.content.SharedPreferences, quotes: Map<String, Double>) {
+        if (!prefs.getBoolean("news_notify", true)) return
+        val ctx = LanguageStore.wrap(applicationContext, LanguageStore.resolve(applicationContext))
+        val notes = NewsAlerts.run(ctx, prefs, quotes)
+        if (notes.isEmpty() || !ready(ctx)) return
+        val open = PendingIntent.getActivity(applicationContext, 11,
+            Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_IMMUTABLE)
+        for (n in notes) {
+            val b = NotificationCompat.Builder(applicationContext, CHANNEL).setSmallIcon(android.R.drawable.stat_notify_more)
+                .setSubText(ctx.getString(R.string.nw_sub)).setContentTitle(n.title).setContentText(n.text.lineSequence().first())
+                .setStyle(NotificationCompat.BigTextStyle().bigText(n.text)).setContentIntent(open).setAutoCancel(true)
+                .private(applicationContext).build()
+            NotificationManagerCompat.from(applicationContext).notify(n.id, b)
+        }
     }
 
     private fun check(prefs: android.content.SharedPreferences, asset: String, f: Fetched, pushOn: Boolean = false) {

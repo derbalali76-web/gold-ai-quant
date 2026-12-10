@@ -1,0 +1,158 @@
+package com.goldaiquant.app
+
+import android.content.Context
+import android.content.SharedPreferences
+import org.json.JSONArray
+import java.net.HttpURLConnection
+import java.net.URI
+import java.time.Instant
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+/**
+ * News alerts (owner 2026-12-10, mockup news2): before a major US release — what it is, the consensus and the usual
+ * effect on gold and crypto; once it is out — the actual value if the feed has it and what every followed asset did
+ * since. Display only: «عادةً» effects are the textbook direction, not a tested probability (phase 2 = tested stats).
+ * Feed: the free ForexFactory weekly JSON (USD, impact High), cached in prefs. Checked by SignalWorker (~15 min).
+ */
+object NewsAlerts {
+    private const val FF = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
+
+    /** sign = the usual effect on gold / crypto of a HIGHER-than-expected value (−1 bad, +1 good); FED compares to the
+     *  previous rate (a cut is good). */
+    enum class Kind(val nameRes: Int, val sign: Int) {
+        FED(R.string.nw_fed, -1), CPI(R.string.nw_cpi, -1), PPI(R.string.nw_ppi, -1), PCE(R.string.nw_pce, -1),
+        NFP(R.string.nw_nfp, -1), JOLTS(R.string.nw_jolts, -1), UNEMP(R.string.nw_unemp, 1), CLAIMS(R.string.nw_claims, 1),
+        GDP(R.string.nw_gdp, -1), RETAIL(R.string.nw_retail, -1), ISM(R.string.nw_ism, -1)
+    }
+
+    data class Ev(val time: Instant, val title: String, val kind: Kind, val forecast: String?, val previous: String?,
+                  val actual: String?)
+
+    fun kindOf(t: String): Kind? = when {
+        t.contains("Federal Funds Rate", true) -> Kind.FED
+        t.contains("CPI", false) -> Kind.CPI
+        t.contains("PPI", false) -> Kind.PPI
+        t.contains("PCE Price", true) -> Kind.PCE
+        t.contains("Non-Farm Employment", true) -> Kind.NFP
+        t.contains("JOLTS", true) -> Kind.JOLTS
+        t.contains("Unemployment Rate", true) -> Kind.UNEMP
+        t.contains("Unemployment Claims", true) -> Kind.CLAIMS
+        t.contains("GDP", false) -> Kind.GDP
+        t.contains("Retail Sales", true) -> Kind.RETAIL
+        t.contains("ISM", false) -> Kind.ISM
+        else -> null
+    }
+
+    private fun s(o: org.json.JSONObject, k: String) = o.optString(k).trim().ifBlank { null }?.takeIf { it != "null" }
+
+    fun parse(body: String): List<Ev> = try {
+        val a = JSONArray(body)
+        (0 until a.length()).mapNotNull { i ->
+            val o = a.getJSONObject(i)
+            val k = kindOf(o.optString("title"))
+            if (o.optString("country") != "USD" || o.optString("impact") != "High" || k == null) null
+            else try {
+                Ev(OffsetDateTime.parse(o.getString("date")).toInstant(), o.optString("title"), k, s(o, "forecast"),
+                    s(o, "previous"), s(o, "actual"))
+            } catch (e: Exception) { null }
+        }
+    } catch (e: Exception) { emptyList() }
+
+    private fun fetch(): String? = try {
+        val c = (URI(FF).toURL().openConnection() as HttpURLConnection).apply {
+            connectTimeout = 10_000; readTimeout = 20_000; setRequestProperty("User-Agent", "AIQuant/1.0")
+        }
+        try { if (c.responseCode == 200) c.inputStream.bufferedReader().use { it.readText() } else null } finally { c.disconnect() }
+    } catch (e: Exception) { null }
+
+    /** The week's events; refreshed every hour, every 10 min around a release (to catch its actual value). */
+    fun events(p: SharedPreferences, now: Instant = Instant.now()): List<Ev> {
+        val cached = p.getString("ff_json", null)?.let(::parse).orEmpty()
+        val near = cached.any { kotlin.math.abs(it.time.epochSecond - now.epochSecond) < 3 * 3600 }
+        val age = now.toEpochMilli() - p.getLong("ff_at", 0L)
+        if (cached.isEmpty() || age > 60 * 60_000L || (near && age > 10 * 60_000L)) {
+            fetch()?.takeIf { parse(it).isNotEmpty() || it.trim().startsWith("[") }?.let {
+                p.edit().putString("ff_json", it).putLong("ff_at", now.toEpochMilli()).apply()
+                return parse(it)
+            }
+        }
+        return cached
+    }
+
+    fun num(v: String?): Double? = v?.replace(",", "")?.replace("%", "")?.replace("<", "")?.trim()?.let { t ->
+        val m = when { t.endsWith("K", true) -> 1e3; t.endsWith("M", true) -> 1e6; t.endsWith("B", true) -> 1e9; else -> 1.0 }
+        t.trimEnd('K', 'k', 'M', 'm', 'B', 'b').toDoubleOrNull()?.times(m)
+    }
+
+    /** One alert per release time and kind (CPI m/m, y/y and core at the same minute = one). */
+    private fun groups(evs: List<Ev>) = evs.groupBy { it.time to it.kind }.map { (_, g) -> g.first() }
+
+    data class Note(val id: Int, val title: String, val text: String)
+
+    fun run(ctx: Context, p: SharedPreferences, prices: Map<String, Double>, now: Instant = Instant.now()): List<Note> {
+        val out = mutableListOf<Note>()
+        val zone = ZoneId.systemDefault()
+        val hm = DateTimeFormatter.ofPattern("HH:mm").withZone(zone)
+        for (e in groups(events(p, now))) {
+            val key = "${e.time.epochSecond}_${e.kind}"
+            val dt = e.time.epochSecond - now.epochSecond
+            val name = ctx.getString(e.kind.nameRes)
+            if (dt in 0..(75 * 60)) {   // the price just before the release, kept for the «what happened» alert
+                val ed = p.edit(); prices.forEach { (a, v) -> ed.putFloat("nw_px_${key}_$a", v.toFloat()) }; ed.apply()
+            }
+            if (dt in 1..(2 * 3600) && !p.getBoolean("nw_pre_$key", false)) {
+                p.edit().putBoolean("nw_pre_$key", true).apply()
+                val day = if (e.time.atZone(zone).toLocalDate() == now.atZone(zone).toLocalDate()) ctx.getString(R.string.nw_today) else ""
+                val sb = StringBuilder()
+                if (e.kind == Kind.FED) {
+                    e.forecast?.let { sb.append(ctx.getString(R.string.nw_fed_cons, it, e.previous ?: "—")).append('\n') }
+                    sb.append(ctx.getString(R.string.nw_fed_cut)).append('\n').append(ctx.getString(R.string.nw_fed_hike)).append('\n')
+                        .append(ctx.getString(R.string.nw_fed_hold))
+                } else {
+                    sb.append(ctx.getString(R.string.nw_cons, e.forecast ?: "—", e.previous ?: "—")).append('\n')
+                    sb.append(ctx.getString(if (e.kind.sign < 0) R.string.nw_higher_bad else R.string.nw_higher_good))
+                }
+                sb.append('\n').append(ctx.getString(R.string.nw_crypto_note))
+                out += Note(("nwpre$key").hashCode(), ctx.getString(R.string.nw_pre_title, name, day, hm.format(e.time)), sb.toString())
+            }
+            if (-dt in (5 * 60)..(3 * 3600) && !p.getBoolean("nw_post_$key", false)) {
+                val before = prices.keys.mapNotNull { a -> p.getFloat("nw_px_${key}_$a", -1f).takeIf { it > 0 }?.let { a to it.toDouble() } }
+                if (before.isEmpty() && e.actual == null) continue
+                p.edit().putBoolean("nw_post_$key", true).apply()
+                val sb = StringBuilder()
+                val act = num(e.actual); val fc = num(e.forecast); val pv = num(e.previous)
+                if (e.actual != null) {
+                    sb.append(ctx.getString(R.string.nw_actual, e.actual, e.forecast ?: "—"))
+                    val effect = when {
+                        e.kind == Kind.FED && act != null && pv != null ->
+                            if (act < pv) R.string.nw_fed_was_cut else if (act > pv) R.string.nw_fed_was_hike else R.string.nw_fed_was_hold
+                        act != null && fc != null && act != fc ->
+                            if ((act > fc) == (e.kind.sign > 0)) R.string.nw_good else R.string.nw_bad
+                        act != null && fc != null -> R.string.nw_as_expected
+                        else -> null
+                    }
+                    effect?.let { sb.append(" — ").append(ctx.getString(it)) }
+                    sb.append('\n')
+                }
+                if (before.isNotEmpty()) {
+                    sb.append(ctx.getString(R.string.nw_since)).append('\n')
+                    for ((a, b0) in before) {
+                        val now0 = prices[a] ?: continue
+                        val pc = (now0 - b0) / b0 * 100
+                        val pcs = (if (pc >= 0) "+" else "−") + String.format(java.util.Locale.US, "%.2f", kotlin.math.abs(pc)) + "%"
+                        val line = if (a == "XAU") {
+                            val d = now0 - b0
+                            (if (d >= 0) "+" else "−") + String.format(java.util.Locale.US, "%.2f", kotlin.math.abs(d)) + "$ ($pcs)"
+                        } else pcs
+                        sb.append(ctx.getString(Assets.nameRes(a))).append(": ⁦").append(line).append("⁩\n")
+                    }
+                }
+                sb.append(ctx.getString(R.string.nw_footer))
+                out += Note(("nwpost$key").hashCode(), ctx.getString(R.string.nw_post_title, name), sb.toString())
+            }
+        }
+        return out
+    }
+}
