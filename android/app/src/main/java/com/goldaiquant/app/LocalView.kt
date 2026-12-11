@@ -14,6 +14,8 @@ import kotlin.math.sqrt
 object LocalView {
     private val decisions = ConcurrentHashMap<String, Pair<Long, Decision>>()
 
+    fun decision(asset: String): Decision? = decisions[asset]?.second
+
     fun put(asset: String, d: Decision) {
         val t = d.analyzedAt.toEpochMilli()
         if ((decisions[asset]?.first ?: 0L) <= t) decisions[asset] = t to d

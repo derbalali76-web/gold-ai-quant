@@ -1597,4 +1597,24 @@
     <string name="vw_grade_pct_c">نسبة النجاح %1$d%% فقط</string>
     <string name="h2_grade_a">★ قوي %1$d%%</string>
     <string name="h2_grade_c">ضعيف</string>
+    <string name="bb_title">أفضل فرصة شراء</string>
+    <string name="bb_sub">أصول يُتوقع أن تنزل إلى دعم ثم ترتد منه. الترتيب حسب «الفرصة كاملة»: أن يصل السعر إلى الدعم ثم يرتد.</string>
+    <string name="bb_none">لا يُتوقع نزول أي أصل إلى دعم في هذا الإطار الآن.</string>
+    <string name="bb_full">الفرصة كاملة</string>
+    <string name="bb_buy_at">اشترِ عند %1$s</string>
+    <string name="bb_level">المستوى</string>
+    <string name="bb_rest">لا يُتوقع نزول إلى دعم الآن: %1$s</string>
+    <string name="bb_note">«الفرصة كاملة» = يصل إليه × يرتد منه، من الاختبارات. اضغط على أصل لفتحه.</string>
+    <string name="mn_title">السوق الآن</string>
+    <string name="mn_ago">قبل %1$d د</string>
+    <string name="mn_calm">السوق هادئ — لا شيء غير عادي اليوم.</string>
+    <string name="mn_down">⬇ نزل %1$s خلال 24 ساعة</string>
+    <string name="mn_up">⬆ صعد %1$s خلال 24 ساعة</string>
+    <string name="mn_news">📰 صدر اليوم: %1$s</string>
+    <string name="mn_broke_sup">💥 كسر الدعم %1$s</string>
+    <string name="mn_broke_res">💥 كسر المقاومة %1$s</string>
+    <string name="mn_between">الآن بين %1$s و%2$s</string>
+    <string name="mn_vol">🌊 الحركة أقوى من المعتاد (%1$s)</string>
+    <string name="mn_btc_down">🔗 البتكوين نزل أيضاً %1$s</string>
+    <string name="mn_btc_up">🔗 البتكوين صعد %1$s</string>
 </resources>
