@@ -1507,4 +1507,22 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="mn_vol">🌊 movimiento más fuerte de lo normal (%1$s)</string>
     <string name="mn_btc_down">🔗 Bitcoin también bajó %1$s</string>
     <string name="mn_btc_up">🔗 Bitcoin subió %1$s</string>
+    <string name="at_title_up">↩ Rebote temporal</string>
+    <string name="at_title_down">↩ Retroceso temporal</string>
+    <string name="at_risky">Contra la tendencia — solo si aceptas el riesgo</string>
+    <string name="at_buy_now">Compra ahora · %1$s</string>
+    <string name="at_sell_at">Vende en %1$s (%2$s)</string>
+    <string name="at_then_rebuy">Luego espera la bajada y compra de nuevo en %1$s</string>
+    <string name="at_hold_now">Mantén por ahora</string>
+    <string name="at_rebuy_at">Vende en %1$s (%2$s)</string>
+    <string name="at_sell_now">Vende ahora · %1$s</string>
+    <string name="at_rebuy_at2">Recompra en %1$s (%2$s)</string>
+    <string name="at_then_hold">Luego mantén para la subida hacia %1$s</string>
+    <string name="at_wait_now">Espera — no compres ahora</string>
+    <string name="at_buy_at">Compra en %1$s (%2$s)</string>
+    <string name="at_first_up">llega primero al objetivo de venta</string>
+    <string name="at_first_down">baja primero al nivel de compra</string>
+    <string name="at_first_other_down">baja primero al soporte</string>
+    <string name="at_first_other_up">sube primero por encima</string>
+    <string name="at_risk_buy">⚠️ Si baja primero a %1$s, la operación queda en %2$s y el pronóstico cambia</string>
 </resources>

@@ -1618,4 +1618,22 @@ It usually bounces %2$d%% — your call</string>
     <string name="mn_vol">🌊 the move is stronger than usual (%1$s)</string>
     <string name="mn_btc_down">🔗 Bitcoin is down %1$s too</string>
     <string name="mn_btc_up">🔗 Bitcoin is up %1$s</string>
+    <string name="at_title_up">↩ Temporary bounce up</string>
+    <string name="at_title_down">↩ Temporary pullback down</string>
+    <string name="at_risky">Against the trend — only if you accept the risk</string>
+    <string name="at_buy_now">Buy now · %1$s</string>
+    <string name="at_sell_at">Sell at %1$s (%2$s)</string>
+    <string name="at_then_rebuy">Then wait for the fall and buy again at %1$s</string>
+    <string name="at_hold_now">Hold for now</string>
+    <string name="at_rebuy_at">Sell at %1$s (%2$s)</string>
+    <string name="at_sell_now">Sell now · %1$s</string>
+    <string name="at_rebuy_at2">Buy back at %1$s (%2$s)</string>
+    <string name="at_then_hold">Then hold for the rise toward %1$s</string>
+    <string name="at_wait_now">Wait — don’t buy now</string>
+    <string name="at_buy_at">Buy at %1$s (%2$s)</string>
+    <string name="at_first_up">reaches the sell target first</string>
+    <string name="at_first_down">falls to the buy level first</string>
+    <string name="at_first_other_down">falls to the support first</string>
+    <string name="at_first_other_up">rises past it first</string>
+    <string name="at_risk_buy">⚠️ If it falls to %1$s first, the trade is %2$s and the forecast changes</string>
 </resources>
