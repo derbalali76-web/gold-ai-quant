@@ -31,9 +31,9 @@ object Coord {
         val hl = h?.level; val hf = h?.forecast
         if (h == null || hl == null || hf == null) return Plan(Act.NONE, false, trend, null, null, false, null, null, null, false)
         val weekTarget = w?.takeIf { it.forecast == "UP" }?.level
-        val p = price ?: h.price
-        val gap = if (asset == "XAU") 15.0 else p * 0.0065
         val none = Plan(Act.NONE, false, trend, null, null, false, null, null, null, false)
+        val p: Double = price ?: h.price ?: return none
+        val gap = if (asset == "XAU") 15.0 else p * 0.0065
         // owner 2026-12-11 «اريد ان يبقى الشريط لكن لا يخطئ»: the live price is checked before any «now»
         // 1) the price passed the other level → the hours forecast is out of date: no plan until it is updated
         val o = h.other
