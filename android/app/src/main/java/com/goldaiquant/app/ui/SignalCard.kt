@@ -1,5 +1,7 @@
 package com.goldaiquant.app.ui
 
+import com.goldaiquant.app.Coord.Act as CAct
+import com.goldaiquant.app.Coord.Trend as CTrend
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -527,41 +529,40 @@ private fun Chance(label: String, v: String, col: Color) {
  *  prices, the odds of the HOURS forecast it rests on, and where it changes. */
 @Composable
 internal fun CoordCard(cp: com.goldaiquant.app.Coord.Plan, asset: String, hold: Boolean, eventNow: Boolean) {
-    val T = com.goldaiquant.app.Coord.Trend; val A = com.goldaiquant.app.Coord.Act
     val tb = RoundedCornerShape(12.dp)
-    val tc = when (cp.trend) { T.UP -> OppGreen; T.DOWN -> OppRed; T.MIXED -> WaitGold }
-    val tText = stringResource(when (cp.trend) { T.UP -> R.string.co_trend_up; T.DOWN -> R.string.co_trend_down; T.MIXED -> R.string.co_trend_mixed }) +
+    val tc = when (cp.trend) { CTrend.UP -> OppGreen; CTrend.DOWN -> OppRed; CTrend.MIXED -> WaitGold }
+    val tText = stringResource(when (cp.trend) { CTrend.UP -> R.string.co_trend_up; CTrend.DOWN -> R.string.co_trend_down; CTrend.MIXED -> R.string.co_trend_mixed }) +
         " — " + stringResource(if (cp.short) R.string.co_short else R.string.co_with)
     Text(tText, color = TextMain, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
         .background(tc.copy(alpha = 0.12f), tb).border(1.dp, tc.copy(alpha = 0.7f), tb).padding(horizontal = 10.dp, vertical = 7.dp))
-    if (eventNow && (cp.act == A.BUY_NOW || cp.act == A.SELL_NOW))
+    if (eventNow && (cp.act == CAct.BUY_NOW || cp.act == CAct.SELL_NOW))
         Text(stringResource(R.string.co_event), color = WaitGold, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
     val box = RoundedCornerShape(16.dp)
     Column(Modifier.fillMaxWidth().padding(top = 8.dp).background(Color(0xFF16161A), box).border(1.dp, Color(0xFF333333), box)
         .padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val (title, col) = when (cp.act) {
-            A.BUY_AT -> stringResource(R.string.co_buy_at, f(cp.buy)) to WaitGold
-            A.BUY_NOW -> stringResource(if (cp.short) R.string.co_buy_now_short else R.string.co_buy_now) to OppGreen
-            A.HOLD -> stringResource(R.string.co_hold) to OppGreen
-            A.SELL_NOW -> stringResource(R.string.co_sell_now) to OppRed
-            A.NONE -> stringResource(R.string.co_none) to Color(0xFFDDDDDD)
+            CAct.BUY_AT -> stringResource(R.string.co_buy_at, f(cp.buy)) to WaitGold
+            CAct.BUY_NOW -> stringResource(if (cp.short) R.string.co_buy_now_short else R.string.co_buy_now) to OppGreen
+            CAct.HOLD -> stringResource(R.string.co_hold) to OppGreen
+            CAct.SELL_NOW -> stringResource(R.string.co_sell_now) to OppRed
+            CAct.NONE -> stringResource(R.string.co_none) to Color(0xFFDDDDDD)
         }
         Text(title, color = col, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, lineHeight = 28.sp)
         val sub = when (cp.act) {
-            A.BUY_AT -> stringResource(if (cp.short) R.string.co_sub_short else R.string.co_sub_dip)
-            A.BUY_NOW -> if (cp.short) stringResource(R.string.co_sub_short) else null
-            A.HOLD -> if (cp.dipFirst) stringResource(R.string.co_sub_hold_dip, f(cp.buy)) else null
-            A.SELL_NOW -> stringResource(R.string.co_sub_rebuy, f(cp.buy))
-            A.NONE -> stringResource(R.string.co_sub_none)
+            CAct.BUY_AT -> stringResource(if (cp.short) R.string.co_sub_short else R.string.co_sub_dip)
+            CAct.BUY_NOW -> if (cp.short) stringResource(R.string.co_sub_short) else null
+            CAct.HOLD -> if (cp.dipFirst) stringResource(R.string.co_sub_hold_dip, f(cp.buy)) else null
+            CAct.SELL_NOW -> stringResource(R.string.co_sub_rebuy, f(cp.buy))
+            CAct.NONE -> stringResource(R.string.co_sub_none)
         }
         sub?.let { Text(it, color = TextDim, fontSize = 13.sp, textAlign = TextAlign.Center) }
-        if (cp.act != A.NONE) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (cp.act != CAct.NONE) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val cells = buildList {
-                if (cp.buy != null && cp.act != A.HOLD && cp.act != A.SELL_NOW) add(Triple(stringResource(R.string.co_cell_buy), f(cp.buy), null))
-                if (cp.act == A.SELL_NOW && cp.buy != null) add(Triple(stringResource(R.string.co_cell_rebuy), f(cp.buy), null))
+                if (cp.buy != null && cp.act != CAct.HOLD && cp.act != CAct.SELL_NOW) add(Triple(stringResource(R.string.co_cell_buy), f(cp.buy), null))
+                if (cp.act == CAct.SELL_NOW && cp.buy != null) add(Triple(stringResource(R.string.co_cell_rebuy), f(cp.buy), null))
                 cp.sell?.let { add(Triple(stringResource(R.string.co_cell_sell), f(it),
-                    if (cp.sellIsWeek) stringResource(R.string.co_week_target) else if (cp.act == A.BUY_AT || cp.act == A.HOLD && cp.dipFirst)
+                    if (cp.sellIsWeek) stringResource(R.string.co_week_target) else if (cp.act == CAct.BUY_AT || cp.act == CAct.HOLD && cp.dipFirst)
                         (if (asset == "XAU") "+15$" else "+0.65%") else null)) }
             }
             cells.forEach { (l, v, n) ->
@@ -578,7 +579,7 @@ internal fun CoordCard(cp: com.goldaiquant.app.Coord.Plan, asset: String, hold: 
         if (odds.isNotEmpty()) Text(odds.joinToString(" · "), color = Color(0xFFCCCCCC), fontSize = 12.5.sp, textAlign = TextAlign.Center)
         cp.invalid?.let { iv ->
             val rb = RoundedCornerShape(10.dp)
-            Text(stringResource(if (cp.act == A.SELL_NOW) R.string.co_risk_up else R.string.co_risk_down, f(iv)), color = Color(0xFFF5B5B5),
+            Text(stringResource(if (cp.act == CAct.SELL_NOW) R.string.co_risk_up else R.string.co_risk_down, f(iv)), color = Color(0xFFF5B5B5),
                 fontSize = 12.5.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
                     .background(Color(0xFF2A1616), rb).border(1.dp, Color(0xFF7A3030), rb).padding(horizontal = 9.dp, vertical = 7.dp))
         }

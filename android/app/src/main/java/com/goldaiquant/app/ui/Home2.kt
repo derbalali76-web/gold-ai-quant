@@ -1,5 +1,7 @@
 package com.goldaiquant.app.ui
 
+import com.goldaiquant.app.Coord.Act as CAct
+import com.goldaiquant.app.Coord.Trend as CTrend
 import androidx.compose.material.icons.outlined.Newspaper
 import com.goldaiquant.app.Assets
 import com.goldaiquant.app.IdeaCtx
@@ -817,14 +819,13 @@ internal fun BestBuyPage(horizon: String, onPick: (String) -> Unit, onClose: () 
 
 @Composable
 private fun CoordBar(cp: com.goldaiquant.app.Coord.Plan, onClick: () -> Unit) {
-    val A = com.goldaiquant.app.Coord.Act
     val f = { v: Double? -> v?.let { ltr(it.p2()) } ?: "—" }
     val (txt, col) = when (cp.act) {
-        A.BUY_AT -> stringResource(R.string.co_buy_at, f(cp.buy)) to H2Gold
-        A.BUY_NOW -> stringResource(if (cp.short) R.string.co_buy_now_short else R.string.co_buy_now) to H2Green
-        A.HOLD -> stringResource(R.string.co_hold) + (cp.sell?.let { " · " + stringResource(R.string.co_cell_sell) + " " + f(it) } ?: "") to H2Green
-        A.SELL_NOW -> stringResource(R.string.co_sell_now) to H2Red
-        A.NONE -> "" to H2Gold
+        CAct.BUY_AT -> stringResource(R.string.co_buy_at, f(cp.buy)) to H2Gold
+        CAct.BUY_NOW -> stringResource(if (cp.short) R.string.co_buy_now_short else R.string.co_buy_now) to H2Green
+        CAct.HOLD -> stringResource(R.string.co_hold) + (cp.sell?.let { " · " + stringResource(R.string.co_cell_sell) + " " + f(it) } ?: "") to H2Green
+        CAct.SELL_NOW -> stringResource(R.string.co_sell_now) to H2Red
+        CAct.NONE -> "" to H2Gold
     }
     val shape = RoundedCornerShape(12.dp)
     Row(Modifier.fillMaxWidth().clip(shape).background(col.copy(alpha = 0.10f)).border(1.dp, col.copy(alpha = 0.6f), shape)

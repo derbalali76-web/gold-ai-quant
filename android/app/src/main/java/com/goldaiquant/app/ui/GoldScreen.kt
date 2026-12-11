@@ -2718,7 +2718,7 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
             }
         }
         // owner 2026-12-11 «نعم»: ONE plan from the three frames (Coord) — what to do, nothing else
-        Coord.plan(s.asset, hold, System.currentTimeMillis(), price)?.let { cp ->
+        com.goldaiquant.app.Coord.plan(s.asset, hold, System.currentTimeMillis(), price)?.let { cp ->
             val nowI = java.time.Instant.now()
             CoordCard(cp, s.asset, hold, SimpleAdvice.eventSoon(IdeaCtx.calendar(prefs), nowI) != null)
             return@DialogFrame
