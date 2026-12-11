@@ -1583,4 +1583,5 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="be_from_buy">desde a compra</string>
     <string name="be_odds_first">chega a %1$s primeiro %2$d%%</string>
     <string name="be_odds_big">chega a %1$s antes do outro nível %2$d%%</string>
+    <string name="co_ceiling">espere — resistência logo acima em %1$s</string>
 </resources>
