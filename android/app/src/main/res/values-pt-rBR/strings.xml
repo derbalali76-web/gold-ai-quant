@@ -1554,4 +1554,12 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="co_plan">Plano:</string>
     <string name="co_short_tag">curta</string>
     <string name="co_with_tag">a favor</string>
+    <string name="co_back">Voltar ao plano</string>
+    <string name="co_frames">Períodos · toque para detalhes</string>
+    <string name="co_fr_hours">Horas</string>
+    <string name="co_fr_week">Semana</string>
+    <string name="co_fr_month">Mês</string>
+    <string name="co_fr_none">sem previsão</string>
+    <string name="co_toward">rumo a</string>
+    <string name="co_down_to">até</string>
 </resources>

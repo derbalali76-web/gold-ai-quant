@@ -586,3 +586,26 @@ internal fun CoordCard(cp: com.goldaiquant.app.Coord.Plan, asset: String, hold: 
         Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp)
     }
 }
+
+
+/** owner 2026-12-11 (mockup «نعم»): the three frames under the coordinated plan, one line each; a tap opens its card. */
+@Composable
+internal fun FramesRows(asset: String, hold: Boolean, price: Double?, onOpen: (String) -> Unit) {
+    Text(stringResource(R.string.co_frames), color = Color(0xFFBBBBBB), fontSize = 13.sp, fontWeight = FontWeight.Bold,
+        modifier = Modifier.padding(top = 10.dp))
+    val now = System.currentTimeMillis()
+    listOf("HOURS" to Color(0xFFF2C94C), "WEEK" to Color(0xFF5DADE2), "MONTH" to Color(0xFFBB8FCE)).forEach { (fr, c) ->
+        val pl = com.goldaiquant.app.LedgerPlans.current(asset, hold, now, price, fr)
+        val shape = RoundedCornerShape(12.dp)
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp).background(c.copy(alpha = 0.10f), shape).border(1.dp, c.copy(alpha = 0.5f), shape)
+            .clickable(role = Role.Button) { onOpen(fr) }.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("⏱ " + stringResource(when (fr) { "WEEK" -> R.string.co_fr_week; "MONTH" -> R.string.co_fr_month; else -> R.string.co_fr_hours }),
+                color = c, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            val lv = pl?.level; val fc = pl?.forecast
+            Text(if (lv == null || fc == null) stringResource(R.string.co_fr_none)
+                 else (if (fc == "UP") "⬆ " + stringResource(R.string.co_toward) else "⬇ " + stringResource(R.string.co_down_to)) + " " + f(lv),
+                color = if (fc == "UP") OppGreen else if (fc == "DOWN") OppRed else TextDim, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
+            Text("  ›", color = Color(0xFF888888), fontSize = 14.sp)
+        }
+    }
+}

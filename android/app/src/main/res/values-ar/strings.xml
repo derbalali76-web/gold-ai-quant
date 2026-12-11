@@ -1664,4 +1664,12 @@
     <string name="co_plan">الخطة:</string>
     <string name="co_short_tag">قصيرة</string>
     <string name="co_with_tag">مع الاتجاه</string>
+    <string name="co_back">رجوع إلى الخطة</string>
+    <string name="co_frames">الأطر · اضغط لتفاصيل الإطار</string>
+    <string name="co_fr_hours">الساعات</string>
+    <string name="co_fr_week">الأسبوع</string>
+    <string name="co_fr_month">الشهر</string>
+    <string name="co_fr_none">لا توقع</string>
+    <string name="co_toward">نحو</string>
+    <string name="co_down_to">إلى</string>
 </resources>
