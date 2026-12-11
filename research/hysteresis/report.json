@@ -1,0 +1,213 @@
+{
+ "HOURS": {
+  "NEAR": {
+   "dev": {
+    "n": 23528,
+    "acc": 57.1,
+    "flips_per_asset_day": 9.13
+   },
+   "hold": {
+    "n": 28624,
+    "acc": 57.1,
+    "flips_per_asset_day": 8.88
+   },
+   "all": {
+    "n": 52152,
+    "acc": 57.1,
+    "flips_per_asset_day": 9.0
+   }
+  },
+  "HYST0.25": {
+   "dev": {
+    "n": 23528,
+    "acc": 56.7,
+    "flips_per_asset_day": 6.48
+   },
+   "hold": {
+    "n": 28624,
+    "acc": 55.9,
+    "flips_per_asset_day": 6.19
+   },
+   "all": {
+    "n": 52152,
+    "acc": 56.3,
+    "flips_per_asset_day": 6.32
+   }
+  },
+  "HYST0.5": {
+   "dev": {
+    "n": 23528,
+    "acc": 55.0,
+    "flips_per_asset_day": 3.39
+   },
+   "hold": {
+    "n": 28624,
+    "acc": 53.5,
+    "flips_per_asset_day": 3.22
+   },
+   "all": {
+    "n": 52152,
+    "acc": 54.2,
+    "flips_per_asset_day": 3.29
+   }
+  },
+  "HYST1.0": {
+   "dev": {
+    "n": 23528,
+    "acc": 50.6,
+    "flips_per_asset_day": 0.27
+   },
+   "hold": {
+    "n": 28624,
+    "acc": 49.0,
+    "flips_per_asset_day": 0.3
+   },
+   "all": {
+    "n": 52152,
+    "acc": 49.7,
+    "flips_per_asset_day": 0.29
+   }
+  }
+ },
+ "MONTH": {
+  "NEAR": {
+   "dev": {
+    "n": 3060,
+    "acc": 62.8,
+    "flips_per_asset_day": 0.25
+   },
+   "hold": {
+    "n": 983,
+    "acc": 63.2,
+    "flips_per_asset_day": 0.3
+   },
+   "all": {
+    "n": 4043,
+    "acc": 62.9,
+    "flips_per_asset_day": 0.26
+   }
+  },
+  "HYST0.25": {
+   "dev": {
+    "n": 3060,
+    "acc": 62.8,
+    "flips_per_asset_day": 0.18
+   },
+   "hold": {
+    "n": 983,
+    "acc": 61.4,
+    "flips_per_asset_day": 0.22
+   },
+   "all": {
+    "n": 4043,
+    "acc": 62.5,
+    "flips_per_asset_day": 0.19
+   }
+  },
+  "HYST0.5": {
+   "dev": {
+    "n": 3060,
+    "acc": 61.9,
+    "flips_per_asset_day": 0.13
+   },
+   "hold": {
+    "n": 983,
+    "acc": 60.3,
+    "flips_per_asset_day": 0.15
+   },
+   "all": {
+    "n": 4043,
+    "acc": 61.5,
+    "flips_per_asset_day": 0.13
+   }
+  },
+  "HYST1.0": {
+   "dev": {
+    "n": 3060,
+    "acc": 58.4,
+    "flips_per_asset_day": 0.06
+   },
+   "hold": {
+    "n": 983,
+    "acc": 53.3,
+    "flips_per_asset_day": 0.05
+   },
+   "all": {
+    "n": 4043,
+    "acc": 57.2,
+    "flips_per_asset_day": 0.06
+   }
+  }
+ },
+ "WEEK": {
+  "NEAR": {
+   "dev": {
+    "n": 2838,
+    "acc": 61.8,
+    "flips_per_asset_day": 0.31
+   },
+   "hold": {
+    "n": 849,
+    "acc": 65.7,
+    "flips_per_asset_day": 0.3
+   },
+   "all": {
+    "n": 3687,
+    "acc": 62.7,
+    "flips_per_asset_day": 0.31
+   }
+  },
+  "HYST0.25": {
+   "dev": {
+    "n": 2838,
+    "acc": 61.5,
+    "flips_per_asset_day": 0.21
+   },
+   "hold": {
+    "n": 849,
+    "acc": 63.1,
+    "flips_per_asset_day": 0.19
+   },
+   "all": {
+    "n": 3687,
+    "acc": 61.8,
+    "flips_per_asset_day": 0.21
+   }
+  },
+  "HYST0.5": {
+   "dev": {
+    "n": 2838,
+    "acc": 59.6,
+    "flips_per_asset_day": 0.12
+   },
+   "hold": {
+    "n": 849,
+    "acc": 63.1,
+    "flips_per_asset_day": 0.11
+   },
+   "all": {
+    "n": 3687,
+    "acc": 60.4,
+    "flips_per_asset_day": 0.12
+   }
+  },
+  "HYST1.0": {
+   "dev": {
+    "n": 2838,
+    "acc": 52.7,
+    "flips_per_asset_day": 0.04
+   },
+   "hold": {
+    "n": 849,
+    "acc": 58.5,
+    "flips_per_asset_day": 0.03
+   },
+   "all": {
+    "n": 3687,
+    "acc": 54.1,
+    "flips_per_asset_day": 0.04
+   }
+  }
+ },
+ "verdict": "REJECTED for every frame: HYST(0.5) halves the flips but costs 2.3\u20133.6 points (rule allows 1)."
+}
