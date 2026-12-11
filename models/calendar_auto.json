@@ -1,16 +1,10 @@
 {
- "updated_at": "2026-12-11T05:47:54.182146Z",
+ "updated_at": "2026-12-11T23:18:17.099932Z",
  "sources": {
-  "bls": "fallback list (error: HTTP 403 from https://www.bls.gov/schedule/news_release/bls.ics) — kept previous events",
+  "bls": "ok",
   "fomc": "ok"
  },
  "events": [
-  {
-   "time_utc": "2026-12-09T19:00:00Z",
-   "name": "FOMC rate decision",
-   "importance": 3,
-   "source": "federalreserve.gov"
-  },
   {
    "time_utc": "2026-12-10T13:30:00Z",
    "name": "US CPI",
