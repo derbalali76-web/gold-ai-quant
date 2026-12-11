@@ -2,6 +2,10 @@ package com.goldaiquant.app.ui
 
 import androidx.compose.material.icons.outlined.Newspaper
 import com.goldaiquant.app.Assets
+import com.goldaiquant.app.IdeaCtx
+import com.goldaiquant.app.NewsAlerts
+import com.goldaiquant.app.LocalView
+import com.goldaiquant.app.LedgerPlans
 import com.goldaiquant.app.CostBasis
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
