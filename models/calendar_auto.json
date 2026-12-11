@@ -1,17 +1,10 @@
 {
- "updated_at": "2026-12-10T10:21:46.285132Z",
+ "updated_at": "2026-12-11T05:47:54.182146Z",
  "sources": {
   "bls": "fallback list (error: HTTP 403 from https://www.bls.gov/schedule/news_release/bls.ics) — kept previous events",
   "fomc": "ok"
  },
  "events": [
-  {
-   "time_utc": "2026-12-08T13:30:00Z",
-   "name": "US Productivity and Costs",
-   "importance": 1,
-   "source": "bls.gov",
-   "detail": "Productivity and Costs"
-  },
   {
    "time_utc": "2026-12-09T19:00:00Z",
    "name": "FOMC rate decision",

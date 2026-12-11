@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-10T10:29:27.732233+00:00",
+ "generated_at": "2026-12-11T06:03:13.565784+00:00",
  "horizons": {
   "WEEK": {
    "resolved": 0,
@@ -18,7 +18,7 @@
    "resolved": 0,
    "hits": 0,
    "hit_rate": null,
-   "pending": 20,
+   "pending": 21,
    "avg_win_pct": null,
    "avg_loss_pct": null,
    "expectancy_pct": null,
