@@ -1480,4 +1480,5 @@
 Costuma voltar %2$d%% — você decide</string>
     <string name="lr_broke_t">⚠️ %1$s passou %2$s — a previsão mudou</string>
     <string name="lr_broke_b">O preço passou o outro nível. Abra o app para ver a nova previsão.</string>
+    <string name="vw_updating_day">O preço passou o outro nível. Neste período a previsão é decidida uma vez por dia, no fechamento — a nova sai às %1$s.</string>
 </resources>

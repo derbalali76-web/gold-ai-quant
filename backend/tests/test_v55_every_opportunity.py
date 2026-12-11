@@ -183,7 +183,7 @@ def test_week_month_follow_the_forecast(tmp_path):
     t1 = T0 + timedelta(minutes=20)
     I.record({"SOL": s_(t1, 70.1, [z(66.0, 67.0, 4)], [z(75.0, 76.0, 3)])}, tmp_path, t1, lines)
     assert len(lines) == n                                            # nothing changed: nothing recorded
-    t2 = T0 + timedelta(minutes=40)
+    t2 = T0 + timedelta(days=1)   # 2026-12-11: WEEK / MONTH are re-decided at the next day's first run
     I.record({"SOL": s_(t2, 73.5, [z(66.0, 67.0, 4)], [z(75.0, 76.0, 3)])}, tmp_path, t2, lines)
     wk2 = [e["data"] for e in lines[n:] if e["kind"] == "IDEA" and e["data"]["horizon"] == "WEEK"]
     assert wk2 and all(d["forecast"] == "UP" and d["level"] == 75.0 for d in wk2)
@@ -238,3 +238,27 @@ def test_no_price_is_paused_too(tmp_path):
     I.record({"SOL": s}, tmp_path, T0, lines)
     (tmp_path / "studies").mkdir(exist_ok=True)
     assert I.write_plans(tmp_path, T0, lines)["paused"].get("SOL") == "no price"
+
+
+def test_week_and_month_are_decided_once_a_day(tmp_path):
+    """owner 2026-12-11 «نعم»: WEEK / MONTH were tested once a day; the later runs of the day keep the day's decision."""
+    sys.path.insert(0, str(ROOT / "ledger"))
+    import market as MK
+    (tmp_path / MK.STATE).parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / MK.STATE).write_text(json.dumps({"assets": {"SOL": {"up": False, "ma50": 80.0}}}))
+    z = lambda lo, hi, t: {"price": (lo + hi) / 2, "zone_low": lo, "zone_high": hi, "tests": t, "timeframes": ["D1"]}  # noqa: E731
+
+    def s_(now, price):
+        o = [{"horizon": h, "trend": "DOWN", "supports": [], "resistances": [], "support_zones": [z(66.0, 67.0, 4)],
+              "resistance_zones": [z(75.0, 76.0, 3)]} for h in ("HOURS", "WEEK", "MONTH")]
+        return {"price": price, "as_of": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "mode": "LIVE", "atr_h1": 0.4, "outlooks": o}
+    lines = []
+    I.record({"SOL": s_(T0, 70.0)}, tmp_path, T0, lines)
+    assert all(e["data"]["forecast"] == "DOWN" for e in lines if e["kind"] == "IDEA" and e["data"]["horizon"] == "WEEK")
+    n = len(lines)
+    t1 = T0 + timedelta(hours=3)          # same day: the price is now nearer the resistance
+    I.record({"SOL": s_(t1, 73.5)}, tmp_path, t1, lines)
+    assert not [e for e in lines[n:] if e["kind"] == "IDEA" and e["data"]["horizon"] in ("WEEK", "MONTH")]
+    t2 = T0.replace(hour=0, minute=5) + timedelta(days=1)   # the next day's first run decides again
+    I.record({"SOL": s_(t2, 73.5)}, tmp_path, t2, lines)
+    assert [e for e in lines[n:] if e["kind"] == "IDEA" and e["data"]["horizon"] == "WEEK" and e["data"]["forecast"] == "UP"]

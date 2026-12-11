@@ -726,6 +726,12 @@ def record(snaps: dict, repo: Path, now: datetime, lines: list) -> int:
                 why_new, prev = None, None
                 if h in live_h:
                     prev = last_h.get(hk)
+                    # owner 2026-12-11 «نعم» (hysteresis-0.1 finding): WEEK / MONTH were tested ONCE A DAY at the daily
+                    # close; re-deciding them every hour flipped them 2.6× a day, an untested use. One decision per UTC
+                    # day: the first run of the day decides, the later runs keep it.
+                    if (h != "HOURS" and prev is not None and i.get("rule") == VIEW_RULE and prev["data"].get("rule") == VIEW_RULE
+                            and _ts(prev["recorded_at"]).date() == now.date() and _ts(prev["data"]["expires"]) > now):
+                        continue
                     live = prev is not None and _ts(prev["data"]["expires"]) > now
                     if live:
                         pd = prev["data"]

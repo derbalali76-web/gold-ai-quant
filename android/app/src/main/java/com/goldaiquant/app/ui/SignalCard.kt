@@ -279,7 +279,8 @@ private fun DoneCard(asset: String, o: Portfolio.Opp) {
  */
 @Composable
 internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price: Double?,
-                      event: com.goldaiquant.app.CalEvent? = null, eventNow: Boolean = false, trend: String? = null) {
+                      event: com.goldaiquant.app.CalEvent? = null, eventNow: Boolean = false, trend: String? = null,
+                      horizon: String = "HOURS") {
     val lv = pl.level
     // owner 2026-12-11 (mockup «نعم»): the frame's trend is shown above the card, so the nearest level is never read as a
     // claim about the direction — and a forecast against the trend says so
@@ -365,7 +366,11 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         if (stale && pl.forecast != null) {
             Text(stringResource(R.string.vw_updating), color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center)
-            Text(stringResource(R.string.vw_updating_sub), color = TextDim, fontSize = 13.sp, textAlign = TextAlign.Center)
+            // 2026-12-11: WEEK / MONTH are decided once a day at the daily close (as tested)
+            val nextClose = java.time.format.DateTimeFormatter.ofPattern("HH:mm").withZone(java.time.ZoneId.systemDefault())
+                .format(java.time.LocalDate.now(java.time.ZoneOffset.UTC).plusDays(1).atStartOfDay(java.time.ZoneOffset.UTC))
+            Text(if (horizon == "HOURS") stringResource(R.string.vw_updating_sub) else stringResource(R.string.vw_updating_day, ltr(nextClose)),
+                color = TextDim, fontSize = 13.sp, textAlign = TextAlign.Center)
             return@Column
         }
         // a major event 2 h before → 1 h after: no «اشترِ الآن» / «بِع الآن» (as SimpleAdvice.withEvent)
