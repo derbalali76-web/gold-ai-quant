@@ -587,19 +587,20 @@ DAYS_STRENGTH = {"WEEK": {"DOWN": {"STRONG": (53.4, 52.3), "MEDIUM": (49.5, 43.9
                            "UP": {"STRONG": (72.1, 37.8), "WEAK": (51.8, 31.6)}}}
 
 
-# grades-0.1 (owner 2026-12-11 «نعم»; research/grades): the forecast's grade where the holdout confirmed it.
-# pct = DEV + HOLDOUT together. MONTH A: the other level ≥ 2× farther AND a volatile day range (80 % / 71 %, n 307);
-# WEEK C: the other level < 2× farther AND the level not STRONG (52 % / 49 %, n 430).
-GRADES = {"MONTH": {"A": 77}, "WEEK": {"C": 51}}
+# grades-0.1 (owner 2026-12-11 «نعم»; research/grades + its confirmation on XRP / BNB / DOGE, assets never studied):
+# GRADE A = the other level is ≥ 2× farther than the forecast's level («clear»), every frame. pct = all the tested
+# samples together (XAU BTC ETH SOL dev + holdout, XRP BNB DOGE): HOURS 71 %, WEEK 79 %, MONTH 74 %.
+# GRADE C = WEEK, not clear AND the level not STRONG: 51 % (52 / 49 %).
+GRADES = {"A": {"HOURS": 71, "WEEK": 79, "MONTH": 74}, "C": {"WEEK": 51}}
 
 
-def grade(horizon: str, dS: float, dR: float, fc: str, st: str, vol_calm: Optional[bool]) -> dict:
+def grade(horizon: str, dS: float, dR: float, fc: str, st: str, vol_calm: Optional[bool] = None) -> dict:
     near, far = (dS, dR) if fc == "DOWN" else (dR, dS)
     clear = near > 0 and far >= 2 * near
-    if horizon == "MONTH" and clear and vol_calm is False:
-        return {"grade": "A", "grade_pct": GRADES["MONTH"]["A"]}
-    if horizon == "WEEK" and not clear and st != "STRONG":
-        return {"grade": "C", "grade_pct": GRADES["WEEK"]["C"]}
+    if clear:
+        return {"grade": "A", "grade_pct": GRADES["A"][horizon]}
+    if horizon == "WEEK" and st != "STRONG":
+        return {"grade": "C", "grade_pct": GRADES["C"]["WEEK"]}
     return {"grade": None, "grade_pct": None}
 
 
@@ -669,8 +670,8 @@ def view_plan(a: str, holder: bool, price: float, sup_z: Optional[list], res_z: 
         reach = None
     if reach is None:
         reach = round(tb["reach"] / 100, 3)
-    return {**i, "forecast": fc, "level": round(lv, 6), "other": None if other is None else round(other, 6),
-            "reach": reach, "bounce": bounce, "tested": bounce, "level_tests": int(z.get("tests") or 0),
+    return {**i, **grade(horizon, dS, dR, fc, st), "forecast": fc, "level": round(lv, 6),
+            "other": None if other is None else round(other, 6), "reach": reach, "bounce": bounce, "tested": bounce, "level_tests": int(z.get("tests") or 0),
             "strength": st, "side": "BUY" if fc == "DOWN" else "SELL", **mk}
 
 

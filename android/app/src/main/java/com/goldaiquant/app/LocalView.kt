@@ -80,10 +80,11 @@ object LocalView {
         val lv = if (fc == "DOWN") z.zoneHigh else z.zoneLow
         val other = if (fc == "DOWN") R?.zoneLow else S?.zoneHigh
         val st = strength(z.tests, z.timeframes.size, days)
-        // grades-0.1 (as ledger/ideas.py grade()): WEEK C = the other level < 2× farther and the level not STRONG.
-        // MONTH A needs the daily range regime, which the phone does not have: no grade here.
+        // grades-0.1 (as ledger/ideas.py grade()): A = the other level ≥ 2× farther; WEEK C = not that and not STRONG
         val (nearD, farD) = if (fc == "DOWN") dS to dR else dR to dS
-        val weekC = horizon == "WEEK" && !(nearD > 0 && farD >= 2 * nearD) && st != "STRONG"
+        val clear = nearD > 0 && farD >= 2 * nearD
+        val gr = if (clear) "A" else if (horizon == "WEEK" && st != "STRONG") "C" else null
+        val grp = when (gr) { "A" -> mapOf("HOURS" to 71, "WEEK" to 79, "MONTH" to 74)[horizon]; "C" -> 51; else -> null }
         val (reach, bounce) = if (days) {
             val t = DAYS[horizon]?.get(fc)?.get(st) ?: DAYS_TESTED.getValue(horizon).getValue(fc)
             t.first / 100 to t.second
@@ -91,13 +92,13 @@ object LocalView {
             HOURS_BOUNCE.getValue(fc).getValue(st).let { it[asset] ?: it.getValue("*") }
         return if (fc == "DOWN") {
             if (hold) mk(SimpleAdvice.Kind.SELL_REBUY, fc, lv, other, lv, p, other ?: (2 * p - lv), reach, bounce, st,
-                gr = if (weekC) "C" else null, grp = if (weekC) 51 else null)
+                gr = gr, grp = grp)
             else mk(SimpleAdvice.Kind.WAIT_DIP, fc, lv, other, lv, if (gold) lv + 15.0 else lv * 1.0065,
-                z.zoneLow - 0.5 * atr, reach, bounce, st, gr = if (weekC) "C" else null, grp = if (weekC) 51 else null)
+                z.zoneLow - 0.5 * atr, reach, bounce, st, gr = gr, grp = grp)
         } else {
             val kind = if (hold) SimpleAdvice.Kind.HOLD_SELL_ABOVE else if (S != null) SimpleAdvice.Kind.BUY_NOW else SimpleAdvice.Kind.WAIT
             mk(kind, fc, lv, other, if (hold || S == null) null else p, lv, other ?: (2 * p - lv), reach, bounce, st,
-                gr = if (weekC) "C" else null, grp = if (weekC) 51 else null)
+                gr = gr, grp = grp)
         }
     }
 }
