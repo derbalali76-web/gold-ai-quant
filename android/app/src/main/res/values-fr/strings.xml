@@ -1480,4 +1480,5 @@
 Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="lr_broke_t">⚠️ %1$s a dépassé %2$s — la prévision a changé</string>
     <string name="lr_broke_b">Le prix a dépassé l’autre niveau. Ouvrez l’app pour voir la nouvelle prévision.</string>
+    <string name="vw_updating_day">Le prix a dépassé l’autre niveau. Sur cet horizon la prévision est décidée une fois par jour, à la clôture — la nouvelle arrive à %1$s.</string>
 </resources>
