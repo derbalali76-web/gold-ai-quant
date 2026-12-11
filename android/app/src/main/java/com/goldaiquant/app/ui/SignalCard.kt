@@ -649,3 +649,64 @@ internal fun OtherFrames(asset: String, hold: Boolean, price: Double?, shown: St
         }
     }
 }
+
+
+/** owner 2026-12-11 (mockup «نعم»): the bigger frame's forecast with the smaller frame's opposite move as the better
+ *  entry (UP: wait for the dip and buy there) or exit (DOWN, holder: wait for the bounce and sell there). Both odds
+ *  shown, each from its own tested forecast; their chaining is not tested, so no single number for the whole. */
+@Composable
+internal fun BetterEntryCard(pl: com.goldaiquant.app.LedgerPlans.Plan, small: com.goldaiquant.app.LedgerPlans.Plan, asset: String,
+                             hold: Boolean, price: Double, trend: String?) {
+    val up = pl.forecast == "UP"
+    val lv = pl.level!!; val e = small.level!!
+    val tb = RoundedCornerShape(12.dp)
+    val tc = if (trend == "UP") OppGreen else if (trend == "DOWN") OppRed else WaitGold
+    Row(Modifier.fillMaxWidth().background(tc.copy(alpha = 0.12f), tb).border(1.dp, tc.copy(alpha = 0.7f), tb)
+        .padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.vw_trend_label), color = TextMain, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        Text(stringResource(if (trend == "UP") R.string.vw_trend_up else if (trend == "DOWN") R.string.vw_trend_down else R.string.vw_trend_side),
+            color = tc, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+    }
+    val pc = { x: Double, from: Double -> ltr((if (x >= from) "+" else "−") + String.format(java.util.Locale.US, "%.1f",
+        kotlin.math.abs(x / from - 1) * 100) + "%") }
+    val box = RoundedCornerShape(16.dp)
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp).background(Color(0xFF16161A), box).border(1.dp, Color(0xFF333333), box)
+        .padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        val (title, col, sub) = when {
+            up && !hold -> Triple(stringResource(R.string.be_wait_buy), WaitGold, stringResource(R.string.be_wait_buy_sub))
+            up -> Triple(stringResource(R.string.vw_keep), OppGreen, stringResource(R.string.be_hold_dip, f(e)))
+            else -> Triple(stringResource(R.string.be_wait_sell), WaitGold, stringResource(R.string.be_wait_sell_sub))
+        }
+        Text(title, color = col, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+        Text(sub, color = TextDim, fontSize = 12.5.sp, textAlign = TextAlign.Center)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val cells = when {
+                up && !hold -> listOf(Triple(stringResource(R.string.co_cell_buy), f(e), pc(e, price)),
+                    Triple(stringResource(R.string.be_up_toward), f(lv), pc(lv, e) + " " + stringResource(R.string.be_from_buy)))
+                up -> listOf(Triple(stringResource(R.string.co_cell_sell), f(lv), pc(lv, price)))
+                else -> listOf(Triple(stringResource(R.string.co_cell_sell), f(e), pc(e, price)),
+                    Triple(stringResource(R.string.be_down_to), f(lv), pc(lv, e)))
+            }
+            cells.forEach { (l, v, n) ->
+                Column(Modifier.weight(1f).background(Color(0xFF0B0B0D), RoundedCornerShape(12.dp)).padding(9.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(l, color = TextDim, fontSize = 12.sp)
+                    Text(v, color = if (l == stringResource(R.string.co_cell_buy)) OppGreen else Color.White, fontSize = 21.sp, fontWeight = FontWeight.Black)
+                    Text(n, color = Color(0xFF888888), fontSize = 11.sp)
+                }
+            }
+        }
+        strengthText(pl.strength)?.let { Text(it, color = WaitGold, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+        val o1 = small.reach?.let { stringResource(R.string.be_odds_first, f(e), Math.round(it * 100).toInt()) }
+        val o2 = pl.reach?.let { stringResource(R.string.be_odds_big, f(lv), Math.round(it * 100).toInt()) }
+        listOfNotNull(o1, o2).takeIf { it.isNotEmpty() }?.let { Text(it.joinToString(" · "), color = Color(0xFFCCCCCC), fontSize = 12.5.sp,
+            textAlign = TextAlign.Center) }
+        pl.other?.let { o ->
+            val rb = RoundedCornerShape(10.dp)
+            Text(stringResource(if (up) R.string.vw_risk_down else R.string.vw_risk_up, f(o), pc(o, price)), color = Color(0xFFF5B5B5),
+                fontSize = 12.5.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                    .background(Color(0xFF2A1616), rb).border(1.dp, Color(0xFF7A3030), rb).padding(horizontal = 9.dp, vertical = 7.dp))
+        }
+        Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp)
+    }
+}

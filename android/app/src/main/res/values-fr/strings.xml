@@ -1573,4 +1573,14 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="cl_sell_now">vendre maintenant, racheter à %1$s</string>
     <string name="cl_none">pas de plan clair — attendre</string>
     <string name="cl_other_frames">Autres horizons</string>
+    <string name="be_wait_buy">Attendre une baisse et acheter</string>
+    <string name="be_wait_buy_sub">Petite baisse attendue sur un horizon plus court — acheter moins cher</string>
+    <string name="be_hold_dip">Petite baisse vers %1$s attendue, puis hausse</string>
+    <string name="be_wait_sell">Attendre un rebond et vendre</string>
+    <string name="be_wait_sell_sub">Petit rebond attendu sur un horizon plus court — vendre plus haut</string>
+    <string name="be_up_toward">Hausse vers</string>
+    <string name="be_down_to">Baisse vers</string>
+    <string name="be_from_buy">depuis l’achat</string>
+    <string name="be_odds_first">atteint %1$s d’abord %2$d%%</string>
+    <string name="be_odds_big">atteint %1$s avant l’autre niveau %2$d%%</string>
 </resources>

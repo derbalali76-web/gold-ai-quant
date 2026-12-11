@@ -358,14 +358,13 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             val card = d?.let { HorizonModel.card(it, selected) }
             val jp0 = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)
             if (d != null && card != null) {
-                H2FrameChip(selected) { frameAsk = true }   // owner 2026-12-11: the frames are back
+                H2Tabs(selected, onHorizon)   // owner 2026-12-11: the three frames side by side again
                 H2AskButton {
                     haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                     sheet = Sheet.WhatSheet
                 }
                 val x = h2View(card, s, d)
                 // 2026-12-10 (owner «احذف هذه النافذة نهائيا»): no «التحليل الكامل» — a tap opens «ماذا أفعل؟»
-                H2MarketNow(d, s.asset, s.live[s.asset]?.price ?: d.quote, jp0)   // 2026-12-11: «📍 السوق الآن»
                 H2TrendBar(x, s.asset, s.live[s.asset]?.price ?: d.quote, s.position == "HOLD") { sheet = Sheet.WhatSheet }
                 H2ScenarioPair(x) { sheet = Sheet.WhatSheet }
                 H2LevelsCard(x, s, Modifier.fillMaxWidth().weight(1f).heightIn(min = 96.dp)) {
@@ -382,7 +381,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                 val jOpen = remember(sheet) { com.goldaiquant.app.Journal.load(jp).count { it.open } }
                 H2Bottom(s, radar, stringResource(R.string.j_tile_sub, jOpen), onRadar = { sheet = Sheet.RadarSheet },
                     onRecord = { sheet = Sheet.TrustSheet }, onJournal = { sheet = Sheet.JournalSheet },
-                    onFollow = { sheet = Sheet.FollowSheet }, onBest = { sheet = Sheet.BestBuy })
+                    onFollow = { sheet = Sheet.FollowSheet })
             } else {
                 // no analysis yet: the same big button loads it
                 AskButton(s.loading, compact) { onAsk() }
@@ -2741,10 +2740,22 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
             val nowI = java.time.Instant.now()
             val nextEv = IdeaCtx.calendar(prefs)?.events?.filter { it.importance >= 3 &&
                 it.time.isAfter(nowI.minusSeconds(3600)) && it.time.isBefore(nowI.plusSeconds(24 * 3600)) }?.minByOrNull { it.time }
-            ViewCard(pl, s.asset, hold, price, nextEv, SimpleAdvice.eventSoon(IdeaCtx.calendar(prefs), nowI) != null,
+            // owner 2026-12-11 (mockup «نعم»): a bigger frame takes a better entry / exit from the smaller frame's opposite move
+            val evNow = SimpleAdvice.eventSoon(IdeaCtx.calendar(prefs), nowI) != null
+            val small = if (evNow || shown == "HOURS") null else {
+                val tNow = System.currentTimeMillis()
+                val wk = if (shown == "MONTH") com.goldaiquant.app.LedgerPlans.current(s.asset, hold, tNow, price, "WEEK") else null
+                val hr = com.goldaiquant.app.LedgerPlans.current(s.asset, hold, tNow, price, "HOURS")
+                listOfNotNull(wk, hr).firstOrNull { it.view && it.level != null && it.forecast != null && pl.forecast != null &&
+                    it.forecast != pl.forecast && (if (pl.forecast == "UP") it.level!! < (price ?: it.level!!) else it.level!! > (price ?: it.level!!)) }
+            }
+            if (small != null && pl.level != null && pl.forecast != null && price != null && ((pl.forecast == "UP") || hold)) {
+                BetterEntryCard(pl, small, s.asset, hold, price, SimpleAdvice.trendCodeOf(c.trend?.direction))
+                return@DialogFrame
+            }
+            ViewCard(pl, s.asset, hold, price, nextEv, evNow,
                 trend = SimpleAdvice.trendCodeOf((if (other != null) HorizonModel.card(d, shown) else c)?.trend?.direction), horizon = shown)
-            com.goldaiquant.app.Coord.plan(s.asset, hold, System.currentTimeMillis(), price)?.let { CoordLine(it, s.asset) }
-            OtherFrames(s.asset, hold, price, shown) { other = if (it == c.horizon) null else it }
+
             if (pl.local) Text(stringResource(R.string.vw_local), color = Color(0xFF9A9A9A), fontSize = 12.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = 17.sp,
                 modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
