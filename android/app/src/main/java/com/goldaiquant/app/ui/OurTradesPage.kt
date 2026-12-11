@@ -57,16 +57,28 @@ internal fun strengthText(s: String?): String? = when (s) {
 internal fun OurTradesPage(startAsset: String, onClose: () -> Unit) {
     var st by remember { mutableStateOf<OurTrades.Stats?>(null) }
     var loading by remember { mutableStateOf(true) }
-    LaunchedEffect(Unit) { st = OurTrades.load(); loading = false }
+    var side by remember { mutableStateOf(0) }   // 0 = شراء ثم بيع, 1 = بيع ثم إعادة شراء (owner 2026-12-11)
+    LaunchedEffect(side) { loading = true; st = null; st = OurTrades.load(if (side == 0) OurTrades.URL else OurTrades.SELLS_URL); loading = false }
     var asset by remember { mutableStateOf(startAsset) }
     var tab by remember { mutableStateOf(0) }
     var pick by remember { mutableStateOf(false) }
     val name = stringResource(Assets.nameRes(asset))
     FullPage(stringResource(R.string.ot_title), onClose) {
+        Row(Modifier.fillMaxWidth().background(Color(0xFF16140E), RoundedCornerShape(14.dp)).padding(4.dp)) {
+            listOf(stringResource(R.string.os_side_buy) to stringResource(R.string.sa_cash),
+                   stringResource(R.string.os_side_sell) to stringResource(R.string.sa_hold)).forEachIndexed { k, (l, sub) ->
+                val on = side == k
+                Column(Modifier.weight(1f).background(if (on) H2Gold else Color.Transparent, RoundedCornerShape(10.dp))
+                    .clickable(role = Role.Tab) { side = k; tab = 0 }.padding(vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(l, color = if (on) Color(0xFF111111) else TextDim, fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(sub, color = if (on) Color(0xFF333333) else Color(0xFF888888), fontSize = 11.sp)
+                }
+            }
+        }
         val s = st
         if (s == null) {
-            Text(stringResource(if (loading) R.string.pf_loading else R.string.pf_error), color = TextDim, fontSize = 14.sp,
-                modifier = Modifier.padding(vertical = 24.dp))
+            Text(stringResource(if (loading) R.string.pf_loading else if (side == 1) R.string.os_not_yet else R.string.pf_error),
+                color = TextDim, fontSize = 14.sp, modifier = Modifier.padding(vertical = 24.dp))
             return@FullPage
         }
         // owner 2026-12-10 (mockup): one asset — a button opens the list; the buy price and the duration stand out
@@ -124,10 +136,10 @@ internal fun OurTradesPage(startAsset: String, onClose: () -> Unit) {
             wins.forEach { w ->
                 val hrs = hoursBetween(w.opened, w.closed)
                 TradeCard(Color(0xFF111A13), Color(0xFF2E6B42), px(w.entry), pc(w.pct), if (w.pct < 0) Dn else Up,
-                    stringResource(R.string.ot_sold_at), px(w.exit), stringResource(R.string.ot_dur), dur(hrs),
-                    stringResource(R.string.ot_when, ltr(at(w.opened)), ltr(at(w.closed))) +
-                        (if (w.waited) " · " + stringResource(R.string.ot_waited) else "") +
-                        (strengthText(w.strength)?.let { " · $it" } ?: ""), null)
+                    stringResource(if (side == 1) R.string.os_bought_back else R.string.ot_sold_at), px(w.exit), stringResource(R.string.ot_dur), dur(hrs),
+                    stringResource(if (side == 1) R.string.os_when else R.string.ot_when, ltr(at(w.opened)), ltr(at(w.closed))) +
+                        (if (w.waited) " · " + stringResource(if (side == 1) R.string.os_waited else R.string.ot_waited) else "") +
+                        (strengthText(w.strength)?.let { " · $it" } ?: ""), null, if (side == 1) stringResource(R.string.os_sold_at) else null)
             }
         } else {
             if (open.isEmpty()) Empty(stringResource(R.string.ot_none_open))
@@ -136,12 +148,14 @@ internal fun OurTradesPage(startAsset: String, onClose: () -> Unit) {
                 val extra = if (o.sellIf != null) stringResource(R.string.ot_trailing, px(o.target), px(o.sellIf))
                     else com.goldaiquant.app.TradeDuration.doneBy(o.strength, hrs)?.let { stringResource(R.string.td_open_compare, it) }
                 TradeCard(Color(0xFF1D170A), Color(0xFF6B5A22), px(o.entry), o.nowPct?.let { pc(it) } ?: "—",
-                    if ((o.nowPct ?: 0.0) < 0) Dn else Up, stringResource(R.string.ot_now_target),
+                    if ((o.nowPct ?: 0.0) < 0) Dn else Up, stringResource(if (side == 1) R.string.os_now_rebuy else R.string.ot_now_target),
                     (o.now?.let { px(it) } ?: "—") + " · " + px(o.target), stringResource(R.string.ot_since), dur(hrs),
-                    stringResource(R.string.ot_bought_at, ltr(at(o.opened))) + (strengthText(o.strength)?.let { " · $it" } ?: ""), extra)
+                    stringResource(if (side == 1) R.string.os_sold_when else R.string.ot_bought_at, ltr(at(o.opened))) +
+                        (strengthText(o.strength)?.let { " · $it" } ?: ""), if (side == 1) null else extra,
+                    if (side == 1) stringResource(R.string.os_sold_at) else null)
             }
         }
-        Text(stringResource(R.string.ot_rules), color = TextDim, fontSize = 12.sp, lineHeight = 18.sp, textAlign = TextAlign.Center,
+        Text(stringResource(if (side == 1) R.string.os_rules else R.string.ot_rules), color = TextDim, fontSize = 12.sp, lineHeight = 18.sp, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth())
     }
 }
@@ -159,11 +173,11 @@ private fun dur(h: Double): String {
 
 @Composable
 private fun TradeCard(bg: Color, edge: Color, buy: String, pct: String, pctColor: Color, l1: String, v1: String, l2: String,
-                      v2: String, foot: String, extra: String?) {
+                      v2: String, foot: String, extra: String?, top: String? = null) {
     val box = RoundedCornerShape(14.dp)
     Column(Modifier.fillMaxWidth().background(bg, box).border(1.dp, edge, box).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.ot_buy_price), color = TextDim, fontSize = 12.sp, modifier = Modifier.weight(1f))
+            Text(top ?: stringResource(R.string.ot_buy_price), color = TextDim, fontSize = 12.sp, modifier = Modifier.weight(1f))
             Text(pct, color = pctColor, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
         }
         Text(buy, color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Black)

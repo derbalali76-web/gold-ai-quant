@@ -1584,4 +1584,14 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="be_odds_first">llega a %1$s primero %2$d%%</string>
     <string name="be_odds_big">llega a %1$s antes del otro nivel %2$d%%</string>
     <string name="co_ceiling">espera — resistencia justo encima en %1$s</string>
+    <string name="os_side_buy">⬆ Comprar y vender</string>
+    <string name="os_side_sell">⬇ Vender y recomprar</string>
+    <string name="os_not_yet">El registro empezó hoy — las operaciones aparecen cuando el precio llega a los niveles de venta de la app.</string>
+    <string name="os_bought_back">Recompró en</string>
+    <string name="os_when">Vendió %1$s · recompró %2$s</string>
+    <string name="os_sold_at">Vendió en</string>
+    <string name="os_sold_when">Vendió %1$s</string>
+    <string name="os_waited">esperó — la bajada siguió</string>
+    <string name="os_now_rebuy">Precio ahora · recompra en</string>
+    <string name="os_rules" formatted="false">Vende en el nivel indicado al que tiene el activo. Tras −0,65 % (oro −15 $) espera mientras baja y recompra, nunca por encima de ese objetivo. Sin stop: una venta tras la que el precio subió queda abierta, contada con lo que costó la subida.</string>
 </resources>

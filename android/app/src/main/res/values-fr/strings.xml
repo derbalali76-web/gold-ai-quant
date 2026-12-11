@@ -1584,4 +1584,14 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="be_odds_first">atteint %1$s d’abord %2$d%%</string>
     <string name="be_odds_big">atteint %1$s avant l’autre niveau %2$d%%</string>
     <string name="co_ceiling">attendre — résistance juste au-dessus à %1$s</string>
+    <string name="os_side_buy">⬆ Acheter puis vendre</string>
+    <string name="os_side_sell">⬇ Vendre puis racheter</string>
+    <string name="os_not_yet">Enregistrement commencé aujourd’hui — les trades apparaissent quand le prix atteint les niveaux de vente de l’app.</string>
+    <string name="os_bought_back">Racheté à</string>
+    <string name="os_when">Vendu %1$s · racheté %2$s</string>
+    <string name="os_sold_at">Vendu à</string>
+    <string name="os_sold_when">Vendu %1$s</string>
+    <string name="os_waited">a attendu — la baisse a continué</string>
+    <string name="os_now_rebuy">Prix actuel · rachat à</string>
+    <string name="os_rules" formatted="false">Vend au niveau donné par l’app au détenteur. Après −0,65 % (or −15 $) il attend tant que le prix baisse, puis rachète — jamais au-dessus de cette cible. Sans stop : une vente suivie d’une hausse reste ouverte, comptée avec ce que la hausse coûte.</string>
 </resources>
