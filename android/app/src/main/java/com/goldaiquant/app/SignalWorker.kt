@@ -56,6 +56,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             if (asset in follow) try { checkIdea(prefs, asset, f) } catch (e: Exception) { }
             if (asset in follow) try { checkZone(prefs, asset, f) } catch (e: Exception) { }
             if (asset in follow) try { checkOpportunity(prefs, asset, f.decision.quote) } catch (e: Exception) { }
+            if (asset in follow) try { checkLevelReach(prefs, asset, f.decision.quote) } catch (e: Exception) { }
             if (!pushOn) checkPriceAlerts(prefs, asset, f)
             try { checkCostNear(prefs, asset, f) } catch (e: Exception) { }
         }
@@ -309,6 +310,55 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             .setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .coin(applicationContext, asset).setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
         NotificationManagerCompat.from(applicationContext).notify(("vw$asset" + p.seq).hashCode(), n)
+    }
+
+    /** owner 2026-12-11 (mockup «نعم»): the moment that matters — the price at the forecast's level (buy level, sell
+     *  target, the target reached) or past the other level (the forecast changes). Once per forecast and event, the
+     *  user's chosen frame, recorded forecasts only. */
+    private fun checkLevelReach(prefs: android.content.SharedPreferences, asset: String, price: Double?) {
+        price ?: return
+        val now = System.currentTimeMillis()
+        val hold = prefs.getString("position_$asset", "CASH") == "HOLD"
+        val hz = prefs.getString("horizon", "HOURS") ?: "HOURS"
+        val p = LedgerPlans.current(asset, hold, now, price, hz, allowLocal = false) ?: return
+        val lv = p.level ?: return
+        val fc = p.forecast ?: return
+        if (!p.view) return
+        val down = fc == "DOWN"
+        val gap = if (asset == "XAU") 15.0 else lv * 0.0065
+        val at = if (down) price <= lv + gap else price >= lv - gap
+        val broke = p.other?.let { o -> if (down) price >= o else price <= o } ?: false
+        val ev = if (broke) "X" else if (at) "L" else return
+        val key = "lv_n_${asset}_${hz}"
+        if (prefs.getString(key, "") == "${p.seq}$ev") return
+        prefs.edit().putString(key, "${p.seq}$ev").apply()
+        val ctx = LanguageStore.wrap(applicationContext, LanguageStore.resolve(applicationContext))
+        if (!ready(ctx)) return
+        val name = ctx.getString(Assets.nameRes(asset))
+        val f = { v: Double -> "\u2066" + Assets.fmt(v, group = true) + "\u2069" }
+        val frame = ctx.getString(when (hz) { "WEEK" -> R.string.lr_week; "MONTH" -> R.string.lr_month; else -> R.string.lr_hours })
+        val strength = when (p.strength) { "STRONG" -> ctx.getString(R.string.ot_strong); "MEDIUM" -> ctx.getString(R.string.ot_medium)
+            "WEAK" -> ctx.getString(R.string.ot_weak); else -> null }
+        val bounce = p.bounce?.let { Math.round(it).toInt() }
+        val (title, body) = when {
+            broke -> ctx.getString(R.string.lr_broke_t, name, f(p.other!!)) to ctx.getString(R.string.lr_broke_b)
+            !hold && down -> ctx.getString(R.string.lr_buy_t, name, f(lv)) to
+                (listOfNotNull(frame, strength, bounce?.let { ctx.getString(R.string.lr_bounce, it) }).joinToString(" · ") +
+                    "\n" + listOfNotNull(p.sellAt?.let { ctx.getString(R.string.lr_target, f(it)) },
+                        p.invalid?.let { ctx.getString(R.string.lr_invalid, f(it)) }).joinToString(" · "))
+            !hold -> ctx.getString(R.string.lr_reached_t, name, f(lv)) to ctx.getString(R.string.lr_reached_b, frame)
+            down -> ctx.getString(R.string.lr_rebuy_t, name, f(lv)) to
+                (frame + (bounce?.let { " · " + ctx.getString(R.string.lr_bounce, it) } ?: ""))
+            else -> ctx.getString(R.string.lr_sell_t, name, f(lv)) to ctx.getString(R.string.lr_sell_b, frame, bounce ?: 0)
+        }
+        val open = PendingIntent.getActivity(applicationContext, 11,
+            Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_IMMUTABLE)
+        val n = NotificationCompat.Builder(applicationContext, CHANNEL)
+            .setSmallIcon(android.R.drawable.stat_notify_more).setContentTitle(title)
+            .setContentText(body).setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .coin(applicationContext, asset).setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
+        NotificationManagerCompat.from(applicationContext).notify(("lr$asset$hz" + p.seq + ev).hashCode(), n)
     }
 
     private fun ready(ctx: Context): Boolean {

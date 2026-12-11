@@ -1576,4 +1576,19 @@
     <string name="vw_edge_low_sub">The price is at its lowest levels here. With nothing under it, there is no tested forecast — up or down. It comes back when a support forms or the price rises.</string>
     <string name="vw_edge_high">No resistance over the price in this frame</string>
     <string name="vw_edge_high_sub">The price is at its highest levels here. With nothing over it, there is no tested forecast — up or down. It comes back when a resistance forms or the price falls.</string>
+    <string name="lr_hours">Hours forecast</string>
+    <string name="lr_week">Week forecast</string>
+    <string name="lr_month">Month forecast</string>
+    <string name="lr_buy_t">🎯 %1$s at the buy level %2$s</string>
+    <string name="lr_bounce">bounces %1$d%%</string>
+    <string name="lr_target">target %1$s</string>
+    <string name="lr_invalid">if it falls under %1$s the forecast changes</string>
+    <string name="lr_reached_t">✅ %1$s reached %2$s</string>
+    <string name="lr_reached_b">%1$s came true.</string>
+    <string name="lr_rebuy_t">🎯 %1$s at the rebuy level %2$s</string>
+    <string name="lr_sell_t">🎯 %1$s at the sell target %2$s</string>
+    <string name="lr_sell_b">I hold it · %1$s came true
+It usually bounces %2$d%% — your call</string>
+    <string name="lr_broke_t">⚠️ %1$s passed %2$s — the forecast changed</string>
+    <string name="lr_broke_b">The price passed the other level. Open the app to see the new forecast.</string>
 </resources>
