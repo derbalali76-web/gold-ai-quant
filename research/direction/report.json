@@ -1,0 +1,200 @@
+{
+ "HOURS": {
+  "candidate": "logit",
+  "passes": false,
+  "models": {
+   "logit": {
+    "dev": {
+     "n": 12126,
+     "acc": 51.3,
+     "always_up": 50.8,
+     "momentum": 48.7,
+     "conf_share": 1.0,
+     "conf_acc": 65.8,
+     "by_asset": {
+      "XAU": 55.2,
+      "BTC": 49.9,
+      "ETH": 50.5,
+      "SOL": 50.9
+     }
+    },
+    "hold": {
+     "n": 4135,
+     "acc": 50.0,
+     "always_up": 48.2,
+     "momentum": 48.1,
+     "conf_share": 0.3,
+     "conf_acc": 41.7,
+     "by_asset": {
+      "XAU": 45.1,
+      "BTC": 50.1,
+      "ETH": 50.1,
+      "SOL": 53.2
+     }
+    }
+   },
+   "gbt": {
+    "dev": {
+     "n": 12126,
+     "acc": 51.2,
+     "always_up": 50.8,
+     "momentum": 48.7,
+     "conf_share": 5.5,
+     "conf_acc": 53.2,
+     "by_asset": {
+      "XAU": 51.4,
+      "BTC": 51.6,
+      "ETH": 51.2,
+      "SOL": 50.6
+     }
+    },
+    "hold": {
+     "n": 4135,
+     "acc": 53.4,
+     "always_up": 48.2,
+     "momentum": 48.1,
+     "conf_share": 8.0,
+     "conf_acc": 56.7,
+     "by_asset": {
+      "XAU": 53.8,
+      "BTC": 53.5,
+      "ETH": 53.1,
+      "SOL": 53.2
+     }
+    }
+   }
+  }
+ },
+ "WEEK": {
+  "candidate": "logit",
+  "passes": false,
+  "models": {
+   "logit": {
+    "dev": {
+     "n": 2103,
+     "acc": 52.4,
+     "always_up": 50.4,
+     "momentum": 49.8,
+     "conf_share": 8.2,
+     "conf_acc": 54.7,
+     "by_asset": {
+      "XAU": 63.4,
+      "BTC": 48.4,
+      "ETH": 48.8,
+      "SOL": 50.8
+     }
+    },
+    "hold": {
+     "n": 696,
+     "acc": 35.6,
+     "always_up": 42.7,
+     "momentum": 52.9,
+     "conf_share": 6.0,
+     "conf_acc": 28.6,
+     "by_asset": {
+      "XAU": 36.0,
+      "BTC": 35.7,
+      "ETH": 35.2,
+      "SOL": 35.7
+     }
+    }
+   },
+   "gbt": {
+    "dev": {
+     "n": 2103,
+     "acc": 51.2,
+     "always_up": 50.4,
+     "momentum": 49.8,
+     "conf_share": 36.5,
+     "conf_acc": 56.3,
+     "by_asset": {
+      "XAU": 58.0,
+      "BTC": 52.7,
+      "ETH": 49.5,
+      "SOL": 45.5
+     }
+    },
+    "hold": {
+     "n": 696,
+     "acc": 47.4,
+     "always_up": 42.7,
+     "momentum": 52.9,
+     "conf_share": 44.1,
+     "conf_acc": 39.1,
+     "by_asset": {
+      "XAU": 46.7,
+      "BTC": 45.6,
+      "ETH": 48.4,
+      "SOL": 48.9
+     }
+    }
+   }
+  }
+ },
+ "MONTH": {
+  "candidate": "logit",
+  "passes": false,
+  "models": {
+   "logit": {
+    "dev": {
+     "n": 2103,
+     "acc": 53.1,
+     "always_up": 48.4,
+     "momentum": 53.5,
+     "conf_share": 20.4,
+     "conf_acc": 55.7,
+     "by_asset": {
+      "XAU": 60.8,
+      "BTC": 51.7,
+      "ETH": 53.0,
+      "SOL": 48.1
+     }
+    },
+    "hold": {
+     "n": 604,
+     "acc": 44.7,
+     "always_up": 54.0,
+     "momentum": 54.3,
+     "conf_share": 24.0,
+     "conf_acc": 49.0,
+     "by_asset": {
+      "XAU": 29.9,
+      "BTC": 54.7,
+      "ETH": 49.1,
+      "SOL": 42.1
+     }
+    }
+   },
+   "gbt": {
+    "dev": {
+     "n": 2103,
+     "acc": 47.9,
+     "always_up": 48.4,
+     "momentum": 53.5,
+     "conf_share": 60.6,
+     "conf_acc": 45.5,
+     "by_asset": {
+      "XAU": 64.7,
+      "BTC": 42.6,
+      "ETH": 38.4,
+      "SOL": 48.4
+     }
+    },
+    "hold": {
+     "n": 604,
+     "acc": 44.2,
+     "always_up": 54.0,
+     "momentum": 54.3,
+     "conf_share": 73.3,
+     "conf_acc": 40.0,
+     "by_asset": {
+      "XAU": 35.4,
+      "BTC": 52.8,
+      "ETH": 39.6,
+      "SOL": 47.2
+     }
+    }
+   }
+  }
+ }
+}
