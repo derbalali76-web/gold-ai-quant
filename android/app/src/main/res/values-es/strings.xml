@@ -1562,4 +1562,15 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="co_fr_none">sin pronóstico</string>
     <string name="co_toward">hacia</string>
     <string name="co_down_to">hasta</string>
+    <string name="bb_tile">Mejor compra</string>
+    <string name="co_back_frame">Volver a mi marco</string>
+    <string name="cl_with_frames">Con los otros marcos:</string>
+    <string name="cl_buy_at">compra en %1$s, vende en %2$s</string>
+    <string name="cl_buy_at_short">compra en %1$s como operación corta, vende en %2$s</string>
+    <string name="cl_buy_now">compra ahora, vende en %1$s</string>
+    <string name="cl_buy_now_short">operación corta: compra ahora, vende en %1$s</string>
+    <string name="cl_hold">mantén, vende en %1$s</string>
+    <string name="cl_sell_now">vende ahora, recompra en %1$s</string>
+    <string name="cl_none">sin plan claro — espera</string>
+    <string name="cl_other_frames">Otros marcos</string>
 </resources>

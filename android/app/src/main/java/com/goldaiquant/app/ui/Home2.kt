@@ -564,10 +564,13 @@ internal fun H2Bottom(s: UiState, radarText: String, journalText: String, onRada
                       onJournal: () -> Unit, onFollow: () -> Unit = {}, onBest: () -> Unit = {}) {
     // 2026-12-02 (owner): «سجل النتائج» without a figure; 2026-12-08: «ماذا لو اتبعت التطبيق؟» beside it, same look, no figure
     // 2026-12-11 (owner mockup «نعم»): «أفضل فرصة شراء» above them
-    Text("🎯 " + stringResource(R.string.bb_title), color = Color(0xFF1A1400), fontFamily = Cairo, fontWeight = FontWeight.ExtraBold,
-        fontSize = 15.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-            .background(H2Gold).clickable(role = Role.Button, onClick = onBest).padding(vertical = 9.dp))
+    // owner 2026-12-11: «أفضل فرصة شراء» is a third tile, so «أهم المستويات» keeps its room
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        GlowCard(Modifier.weight(1f).fillMaxHeight()) {
+            Box(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+                BottomTile(R.drawable.hi_levels, stringResource(R.string.bb_tile), null, H2Gold, Modifier, onBest)
+            }
+        }
         GlowCard(Modifier.weight(1f).fillMaxHeight()) {
             Box(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
                 BottomTile(R.drawable.hi_record, stringResource(R.string.rec_title), null, H2Gold, Modifier, onRecord)
@@ -742,15 +745,10 @@ internal fun H2MarketNow(d: Decision, asset: String, price: Double?, prefs: andr
     val shape = RoundedCornerShape(12.dp)
     Column(Modifier.fillMaxWidth().background(Color(0xFF14141A), shape).border(1.dp, Color(0xFF3A3A48), shape)
         .padding(horizontal = 10.dp, vertical = 6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("📍 " + stringResource(R.string.mn_title), color = H2Gold, fontFamily = Cairo, fontWeight = FontWeight.ExtraBold,
-                fontSize = 12.5.sp, modifier = Modifier.weight(1f))
-            val mins = java.time.Duration.between(d.analyzedAt, now).toMinutes().coerceAtLeast(0)
-            Text(stringResource(R.string.mn_ago, mins.toInt()), color = Color(0xFF888888), fontFamily = Cairo, fontSize = 10.sp)
-        }
-        (if (lines.isEmpty()) listOf(stringResource(R.string.mn_calm)) else lines.take(4)).forEach {
-            Text(it, color = Color(0xFFE6E6E6), fontFamily = Cairo, fontSize = 12.sp, lineHeight = 17.sp)
-        }
+
+        // owner 2026-12-11: one line, so the levels keep their room
+        Text("📍 " + (if (lines.isEmpty()) stringResource(R.string.mn_calm) else lines.first()), color = Color(0xFFE6E6E6), fontFamily = Cairo,
+            fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
