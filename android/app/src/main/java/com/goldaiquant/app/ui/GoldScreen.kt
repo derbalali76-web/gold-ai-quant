@@ -358,7 +358,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             val card = d?.let { HorizonModel.card(it, selected) }
             val jp0 = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)
             if (d != null && card != null) {
-                // 2026-12-11: the frames are coordinated — no frame chip on the home screen
+                H2FrameChip(selected) { frameAsk = true }   // owner 2026-12-11: the frames are back
                 H2AskButton {
                     haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                     sheet = Sheet.WhatSheet
@@ -419,7 +419,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
         Sheet.Settings -> SettingsScreen(s, lang, onLanguage, onNotify, onAlertAsset,
             onHow = { sheet = Sheet.HowSheet }, onTdKey = onTdKey) { sheet = null }
         Sheet.FollowSheet -> OurTradesPage(s.asset) { sheet = null }
-        Sheet.BestBuy -> BestBuyPage("HOURS", onPick = { a -> sheet = null; onAssetPick(a) }) { sheet = null }   // 2026-12-09: «صفقاتنا» replaces «ماذا لو اتبعت التطبيق»
+        Sheet.BestBuy -> BestBuyPage(selected, onPick = { a -> sheet = null; onAssetPick(a) }) { sheet = null }   // 2026-12-09: «صفقاتنا» replaces «ماذا لو اتبعت التطبيق»
         Sheet.HowSheet -> HowDialog { sheet = null }
         Sheet.ScalpSheet -> if (d != null) ScalpDialog(d) { sheet = null }
         Sheet.WhatSheet -> if (d != null && card != null) WhatDialog(d, card, s, onPosition,
@@ -2704,6 +2704,7 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
     val built = IdeaCtx.build(d, c, s.asset, hold, price, prefs, sticky = true)
     val idea = built.idea
     val down = SimpleAdvice.trendCodeOf(c.trend?.direction) != "UP"
+    var frameOpen by remember { mutableStateOf<String?>(null) }
     DialogFrame(stringResource(R.string.ask), onClose) {
         // owner 2026-12-11 «نعم»: the three frames are coordinated in the background — no frame chip here
         // owner 2026-12-10 (suggestion 5): one frame at a time — no note comparing it with the other frames here
@@ -2720,7 +2721,26 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
         // owner 2026-12-11 «نعم»: ONE plan from the three frames (Coord) — what to do, nothing else
         com.goldaiquant.app.Coord.plan(s.asset, hold, System.currentTimeMillis(), price)?.let { cp ->
             val nowI = java.time.Instant.now()
-            CoordCard(cp, s.asset, hold, SimpleAdvice.eventSoon(IdeaCtx.calendar(prefs), nowI) != null)
+            val evNow = SimpleAdvice.eventSoon(IdeaCtx.calendar(prefs), nowI) != null
+            val fr = frameOpen
+            if (fr != null) {   // owner 2026-12-11: a frame's full card, as before, under the coordinated plan
+                Text("‹  " + stringResource(R.string.co_back), color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clickable(role = Role.Button) { frameOpen = null }.padding(vertical = 4.dp))
+                val fcol = when (fr) { "WEEK" -> Color(0xFF5DADE2); "MONTH" -> Color(0xFFBB8FCE); else -> Color(0xFFF2C94C) }
+                Text("⏱ " + stringResource(R.string.sa_frame, scHorizon(fr)), color = Color(0xFF111111), fontSize = 16.sp,
+                    fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().background(fcol, RoundedCornerShape(12.dp)).padding(vertical = 7.dp))
+                val fpl = com.goldaiquant.app.LedgerPlans.current(s.asset, hold, System.currentTimeMillis(), price, fr)
+                val nextEv = IdeaCtx.calendar(prefs)?.events?.filter { it.importance >= 3 &&
+                    it.time.isAfter(nowI.minusSeconds(3600)) && it.time.isBefore(nowI.plusSeconds(24 * 3600)) }?.minByOrNull { it.time }
+                if (fpl != null && fpl.view) ViewCard(fpl, s.asset, hold, price, nextEv, evNow,
+                    trend = SimpleAdvice.trendCodeOf(HorizonModel.card(d, fr)?.trend?.direction), horizon = fr)
+                else Text(stringResource(R.string.vw_none), color = TextDim, fontSize = 15.sp, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(12.dp))
+                return@DialogFrame
+            }
+            CoordCard(cp, s.asset, hold, evNow)
+            FramesRows(s.asset, hold, price) { frameOpen = it }
             return@DialogFrame
         }
         // 2026-12-09 (owner «طبق»): one forecast per asset, very simple — the same level for cash and holder

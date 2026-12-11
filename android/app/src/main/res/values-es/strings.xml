@@ -1554,4 +1554,12 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="co_plan">Plan:</string>
     <string name="co_short_tag">corta</string>
     <string name="co_with_tag">con tendencia</string>
+    <string name="co_back">Volver al plan</string>
+    <string name="co_frames">Marcos · toca para ver detalles</string>
+    <string name="co_fr_hours">Horas</string>
+    <string name="co_fr_week">Semana</string>
+    <string name="co_fr_month">Mes</string>
+    <string name="co_fr_none">sin pronóstico</string>
+    <string name="co_toward">hacia</string>
+    <string name="co_down_to">hasta</string>
 </resources>

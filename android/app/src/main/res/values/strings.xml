@@ -1665,4 +1665,12 @@ It usually bounces %2$d%% — your call</string>
     <string name="co_plan">Plan:</string>
     <string name="co_short_tag">short</string>
     <string name="co_with_tag">with trend</string>
+    <string name="co_back">Back to the plan</string>
+    <string name="co_frames">Frames · tap for a frame’s details</string>
+    <string name="co_fr_hours">Hours</string>
+    <string name="co_fr_week">Week</string>
+    <string name="co_fr_month">Month</string>
+    <string name="co_fr_none">no forecast</string>
+    <string name="co_toward">toward</string>
+    <string name="co_down_to">down to</string>
 </resources>

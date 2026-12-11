@@ -1554,4 +1554,12 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="co_plan">Plan :</string>
     <string name="co_short_tag">court</string>
     <string name="co_with_tag">tendance</string>
+    <string name="co_back">Retour au plan</string>
+    <string name="co_frames">Horizons · touchez pour les détails</string>
+    <string name="co_fr_hours">Heures</string>
+    <string name="co_fr_week">Semaine</string>
+    <string name="co_fr_month">Mois</string>
+    <string name="co_fr_none">pas de prévision</string>
+    <string name="co_toward">vers</string>
+    <string name="co_down_to">jusqu’à</string>
 </resources>
