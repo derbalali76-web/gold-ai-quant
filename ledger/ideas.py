@@ -448,7 +448,7 @@ def changed(old: dict, new: dict, atr: Optional[float]) -> bool:
     if old.get("kind") != new.get("kind") or old.get("market") != new.get("market") or old.get("rule") != new.get("rule"):
         return True
     tol = CHANGE_ATR * atr if atr else 0.001 * float(old.get("price") or 0)
-    if new.get("rule") == "VIEW-1.1" and (old.get("forecast") != new.get("forecast")
+    if new.get("rule") == "VIEW-1.1" and (old.get("forecast") != new.get("forecast") or old.get("edge") != new.get("edge")
                                           or old.get("strength") != new.get("strength")):   # 1.2: a new strength too
         return True
     if new.get("rule") == "VIEW-1.1":
@@ -606,6 +606,11 @@ def view_plan(a: str, holder: bool, price: float, sup_z: Optional[list], res_z: 
     S, R = (ss[0] if ss else None), (rr[0] if rr else None)
     if not S and not R:
         return empty
+    # owner 2026-12-11 («لا يوجد دعم فرجح الصعود؟؟»): with only one side the forecast was «the side that exists» —
+    # never tested (every study required both levels) and no evidence of a direction. No forecast: the app says the
+    # price is at its lows (no support under it) / highs in this frame.
+    if not S or not R:
+        return {**empty, "edge": "LOW" if not S else "HIGH"}
     dS = (price - float(S["zone_high"])) / atr if S else 1e9
     dR = (float(R["zone_low"]) - price) / atr if R else 1e9
     if S and R and abs(dS - dR) < 0.25:
@@ -782,7 +787,7 @@ def write_plans(repo: Path, now: datetime, lines: list) -> dict:
             "expires": d["expires"], "finished": end, "rule": d.get("rule"), "market": d.get("market"),
             "up_level": d.get("up_level"), "buy2_at": d.get("buy2_at"), "tested": d.get("tested"), "side": d.get("side"),
             "forecast": d.get("forecast"), "level": d.get("level"), "other": d.get("other"), "reach": d.get("reach"),
-            "bounce": d.get("bounce"), "strength": d.get("strength")}
+            "bounce": d.get("bounce"), "strength": d.get("strength"), "edge": d.get("edge")}
     (repo / PLANS).write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return out
 

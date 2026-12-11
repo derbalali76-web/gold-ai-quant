@@ -18,7 +18,7 @@ object LedgerPlans {
                     val rule: String? = null, val market: String? = null, val upLevel: Double? = null, val buy2At: Double? = null,
                     val tested: Double? = null, val side: String? = null, val forecast: String? = null,
                     val level: Double? = null, val other: Double? = null, val reach: Double? = null, val bounce: Double? = null,
-                    val strength: String? = null, val local: Boolean = false) {
+                    val strength: String? = null, val local: Boolean = false, val edge: String? = null) {
         /** beginner-ideas-1.1 (owner 2026-12-09 «تناغم»): one forecast per asset, the same level for cash and holder. */
         val view: Boolean get() = rule == "VIEW-1.1"
         val trend: Boolean get() = rule == "TREND-0.9"
@@ -59,7 +59,8 @@ object LedgerPlans {
                         x.optString("market").ifBlank { null }?.takeIf { it != "null" }, d("up_level"), d("buy2_at"),
                         d("tested"), x.optString("side").ifBlank { null }?.takeIf { it != "null" },
                         x.optString("forecast").ifBlank { null }?.takeIf { it != "null" }, d("level"), d("other"), d("reach"), d("bounce"),
-                        x.optString("strength").ifBlank { null }?.takeIf { it != "null" })
+                        x.optString("strength").ifBlank { null }?.takeIf { it != "null" },
+                        edge = x.optString("edge").ifBlank { null }?.takeIf { it != "null" })
                 }
             }
         }

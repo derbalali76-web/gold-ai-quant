@@ -63,11 +63,14 @@ object LocalView {
         val R = blk.resistances.filter { it.zoneLow >= p + gap }.minByOrNull { it.zoneLow }
         val kindEmpty = if (hold) SimpleAdvice.Kind.HOLD_SELL_ABOVE else SimpleAdvice.Kind.WAIT
         fun mk(kind: SimpleAdvice.Kind, fc: String?, lv: Double?, other: Double?, buy: Double?, sell: Double?, inv: Double?,
-               reach: Double?, bounce: Double?, st: String?) = LedgerPlans.Plan(-1, at, kind, p, buy, sell, inv,
+               reach: Double?, bounce: Double?, st: String?, edge: String? = null) = LedgerPlans.Plan(-1, at, kind, p, buy, sell, inv,
             nowMs + 3600_000L, null, rule = "VIEW-1.1", market = market, tested = bounce,
             side = fc?.let { if (it == "DOWN") "BUY" else "SELL" }, forecast = fc, level = lv, other = other,
-            reach = reach, bounce = bounce, strength = st, local = true)
+            reach = reach, bounce = bounce, strength = st, local = true, edge = edge)
         if (S == null && R == null) return mk(kindEmpty, null, null, null, null, null, null, null, null, null)
+        // 2026-12-11 (as the ledger): one side only is not a forecast — the price is at its lows / highs here
+        if (S == null || R == null) return mk(kindEmpty, null, null, null, null, null, null, null, null, null,
+            if (S == null) "LOW" else "HIGH")
         val dS = if (S != null) (p - S.zoneHigh) / atr else 1e9
         val dR = if (R != null) (R.zoneLow - p) / atr else 1e9
         val fc = if (S != null && R != null && abs(dS - dR) < 0.25) (if (market == "DOWN") "DOWN" else "UP")

@@ -195,9 +195,10 @@ def test_view_1_2_any_strength_with_its_strength():
     """1.2 (owner «لا اشترط ان يكون الدعم قويا»): the nearest level of any strength, its strength and tested bounce."""
     weak = [{"price": 69.1, "zone_low": 68.8, "zone_high": 69.4, "tests": 1, "timeframes": ["H1"]}]
     mid = [{"price": 69.1, "zone_low": 68.8, "zone_high": 69.4, "tests": 3, "timeframes": ["H1"]}]
-    p = I.view_plan("SOL", False, 70.0, weak, [], 0.4, {"up": False}, touch={})
+    far = [{"price": 75.0, "zone_low": 74.8, "zone_high": 75.2, "tests": 1, "timeframes": ["H1"]}]   # 2026-12-11: both sides
+    p = I.view_plan("SOL", False, 70.0, weak, far, 0.4, {"up": False}, touch={})
     assert p["level"] == 69.4 and p["strength"] == "WEAK" and p["bounce"] == 45.5 and p["reach"] == 0.614
-    p = I.view_plan("XRP", False, 70.0, mid, [], 0.4, {"up": False}, touch={})
+    p = I.view_plan("XRP", False, 70.0, mid, far, 0.4, {"up": False}, touch={})
     assert p["strength"] == "MEDIUM" and p["bounce"] == 46.2
     assert I.level_strength({"tests": 2}, days=True) == "MEDIUM"
 
@@ -208,13 +209,17 @@ def test_view_strength_change_is_a_new_forecast():
     assert not I.changed(dict(old, strength="WEAK"), dict(old, strength="WEAK"), 0.4)
 
 
-def test_view_no_support_under_the_price_is_wait_for_cash():
-    """audit 2026-12-10: no support under the price — the cash idea is WAIT, not «اشترِ الآن»; the holder keeps «بِع عند»."""
+def test_view_one_side_only_is_no_forecast():
+    """owner 2026-12-11 («لا يوجد دعم فرجح الصعود؟؟»): only a resistance (lows) / only a support (highs) is no forecast."""
     res = [{"price": 71.0, "zone_low": 70.8, "zone_high": 71.2, "tests": 3, "timeframes": ["H1", "M15"]}]
     c = I.view_plan("SOL", False, 70.0, [], res, 0.4, {"up": False}, touch={})
     h = I.view_plan("SOL", True, 70.0, [], res, 0.4, {"up": False}, touch={})
-    assert c["forecast"] == h["forecast"] == "UP" and c["kind"] == "WAIT" and c["buy_at"] is None and c["other"] is None
-    assert h["kind"] == "HOLD_SELL_ABOVE" and h["sell_at"] == 70.8
+    assert c.get("forecast") is None and h.get("forecast") is None and c["edge"] == h["edge"] == "LOW"
+    assert c["kind"] == "WAIT" and h["kind"] == "HOLD_SELL_ABOVE" and c["buy_at"] is None
+    sup = [{"price": 69.0, "zone_low": 68.8, "zone_high": 69.2, "tests": 3, "timeframes": ["H1", "M15"]}]
+    assert I.view_plan("SOL", False, 70.0, sup, [], 0.4, {"up": True}, touch={})["edge"] == "HIGH"
+    old = {"kind": "WAIT", "rule": "VIEW-1.1", "forecast": "UP", "level": 70.8}
+    assert I.changed(old, {"kind": "WAIT", "rule": "VIEW-1.1", "forecast": None, "edge": "LOW"}, 0.4)
 
 
 def test_blocked_analysis_is_paused_not_no_level(tmp_path):

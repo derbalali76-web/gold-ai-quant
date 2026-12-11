@@ -1461,4 +1461,8 @@
     <string name="vw_risk_down">⚠️ S’il passe sous %1$s (%2$s), la prévision change</string>
     <string name="vw_risk_up">⚠️ S’il passe au-dessus de %1$s (%2$s), la prévision change</string>
     <string name="vw_not_dir">Ce n’est pas une prévision de direction : elle dit lequel des deux niveaux le prix touche en premier.</string>
+    <string name="vw_edge_low">Aucun support sous le prix sur cet horizon</string>
+    <string name="vw_edge_low_sub">Le prix est à ses plus bas ici. Sans rien en dessous, aucune prévision testée — ni hausse ni baisse. Elle revient quand un support se forme ou que le prix remonte.</string>
+    <string name="vw_edge_high">Aucune résistance au-dessus du prix sur cet horizon</string>
+    <string name="vw_edge_high_sub">Le prix est à ses plus hauts ici. Sans rien au-dessus, aucune prévision testée — ni hausse ni baisse. Elle revient quand une résistance se forme ou que le prix baisse.</string>
 </resources>
