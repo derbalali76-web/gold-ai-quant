@@ -2706,7 +2706,16 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
     val down = SimpleAdvice.trendCodeOf(c.trend?.direction) != "UP"
     var frameOpen by remember { mutableStateOf<String?>(null) }
     DialogFrame(stringResource(R.string.ask), onClose) {
-        // owner 2026-12-11 «نعم»: the three frames are coordinated in the background — no frame chip here
+        // owner 2026-12-11 «نعم» (restore): the chosen frame first, as before; one coordination line and the other frames below
+        val fc = when (c.horizon) { "WEEK" -> Color(0xFF5DADE2); "MONTH" -> Color(0xFFBB8FCE); else -> Color(0xFFF2C94C) }
+        var other by remember { mutableStateOf<String?>(null) }
+        val shown = other ?: c.horizon
+        if (other != null) Text("‹  " + stringResource(R.string.co_back_frame), color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.clickable(role = Role.Button) { other = null }.padding(vertical = 4.dp))
+        val fc2 = when (shown) { "WEEK" -> Color(0xFF5DADE2); "MONTH" -> Color(0xFFBB8FCE); else -> Color(0xFFF2C94C) }
+        Text("⏱ " + stringResource(R.string.sa_frame, scHorizon(shown)), color = Color(0xFF111111), fontSize = 17.sp,
+            fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().background(if (other != null) fc2 else fc, RoundedCornerShape(12.dp)).padding(vertical = 8.dp))
         // owner 2026-12-10 (suggestion 5): one frame at a time — no note comparing it with the other frames here
         Row(Modifier.fillMaxWidth().background(Color(0xFF161618), RoundedCornerShape(14.dp))
             .border(1.dp, CardEdge, RoundedCornerShape(14.dp)).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -2718,40 +2727,24 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
                         .padding(vertical = 11.dp))
             }
         }
-        // owner 2026-12-11 «نعم»: ONE plan from the three frames (Coord) — what to do, nothing else
-        com.goldaiquant.app.Coord.plan(s.asset, hold, System.currentTimeMillis(), price)?.let { cp ->
-            val nowI = java.time.Instant.now()
-            val evNow = SimpleAdvice.eventSoon(IdeaCtx.calendar(prefs), nowI) != null
-            val fr = frameOpen
-            if (fr != null) {   // owner 2026-12-11: a frame's full card, as before, under the coordinated plan
-                Text("‹  " + stringResource(R.string.co_back), color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.clickable(role = Role.Button) { frameOpen = null }.padding(vertical = 4.dp))
-                val fcol = when (fr) { "WEEK" -> Color(0xFF5DADE2); "MONTH" -> Color(0xFFBB8FCE); else -> Color(0xFFF2C94C) }
-                Text("⏱ " + stringResource(R.string.sa_frame, scHorizon(fr)), color = Color(0xFF111111), fontSize = 16.sp,
-                    fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().background(fcol, RoundedCornerShape(12.dp)).padding(vertical = 7.dp))
-                val fpl = com.goldaiquant.app.LedgerPlans.current(s.asset, hold, System.currentTimeMillis(), price, fr)
-                val nextEv = IdeaCtx.calendar(prefs)?.events?.filter { it.importance >= 3 &&
-                    it.time.isAfter(nowI.minusSeconds(3600)) && it.time.isBefore(nowI.plusSeconds(24 * 3600)) }?.minByOrNull { it.time }
-                if (fpl != null && fpl.view) ViewCard(fpl, s.asset, hold, price, nextEv, evNow,
-                    trend = SimpleAdvice.trendCodeOf(HorizonModel.card(d, fr)?.trend?.direction), horizon = fr)
-                else Text(stringResource(R.string.vw_none), color = TextDim, fontSize = 15.sp, textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(12.dp))
-                return@DialogFrame
-            }
-            CoordCard(cp, s.asset, hold, evNow)
-            FramesRows(s.asset, hold, price) { frameOpen = it }
+        // 2026-12-09 (owner «طبق»): one forecast per asset, very simple — the same level for cash and holder
+        if (other != null && com.goldaiquant.app.LedgerPlans.current(s.asset, hold, System.currentTimeMillis(), price, other!!)?.view != true) {
+            Text(stringResource(R.string.vw_none), color = TextDim, fontSize = 15.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(12.dp))
+            OtherFrames(s.asset, hold, price, shown) { other = if (it == c.horizon) null else it }
             return@DialogFrame
         }
-        // 2026-12-09 (owner «طبق»): one forecast per asset, very simple — the same level for cash and holder
-        built.plan?.takeIf { it.view }?.let { pl ->
+        (if (other != null) com.goldaiquant.app.LedgerPlans.current(s.asset, hold, System.currentTimeMillis(), price, other!!)
+         else built.plan)?.takeIf { it.view }?.let { pl ->
             // 2026-12-10 (owner «هل يأخذ التطبيق الاخبار على محمل الجد»): the next major event within 24 h, and the
             // 2 h before → 1 h after hold on «اشترِ / بِع الآن» that the forecast card had lost
             val nowI = java.time.Instant.now()
             val nextEv = IdeaCtx.calendar(prefs)?.events?.filter { it.importance >= 3 &&
                 it.time.isAfter(nowI.minusSeconds(3600)) && it.time.isBefore(nowI.plusSeconds(24 * 3600)) }?.minByOrNull { it.time }
             ViewCard(pl, s.asset, hold, price, nextEv, SimpleAdvice.eventSoon(IdeaCtx.calendar(prefs), nowI) != null,
-                trend = SimpleAdvice.trendCodeOf(c.trend?.direction), horizon = c.horizon)
+                trend = SimpleAdvice.trendCodeOf((if (other != null) HorizonModel.card(d, shown) else c)?.trend?.direction), horizon = shown)
+            com.goldaiquant.app.Coord.plan(s.asset, hold, System.currentTimeMillis(), price)?.let { CoordLine(it, s.asset) }
+            OtherFrames(s.asset, hold, price, shown) { other = if (it == c.horizon) null else it }
             if (pl.local) Text(stringResource(R.string.vw_local), color = Color(0xFF9A9A9A), fontSize = 12.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = 17.sp,
                 modifier = Modifier.fillMaxWidth().padding(top = 6.dp))

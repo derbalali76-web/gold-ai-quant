@@ -609,3 +609,43 @@ internal fun FramesRows(asset: String, hold: Boolean, price: Double?, onOpen: (S
         }
     }
 }
+
+
+/** owner 2026-12-11 (restore mockup «نعم»): one line under the chosen frame — the kind of trade and its target with
+ *  the other frames, so the frames never read as a contradiction. */
+@Composable
+internal fun CoordLine(cp: com.goldaiquant.app.Coord.Plan, asset: String) {
+    val kind = stringResource(when (cp.trend) { CTrend.UP -> R.string.co_trend_up; CTrend.DOWN -> R.string.co_trend_down; CTrend.MIXED -> R.string.co_trend_mixed })
+    val act = when (cp.act) {
+        CAct.BUY_AT -> stringResource(if (cp.short) R.string.cl_buy_at_short else R.string.cl_buy_at, f(cp.buy), f(cp.sell))
+        CAct.BUY_NOW -> stringResource(if (cp.short) R.string.cl_buy_now_short else R.string.cl_buy_now, f(cp.sell))
+        CAct.HOLD -> stringResource(R.string.cl_hold, f(cp.sell))
+        CAct.SELL_NOW -> stringResource(R.string.cl_sell_now, f(cp.buy))
+        CAct.NONE -> stringResource(R.string.cl_none)
+    }
+    val shape = RoundedCornerShape(12.dp)
+    Text("🧭 " + stringResource(R.string.cl_with_frames) + " " + kind + " — " + act, color = TextMain, fontSize = 13.sp, lineHeight = 19.sp,
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp).background(Color(0xFF101A24), shape).border(1.dp, Color(0xFF5DADE2), shape)
+            .padding(horizontal = 10.dp, vertical = 8.dp))
+}
+
+/** The two other frames, short; a tap opens that frame's card. */
+@Composable
+internal fun OtherFrames(asset: String, hold: Boolean, price: Double?, shown: String, onOpen: (String) -> Unit) {
+    Text(stringResource(R.string.cl_other_frames), color = Color(0xFFBBBBBB), fontSize = 12.5.sp, modifier = Modifier.padding(top = 8.dp))
+    val now = System.currentTimeMillis()
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
+        listOf("HOURS" to Color(0xFFF2C94C), "WEEK" to Color(0xFF5DADE2), "MONTH" to Color(0xFFBB8FCE)).filter { it.first != shown }.forEach { (fr, c) ->
+            val pl = com.goldaiquant.app.LedgerPlans.current(asset, hold, now, price, fr)
+            val shape = RoundedCornerShape(10.dp)
+            Column(Modifier.weight(1f).background(c.copy(alpha = 0.10f), shape).border(1.dp, c.copy(alpha = 0.5f), shape)
+                .clickable(role = Role.Button) { onOpen(fr) }.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(stringResource(when (fr) { "WEEK" -> R.string.co_fr_week; "MONTH" -> R.string.co_fr_month; else -> R.string.co_fr_hours }),
+                    color = c, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                val lv = pl?.level; val fcst = pl?.forecast
+                Text(if (lv == null || fcst == null) stringResource(R.string.co_fr_none) else (if (fcst == "UP") "⬆ " else "⬇ ") + f(lv),
+                    color = if (fcst == "UP") OppGreen else if (fcst == "DOWN") OppRed else TextDim, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}

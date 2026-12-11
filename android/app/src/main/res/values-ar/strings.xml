@@ -1672,4 +1672,15 @@
     <string name="co_fr_none">لا توقع</string>
     <string name="co_toward">نحو</string>
     <string name="co_down_to">إلى</string>
+    <string name="bb_tile">أفضل فرصة</string>
+    <string name="co_back_frame">رجوع إلى إطاري</string>
+    <string name="cl_with_frames">مع باقي الأطر:</string>
+    <string name="cl_buy_at">اشترِ عند %1$s وبِع عند %2$s</string>
+    <string name="cl_buy_at_short">اشترِ عند %1$s كصفقة قصيرة، وبِع عند %2$s</string>
+    <string name="cl_buy_now">اشترِ الآن وبِع عند %1$s</string>
+    <string name="cl_buy_now_short">صفقة قصيرة: اشترِ الآن وبِع عند %1$s</string>
+    <string name="cl_hold">احتفظ وبِع عند %1$s</string>
+    <string name="cl_sell_now">بِع الآن وأعد الشراء عند %1$s</string>
+    <string name="cl_none">لا خطة واضحة الآن — انتظر</string>
+    <string name="cl_other_frames">الأطر الأخرى</string>
 </resources>

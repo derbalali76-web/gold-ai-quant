@@ -1673,4 +1673,15 @@ It usually bounces %2$d%% — your call</string>
     <string name="co_fr_none">no forecast</string>
     <string name="co_toward">toward</string>
     <string name="co_down_to">down to</string>
+    <string name="bb_tile">Best buy</string>
+    <string name="co_back_frame">Back to my frame</string>
+    <string name="cl_with_frames">With the other frames:</string>
+    <string name="cl_buy_at">buy at %1$s, sell at %2$s</string>
+    <string name="cl_buy_at_short">buy at %1$s as a short trade, sell at %2$s</string>
+    <string name="cl_buy_now">buy now, sell at %1$s</string>
+    <string name="cl_buy_now_short">short trade: buy now, sell at %1$s</string>
+    <string name="cl_hold">hold, sell at %1$s</string>
+    <string name="cl_sell_now">sell now, buy back at %1$s</string>
+    <string name="cl_none">no clear plan now — wait</string>
+    <string name="cl_other_frames">Other frames</string>
 </resources>

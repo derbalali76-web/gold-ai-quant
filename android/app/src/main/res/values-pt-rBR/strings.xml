@@ -1562,4 +1562,15 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="co_fr_none">sem previsão</string>
     <string name="co_toward">rumo a</string>
     <string name="co_down_to">até</string>
+    <string name="bb_tile">Melhor compra</string>
+    <string name="co_back_frame">Voltar ao meu período</string>
+    <string name="cl_with_frames">Com os outros períodos:</string>
+    <string name="cl_buy_at">compre a %1$s, venda a %2$s</string>
+    <string name="cl_buy_at_short">compre a %1$s como operação curta, venda a %2$s</string>
+    <string name="cl_buy_now">compre agora, venda a %1$s</string>
+    <string name="cl_buy_now_short">operação curta: compre agora, venda a %1$s</string>
+    <string name="cl_hold">mantenha, venda a %1$s</string>
+    <string name="cl_sell_now">venda agora, recompre a %1$s</string>
+    <string name="cl_none">sem plano claro — espere</string>
+    <string name="cl_other_frames">Outros períodos</string>
 </resources>

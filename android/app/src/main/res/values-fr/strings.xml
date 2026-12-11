@@ -1562,4 +1562,15 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="co_fr_none">pas de prévision</string>
     <string name="co_toward">vers</string>
     <string name="co_down_to">jusqu’à</string>
+    <string name="bb_tile">Meilleur achat</string>
+    <string name="co_back_frame">Retour à mon horizon</string>
+    <string name="cl_with_frames">Avec les autres horizons :</string>
+    <string name="cl_buy_at">acheter à %1$s, vendre à %2$s</string>
+    <string name="cl_buy_at_short">acheter à %1$s en trade court, vendre à %2$s</string>
+    <string name="cl_buy_now">acheter maintenant, vendre à %1$s</string>
+    <string name="cl_buy_now_short">trade court : acheter maintenant, vendre à %1$s</string>
+    <string name="cl_hold">garder, vendre à %1$s</string>
+    <string name="cl_sell_now">vendre maintenant, racheter à %1$s</string>
+    <string name="cl_none">pas de plan clair — attendre</string>
+    <string name="cl_other_frames">Autres horizons</string>
 </resources>
