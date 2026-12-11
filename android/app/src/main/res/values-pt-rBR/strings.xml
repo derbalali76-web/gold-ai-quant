@@ -1481,4 +1481,10 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="lr_broke_t">⚠️ %1$s passou %2$s — a previsão mudou</string>
     <string name="lr_broke_b">O preço passou o outro nível. Abra o app para ver a nova previsão.</string>
     <string name="vw_updating_day">O preço passou o outro nível. Neste período a previsão é decidida uma vez por dia, no fechamento — a nova sai às %1$s.</string>
+    <string name="vw_grade_a">★ Previsão forte</string>
+    <string name="vw_grade_c">Previsão fraca — melhor esperar</string>
+    <string name="vw_grade_pct">Taxa de acerto %1$d%%</string>
+    <string name="vw_grade_pct_c">Taxa de acerto de só %1$d%%</string>
+    <string name="h2_grade_a">★ forte %1$d%%</string>
+    <string name="h2_grade_c">fraca</string>
 </resources>

@@ -147,6 +147,7 @@ class LevelsBlock(BaseModel):
     atr_h1: Optional[float] = None
     validation_ar: Optional[str] = None
     method_note_ar: Optional[str] = None
+    vol_calm: Optional[bool] = None   # grades-0.1: daily ATR(20) under its 120-day median (WEEK / MONTH blocks)
 
     @model_validator(mode="after")
     def _no_unvalidated_numbers(self) -> "LevelsBlock":

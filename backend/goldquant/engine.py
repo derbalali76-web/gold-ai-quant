@@ -183,7 +183,7 @@ def daily_outlooks(daily, as_of: datetime, mode: Mode, context: Optional[MarketC
         if v.levels:
             lv = LevelsBlock(supports=[PriceLevel(**z) for z in v.levels["supports"]],
                              resistances=[PriceLevel(**z) for z in v.levels["resistances"]],
-                             validated=False, method_note_ar=str(v.levels["method_ref"]))
+                             validated=False, method_note_ar=str(v.levels["method_ref"]), vol_calm=v.levels.get("vol_calm"))
         out.append(HorizonOutlook(
             horizon=v.horizon, label_ar=OL.LABEL_AR[v.horizon], action=Action(v.action), tilt=v.tilt,
             stance_ar=v.stance_ar, reason_ar=v.reason_ar, validated=v.validated, validation_ar=v.validation_ar,

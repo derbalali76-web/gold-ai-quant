@@ -1592,4 +1592,10 @@ It usually bounces %2$d%% — your call</string>
     <string name="lr_broke_t">⚠️ %1$s passed %2$s — the forecast changed</string>
     <string name="lr_broke_b">The price passed the other level. Open the app to see the new forecast.</string>
     <string name="vw_updating_day">The price passed the other level. In this frame the forecast is decided once a day, at the daily close — the new one comes at %1$s.</string>
+    <string name="vw_grade_a">★ Strong forecast</string>
+    <string name="vw_grade_c">Weak forecast — better to wait</string>
+    <string name="vw_grade_pct">Success rate %1$d%%</string>
+    <string name="vw_grade_pct_c">Success rate only %1$d%%</string>
+    <string name="h2_grade_a">★ strong %1$d%%</string>
+    <string name="h2_grade_c">weak</string>
 </resources>

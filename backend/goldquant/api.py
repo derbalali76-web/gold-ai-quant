@@ -594,7 +594,9 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
                                                     "tests": lv.tests, "timeframes": list(lv.timeframes)}
                                                    for lv in _lv(d, o)[1]][:3],
                               # beginner-ideas-0.1: the trend the app shows under this horizon (HOURS: the decision's)
-                              "trend": _tr(d, o)}
+                              "trend": _tr(d, o),
+                              # grades-0.1: the daily range regime of this horizon's levels
+                              "vol_calm": (getattr(o.levels, "vol_calm", None) if getattr(o, "levels", None) else None)}
                              for o in d.outlooks]}
 
     crash_log = st.data_dir / "crashes.jsonl"

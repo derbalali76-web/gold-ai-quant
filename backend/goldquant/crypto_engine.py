@@ -95,7 +95,7 @@ def _cards(daily: Optional[pd.DataFrame], as_of: datetime) -> list[HorizonOutloo
         if v.levels:
             lv = LevelsBlock(supports=[PriceLevel(**z) for z in v.levels["supports"]],
                              resistances=[PriceLevel(**z) for z in v.levels["resistances"]], validated=False,
-                             method_note_ar=str(v.levels["method_ref"]))
+                             method_note_ar=str(v.levels["method_ref"]), vol_calm=v.levels.get("vol_calm"))
         st = Mg("st.wait_lean_buy" if v.tilt > 0 else "st.wait_lean_sell" if v.tilt < 0 else "st.wait")
         un = Mg("va.crypto_unq")
         out.append(HorizonOutlook(horizon=v.horizon, label_ar=OL.LABEL_AR[v.horizon], action=Action.WAIT, tilt=v.tilt,

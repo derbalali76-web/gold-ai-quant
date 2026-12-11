@@ -449,6 +449,7 @@ def changed(old: dict, new: dict, atr: Optional[float]) -> bool:
         return True
     tol = CHANGE_ATR * atr if atr else 0.001 * float(old.get("price") or 0)
     if new.get("rule") == "VIEW-1.1" and (old.get("forecast") != new.get("forecast") or old.get("edge") != new.get("edge")
+                                          or old.get("grade") != new.get("grade")
                                           or old.get("strength") != new.get("strength")):   # 1.2: a new strength too
         return True
     if new.get("rule") == "VIEW-1.1":
@@ -586,8 +587,25 @@ DAYS_STRENGTH = {"WEEK": {"DOWN": {"STRONG": (53.4, 52.3), "MEDIUM": (49.5, 43.9
                            "UP": {"STRONG": (72.1, 37.8), "WEAK": (51.8, 31.6)}}}
 
 
+# grades-0.1 (owner 2026-12-11 «نعم»; research/grades): the forecast's grade where the holdout confirmed it.
+# pct = DEV + HOLDOUT together. MONTH A: the other level ≥ 2× farther AND a volatile day range (80 % / 71 %, n 307);
+# WEEK C: the other level < 2× farther AND the level not STRONG (52 % / 49 %, n 430).
+GRADES = {"MONTH": {"A": 77}, "WEEK": {"C": 51}}
+
+
+def grade(horizon: str, dS: float, dR: float, fc: str, st: str, vol_calm: Optional[bool]) -> dict:
+    near, far = (dS, dR) if fc == "DOWN" else (dR, dS)
+    clear = near > 0 and far >= 2 * near
+    if horizon == "MONTH" and clear and vol_calm is False:
+        return {"grade": "A", "grade_pct": GRADES["MONTH"]["A"]}
+    if horizon == "WEEK" and not clear and st != "STRONG":
+        return {"grade": "C", "grade_pct": GRADES["WEEK"]["C"]}
+    return {"grade": None, "grade_pct": None}
+
+
 def view_plan(a: str, holder: bool, price: float, sup_z: Optional[list], res_z: Optional[list], atr: Optional[float],
-              m: Optional[dict], bars: Optional[list] = None, touch=None, horizon: str = "HOURS") -> dict:
+              m: Optional[dict], bars: Optional[list] = None, touch=None, horizon: str = "HOURS",
+              vol_calm: Optional[bool] = None) -> dict:
     mk = {"rule": VIEW_RULE, "market": None if not m else ("UP" if m.get("up") else "DOWN"),
           "up_level": (m or {}).get("ma50"), "position": None}
     gold = a == "XAU"
@@ -635,7 +653,7 @@ def view_plan(a: str, holder: bool, price: float, sup_z: Optional[list], res_z: 
     reach = None
     if days:
         r_, b_ = DAYS_STRENGTH[horizon][fc].get(st) or DAYS_TESTED[horizon][fc]
-        return {**i, "forecast": fc, "level": round(lv, 6), "other": None if other is None else round(other, 6),
+        return {**i, **grade(horizon, dS, dR, fc, st, vol_calm), "forecast": fc, "level": round(lv, 6), "other": None if other is None else round(other, 6),
                 "reach": round(r_ / 100, 3), "bounce": b_, "tested": b_, "level_tests": int(z.get("tests") or 0),
                 "strength": st, "side": "BUY" if fc == "DOWN" else "SELL", **mk}
     tb = HOURS_STRENGTH[fc][st]
@@ -712,7 +730,7 @@ def record(snaps: dict, repo: Path, now: datetime, lines: list) -> int:
                 hk = (a, mode) if h == "HOURS" else (a, h, mode)
                 if h != "HOURS" and mstate:
                     i = view_plan(a, mode == "holder", float(s["price"]), o.get("support_zones"),
-                                  o.get("resistance_zones"), atr_h, mstate.get(a), horizon=h)
+                                  o.get("resistance_zones"), atr_h, mstate.get(a), horizon=h, vol_calm=o.get("vol_calm"))
                 elif h == "HOURS" and mstate:   # no market file at all (old repos, tests): the 0.8 rule
                     try:
                         f = repo / BARS[a]
@@ -793,7 +811,8 @@ def write_plans(repo: Path, now: datetime, lines: list) -> dict:
             "expires": d["expires"], "finished": end, "rule": d.get("rule"), "market": d.get("market"),
             "up_level": d.get("up_level"), "buy2_at": d.get("buy2_at"), "tested": d.get("tested"), "side": d.get("side"),
             "forecast": d.get("forecast"), "level": d.get("level"), "other": d.get("other"), "reach": d.get("reach"),
-            "bounce": d.get("bounce"), "strength": d.get("strength"), "edge": d.get("edge")}
+            "bounce": d.get("bounce"), "strength": d.get("strength"), "edge": d.get("edge"),
+            "grade": d.get("grade"), "grade_pct": d.get("grade_pct")}
     (repo / PLANS).write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return out
 

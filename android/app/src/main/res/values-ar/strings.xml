@@ -1591,4 +1591,10 @@
     <string name="lr_broke_t">⚠️ %1$s تجاوز %2$s — التوقع تغيّر</string>
     <string name="lr_broke_b">السعر تجاوز المستوى الآخر. افتح التطبيق لترى التوقع الجديد.</string>
     <string name="vw_updating_day">تجاوز السعر المستوى الآخر. في هذا الإطار يُقرَّر التوقع مرة في اليوم عند إغلاق اليوم — يصدر الجديد الساعة %1$s.</string>
+    <string name="vw_grade_a">★ توقع قوي</string>
+    <string name="vw_grade_c">توقع ضعيف — الأفضل الانتظار</string>
+    <string name="vw_grade_pct">نسبة النجاح %1$d%%</string>
+    <string name="vw_grade_pct_c">نسبة النجاح %1$d%% فقط</string>
+    <string name="h2_grade_a">★ قوي %1$d%%</string>
+    <string name="h2_grade_c">ضعيف</string>
 </resources>

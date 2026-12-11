@@ -293,8 +293,13 @@ def daily_levels(daily: pd.DataFrame, price: float, n: int = 3, window: int = 5,
         z["name"] = f"S{k + 1}"
     for k, z in enumerate(out_r[:n]):
         z["name"] = f"R{k + 1}"
+    # grades-0.1 (2026-12-11): is the daily range under its own 120-day median? (MONTH grade A needs a volatile market)
+    a20 = f["atr20"] if len(f) else None
+    med = a20.rolling(120).median() if a20 is not None else None
+    calm = (bool(a20.iloc[-1] < med.iloc[-1]) if a20 is not None and len(a20) and np.isfinite(med.iloc[-1])
+            and np.isfinite(a20.iloc[-1]) else None)
     return {"supports": out_s[:n], "resistances": out_r[:n], "validated": False, "atr_h1": None,
-            "validation_ar": None, "method_ref": M("lv.method_daily")}
+            "validation_ar": None, "method_ref": M("lv.method_daily"), "vol_calm": calm}
 
 
 def daily_trend_block(daily: pd.DataFrame, horizon: str) -> dict:

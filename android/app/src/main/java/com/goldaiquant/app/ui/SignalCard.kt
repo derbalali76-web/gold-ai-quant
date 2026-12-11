@@ -336,6 +336,19 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             Text(stringResource(R.string.vw_none_sub), color = TextDim, fontSize = 13.sp, textAlign = TextAlign.Center)
             return@Column
         }
+        // grades-0.1 (owner mockup «نعم», simple words, a percentage, no «why»)
+        if (pl.grade != null && pl.gradePct != null) {
+            val a = pl.grade == "A"
+            val gc = if (a) Color(0xFF4ADE80) else Color(0xFFB06060)
+            val gs = RoundedCornerShape(14.dp)
+            Column(Modifier.fillMaxWidth().padding(bottom = 6.dp).background(if (a) Color(0xFF0F2416) else Color(0xFF1E1A1A), gs)
+                .border(2.dp, gc, gs).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(stringResource(if (a) R.string.vw_grade_a else R.string.vw_grade_c), color = if (a) Color(0xFF7EE2A0) else Color(0xFFF0A8A8),
+                    fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                Text(stringResource(if (a) R.string.vw_grade_pct else R.string.vw_grade_pct_c, pl.gradePct),
+                    color = Color(0xFFEEEEEE), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            }
+        }
         val down = pl.forecast == "DOWN"
         // owner 2026-12-09: the live price already reached the level, passed the other one, or is too near the level
         // (HOURS gap 15 USD gold / 0.65 %; WEEK / MONTH half of their range) — the recorded forecast is old: say so
