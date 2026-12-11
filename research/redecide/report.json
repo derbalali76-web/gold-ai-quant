@@ -1,0 +1,36 @@
+{
+ "MONTH": {
+  "dev": {
+   "n_break": 495,
+   "break_acc": 63.0,
+   "n_next": 512,
+   "next_acc": 65.4,
+   "median_hours_earlier": 10.0
+  },
+  "hold": {
+   "n_break": 220,
+   "break_acc": 70.5,
+   "n_next": 222,
+   "next_acc": 60.4,
+   "median_hours_earlier": 11.0
+  },
+  "adopt": false
+ },
+ "WEEK": {
+  "dev": {
+   "n_break": 463,
+   "break_acc": 64.6,
+   "n_next": 469,
+   "next_acc": 57.1,
+   "median_hours_earlier": 11.0
+  },
+  "hold": {
+   "n_break": 140,
+   "break_acc": 53.6,
+   "n_next": 140,
+   "next_acc": 70.0,
+   "median_hours_earlier": 11.0
+  },
+  "adopt": false
+ }
+}
