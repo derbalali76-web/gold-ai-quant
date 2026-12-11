@@ -49,8 +49,22 @@ object LocalView {
     }
 
     /** view_plan on the phone. [market] = the daily market ("UP"/"DOWN") for a tie; null = UP (as the ledger). */
+    // 2026-12-11: the phone decides at the record's cadence — HOURS once per clock hour, WEEK / MONTH once per UTC day
+    private val made = ConcurrentHashMap<String, LedgerPlans.Plan?>()
+
     fun plan(asset: String, hold: Boolean, horizon: String, nowMs: Long = System.currentTimeMillis(),
              price: Double? = null, market: String? = null): LedgerPlans.Plan? {
+        val bucket = if (horizon == "HOURS") nowMs / 3_600_000L else nowMs / 86_400_000L
+        val key = "$asset|$hold|$horizon|$bucket"
+        made[key]?.let { return it }
+        val p = plan0(asset, hold, horizon, nowMs, price, market) ?: return null
+        if (made.size > 200) made.clear()
+        made[key] = p
+        return p
+    }
+
+    private fun plan0(asset: String, hold: Boolean, horizon: String, nowMs: Long,
+             price: Double?, market: String?): LedgerPlans.Plan? {
         val (at, d) = decisions[asset] ?: return null
         if (nowMs - at > 2 * 3600_000L) return null            // an old analysis is not a forecast
         val p = price ?: d.quote ?: return null

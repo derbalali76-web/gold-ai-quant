@@ -96,6 +96,11 @@ object LedgerPlans {
         // a recorded view with no level (e.g. written while the server had no price) is not trusted over the phone's
         // own levels: when the phone finds a level with the same rule, that one is shown (marked «غير مسجَّل»)
         val emptyView = rec != null && rec.view && rec.level == null
+        // owner 2026-12-11 («قبل دقائق صاعد الى 3810 والان هابط الى 3580»): WEEK / MONTH are decided once a day — a
+        // decision recorded today stands even while the record is paused (the phone never re-decides them intraday)
+        if (horizon != "HOURS" && rec != null && !emptyView &&
+            java.time.Instant.ofEpochMilli(rec.at).atZone(java.time.ZoneOffset.UTC).toLocalDate() ==
+            java.time.Instant.ofEpochMilli(nowMs).atZone(java.time.ZoneOffset.UTC).toLocalDate()) return rec
         if (!allowLocal || (rec != null && !emptyView && !paused(asset) && nowMs - fileAt <= 90 * 60_000L)) return rec
         val mk = plans[if (horizon == "HOURS") "$asset|cash" else "$asset|$horizon|cash"]?.market
         val loc = LocalView.plan(asset, hold, horizon, nowMs, price, mk)
