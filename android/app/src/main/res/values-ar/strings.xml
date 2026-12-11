@@ -1641,7 +1641,7 @@
     <string name="co_short">صفقة قصيرة فقط</string>
     <string name="co_with">صفقة مع الاتجاه</string>
     <string name="co_event">⏳ خبر مهم قريب — انتظر حتى يمر</string>
-    <string name="co_buy_at">اشترِ عند %1$s</string>
+    <string name="co_buy_at">انتظر واشترِ عند %1$s</string>
     <string name="co_buy_now">اشترِ الآن</string>
     <string name="co_buy_now_short">صفقة قصيرة: اشترِ الآن</string>
     <string name="co_hold">احتفظ</string>

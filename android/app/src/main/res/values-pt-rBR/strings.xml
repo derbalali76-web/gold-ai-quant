@@ -1531,7 +1531,7 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="co_short">só operação curta</string>
     <string name="co_with">operação a favor da tendência</string>
     <string name="co_event">⏳ Um dado importante está perto — espere passar</string>
-    <string name="co_buy_at">Compre a %1$s</string>
+    <string name="co_buy_at">Espere e compre a %1$s</string>
     <string name="co_buy_now">Compre agora</string>
     <string name="co_buy_now_short">Operação curta: compre agora</string>
     <string name="co_hold">Mantenha</string>

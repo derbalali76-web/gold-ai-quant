@@ -1531,7 +1531,7 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="co_short">solo operación corta</string>
     <string name="co_with">operación con la tendencia</string>
     <string name="co_event">⏳ Se acerca un dato importante — espera a que pase</string>
-    <string name="co_buy_at">Compra en %1$s</string>
+    <string name="co_buy_at">Espera y compra en %1$s</string>
     <string name="co_buy_now">Compra ahora</string>
     <string name="co_buy_now_short">Operación corta: compra ahora</string>
     <string name="co_hold">Mantén</string>
