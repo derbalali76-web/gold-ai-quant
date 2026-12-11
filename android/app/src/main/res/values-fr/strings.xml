@@ -1531,7 +1531,7 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="co_short">trade court seulement</string>
     <string name="co_with">trade dans la tendance</string>
     <string name="co_event">⏳ Une annonce majeure approche — attendez qu’elle passe</string>
-    <string name="co_buy_at">Acheter à %1$s</string>
+    <string name="co_buy_at">Attendre, puis acheter à %1$s</string>
     <string name="co_buy_now">Acheter maintenant</string>
     <string name="co_buy_now_short">Trade court : acheter maintenant</string>
     <string name="co_hold">Garder</string>

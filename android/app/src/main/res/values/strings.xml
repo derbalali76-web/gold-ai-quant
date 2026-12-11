@@ -1642,7 +1642,7 @@ It usually bounces %2$d%% — your call</string>
     <string name="co_short">short trade only</string>
     <string name="co_with">trade with the trend</string>
     <string name="co_event">⏳ A major release is near — wait until it passes</string>
-    <string name="co_buy_at">Buy at %1$s</string>
+    <string name="co_buy_at">Wait, then buy at %1$s</string>
     <string name="co_buy_now">Buy now</string>
     <string name="co_buy_now_short">Short trade: buy now</string>
     <string name="co_hold">Hold</string>
