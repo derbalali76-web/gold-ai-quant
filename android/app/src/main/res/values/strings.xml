@@ -1625,7 +1625,7 @@ It usually bounces %2$d%% — your call</string>
     <string name="at_sell_at">Sell at %1$s (%2$s)</string>
     <string name="at_then_rebuy">Then wait for the fall and buy again at %1$s</string>
     <string name="at_hold_now">Hold for now</string>
-    <string name="at_rebuy_at">Sell at %1$s (%2$s)</string>
+    <string name="at_rebuy_at">Then buy back at %1$s</string>
     <string name="at_sell_now">Sell now · %1$s</string>
     <string name="at_rebuy_at2">Buy back at %1$s (%2$s)</string>
     <string name="at_then_hold">Then hold for the rise toward %1$s</string>

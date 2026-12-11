@@ -1514,7 +1514,7 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="at_sell_at">Venda a %1$s (%2$s)</string>
     <string name="at_then_rebuy">Depois espere a queda e compre de novo a %1$s</string>
     <string name="at_hold_now">Mantenha por enquanto</string>
-    <string name="at_rebuy_at">Venda a %1$s (%2$s)</string>
+    <string name="at_rebuy_at">Depois recompre a %1$s</string>
     <string name="at_sell_now">Venda agora · %1$s</string>
     <string name="at_rebuy_at2">Recompre a %1$s (%2$s)</string>
     <string name="at_then_hold">Depois mantenha para a alta rumo a %1$s</string>

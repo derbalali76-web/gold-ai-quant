@@ -1514,7 +1514,7 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="at_sell_at">Vendre à %1$s (%2$s)</string>
     <string name="at_then_rebuy">Puis attendre la baisse et racheter à %1$s</string>
     <string name="at_hold_now">Garder pour l’instant</string>
-    <string name="at_rebuy_at">Vendre à %1$s (%2$s)</string>
+    <string name="at_rebuy_at">Puis racheter à %1$s</string>
     <string name="at_sell_now">Vendre maintenant · %1$s</string>
     <string name="at_rebuy_at2">Racheter à %1$s (%2$s)</string>
     <string name="at_then_hold">Puis garder pour la hausse vers %1$s</string>
