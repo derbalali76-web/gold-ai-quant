@@ -2724,7 +2724,8 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
             val nowI = java.time.Instant.now()
             val nextEv = IdeaCtx.calendar(prefs)?.events?.filter { it.importance >= 3 &&
                 it.time.isAfter(nowI.minusSeconds(3600)) && it.time.isBefore(nowI.plusSeconds(24 * 3600)) }?.minByOrNull { it.time }
-            ViewCard(pl, s.asset, hold, price, nextEv, SimpleAdvice.eventSoon(IdeaCtx.calendar(prefs), nowI) != null)
+            ViewCard(pl, s.asset, hold, price, nextEv, SimpleAdvice.eventSoon(IdeaCtx.calendar(prefs), nowI) != null,
+                trend = SimpleAdvice.trendCodeOf(c.trend?.direction))
             if (pl.local) Text(stringResource(R.string.vw_local), color = Color(0xFF9A9A9A), fontSize = 12.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = 17.sp,
                 modifier = Modifier.fillMaxWidth().padding(top = 6.dp))

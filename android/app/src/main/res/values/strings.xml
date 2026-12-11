@@ -1559,4 +1559,17 @@
     <string name="ot_now_target">Price now · target</string>
     <string name="ot_when">Bought %1$s · sold %2$s</string>
     <string name="ot_bought_at">Bought %1$s</string>
+    <string name="vw_trend_label">Current trend</string>
+    <string name="vw_trend_up">Up ⬆</string>
+    <string name="vw_trend_down">Down ⬇</string>
+    <string name="vw_trend_side">Sideways ↔</string>
+    <string name="vw_trend_agree">agrees with the nearest level</string>
+    <string name="vw_but_nearest">But the level nearest to touch now</string>
+    <string name="vw_res_above">Resistance above the price · %1$s</string>
+    <string name="vw_sup_below">Support below the price · %1$s</string>
+    <string name="vw_against_buy">Buying now goes against the trend — only if you accept the risk</string>
+    <string name="vw_calm_buy">Nearest support for a calmer buy: %1$s</string>
+    <string name="vw_risk_down">⚠️ If it falls under %1$s (%2$s), the forecast changes</string>
+    <string name="vw_risk_up">⚠️ If it rises above %1$s (%2$s), the forecast changes</string>
+    <string name="vw_not_dir">This is not a direction forecast: it says which of the two levels the price touches first.</string>
 </resources>
