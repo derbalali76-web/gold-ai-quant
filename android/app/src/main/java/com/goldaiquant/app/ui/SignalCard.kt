@@ -403,6 +403,43 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
             return@Column
         }
+        // owner 2026-12-11 (mockup «نعم»): against the trend = a temporary move inside it — a three-step plan with both odds
+        if (against && ot != null && price != null) {
+            val pc = { x: Double -> ltr((if (x >= price) "+" else "−") + String.format(java.util.Locale.US, "%.1f",
+                kotlin.math.abs(x / price - 1) * 100) + "%") }
+            Text(stringResource(if (down) R.string.at_title_down else R.string.at_title_up), color = WaitGold, fontSize = 20.sp,
+                fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+            if (!hold && !down) Text(stringResource(R.string.at_risky), color = TextDim, fontSize = 12.5.sp)
+            val steps = when {
+                !down && !hold -> listOf(stringResource(R.string.at_buy_now, f(price)), stringResource(R.string.at_sell_at, f(lv), pc(lv)),
+                    stringResource(R.string.at_then_rebuy, f(ot)))
+                !down -> listOf(stringResource(R.string.at_hold_now), stringResource(R.string.at_sell_at, f(lv), pc(lv)),
+                    stringResource(R.string.at_rebuy_at, f(ot)))
+                hold -> listOf(stringResource(R.string.at_sell_now, f(price)), stringResource(R.string.at_rebuy_at2, f(lv), pc(lv)),
+                    stringResource(R.string.at_then_hold, f(ot)))
+                else -> listOf(stringResource(R.string.at_wait_now), stringResource(R.string.at_buy_at, f(lv), pc(lv)),
+                    stringResource(R.string.at_then_hold, f(ot)))
+            }
+            steps.forEachIndexed { k, t ->
+                Text("${k + 1}   $t", color = TextMain, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.fillMaxWidth()
+                    .background(Color(0xFF0B0B0D), RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 8.dp))
+            }
+            pl.reach?.let { r ->
+                val first = Math.round(r * 100).toInt()
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
+                    Chance(stringResource(if (down) R.string.at_first_down else R.string.at_first_up), "$first%", OppGreen)
+                    Chance(stringResource(if (down) R.string.at_first_other_up else R.string.at_first_other_down), "${100 - first}%", OppRed)
+                }
+            }
+            val rb = RoundedCornerShape(10.dp)
+            Text(if (!hold && !down) stringResource(R.string.at_risk_buy, f(ot), pc(ot))
+                 else stringResource(if (down) R.string.vw_risk_up else R.string.vw_risk_down, f(ot), pc(ot)),
+                color = Color(0xFFF5B5B5), fontSize = 12.5.sp, lineHeight = 18.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = 6.dp).background(Color(0xFF2A1616), rb)
+                    .border(1.dp, Color(0xFF7A3030), rb).padding(horizontal = 9.dp, vertical = 7.dp))
+            Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
+            return@Column
+        }
         val (title, col) = when {
             !hold && down -> stringResource(R.string.vw_wait) to WaitGold
             !hold && against -> stringResource(R.string.vw_against_buy) to WaitGold   // 2026-12-11: buying against the trend

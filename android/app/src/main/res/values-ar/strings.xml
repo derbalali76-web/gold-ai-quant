@@ -1617,4 +1617,22 @@
     <string name="mn_vol">🌊 الحركة أقوى من المعتاد (%1$s)</string>
     <string name="mn_btc_down">🔗 البتكوين نزل أيضاً %1$s</string>
     <string name="mn_btc_up">🔗 البتكوين صعد %1$s</string>
+    <string name="at_title_up">↩ ارتداد مؤقت للأعلى</string>
+    <string name="at_title_down">↩ تراجع مؤقت للأسفل</string>
+    <string name="at_risky">ضد الاتجاه — للمغامر فقط</string>
+    <string name="at_buy_now">اشترِ الآن · %1$s</string>
+    <string name="at_sell_at">بِع عند %1$s (%2$s)</string>
+    <string name="at_then_rebuy">ثم انتظر الهبوط واشترِ من جديد عند %1$s</string>
+    <string name="at_hold_now">احتفظ الآن</string>
+    <string name="at_rebuy_at">بِع عند %1$s (%2$s)</string>
+    <string name="at_sell_now">بِع الآن · %1$s</string>
+    <string name="at_rebuy_at2">أعد الشراء عند %1$s (%2$s)</string>
+    <string name="at_then_hold">ثم احتفظ للصعود نحو %1$s</string>
+    <string name="at_wait_now">انتظر — لا تشترِ الآن</string>
+    <string name="at_buy_at">اشترِ عند %1$s (%2$s)</string>
+    <string name="at_first_up">يرتد إلى ٢ أولاً</string>
+    <string name="at_first_down">ينزل إلى المستوى أولاً</string>
+    <string name="at_first_other_down">ينزل إلى الدعم أولاً</string>
+    <string name="at_first_other_up">يصعد فوقه أولاً</string>
+    <string name="at_risk_buy">⚠️ إن نزل أولاً إلى %1$s: الصفقة تكون %2$s ويتغير التوقع</string>
 </resources>
