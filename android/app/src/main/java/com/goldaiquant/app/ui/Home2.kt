@@ -1,5 +1,7 @@
 package com.goldaiquant.app.ui
 
+import com.goldaiquant.app.Coord.Act as CAct
+import com.goldaiquant.app.Coord.Trend as CTrend
 import androidx.compose.material.icons.outlined.Newspaper
 import com.goldaiquant.app.Assets
 import com.goldaiquant.app.IdeaCtx
@@ -343,7 +345,10 @@ internal fun h2View(c0: HorizonCard, s: UiState, d: Decision): H2View {
 /** One slim line (owner 2026-11-26: keep the price-lean line, but light): «الاتجاه الحالي (ساعات): ⬆ صعود نحو X».
  *  «السيناريو المرجّح» only with tested evidence. */
 @Composable
-internal fun H2TrendBar(x: H2View, asset: String? = null, price: Double? = null, onClick: () -> Unit) {
+internal fun H2TrendBar(x: H2View, asset: String? = null, price: Double? = null, hold: Boolean = false, onClick: () -> Unit) {
+    // owner 2026-12-11 «نعم»: the strip shows the SAME coordinated plan as «ماذا أفعل؟»
+    asset?.let { com.goldaiquant.app.Coord.plan(it, hold, System.currentTimeMillis(), price) }
+        ?.takeIf { it.act != com.goldaiquant.app.Coord.Act.NONE }?.let { CoordBar(it, onClick); return }
     // 2026-12-10 (owner: «الاتجاه الحالي هابط لكن ماذا افعل يقول اشتر الان»; research/trend_vs_near: the nearer-level
     // forecast beat the trend on every frame, 57–63 % vs 54–56 %): the strip shows the SAME forecast as «ماذا أفعل؟».
     val pl0 = asset?.let { com.goldaiquant.app.LedgerPlans.current(it, false, System.currentTimeMillis(), price, x.c.horizon) }
@@ -757,7 +762,8 @@ internal fun BestBuyPage(horizon: String, onPick: (String) -> Unit, onClose: () 
     data class Row4(val a: String, val lv: Double, val px: Double?, val reach: Double, val bounce: Double, val st: String?)
     val rows = Assets.ALL.mapNotNull { a ->
         val pl = LedgerPlans.current(a, false, now, null, horizon) ?: return@mapNotNull null
-        if (pl.forecast != "DOWN" || pl.level == null || pl.reach == null || pl.bounce == null) null
+        val cp = com.goldaiquant.app.Coord.plan(a, false, now)   // 2026-12-11: the same plan as «ماذا أفعل؟»
+        if (cp?.act != com.goldaiquant.app.Coord.Act.BUY_AT || pl.forecast != "DOWN" || pl.level == null || pl.reach == null || pl.bounce == null) null
         else Row4(a, pl.level, LocalView.decision(a)?.quote ?: pl.price, pl.reach, pl.bounce, pl.strength)
     }.sortedByDescending { it.reach * it.bounce }
     val rest = Assets.ALL.filter { a -> rows.none { it.a == a } }
@@ -807,5 +813,28 @@ internal fun BestBuyPage(horizon: String, onPick: (String) -> Unit, onClose: () 
         }
         Text(stringResource(R.string.bb_note), color = Color(0xFF888888), fontFamily = Cairo, fontSize = 11.5.sp, lineHeight = 17.sp,
             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+
+@Composable
+private fun CoordBar(cp: com.goldaiquant.app.Coord.Plan, onClick: () -> Unit) {
+    val f = { v: Double? -> v?.let { ltr(it.p2()) } ?: "—" }
+    val (txt, col) = when (cp.act) {
+        CAct.BUY_AT -> stringResource(R.string.co_buy_at, f(cp.buy)) to H2Gold
+        CAct.BUY_NOW -> stringResource(if (cp.short) R.string.co_buy_now_short else R.string.co_buy_now) to H2Green
+        CAct.HOLD -> stringResource(R.string.co_hold) + (cp.sell?.let { " · " + stringResource(R.string.co_cell_sell) + " " + f(it) } ?: "") to H2Green
+        CAct.SELL_NOW -> stringResource(R.string.co_sell_now) to H2Red
+        CAct.NONE -> "" to H2Gold
+    }
+    val shape = RoundedCornerShape(12.dp)
+    Row(Modifier.fillMaxWidth().clip(shape).background(col.copy(alpha = 0.10f)).border(1.dp, col.copy(alpha = 0.6f), shape)
+        .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.co_plan) + " ", color = Color(0xFFBBBBBB), fontFamily = Cairo, fontSize = 13.sp)
+        Text(txt, color = col, fontFamily = Cairo, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, maxLines = 1,
+            modifier = Modifier.weight(1f))
+        Text(stringResource(if (cp.short) R.string.co_short_tag else R.string.co_with_tag), color = Color(0xFF9A9A9A),
+            fontFamily = Cairo, fontSize = 11.sp, maxLines = 1)
     }
 }
