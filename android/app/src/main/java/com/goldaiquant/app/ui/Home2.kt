@@ -412,8 +412,15 @@ private fun ForecastBar(pl: com.goldaiquant.app.LedgerPlans.Plan, horizon: Strin
         Text(ltr(pl.level!!.p2()), color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.Black, fontSize = 16.sp,
             lineHeight = 18.sp, maxLines = 1)
         Spacer(Modifier.weight(1f))
-        Text((if (pl.local) "📱 " else "") + stringResource(R.string.h2_forecast_acc, acc), color = Color(0xFF9A9A9A), fontFamily = Cairo,
-            fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1)
+        // grades-0.1 (owner 2026-12-11): «★ قوي 77%» / «ضعيف» in place of the frame's accuracy
+        val g = pl.grade
+        Text((if (pl.local) "📱 " else "") + when {
+                g == "A" && pl.gradePct != null -> stringResource(R.string.h2_grade_a, pl.gradePct)
+                g == "C" -> stringResource(R.string.h2_grade_c)
+                else -> stringResource(R.string.h2_forecast_acc, acc) },
+            color = when (g) { "A" -> Color(0xFF7EE2A0); "C" -> Color(0xFFF0A8A8); else -> Color(0xFF9A9A9A) }, fontFamily = Cairo,
+            fontSize = if (g != null) 12.sp else 10.sp, fontWeight = if (g != null) FontWeight.ExtraBold else FontWeight.Normal,
+            lineHeight = 14.sp, maxLines = 1)
     }
 }
 

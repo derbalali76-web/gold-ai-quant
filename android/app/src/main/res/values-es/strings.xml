@@ -1481,4 +1481,10 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="lr_broke_t">⚠️ %1$s pasó %2$s — el pronóstico cambió</string>
     <string name="lr_broke_b">El precio pasó el otro nivel. Abre la app para ver el nuevo pronóstico.</string>
     <string name="vw_updating_day">El precio pasó el otro nivel. En este marco el pronóstico se decide una vez al día, al cierre — el nuevo llega a las %1$s.</string>
+    <string name="vw_grade_a">★ Pronóstico fuerte</string>
+    <string name="vw_grade_c">Pronóstico débil — mejor esperar</string>
+    <string name="vw_grade_pct">Tasa de acierto %1$d%%</string>
+    <string name="vw_grade_pct_c">Tasa de acierto solo %1$d%%</string>
+    <string name="h2_grade_a">★ fuerte %1$d%%</string>
+    <string name="h2_grade_c">débil</string>
 </resources>

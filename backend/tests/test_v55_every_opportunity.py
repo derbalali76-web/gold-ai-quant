@@ -262,3 +262,19 @@ def test_week_and_month_are_decided_once_a_day(tmp_path):
     t2 = T0.replace(hour=0, minute=5) + timedelta(days=1)   # the next day's first run decides again
     I.record({"SOL": s_(t2, 73.5)}, tmp_path, t2, lines)
     assert [e for e in lines[n:] if e["kind"] == "IDEA" and e["data"]["horizon"] == "WEEK" and e["data"]["forecast"] == "UP"]
+
+
+def test_grades_where_the_holdout_confirmed_them():
+    """grades-0.1 + confirmation (owner 2026-12-11): A = the other level ≥ 2× farther, every frame; WEEK C = not clear & weak."""
+    z = lambda lo, hi, t: {"price": (lo + hi) / 2, "zone_low": lo, "zone_high": hi, "tests": t, "timeframes": ["D1"]}  # noqa: E731
+    clear = ([z(68.0, 69.0, 4)], [z(80.0, 81.0, 4)])     # support 1.0 away, resistance 10 away
+    tight = ([z(66.0, 67.0, 1)], [z(74.0, 75.0, 1)])     # 3.0 and 4.0 away, weak
+    for h, pct in (("MONTH", 74), ("WEEK", 79)):
+        g = I.view_plan("SOL", False, 70.0, *clear, 0.4, {"up": False}, horizon=h)
+        assert g["grade"] == "A" and g["grade_pct"] == pct
+    hz = [{"price": 69.2, "zone_low": 68.6, "zone_high": 68.8, "tests": 3, "timeframes": ["H1", "M15"]}]
+    far = [{"price": 75.0, "zone_low": 74.8, "zone_high": 75.2, "tests": 3, "timeframes": ["H1", "M15"]}]
+    assert I.view_plan("SOL", False, 70.0, hz, far, 0.4, {"up": False}, touch={})["grade"] == "A"
+    w = I.view_plan("SOL", False, 70.0, *tight, 0.4, {"up": False}, horizon="WEEK")
+    assert w["grade"] == "C" and w["grade_pct"] == 51
+    assert I.view_plan("SOL", False, 70.0, *tight, 0.4, {"up": False}, horizon="MONTH")["grade"] is None

@@ -750,6 +750,18 @@
           ],
           "default": null,
           "title": "Validation Ar"
+        },
+        "vol_calm": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vol Calm"
         }
       },
       "required": [
