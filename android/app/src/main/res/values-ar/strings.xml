@@ -1630,8 +1630,8 @@
     <string name="at_then_hold">ثم احتفظ للصعود نحو %1$s</string>
     <string name="at_wait_now">انتظر — لا تشترِ الآن</string>
     <string name="at_buy_at">اشترِ عند %1$s (%2$s)</string>
-    <string name="at_first_up">يرتد إلى ٢ أولاً</string>
-    <string name="at_first_down">ينزل إلى المستوى أولاً</string>
+    <string name="at_first_up">يصل إلى هدف البيع أولاً</string>
+    <string name="at_first_down">ينزل إلى مستوى الشراء أولاً</string>
     <string name="at_first_other_down">ينزل إلى الدعم أولاً</string>
     <string name="at_first_other_up">يصعد فوقه أولاً</string>
     <string name="at_risk_buy">⚠️ إن نزل أولاً إلى %1$s: الصفقة تكون %2$s ويتغير التوقع</string>

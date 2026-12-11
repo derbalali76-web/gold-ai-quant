@@ -1520,8 +1520,8 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="at_then_hold">Depois mantenha para a alta rumo a %1$s</string>
     <string name="at_wait_now">Espere — não compre agora</string>
     <string name="at_buy_at">Compre a %1$s (%2$s)</string>
-    <string name="at_first_up">volta primeiro ao passo 2</string>
-    <string name="at_first_down">cai primeiro ao nível</string>
+    <string name="at_first_up">chega primeiro ao alvo de venda</string>
+    <string name="at_first_down">cai primeiro ao nível de compra</string>
     <string name="at_first_other_down">cai primeiro ao suporte</string>
     <string name="at_first_other_up">sobe primeiro acima</string>
     <string name="at_risk_buy">⚠️ Se cair primeiro a %1$s, a operação fica em %2$s e a previsão muda</string>

@@ -1520,8 +1520,8 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="at_then_hold">Puis garder pour la hausse vers %1$s</string>
     <string name="at_wait_now">Attendre — ne pas acheter maintenant</string>
     <string name="at_buy_at">Acheter à %1$s (%2$s)</string>
-    <string name="at_first_up">rebondit d’abord vers l’étape 2</string>
-    <string name="at_first_down">baisse d’abord vers le niveau</string>
+    <string name="at_first_up">atteint d’abord la cible de vente</string>
+    <string name="at_first_down">baisse d’abord au niveau d’achat</string>
     <string name="at_first_other_down">baisse d’abord vers le support</string>
     <string name="at_first_other_up">monte d’abord au-dessus</string>
     <string name="at_risk_buy">⚠️ S’il baisse d’abord à %1$s, le trade fait %2$s et la prévision change</string>

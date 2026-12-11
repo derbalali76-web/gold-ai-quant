@@ -1631,8 +1631,8 @@ It usually bounces %2$d%% — your call</string>
     <string name="at_then_hold">Then hold for the rise toward %1$s</string>
     <string name="at_wait_now">Wait — don’t buy now</string>
     <string name="at_buy_at">Buy at %1$s (%2$s)</string>
-    <string name="at_first_up">bounces to step 2 first</string>
-    <string name="at_first_down">falls to the level first</string>
+    <string name="at_first_up">reaches the sell target first</string>
+    <string name="at_first_down">falls to the buy level first</string>
     <string name="at_first_other_down">falls to the support first</string>
     <string name="at_first_other_up">rises past it first</string>
     <string name="at_risk_buy">⚠️ If it falls to %1$s first, the trade is %2$s and the forecast changes</string>
