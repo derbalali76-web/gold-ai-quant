@@ -279,8 +279,24 @@ private fun DoneCard(asset: String, o: Portfolio.Opp) {
  */
 @Composable
 internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price: Double?,
-                      event: com.goldaiquant.app.CalEvent? = null, eventNow: Boolean = false) {
+                      event: com.goldaiquant.app.CalEvent? = null, eventNow: Boolean = false, trend: String? = null) {
     val lv = pl.level
+    // owner 2026-12-11 (mockup «نعم»): the frame's trend is shown above the card, so the nearest level is never read as a
+    // claim about the direction — and a forecast against the trend says so
+    if (trend != null && lv != null && pl.forecast != null) {
+        val tUp = trend == "UP"; val tDn = trend == "DOWN"
+        val agree = (tUp && pl.forecast == "UP") || (tDn && pl.forecast == "DOWN")
+        val tb = RoundedCornerShape(12.dp)
+        val tc = if (tUp) OppGreen else if (tDn) OppRed else WaitGold
+        Row(Modifier.fillMaxWidth().background(tc.copy(alpha = 0.12f), tb).border(1.dp, tc.copy(alpha = 0.7f), tb)
+            .padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.vw_trend_label) + (if (agree) " · " + stringResource(R.string.vw_trend_agree) else ""),
+                color = TextMain, fontSize = 13.sp, modifier = Modifier.weight(1f))
+            Text(stringResource(if (tUp) R.string.vw_trend_up else if (tDn) R.string.vw_trend_down else R.string.vw_trend_side),
+                color = tc, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+        }
+    }
+    val against = lv != null && ((trend == "DOWN" && pl.forecast == "UP") || (trend == "UP" && pl.forecast == "DOWN"))
     val box = RoundedCornerShape(18.dp)
     // owner 2026-12-10 «الخبر انتهى والتطبيق لا يزال يعرض خبر مهم»: after the release the card says it is out
     val hmF = java.time.format.DateTimeFormatter.ofPattern("HH:mm").withZone(java.time.ZoneId.systemDefault())
@@ -364,11 +380,21 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         }
         val (title, col) = when {
             !hold && down -> stringResource(R.string.vw_wait) to WaitGold
+            !hold && against -> stringResource(R.string.vw_against_buy) to WaitGold   // 2026-12-11: buying against the trend
             !hold -> stringResource(R.string.vw_buy_now) to OppGreen
             down -> stringResource(R.string.vw_down) to OppRed
             else -> stringResource(R.string.vw_keep) to OppGreen
         }
-        Text(title, color = col, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+        Text(title, color = col, fontSize = if (!hold && against && !down) 19.sp else 24.sp, fontWeight = FontWeight.ExtraBold,
+            textAlign = TextAlign.Center, lineHeight = 26.sp)
+        if (!hold && against && !down) ot?.let { Text(stringResource(R.string.vw_calm_buy, f(it)), color = TextDim, fontSize = 13.sp) }
+        val pctTo = { x: Double -> price?.let { p -> ltr((if (x >= p) "+" else "−") +
+            String.format(java.util.Locale.US, "%.1f", kotlin.math.abs(x / p - 1) * 100) + "%") } }
+        if (against) {
+            Text(stringResource(R.string.vw_but_nearest), color = TextDim, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+            pctTo(lv)?.let { Text(stringResource(if (down) R.string.vw_sup_below else R.string.vw_res_above, it),
+                color = if (down) OppRed else OppGreen, fontSize = 12.5.sp) }
+        }
         val sub = when {
             !hold && down -> stringResource(R.string.vw_buy_at)
             !hold -> stringResource(R.string.vw_up_to)
@@ -390,6 +416,15 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             if (hold || down) Chance(stringResource(R.string.vw_bounce), pl.bounce?.let { "${Math.round(it)}%" } ?: "—", OppGreen)
         }
         if (!hold && down) DurationBox(pl.strength)   // owner 2026-12-10: how long a buy at a support usually takes
+        // 2026-12-11 (owner mockup): the level that ends the forecast, and how far it is
+        ot?.let { o -> pctTo(o)?.let { pc ->
+            val rb = RoundedCornerShape(10.dp)
+            Text(stringResource(if (down) R.string.vw_risk_up else R.string.vw_risk_down, f(o), pc), color = Color(0xFFF5B5B5),
+                fontSize = 12.5.sp, lineHeight = 18.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                    .background(Color(0xFF2A1616), rb).border(1.dp, Color(0xFF7A3030), rb).padding(horizontal = 9.dp, vertical = 7.dp))
+        } }
+        if (against) Text(stringResource(R.string.vw_not_dir), color = TextDim, fontSize = 11.5.sp, textAlign = TextAlign.Center,
+            lineHeight = 17.sp, modifier = Modifier.padding(top = 4.dp))
         Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
     }
 }

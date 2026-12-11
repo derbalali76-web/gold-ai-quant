@@ -1558,4 +1558,17 @@
     <string name="ot_now_target">السعر الآن · الهدف</string>
     <string name="ot_when">اشترى %1$s · باع %2$s</string>
     <string name="ot_bought_at">اشترى %1$s</string>
+    <string name="vw_trend_label">الاتجاه الحالي</string>
+    <string name="vw_trend_up">صاعد ⬆</string>
+    <string name="vw_trend_down">هابط ⬇</string>
+    <string name="vw_trend_side">عرضي ↔</string>
+    <string name="vw_trend_agree">يتفق مع المستوى الأقرب</string>
+    <string name="vw_but_nearest">لكن المستوى الأقرب للمس الآن</string>
+    <string name="vw_res_above">مقاومة فوق السعر · %1$s</string>
+    <string name="vw_sup_below">دعم تحت السعر · %1$s</string>
+    <string name="vw_against_buy">الشراء الآن ضد الاتجاه — للمغامر فقط</string>
+    <string name="vw_calm_buy">أقرب دعم للشراء الأهدأ: %1$s</string>
+    <string name="vw_risk_down">⚠️ إن نزل تحت %1$s (%2$s) يتغير التوقع</string>
+    <string name="vw_risk_up">⚠️ إن صعد فوق %1$s (%2$s) يتغير التوقع</string>
+    <string name="vw_not_dir">هذا ليس تنبؤاً بالاتجاه: يقول أي المستويين يلمسه السعر أولاً.</string>
 </resources>
