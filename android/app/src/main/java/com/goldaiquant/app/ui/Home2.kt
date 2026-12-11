@@ -347,7 +347,9 @@ internal fun h2View(c0: HorizonCard, s: UiState, d: Decision): H2View {
 @Composable
 internal fun H2TrendBar(x: H2View, asset: String? = null, price: Double? = null, hold: Boolean = false, onClick: () -> Unit) {
     // owner 2026-12-11 «نعم»: the strip shows the SAME coordinated plan as «ماذا أفعل؟»
-    // owner 2026-12-11 «احذف الخطة»: the strip shows the chosen frame's forecast, as before
+    // owner 2026-12-11 «اريد ان يبقى الشريط لكن لا يخطئ»: the plan strip, with the live-price guards of Coord
+    asset?.let { com.goldaiquant.app.Coord.plan(it, hold, System.currentTimeMillis(), price) }
+        ?.takeIf { it.act != CAct.NONE || it.ceiling != null }?.let { CoordBar(it, onClick); return }
     // 2026-12-10 (owner: «الاتجاه الحالي هابط لكن ماذا افعل يقول اشتر الان»; research/trend_vs_near: the nearer-level
     // forecast beat the trend on every frame, 57–63 % vs 54–56 %): the strip shows the SAME forecast as «ماذا أفعل؟».
     val pl0 = asset?.let { com.goldaiquant.app.LedgerPlans.current(it, false, System.currentTimeMillis(), price, x.c.horizon) }
@@ -817,7 +819,7 @@ private fun CoordBar(cp: com.goldaiquant.app.Coord.Plan, onClick: () -> Unit) {
         CAct.BUY_NOW -> stringResource(if (cp.short) R.string.co_buy_now_short else R.string.co_buy_now) to H2Green
         CAct.HOLD -> stringResource(R.string.co_hold) + (cp.sell?.let { " · " + stringResource(R.string.co_cell_sell) + " " + f(it) } ?: "") to H2Green
         CAct.SELL_NOW -> stringResource(R.string.co_sell_now) to H2Red
-        CAct.NONE -> "" to H2Gold
+        CAct.NONE -> (cp.ceiling?.let { stringResource(R.string.co_ceiling, f(it)) } ?: "") to H2Gold
     }
     val shape = RoundedCornerShape(12.dp)
     Row(Modifier.fillMaxWidth().clip(shape).background(col.copy(alpha = 0.10f)).border(1.dp, col.copy(alpha = 0.6f), shape)

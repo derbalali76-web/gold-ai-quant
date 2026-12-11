@@ -12,7 +12,8 @@ object Coord {
     enum class Act { BUY_AT, BUY_NOW, HOLD, SELL_NOW, NONE }
 
     data class Plan(val act: Act, val short: Boolean, val trend: Trend, val buy: Double?, val sell: Double?,
-                    val sellIsWeek: Boolean, val invalid: Double?, val reach: Double?, val bounce: Double?, val dipFirst: Boolean)
+                    val sellIsWeek: Boolean, val invalid: Double?, val reach: Double?, val bounce: Double?, val dipFirst: Boolean,
+                    val ceiling: Double? = null, val stale: Boolean = false)
 
     fun nearTarget(asset: String, entry: Double) = if (asset == "XAU") entry + 15.0 else entry * 1.0065
 
@@ -30,18 +31,30 @@ object Coord {
         val hl = h?.level; val hf = h?.forecast
         if (h == null || hl == null || hf == null) return Plan(Act.NONE, false, trend, null, null, false, null, null, null, false)
         val weekTarget = w?.takeIf { it.forecast == "UP" }?.level
+        val p = price ?: h.price
+        val gap = if (asset == "XAU") 15.0 else p * 0.0065
+        val none = Plan(Act.NONE, false, trend, null, null, false, null, null, null, false)
+        // owner 2026-12-11 «اريد ان يبقى الشريط لكن لا يخطئ»: the live price is checked before any «now»
+        // 1) the price passed the other level → the hours forecast is out of date: no plan until it is updated
+        val o = h.other
+        if (o != null && ((hf == "UP" && p <= o) || (hf == "DOWN" && p >= o))) return none.copy(stale = true)
+        // 2) a resistance just over the price (the levels the home screen shows) → never «buy now» under the ceiling
+        val ceil = LocalView.decision(asset)?.levels?.resistances?.map { it.price }?.filter { it >= p && it - p < gap }?.minOrNull()
         return if (hf == "DOWN") {
             val entry = hl
             val longT = weekTarget?.takeIf { up && it > entry }
             val sell = longT ?: nearTarget(asset, entry)
-            if (!hold) Plan(Act.BUY_AT, longT == null, trend, entry, sell, longT != null,
-                h.invalid, h.reach, h.bounce, true)
+            val atLevel = p <= entry + gap * 0.25          // the price is already at the buy level
+            if (!hold) Plan(if (atLevel && ceil == null) Act.BUY_NOW else Act.BUY_AT, longT == null, trend, entry, sell, longT != null,
+                h.invalid, h.reach, h.bounce, true, ceil)
             else if (up) Plan(Act.HOLD, false, trend, entry, sell, longT != null, h.invalid, h.reach, h.bounce, true)
             else Plan(Act.SELL_NOW, true, trend, entry, null, false, h.other, h.reach, h.bounce, true)
         } else {
             val longT = weekTarget?.takeIf { up && it > hl }
             val sell = longT ?: hl
-            Plan(if (hold) Act.HOLD else Act.BUY_NOW, longT == null, trend, if (hold) null else price ?: h.price, sell,
+            if (!hold && (ceil != null || sell - p < gap)) return none.copy(ceiling = ceil ?: sell)   // too near the top
+            if (hold && p >= sell - gap * 0.25) return Plan(Act.SELL_NOW, false, trend, null, null, false, null, h.reach, null, false)
+            Plan(if (hold) Act.HOLD else Act.BUY_NOW, longT == null, trend, if (hold) null else p, sell,
                 longT != null, h.other, h.reach, null, false)
         }
     }

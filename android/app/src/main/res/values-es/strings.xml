@@ -1583,4 +1583,5 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="be_from_buy">desde la compra</string>
     <string name="be_odds_first">llega a %1$s primero %2$d%%</string>
     <string name="be_odds_big">llega a %1$s antes del otro nivel %2$d%%</string>
+    <string name="co_ceiling">espera — resistencia justo encima en %1$s</string>
 </resources>
