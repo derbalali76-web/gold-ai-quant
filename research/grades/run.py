@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """grades-0.1 (PREREG.md) — samples as trend-vs-near-0.1, with the grade conditions."""
-import importlib.util, json, sys
+import importlib.util, json, os, sys
 from pathlib import Path
 import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
@@ -10,6 +10,7 @@ from goldquant.trend import market_trend  # noqa: E402
 from goldquant.outlook import horizon_levels, daily_features, daily_trend_block  # noqa: E402
 s = importlib.util.spec_from_file_location("ar", ROOT / "research" / "account_rules" / "run.py")
 AR = importlib.util.module_from_spec(s); s.loader.exec_module(AR)
+AR.SYM.update({"XRP": "XRPUSDT", "BNB": "BNBUSDT", "DOGE": "DOGEUSDT"})
 WIN = {"WEEK": 7, "MONTH": 30}
 
 
@@ -29,7 +30,7 @@ def near(dS, dR, up):
 
 def main():
     rows = []
-    for a in ["XAU", "BTC", "ETH", "SOL"]:
+    for a in os.environ.get("ASSETS", "XAU,BTC,ETH,SOL").split(","):
         P = AR.prep(a)
         b = P["bars"]; h1 = b["H1"]; idx = h1.index
         H, L = h1["high"].to_numpy(), h1["low"].to_numpy()
@@ -103,7 +104,24 @@ def main():
                              "strong": (Z.get("tests") or 0) >= 3, "calm": bool(calm.loc[day])})
         print(a, len(rows), flush=True)
     df = pd.DataFrame(rows); df.to_pickle("/tmp/grades.pkl")
+    if os.environ.get("CONFIRM"):
+        confirm(df); return
     analyse(df)
+
+
+def confirm(df):
+    """CONFIRM.md: CLEAR alone on assets never studied."""
+    df = df.dropna(subset=["out"]).copy()
+    df["ok"] = df.near == df.out
+    rep = {}
+    for hz in ("HOURS", "WEEK", "MONTH"):
+        g = df[df.hz == hz]; c = g[g.ratio >= 2]
+        rep[hz] = {"all": [len(g), round(float(g.ok.mean()) * 100, 1) if len(g) else None],
+                   "clear": [len(c), round(float(c.ok.mean()) * 100, 1) if len(c) else None],
+                   "by_asset_clear": {a: [len(x), round(float(x.ok.mean()) * 100, 1)] for a, x in c.groupby("a")},
+                   "grade_A": bool(len(c) >= 100 and c.ok.mean() >= 0.70)}
+        print("CONFIRM", hz, json.dumps(rep[hz]), flush=True)
+    (Path(__file__).parent / "confirm.json").write_text(json.dumps(rep, indent=1) + "\n")
 
 
 def analyse(df):

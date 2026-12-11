@@ -2,7 +2,7 @@ name: research-hysteresis
 on:
   push:
     branches: [research/account-rules]
-    paths: ["research/hysteresis/**", ".github/workflows/research-hysteresis.yml"]
+    paths: ["research/grades/CONFIRM.md", ".github/workflows/research-hysteresis.yml"]
 permissions:
   contents: read
 jobs:
@@ -15,6 +15,6 @@ jobs:
         with: { python-version: "3.11" }
       - run: pip install -q -r backend/requirements.txt
       - run: python3 research/hysteresis/fetch.py
-      - run: python3 research/hysteresis/run.py
+      - run: ASSETS=XRP,BNB,DOGE CONFIRM=1 python3 research/grades/run.py   # grades-0.1 confirmation (owner «نعم»)
       - uses: actions/upload-artifact@v4
-        with: { name: hysteresis, path: "research/hysteresis/report.json" }
+        with: { name: hysteresis, path: "research/grades/confirm.json" }
