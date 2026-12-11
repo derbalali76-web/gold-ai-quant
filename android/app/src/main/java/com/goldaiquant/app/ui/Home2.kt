@@ -347,8 +347,7 @@ internal fun h2View(c0: HorizonCard, s: UiState, d: Decision): H2View {
 @Composable
 internal fun H2TrendBar(x: H2View, asset: String? = null, price: Double? = null, hold: Boolean = false, onClick: () -> Unit) {
     // owner 2026-12-11 «نعم»: the strip shows the SAME coordinated plan as «ماذا أفعل؟»
-    asset?.let { com.goldaiquant.app.Coord.plan(it, hold, System.currentTimeMillis(), price) }
-        ?.takeIf { it.act != com.goldaiquant.app.Coord.Act.NONE }?.let { CoordBar(it, onClick); return }
+    // owner 2026-12-11 «احذف الخطة»: the strip shows the chosen frame's forecast, as before
     // 2026-12-10 (owner: «الاتجاه الحالي هابط لكن ماذا افعل يقول اشتر الان»; research/trend_vs_near: the nearer-level
     // forecast beat the trend on every frame, 57–63 % vs 54–56 %): the strip shows the SAME forecast as «ماذا أفعل؟».
     val pl0 = asset?.let { com.goldaiquant.app.LedgerPlans.current(it, false, System.currentTimeMillis(), price, x.c.horizon) }
