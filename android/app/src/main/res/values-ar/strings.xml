@@ -1575,4 +1575,19 @@
     <string name="vw_edge_low_sub">السعر عند أدنى مستوياته هنا. لا شيء تحته، فلا يوجد توقع مُختبَر — لا صعوداً ولا نزولاً. يعود التوقع حين يتكوّن دعم أو يرتفع السعر.</string>
     <string name="vw_edge_high">لا مقاومة فوق السعر في هذا الإطار</string>
     <string name="vw_edge_high_sub">السعر عند أعلى مستوياته هنا. لا شيء فوقه، فلا يوجد توقع مُختبَر — لا صعوداً ولا نزولاً. يعود التوقع حين تتكوّن مقاومة أو ينزل السعر.</string>
+    <string name="lr_hours">توقع الساعات</string>
+    <string name="lr_week">توقع الأسبوع</string>
+    <string name="lr_month">توقع الشهر</string>
+    <string name="lr_buy_t">🎯 %1$s عند مستوى الشراء %2$s</string>
+    <string name="lr_bounce">يرتد منه %1$d%%</string>
+    <string name="lr_target">الهدف %1$s</string>
+    <string name="lr_invalid">إن نزل تحت %1$s يتغير التوقع</string>
+    <string name="lr_reached_t">✅ %1$s وصل إلى %2$s</string>
+    <string name="lr_reached_b">%1$s تحقق.</string>
+    <string name="lr_rebuy_t">🎯 %1$s عند مستوى إعادة الشراء %2$s</string>
+    <string name="lr_sell_t">🎯 %1$s عند هدف البيع %2$s</string>
+    <string name="lr_sell_b">أملك أصلاً · %1$s تحقق
+يرتد منه عادةً %2$d%% — القرار لك</string>
+    <string name="lr_broke_t">⚠️ %1$s تجاوز %2$s — التوقع تغيّر</string>
+    <string name="lr_broke_b">السعر تجاوز المستوى الآخر. افتح التطبيق لترى التوقع الجديد.</string>
 </resources>

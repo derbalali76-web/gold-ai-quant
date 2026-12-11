@@ -1465,4 +1465,19 @@
     <string name="vw_edge_low_sub">El precio está en sus mínimos aquí. Sin nada debajo, no hay pronóstico probado — ni subida ni bajada. Vuelve cuando se forme un soporte o el precio suba.</string>
     <string name="vw_edge_high">No hay resistencia sobre el precio en este marco</string>
     <string name="vw_edge_high_sub">El precio está en sus máximos aquí. Sin nada encima, no hay pronóstico probado — ni subida ni bajada. Vuelve cuando se forme una resistencia o el precio baje.</string>
+    <string name="lr_hours">Pronóstico horas</string>
+    <string name="lr_week">Pronóstico semana</string>
+    <string name="lr_month">Pronóstico mes</string>
+    <string name="lr_buy_t">🎯 %1$s en el nivel de compra %2$s</string>
+    <string name="lr_bounce">rebota %1$d%%</string>
+    <string name="lr_target">objetivo %1$s</string>
+    <string name="lr_invalid">si baja de %1$s el pronóstico cambia</string>
+    <string name="lr_reached_t">✅ %1$s llegó a %2$s</string>
+    <string name="lr_reached_b">%1$s se cumplió.</string>
+    <string name="lr_rebuy_t">🎯 %1$s en el nivel de recompra %2$s</string>
+    <string name="lr_sell_t">🎯 %1$s en el objetivo de venta %2$s</string>
+    <string name="lr_sell_b">Lo tengo · %1$s se cumplió
+Suele rebotar %2$d%% — tú decides</string>
+    <string name="lr_broke_t">⚠️ %1$s pasó %2$s — el pronóstico cambió</string>
+    <string name="lr_broke_b">El precio pasó el otro nivel. Abre la app para ver el nuevo pronóstico.</string>
 </resources>
