@@ -1514,7 +1514,7 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="at_sell_at">Vende en %1$s (%2$s)</string>
     <string name="at_then_rebuy">Luego espera la bajada y compra de nuevo en %1$s</string>
     <string name="at_hold_now">Mantén por ahora</string>
-    <string name="at_rebuy_at">Vende en %1$s (%2$s)</string>
+    <string name="at_rebuy_at">Luego recompra en %1$s</string>
     <string name="at_sell_now">Vende ahora · %1$s</string>
     <string name="at_rebuy_at2">Recompra en %1$s (%2$s)</string>
     <string name="at_then_hold">Luego mantén para la subida hacia %1$s</string>

@@ -1624,7 +1624,7 @@
     <string name="at_sell_at">بِع عند %1$s (%2$s)</string>
     <string name="at_then_rebuy">ثم انتظر الهبوط واشترِ من جديد عند %1$s</string>
     <string name="at_hold_now">احتفظ الآن</string>
-    <string name="at_rebuy_at">بِع عند %1$s (%2$s)</string>
+    <string name="at_rebuy_at">ثم أعد الشراء عند %1$s</string>
     <string name="at_sell_now">بِع الآن · %1$s</string>
     <string name="at_rebuy_at2">أعد الشراء عند %1$s (%2$s)</string>
     <string name="at_then_hold">ثم احتفظ للصعود نحو %1$s</string>
