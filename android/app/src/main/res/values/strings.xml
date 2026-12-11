@@ -1598,4 +1598,24 @@ It usually bounces %2$d%% — your call</string>
     <string name="vw_grade_pct_c">Success rate only %1$d%%</string>
     <string name="h2_grade_a">★ strong %1$d%%</string>
     <string name="h2_grade_c">weak</string>
+    <string name="bb_title">Best buy opportunity</string>
+    <string name="bb_sub">Assets expected to fall to a support and bounce from it. Ranked by «full chance»: the price reaches the support, then bounces.</string>
+    <string name="bb_none">No asset is expected to fall to a support in this frame right now.</string>
+    <string name="bb_full">full chance</string>
+    <string name="bb_buy_at">Buy at %1$s</string>
+    <string name="bb_level">level</string>
+    <string name="bb_rest">No fall to a support expected now: %1$s</string>
+    <string name="bb_note">«Full chance» = reaches it × bounces from it, from the tests. Tap an asset to open it.</string>
+    <string name="mn_title">Market now</string>
+    <string name="mn_ago">%1$d min ago</string>
+    <string name="mn_calm">The market is calm — nothing unusual today.</string>
+    <string name="mn_down">⬇ down %1$s in 24 h</string>
+    <string name="mn_up">⬆ up %1$s in 24 h</string>
+    <string name="mn_news">📰 released today: %1$s</string>
+    <string name="mn_broke_sup">💥 broke the support %1$s</string>
+    <string name="mn_broke_res">💥 broke the resistance %1$s</string>
+    <string name="mn_between">now between %1$s and %2$s</string>
+    <string name="mn_vol">🌊 the move is stronger than usual (%1$s)</string>
+    <string name="mn_btc_down">🔗 Bitcoin is down %1$s too</string>
+    <string name="mn_btc_up">🔗 Bitcoin is up %1$s</string>
 </resources>

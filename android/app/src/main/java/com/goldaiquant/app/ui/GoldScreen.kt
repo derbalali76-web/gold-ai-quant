@@ -303,6 +303,7 @@ private sealed interface Sheet {
     data object WhatSheet : Sheet
     data object CostSheet : Sheet
     data object FollowSheet : Sheet
+    data object BestBuy : Sheet
     data object SignalsSheet : Sheet
 }
 
@@ -355,6 +356,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
             s.error?.let { ErrorStrip(it, onAsk, onKey = { sheet = Sheet.Settings }) }
             val card = d?.let { HorizonModel.card(it, selected) }
+            val jp0 = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)
             if (d != null && card != null) {
                 H2FrameChip(selected) { frameAsk = true }
                 H2AskButton {
@@ -363,6 +365,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                 }
                 val x = h2View(card, s, d)
                 // 2026-12-10 (owner «احذف هذه النافذة نهائيا»): no «التحليل الكامل» — a tap opens «ماذا أفعل؟»
+                H2MarketNow(d, s.asset, s.live[s.asset]?.price ?: d.quote, jp0)   // 2026-12-11: «📍 السوق الآن»
                 H2TrendBar(x, s.asset, s.live[s.asset]?.price ?: d.quote) { sheet = Sheet.WhatSheet }
                 H2ScenarioPair(x) { sheet = Sheet.WhatSheet }
                 H2LevelsCard(x, s, Modifier.fillMaxWidth().weight(1f).heightIn(min = 96.dp)) {
@@ -379,7 +382,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                 val jOpen = remember(sheet) { com.goldaiquant.app.Journal.load(jp).count { it.open } }
                 H2Bottom(s, radar, stringResource(R.string.j_tile_sub, jOpen), onRadar = { sheet = Sheet.RadarSheet },
                     onRecord = { sheet = Sheet.TrustSheet }, onJournal = { sheet = Sheet.JournalSheet },
-                    onFollow = { sheet = Sheet.FollowSheet })
+                    onFollow = { sheet = Sheet.FollowSheet }, onBest = { sheet = Sheet.BestBuy })
             } else {
                 // no analysis yet: the same big button loads it
                 AskButton(s.loading, compact) { onAsk() }
@@ -415,7 +418,8 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             s.position == "HOLD") { sheet = null }
         Sheet.Settings -> SettingsScreen(s, lang, onLanguage, onNotify, onAlertAsset,
             onHow = { sheet = Sheet.HowSheet }, onTdKey = onTdKey) { sheet = null }
-        Sheet.FollowSheet -> OurTradesPage(s.asset) { sheet = null }   // 2026-12-09: «صفقاتنا» replaces «ماذا لو اتبعت التطبيق»
+        Sheet.FollowSheet -> OurTradesPage(s.asset) { sheet = null }
+        Sheet.BestBuy -> BestBuyPage(selected, onPick = { a -> sheet = null; onAssetPick(a) }) { sheet = null }   // 2026-12-09: «صفقاتنا» replaces «ماذا لو اتبعت التطبيق»
         Sheet.HowSheet -> HowDialog { sheet = null }
         Sheet.ScalpSheet -> if (d != null) ScalpDialog(d) { sheet = null }
         Sheet.WhatSheet -> if (d != null && card != null) WhatDialog(d, card, s, onPosition,

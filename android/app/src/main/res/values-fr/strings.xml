@@ -1487,4 +1487,24 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="vw_grade_pct_c">Taux de réussite de %1$d%% seulement</string>
     <string name="h2_grade_a">★ forte %1$d%%</string>
     <string name="h2_grade_c">faible</string>
+    <string name="bb_title">Meilleure opportunité d’achat</string>
+    <string name="bb_sub">Actifs attendus en baisse vers un support puis en rebond. Classés par «chance complète» : le prix atteint le support, puis rebondit.</string>
+    <string name="bb_none">Aucun actif n’est attendu vers un support sur cet horizon pour l’instant.</string>
+    <string name="bb_full">chance complète</string>
+    <string name="bb_buy_at">Acheter à %1$s</string>
+    <string name="bb_level">niveau</string>
+    <string name="bb_rest">Pas de baisse vers un support attendue : %1$s</string>
+    <string name="bb_note">«Chance complète» = l’atteint × rebondit, d’après les tests. Touchez un actif pour l’ouvrir.</string>
+    <string name="mn_title">Le marché maintenant</string>
+    <string name="mn_ago">il y a %1$d min</string>
+    <string name="mn_calm">Marché calme — rien d’inhabituel aujourd’hui.</string>
+    <string name="mn_down">⬇ en baisse de %1$s sur 24 h</string>
+    <string name="mn_up">⬆ en hausse de %1$s sur 24 h</string>
+    <string name="mn_news">📰 publié aujourd’hui : %1$s</string>
+    <string name="mn_broke_sup">💥 a cassé le support %1$s</string>
+    <string name="mn_broke_res">💥 a cassé la résistance %1$s</string>
+    <string name="mn_between">maintenant entre %1$s et %2$s</string>
+    <string name="mn_vol">🌊 mouvement plus fort que d’habitude (%1$s)</string>
+    <string name="mn_btc_down">🔗 le Bitcoin baisse aussi de %1$s</string>
+    <string name="mn_btc_up">🔗 le Bitcoin monte de %1$s</string>
 </resources>

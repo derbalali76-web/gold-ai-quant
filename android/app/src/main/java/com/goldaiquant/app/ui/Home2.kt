@@ -2,6 +2,10 @@ package com.goldaiquant.app.ui
 
 import androidx.compose.material.icons.outlined.Newspaper
 import com.goldaiquant.app.Assets
+import com.goldaiquant.app.IdeaCtx
+import com.goldaiquant.app.NewsAlerts
+import com.goldaiquant.app.LocalView
+import com.goldaiquant.app.LedgerPlans
 import com.goldaiquant.app.CostBasis
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -552,8 +556,12 @@ private fun BottomTile(icon: Int, title: String, sub: String?, subColor: Color, 
 
 @Composable
 internal fun H2Bottom(s: UiState, radarText: String, journalText: String, onRadar: () -> Unit, onRecord: () -> Unit,
-                      onJournal: () -> Unit, onFollow: () -> Unit = {}) {
+                      onJournal: () -> Unit, onFollow: () -> Unit = {}, onBest: () -> Unit = {}) {
     // 2026-12-02 (owner): «سجل النتائج» without a figure; 2026-12-08: «ماذا لو اتبعت التطبيق؟» beside it, same look, no figure
+    // 2026-12-11 (owner mockup «نعم»): «أفضل فرصة شراء» above them
+    Text("🎯 " + stringResource(R.string.bb_title), color = Color(0xFF1A1400), fontFamily = Cairo, fontWeight = FontWeight.ExtraBold,
+        fontSize = 15.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+            .background(H2Gold).clickable(role = Role.Button, onClick = onBest).padding(vertical = 9.dp))
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         GlowCard(Modifier.weight(1f).fillMaxHeight()) {
             Box(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
@@ -690,5 +698,114 @@ internal fun FrameChooser(current: String, first: Boolean, onPick: (String) -> U
                 }
             // owner 2026-12-10: a tap applies the frame at once — no «متابعة» button
         }
+    }
+}
+
+
+/** owner 2026-12-11 (mockup «نعم»): «📍 السوق الآن» — only facts the app already has: the day's move, a major release
+ *  today, a level crossed today, an unusual range, Bitcoin for the other coins. Nothing important: «السوق هادئ». */
+@Composable
+internal fun H2MarketNow(d: Decision, asset: String, price: Double?, prefs: android.content.SharedPreferences) {
+    val p = price ?: d.quote ?: return
+    val lines = mutableListOf<String>()
+    val pct = d.quoteChangePct
+    val ch = d.quoteChange
+    val f = { v: Double -> ltr(v.p2()) }
+    if (pct != null && kotlin.math.abs(pct) >= 0.3)
+        lines += stringResource(if (pct < 0) R.string.mn_down else R.string.mn_up, ltr(String.format(Locale.US, "%.1f%%", kotlin.math.abs(pct))))
+    val now = java.time.Instant.now()
+    IdeaCtx.calendar(prefs)?.events?.filter { it.importance >= 3 && !it.time.isAfter(now) && it.time.isAfter(now.minusSeconds(12 * 3600)) }
+        ?.maxByOrNull { it.time }?.let { e ->
+            val nm = (NewsAlerts.kindOf(e.name) ?: if (e.name.contains("CPI")) NewsAlerts.Kind.CPI else null)?.let { stringResource(it.nameRes) } ?: e.name
+            lines += stringResource(R.string.mn_news, nm)
+        }
+    val lv = d.levels
+    if (ch != null && lv != null) {
+        val open = p - ch
+        val crossed = if (ch < 0) lv.supports.filter { it.price in p..open }.minByOrNull { it.price }
+                      else lv.resistances.filter { it.price in open..p }.maxByOrNull { it.price }
+        val s0 = lv.supports.filter { it.price < p }.maxByOrNull { it.price }
+        val r0 = lv.resistances.filter { it.price > p }.minByOrNull { it.price }
+        if (crossed != null) lines += stringResource(if (ch < 0) R.string.mn_broke_sup else R.string.mn_broke_res, f(crossed.price)) +
+            (if (s0 != null && r0 != null) " — " + stringResource(R.string.mn_between, f(s0.price), f(r0.price)) else "")
+        lv.atrH1?.let { a -> val x = kotlin.math.abs(ch) / (a * kotlin.math.sqrt(24.0))
+            if (x >= 1.5) lines += stringResource(R.string.mn_vol, ltr(String.format(Locale.US, "×%.1f", x))) }
+    }
+    if (asset != "BTC" && asset != "XAU") LocalView.decision("BTC")?.quoteChangePct?.takeIf { kotlin.math.abs(it) >= 0.5 }?.let {
+        lines += stringResource(if (it < 0) R.string.mn_btc_down else R.string.mn_btc_up, ltr(String.format(Locale.US, "%.1f%%", kotlin.math.abs(it))))
+    }
+    val shape = RoundedCornerShape(12.dp)
+    Column(Modifier.fillMaxWidth().background(Color(0xFF14141A), shape).border(1.dp, Color(0xFF3A3A48), shape)
+        .padding(horizontal = 10.dp, vertical = 6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("📍 " + stringResource(R.string.mn_title), color = H2Gold, fontFamily = Cairo, fontWeight = FontWeight.ExtraBold,
+                fontSize = 12.5.sp, modifier = Modifier.weight(1f))
+            val mins = java.time.Duration.between(d.analyzedAt, now).toMinutes().coerceAtLeast(0)
+            Text(stringResource(R.string.mn_ago, mins.toInt()), color = Color(0xFF888888), fontFamily = Cairo, fontSize = 10.sp)
+        }
+        (if (lines.isEmpty()) listOf(stringResource(R.string.mn_calm)) else lines.take(4)).forEach {
+            Text(it, color = Color(0xFFE6E6E6), fontFamily = Cairo, fontSize = 12.sp, lineHeight = 17.sp)
+        }
+    }
+}
+
+/** owner 2026-12-11 (mockup «نعم»): «أفضل فرصة شراء» — the recorded forecasts that expect a fall to a support, ranked by
+ *  «الفرصة كاملة» = reach × bounce (the price reaches the support first, then bounces from it). */
+@Composable
+internal fun BestBuyPage(horizon: String, onPick: (String) -> Unit, onClose: () -> Unit) {
+    val now = System.currentTimeMillis()
+    data class Row4(val a: String, val lv: Double, val px: Double?, val reach: Double, val bounce: Double, val st: String?)
+    val rows = Assets.ALL.mapNotNull { a ->
+        val pl = LedgerPlans.current(a, false, now, null, horizon) ?: return@mapNotNull null
+        if (pl.forecast != "DOWN" || pl.level == null || pl.reach == null || pl.bounce == null) null
+        else Row4(a, pl.level, LocalView.decision(a)?.quote ?: pl.price, pl.reach, pl.bounce, pl.strength)
+    }.sortedByDescending { it.reach * it.bounce }
+    val rest = Assets.ALL.filter { a -> rows.none { it.a == a } }
+    FullPage(stringResource(R.string.bb_title), onClose) {
+        Text(stringResource(R.string.bb_sub), color = Color(0xFFAAAAAA), fontFamily = Cairo, fontSize = 12.5.sp, lineHeight = 19.sp,
+            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        Text("⏱ " + horizonName(horizon), color = frameColor(horizon), fontFamily = Cairo, fontWeight = FontWeight.ExtraBold,
+            fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        if (rows.isEmpty()) Text(stringResource(R.string.bb_none), color = Color(0xFFDDDDDD), fontFamily = Cairo, fontSize = 15.sp,
+            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp))
+        rows.forEachIndexed { k, r ->
+            val top = k == 0
+            val full = Math.round(r.reach * r.bounce).toInt()
+            val shape = RoundedCornerShape(14.dp)
+            Column(Modifier.fillMaxWidth().background(if (top) Color(0xFF0F2416) else Color(0xFF16161A), shape)
+                .border(if (top) 2.dp else 1.dp, if (top) Color(0xFF4ADE80) else Color(0xFF333333), shape)
+                .clickable(role = Role.Button) { onPick(r.a) }.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("${k + 1}. " + stringResource(Assets.nameRes(r.a)), color = Color.White, fontFamily = Cairo,
+                        fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.bb_full), color = Color(0xFFAAAAAA), fontFamily = Cairo, fontSize = 12.sp)
+                    Spacer(Modifier.width(4.dp))
+                    Text("$full%", color = if (top) Color(0xFF7EE2A0) else Color.White, fontFamily = Cairo,
+                        fontWeight = FontWeight.Black, fontSize = 18.sp)
+                }
+                val dist = r.px?.let { px -> " (" + ltr(String.format(Locale.US, "%+.1f%%", (r.lv / px - 1) * 100)) + ")" } ?: ""
+                Text(stringResource(R.string.bb_buy_at, ltr(Assets.fmt(r.lv, group = true))) + dist, color = Color.White,
+                    fontFamily = Cairo, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    listOf(stringResource(R.string.vw_reach) to "${Math.round(r.reach * 100)}%",
+                        stringResource(R.string.vw_bounce) to "${Math.round(r.bounce)}%",
+                        stringResource(R.string.bb_level) to (when (r.st) { "STRONG" -> stringResource(R.string.ot_strong)
+                            "MEDIUM" -> stringResource(R.string.ot_medium); "WEAK" -> stringResource(R.string.ot_weak); else -> "—" })
+                    ).forEach { (l, v) ->
+                        Column(Modifier.weight(1f).background(Color(0xFF0B0B0D), RoundedCornerShape(8.dp)).padding(5.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(l, color = Color(0xFFAAAAAA), fontFamily = Cairo, fontSize = 11.sp)
+                            Text(v, color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.ExtraBold, fontSize = 13.5.sp)
+                        }
+                    }
+                }
+            }
+        }
+        if (rest.isNotEmpty()) {
+            val names = rest.map { stringResource(Assets.nameRes(it)) }.joinToString(" · ")
+            Text(stringResource(R.string.bb_rest, names), color = Color(0xFF999999), fontFamily = Cairo, fontSize = 12.5.sp, lineHeight = 19.sp)
+        }
+        Text(stringResource(R.string.bb_note), color = Color(0xFF888888), fontFamily = Cairo, fontSize = 11.5.sp, lineHeight = 17.sp,
+            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
 }
