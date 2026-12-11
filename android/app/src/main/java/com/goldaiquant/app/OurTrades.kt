@@ -11,6 +11,8 @@ import java.net.URI
  *  ledger (studies/our_trades_v2.json, ledger/ourtrades.py). Read-only. */
 object OurTrades {
     const val URL = "https://raw.githubusercontent.com/derbalali76-web/ai-quant-ledger/main/studies/our_trades_v2.json"
+    /** 2026-12-11: «بيع ثم إعادة شراء» (ledger/oursells.py) — same shape, entry = the sale, exit = the buy-back. */
+    const val SELLS_URL = "https://raw.githubusercontent.com/derbalali76-web/ai-quant-ledger/main/studies/our_sells_v1.json"
 
     data class Sum(val n: Int, val wins: Int, val open: Int, val winRate: Double?, val realized: Double, val openNow: Double,
                    val net: Double)
@@ -43,9 +45,9 @@ object OurTrades {
             s(o, "since"))
     } catch (e: Exception) { null }
 
-    suspend fun load(): Stats? = withContext(Dispatchers.IO) {
+    suspend fun load(url: String = URL): Stats? = withContext(Dispatchers.IO) {
         try {
-            val c = (URI(URL).toURL().openConnection() as HttpURLConnection).apply {
+            val c = (URI(url).toURL().openConnection() as HttpURLConnection).apply {
                 connectTimeout = 10_000; readTimeout = 30_000; useCaches = false
             }
             try { if (c.responseCode == 200) parse(c.inputStream.bufferedReader().use { it.readText() }) else null }

@@ -1695,4 +1695,14 @@ It usually bounces %2$d%% — your call</string>
     <string name="be_odds_first">reaches %1$s first %2$d%%</string>
     <string name="be_odds_big">reaches %1$s before the other level %2$d%%</string>
     <string name="co_ceiling">wait — resistance just above at %1$s</string>
+    <string name="os_side_buy">⬆ Buy then sell</string>
+    <string name="os_side_sell">⬇ Sell then buy back</string>
+    <string name="os_not_yet">Recording started today — trades appear when the price reaches the sell levels the app gives.</string>
+    <string name="os_bought_back">Bought back at</string>
+    <string name="os_when">Sold %1$s · bought back %2$s</string>
+    <string name="os_sold_at">Sold at</string>
+    <string name="os_sold_when">Sold %1$s</string>
+    <string name="os_waited">waited — the fall went on</string>
+    <string name="os_now_rebuy">Price now · buy back at</string>
+    <string name="os_rules" formatted="false">Sells at the level the app named for a holder. After −0.65 % (gold −15 $) it waits while the price keeps falling, then buys back — never above that target. No stop: a sale the price rose after stays open, counted with what the rise cost now.</string>
 </resources>
