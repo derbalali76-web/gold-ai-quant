@@ -1572,4 +1572,8 @@
     <string name="vw_risk_down">⚠️ If it falls under %1$s (%2$s), the forecast changes</string>
     <string name="vw_risk_up">⚠️ If it rises above %1$s (%2$s), the forecast changes</string>
     <string name="vw_not_dir">This is not a direction forecast: it says which of the two levels the price touches first.</string>
+    <string name="vw_edge_low">No support under the price in this frame</string>
+    <string name="vw_edge_low_sub">The price is at its lowest levels here. With nothing under it, there is no tested forecast — up or down. It comes back when a support forms or the price rises.</string>
+    <string name="vw_edge_high">No resistance over the price in this frame</string>
+    <string name="vw_edge_high_sub">The price is at its highest levels here. With nothing over it, there is no tested forecast — up or down. It comes back when a resistance forms or the price falls.</string>
 </resources>

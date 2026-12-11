@@ -323,6 +323,13 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
                     lineHeight = 19.sp)
                 return@Column
             }
+            if (pl.edge != null) {   // 2026-12-11: no support under the price (lows) / no resistance over it (highs)
+                Text(stringResource(if (pl.edge == "LOW") R.string.vw_edge_low else R.string.vw_edge_high), color = WaitGold,
+                    fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, lineHeight = 26.sp)
+                Text(stringResource(if (pl.edge == "LOW") R.string.vw_edge_low_sub else R.string.vw_edge_high_sub), color = TextMain,
+                    fontSize = 13.5.sp, textAlign = TextAlign.Center, lineHeight = 20.sp)
+                return@Column
+            }
             Text(stringResource(R.string.vw_none), color = Color(0xFFDDDDDD), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center)
             Text(stringResource(R.string.vw_none_sub), color = TextDim, fontSize = 13.sp, textAlign = TextAlign.Center)
