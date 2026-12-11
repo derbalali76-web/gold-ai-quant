@@ -1684,4 +1684,14 @@ It usually bounces %2$d%% — your call</string>
     <string name="cl_sell_now">sell now, buy back at %1$s</string>
     <string name="cl_none">no clear plan now — wait</string>
     <string name="cl_other_frames">Other frames</string>
+    <string name="be_wait_buy">Wait for a dip and buy</string>
+    <string name="be_wait_buy_sub">A short dip is expected in a smaller frame — buy cheaper</string>
+    <string name="be_hold_dip">A short dip to %1$s is expected, then up</string>
+    <string name="be_wait_sell">Wait for a bounce and sell</string>
+    <string name="be_wait_sell_sub">A short bounce is expected in a smaller frame — sell higher</string>
+    <string name="be_up_toward">Up toward</string>
+    <string name="be_down_to">Down to</string>
+    <string name="be_from_buy">from the buy</string>
+    <string name="be_odds_first">reaches %1$s first %2$d%%</string>
+    <string name="be_odds_big">reaches %1$s before the other level %2$d%%</string>
 </resources>

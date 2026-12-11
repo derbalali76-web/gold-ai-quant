@@ -1573,4 +1573,14 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="cl_sell_now">venda agora, recompre a %1$s</string>
     <string name="cl_none">sem plano claro — espere</string>
     <string name="cl_other_frames">Outros períodos</string>
+    <string name="be_wait_buy">Espere uma queda e compre</string>
+    <string name="be_wait_buy_sub">Queda curta esperada num período menor — compre mais barato</string>
+    <string name="be_hold_dip">Queda curta a %1$s esperada, depois alta</string>
+    <string name="be_wait_sell">Espere um repique e venda</string>
+    <string name="be_wait_sell_sub">Repique curto esperado num período menor — venda mais alto</string>
+    <string name="be_up_toward">Sobe rumo a</string>
+    <string name="be_down_to">Cai rumo a</string>
+    <string name="be_from_buy">desde a compra</string>
+    <string name="be_odds_first">chega a %1$s primeiro %2$d%%</string>
+    <string name="be_odds_big">chega a %1$s antes do outro nível %2$d%%</string>
 </resources>

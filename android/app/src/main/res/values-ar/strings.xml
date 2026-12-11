@@ -1683,4 +1683,14 @@
     <string name="cl_sell_now">بِع الآن وأعد الشراء عند %1$s</string>
     <string name="cl_none">لا خطة واضحة الآن — انتظر</string>
     <string name="cl_other_frames">الأطر الأخرى</string>
+    <string name="be_wait_buy">انتظر نزولاً واشترِ</string>
+    <string name="be_wait_buy_sub">نزول قصير متوقع في إطار أصغر — اشترِ أرخص</string>
+    <string name="be_hold_dip">نزول قصير إلى %1$s متوقع، ثم صعود</string>
+    <string name="be_wait_sell">انتظر ارتداداً وبِع</string>
+    <string name="be_wait_sell_sub">ارتداد قصير متوقع في إطار أصغر — بِع أغلى</string>
+    <string name="be_up_toward">صاعد نحو</string>
+    <string name="be_down_to">هابط نحو</string>
+    <string name="be_from_buy">من الشراء</string>
+    <string name="be_odds_first">يصل إلى %1$s أولاً %2$d%%</string>
+    <string name="be_odds_big">يصل إلى %1$s قبل المستوى الآخر %2$d%%</string>
 </resources>

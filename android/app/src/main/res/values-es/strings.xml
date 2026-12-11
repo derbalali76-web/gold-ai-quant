@@ -1573,4 +1573,14 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="cl_sell_now">vende ahora, recompra en %1$s</string>
     <string name="cl_none">sin plan claro — espera</string>
     <string name="cl_other_frames">Otros marcos</string>
+    <string name="be_wait_buy">Espera una bajada y compra</string>
+    <string name="be_wait_buy_sub">Se espera una bajada corta en un marco menor — compra más barato</string>
+    <string name="be_hold_dip">Se espera una bajada corta a %1$s, luego subida</string>
+    <string name="be_wait_sell">Espera un rebote y vende</string>
+    <string name="be_wait_sell_sub">Se espera un rebote corto en un marco menor — vende más alto</string>
+    <string name="be_up_toward">Sube hacia</string>
+    <string name="be_down_to">Baja hacia</string>
+    <string name="be_from_buy">desde la compra</string>
+    <string name="be_odds_first">llega a %1$s primero %2$d%%</string>
+    <string name="be_odds_big">llega a %1$s antes del otro nivel %2$d%%</string>
 </resources>
