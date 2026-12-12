@@ -1,17 +1,17 @@
 {
- "generated_at": "2026-12-06T15:15:23.141644+00:00",
+ "generated_at": "2026-12-12T17:25:45.792203+00:00",
  "assets": {
   "BTCUSDT": {
-   "bars_1h": 51946,
+   "bars_1h": 52090,
    "first": "2021-01-01 00:00:00+00:00",
-   "last": "2026-12-05 23:00:00+00:00",
+   "last": "2026-12-11 23:00:00+00:00",
    "data_quality": {
     "status": "FAIL",
     "checks": [
      {
       "code": "freshness",
       "status": "FAIL",
-      "value": "15"
+      "value": "17"
      },
      {
       "code": "coverage",
@@ -39,64 +39,64 @@
       "value": "1"
      }
     ],
-    "bars": 51946,
+    "bars": 52090,
     "first": "2021-01-01 00:00:00+00:00",
-    "last": "2026-12-05 23:00:00+00:00"
+    "last": "2026-12-11 23:00:00+00:00"
    },
    "HOURS": {
     "horizon": "HOURS",
     "version": "planner-daily-1.0.0",
-    "period": "2021-07-02 → 2026-12-05",
-    "decision_days": 47558,
-    "direction_accuracy": 0.5231,
-    "direction_baseline": 0.5069,
-    "trades": 1844,
-    "not_filled": 317,
-    "tp_first_rate": 0.3113,
-    "timeout_rate": 0.2842,
+    "period": "2021-07-02 → 2026-12-11",
+    "decision_days": 47702,
+    "direction_accuracy": 0.5229,
+    "direction_baseline": 0.507,
+    "trades": 1848,
+    "not_filled": 319,
+    "tp_first_rate": 0.3111,
+    "timeout_rate": 0.2841,
     "avg_win_pct": 1.288,
-    "avg_loss_pct": -1.109,
-    "expectancy_pct": -0.046,
+    "avg_loss_pct": -1.111,
+    "expectancy_pct": -0.048,
     "expectancy_ci95": [
-     -0.106,
-     0.02
+     -0.111,
+     0.017
     ],
     "expectancy_halves": [
-     -0.028,
-     -0.063
+     -0.027,
+     -0.069
     ],
-    "holdout_expectancy_pct": -0.003,
+    "holdout_expectancy_pct": -0.049,
     "holdout_trades": 145,
     "max_drawdown_pct": 102.323,
-    "profit_factor": 0.926,
+    "profit_factor": 0.922,
     "median_days_to_target": 3.0,
-    "brier_tp": 0.2102,
-    "brier_climatology": 0.2134,
+    "brier_tp": 0.21,
+    "brier_climatology": 0.2133,
     "reliability_gap": 0.0821,
     "plans_used": {
-     "S_MARKET_2.0_1.5": 606,
+     "S_MARKET_2.0_1.5": 607,
      "L_MARKET_2.0_1.5": 443,
      "S_MARKET_2.0_1.0": 207,
      "L_MARKET_2.0_1.0": 127,
-     "S_LIMIT_1.0_1.0": 121,
+     "S_LIMIT_1.0_1.0": 123,
      "L_LIMIT_2.0_1.5": 89
     },
     "baseline_plan": "S_MARKET_2.0_1.5",
-    "baseline_expectancy_pct": -0.114,
-    "baseline_trades": 7395,
+    "baseline_expectancy_pct": -0.115,
+    "baseline_trades": 7415,
     "edge_over_baseline_ci95": [
-     0.0,
-     0.14
+     -0.002,
+     0.135
     ],
     "qualified": false,
     "probabilities_calibrated": false,
-    "reason": "failed: expectancy CI above zero; both halves positive; final holdout positive",
+    "reason": "failed: expectancy CI above zero; both halves positive; final holdout positive; beats the no-model baseline (CI)",
     "checks": {
      "enough trades (>=30)": true,
      "expectancy CI above zero": false,
      "both halves positive": false,
      "final holdout positive": false,
-     "beats the no-model baseline (CI)": true,
+     "beats the no-model baseline (CI)": false,
      "Brier better than climatology": true,
      "reliability gap <= 0.10": true
     },
@@ -120,57 +120,57 @@
    "HOURS_perp": {
     "horizon": "HOURS",
     "version": "planner-daily-1.0.0",
-    "period": "2021-07-02 → 2026-12-05",
-    "decision_days": 47558,
-    "direction_accuracy": 0.5231,
-    "direction_baseline": 0.5069,
-    "trades": 1844,
-    "not_filled": 317,
-    "tp_first_rate": 0.3113,
-    "timeout_rate": 0.2842,
+    "period": "2021-07-02 → 2026-12-11",
+    "decision_days": 47702,
+    "direction_accuracy": 0.5229,
+    "direction_baseline": 0.507,
+    "trades": 1848,
+    "not_filled": 319,
+    "tp_first_rate": 0.3111,
+    "timeout_rate": 0.2841,
     "avg_win_pct": 1.288,
-    "avg_loss_pct": -1.109,
-    "expectancy_pct": -0.046,
+    "avg_loss_pct": -1.111,
+    "expectancy_pct": -0.048,
     "expectancy_ci95": [
-     -0.106,
-     0.02
+     -0.111,
+     0.017
     ],
     "expectancy_halves": [
-     -0.028,
-     -0.063
+     -0.027,
+     -0.069
     ],
-    "holdout_expectancy_pct": -0.003,
+    "holdout_expectancy_pct": -0.049,
     "holdout_trades": 145,
     "max_drawdown_pct": 102.323,
-    "profit_factor": 0.926,
+    "profit_factor": 0.922,
     "median_days_to_target": 3.0,
-    "brier_tp": 0.2102,
-    "brier_climatology": 0.2134,
+    "brier_tp": 0.21,
+    "brier_climatology": 0.2133,
     "reliability_gap": 0.0821,
     "plans_used": {
-     "S_MARKET_2.0_1.5": 606,
+     "S_MARKET_2.0_1.5": 607,
      "L_MARKET_2.0_1.5": 443,
      "S_MARKET_2.0_1.0": 207,
      "L_MARKET_2.0_1.0": 127,
-     "S_LIMIT_1.0_1.0": 121,
+     "S_LIMIT_1.0_1.0": 123,
      "L_LIMIT_2.0_1.5": 89
     },
     "baseline_plan": "S_MARKET_2.0_1.5",
-    "baseline_expectancy_pct": -0.114,
-    "baseline_trades": 7395,
+    "baseline_expectancy_pct": -0.115,
+    "baseline_trades": 7415,
     "edge_over_baseline_ci95": [
-     0.0,
-     0.14
+     -0.002,
+     0.135
     ],
     "qualified": false,
     "probabilities_calibrated": false,
-    "reason": "failed: expectancy CI above zero; both halves positive; final holdout positive",
+    "reason": "failed: expectancy CI above zero; both halves positive; final holdout positive; beats the no-model baseline (CI)",
     "checks": {
      "enough trades (>=30)": true,
      "expectancy CI above zero": false,
      "both halves positive": false,
      "final holdout positive": false,
-     "beats the no-model baseline (CI)": true,
+     "beats the no-model baseline (CI)": false,
      "Brier better than climatology": true,
      "reliability gap <= 0.10": true
     },
@@ -194,47 +194,47 @@
    "WEEK": {
     "horizon": "WEEK",
     "version": "planner-daily-1.0.0",
-    "period": "2020-09-27 → 2026-12-01",
-    "decision_days": 2256,
+    "period": "2020-09-27 → 2026-12-07",
+    "decision_days": 2262,
     "direction_accuracy": 0.5111,
-    "direction_baseline": 0.5213,
-    "trades": 418,
+    "direction_baseline": 0.5212,
+    "trades": 420,
     "not_filled": 47,
-    "tp_first_rate": 0.201,
-    "timeout_rate": 0.5263,
-    "avg_win_pct": 4.841,
-    "avg_loss_pct": -4.107,
-    "expectancy_pct": 0.431,
+    "tp_first_rate": 0.2024,
+    "timeout_rate": 0.5238,
+    "avg_win_pct": 4.857,
+    "avg_loss_pct": -4.114,
+    "expectancy_pct": 0.436,
     "expectancy_ci95": [
-     -0.06,
-     0.944
+     -0.091,
+     0.947
     ],
     "expectancy_halves": [
-     0.577,
-     0.285
+     0.605,
+     0.267
     ],
-    "holdout_expectancy_pct": 0.206,
-    "holdout_trades": 118,
+    "holdout_expectancy_pct": 0.274,
+    "holdout_trades": 119,
     "max_drawdown_pct": 52.608,
-    "profit_factor": 1.213,
+    "profit_factor": 1.215,
     "median_days_to_target": 3.0,
-    "brier_tp": 0.1485,
-    "brier_climatology": 0.1504,
-    "reliability_gap": 0.0723,
+    "brier_tp": 0.1487,
+    "brier_climatology": 0.1506,
+    "reliability_gap": 0.0734,
     "plans_used": {
      "L_MARKET_2.5_1.5": 225,
      "S_MARKET_2.5_1.5": 82,
      "S_MARKET_1.0_1.0": 35,
      "L_MARKET_2.0_1.5": 22,
-     "L_LIMIT_1.0_1.0": 13,
-     "L_MARKET_1.5_1.0": 13
+     "L_LIMIT_1.0_1.0": 14,
+     "L_MARKET_1.5_1.0": 14
     },
     "baseline_plan": "L_MARKET_2.5_1.5",
-    "baseline_expectancy_pct": 0.236,
-    "baseline_trades": 430,
+    "baseline_expectancy_pct": 0.241,
+    "baseline_trades": 432,
     "edge_over_baseline_ci95": [
-     -0.561,
-     0.951
+     -0.543,
+     0.9
     ],
     "qualified": false,
     "probabilities_calibrated": false,
@@ -266,32 +266,32 @@
    "WEEK_perp": {
     "horizon": "WEEK",
     "version": "planner-daily-1.0.0",
-    "period": "2020-09-27 → 2026-12-01",
-    "decision_days": 2256,
+    "period": "2020-09-27 → 2026-12-07",
+    "decision_days": 2262,
     "direction_accuracy": 0.5111,
-    "direction_baseline": 0.5213,
-    "trades": 424,
+    "direction_baseline": 0.5212,
+    "trades": 425,
     "not_filled": 38,
-    "tp_first_rate": 0.191,
-    "timeout_rate": 0.5283,
-    "avg_win_pct": 4.815,
+    "tp_first_rate": 0.1929,
+    "timeout_rate": 0.5271,
+    "avg_win_pct": 4.831,
     "avg_loss_pct": -4.097,
-    "expectancy_pct": 0.464,
+    "expectancy_pct": 0.483,
     "expectancy_ci95": [
-     -0.03,
-     0.982
+     0.008,
+     1.004
     ],
     "expectancy_halves": [
      0.694,
-     0.234
+     0.272
     ],
-    "holdout_expectancy_pct": 0.249,
+    "holdout_expectancy_pct": 0.365,
     "holdout_trades": 119,
     "max_drawdown_pct": 46.368,
-    "profit_factor": 1.232,
+    "profit_factor": 1.242,
     "median_days_to_target": 3.0,
-    "brier_tp": 0.1427,
-    "brier_climatology": 0.1445,
+    "brier_tp": 0.1432,
+    "brier_climatology": 0.1449,
     "reliability_gap": 0.0653,
     "plans_used": {
      "L_MARKET_2.5_1.5": 232,
@@ -299,21 +299,21 @@
      "S_MARKET_1.0_1.0": 34,
      "L_MARKET_2.0_1.5": 22,
      "L_MARKET_1.5_1.0": 16,
-     "L_LIMIT_1.0_1.0": 13
+     "L_LIMIT_1.0_1.0": 14
     },
     "baseline_plan": "L_MARKET_2.5_1.5",
-    "baseline_expectancy_pct": 0.336,
-    "baseline_trades": 430,
+    "baseline_expectancy_pct": 0.341,
+    "baseline_trades": 432,
     "edge_over_baseline_ci95": [
-     -0.597,
-     0.869
+     -0.63,
+     0.914
     ],
     "qualified": false,
     "probabilities_calibrated": false,
-    "reason": "failed: expectancy CI above zero; beats the no-model baseline (CI)",
+    "reason": "failed: beats the no-model baseline (CI)",
     "checks": {
      "enough trades (>=30)": true,
-     "expectancy CI above zero": false,
+     "expectancy CI above zero": true,
      "both halves positive": true,
      "final holdout positive": true,
      "beats the no-model baseline (CI)": false,
@@ -339,47 +339,47 @@
     "TREND": {
      "horizon": "WEEK",
      "version": "planner-daily-1.0.0",
-     "period": "2020-09-27 → 2026-12-01",
-     "decision_days": 1459,
-     "direction_accuracy": 0.5326,
-     "direction_baseline": 0.5408,
-     "trades": 327,
-     "not_filled": 17,
-     "tp_first_rate": 0.1896,
-     "timeout_rate": 0.5168,
-     "avg_win_pct": 4.957,
+     "period": "2020-09-27 → 2026-12-07",
+     "decision_days": 1465,
+     "direction_accuracy": 0.5324,
+     "direction_baseline": 0.5406,
+     "trades": 328,
+     "not_filled": 18,
+     "tp_first_rate": 0.1921,
+     "timeout_rate": 0.5152,
+     "avg_win_pct": 4.976,
      "avg_loss_pct": -4.324,
-     "expectancy_pct": 0.217,
+     "expectancy_pct": 0.241,
      "expectancy_ci95": [
-      -0.418,
-      0.828
+      -0.387,
+      0.826
      ],
      "expectancy_halves": [
-      0.17,
-      0.264
+      0.16,
+      0.322
      ],
-     "holdout_expectancy_pct": 0.136,
+     "holdout_expectancy_pct": 0.143,
      "holdout_trades": 90,
      "max_drawdown_pct": 86.019,
-     "profit_factor": 1.098,
+     "profit_factor": 1.109,
      "median_days_to_target": 3.0,
-     "brier_tp": 0.1586,
-     "brier_climatology": 0.1539,
-     "reliability_gap": 0.232,
+     "brier_tp": 0.1591,
+     "brier_climatology": 0.1546,
+     "reliability_gap": 0.2152,
      "plans_used": {
       "L_MARKET_2.5_1.5": 189,
-      "S_MARKET_1.0_1.0": 42,
+      "S_MARKET_1.0_1.0": 43,
       "S_MARKET_2.5_1.5": 32,
       "L_MARKET_2.0_1.5": 28,
       "S_MARKET_2.0_1.5": 13,
       "L_MARKET_1.5_1.0": 7
      },
      "baseline_plan": "L_MARKET_2.5_1.5",
-     "baseline_expectancy_pct": 0.316,
-     "baseline_trades": 324,
+     "baseline_expectancy_pct": 0.322,
+     "baseline_trades": 326,
      "edge_over_baseline_ci95": [
-      -0.985,
-      0.832
+      -0.948,
+      0.784
      ],
      "qualified": false,
      "probabilities_calibrated": false,
@@ -411,7 +411,7 @@
     "RANGE": {
      "horizon": "WEEK",
      "version": "planner-daily-1.0.0",
-     "period": "2020-09-27 → 2026-12-01",
+     "period": "2020-09-27 → 2026-12-07",
      "decision_days": 270,
      "direction_accuracy": 0.5148,
      "direction_baseline": 0.5074,
@@ -483,47 +483,47 @@
     "HIGH_VOL": {
      "horizon": "WEEK",
      "version": "planner-daily-1.0.0",
-     "period": "2020-09-27 → 2026-12-01",
-     "decision_days": 455,
-     "direction_accuracy": 0.5121,
-     "direction_baseline": 0.5165,
-     "trades": 98,
+     "period": "2020-09-27 → 2026-12-07",
+     "decision_days": 461,
+     "direction_accuracy": 0.5119,
+     "direction_baseline": 0.5163,
+     "trades": 100,
      "not_filled": 1,
-     "tp_first_rate": 0.1122,
-     "timeout_rate": 0.6633,
-     "avg_win_pct": 6.512,
-     "avg_loss_pct": -5.265,
-     "expectancy_pct": 0.503,
+     "tp_first_rate": 0.12,
+     "timeout_rate": 0.65,
+     "avg_win_pct": 6.721,
+     "avg_loss_pct": -5.32,
+     "expectancy_pct": 0.58,
      "expectancy_ci95": [
-      -0.991,
-      1.923
+      -0.851,
+      2.006
      ],
      "expectancy_halves": [
-      1.348,
-      -0.341
+      1.464,
+      -0.304
      ],
-     "holdout_expectancy_pct": -1.159,
-     "holdout_trades": 31,
+     "holdout_expectancy_pct": -0.825,
+     "holdout_trades": 33,
      "max_drawdown_pct": 76.944,
-     "profit_factor": 1.187,
+     "profit_factor": 1.214,
      "median_days_to_target": 4.0,
-     "brier_tp": 0.0877,
-     "brier_climatology": 0.0995,
-     "reliability_gap": 0.019,
+     "brier_tp": 0.0929,
+     "brier_climatology": 0.1058,
+     "reliability_gap": 0.0084,
      "plans_used": {
-      "L_MARKET_2.5_1.5": 59,
+      "L_MARKET_2.5_1.5": 60,
       "L_MARKET_2.0_1.5": 18,
       "L_MARKET_1.5_1.0": 11,
       "S_MARKET_2.5_1.5": 4,
-      "S_MARKET_2.0_1.5": 2,
-      "S_MARKET_1.0_1.0": 2
+      "L_LIMIT_2.0_1.5": 3,
+      "S_MARKET_2.0_1.5": 2
      },
      "baseline_plan": "L_MARKET_2.5_1.5",
-     "baseline_expectancy_pct": -0.257,
-     "baseline_trades": 96,
+     "baseline_expectancy_pct": -0.225,
+     "baseline_trades": 98,
      "edge_over_baseline_ci95": [
-      -1.241,
-      2.73
+      -1.325,
+      2.908
      ],
      "qualified": false,
      "probabilities_calibrated": false,
@@ -556,10 +556,10 @@
    "MONTH": {
     "horizon": "MONTH",
     "version": "planner-daily-1.0.0",
-    "period": "2020-09-27 → 2026-11-15",
-    "decision_days": 2240,
-    "direction_accuracy": 0.5308,
-    "direction_baseline": 0.5228,
+    "period": "2020-09-27 → 2026-11-21",
+    "decision_days": 2246,
+    "direction_accuracy": 0.5321,
+    "direction_baseline": 0.5214,
     "trades": 133,
     "not_filled": 3,
     "tp_first_rate": 0.218,
@@ -628,10 +628,10 @@
    "MONTH_perp": {
     "horizon": "MONTH",
     "version": "planner-daily-1.0.0",
-    "period": "2020-09-27 → 2026-11-15",
-    "decision_days": 2240,
-    "direction_accuracy": 0.5308,
-    "direction_baseline": 0.5228,
+    "period": "2020-09-27 → 2026-11-21",
+    "decision_days": 2246,
+    "direction_accuracy": 0.5321,
+    "direction_baseline": 0.5214,
     "trades": 133,
     "not_filled": 3,
     "tp_first_rate": 0.218,
@@ -701,10 +701,10 @@
     "TREND": {
      "horizon": "MONTH",
      "version": "planner-daily-1.0.0",
-     "period": "2020-09-27 → 2026-11-15",
-     "decision_days": 1443,
-     "direction_accuracy": 0.51,
-     "direction_baseline": 0.5315,
+     "period": "2020-09-27 → 2026-11-21",
+     "decision_days": 1449,
+     "direction_accuracy": 0.5121,
+     "direction_baseline": 0.5293,
      "trades": 120,
      "not_filled": 3,
      "tp_first_rate": 0.275,
@@ -720,8 +720,8 @@
       3.086,
       2.498
      ],
-     "holdout_expectancy_pct": 1.224,
-     "holdout_trades": 34,
+     "holdout_expectancy_pct": 1.493,
+     "holdout_trades": 33,
      "max_drawdown_pct": 99.242,
      "profit_factor": 1.789,
      "median_days_to_target": 12.0,
@@ -773,7 +773,7 @@
     "RANGE": {
      "horizon": "MONTH",
      "version": "planner-daily-1.0.0",
-     "period": "2020-09-27 → 2026-11-15",
+     "period": "2020-09-27 → 2026-11-21",
      "decision_days": 270,
      "direction_accuracy": 0.463,
      "direction_baseline": 0.5222,
@@ -845,9 +845,9 @@
     "HIGH_VOL": {
      "horizon": "MONTH",
      "version": "planner-daily-1.0.0",
-     "period": "2020-09-27 → 2026-11-15",
-     "decision_days": 439,
-     "direction_accuracy": 0.5763,
+     "period": "2020-09-27 → 2026-11-21",
+     "decision_days": 445,
+     "direction_accuracy": 0.582,
      "direction_baseline": 0.5034,
      "trades": 36,
      "not_filled": 0,
@@ -921,30 +921,30 @@
       "rule": "BREAKOUT_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 2192,
-      "targets": 729,
-      "stops": 1312,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 2199,
+      "targets": 732,
+      "stops": 1316,
       "timeouts": 151,
-      "win_rate": 0.3522,
-      "avg_net_pct": -0.1713,
+      "win_rate": 0.3524,
+      "avg_net_pct": -0.1711,
       "avg_net_ci95": [
-       -0.1904,
-       -0.1515
+       -0.1914,
+       -0.1512
       ],
       "halves_pct": [
-       -0.1699,
-       -0.1728
+       -0.169,
+       -0.1732
       ],
-      "holdout_trades": 411,
-      "holdout_avg_pct": -0.1728,
-      "total_net_pct": -375.58,
-      "max_drawdown_pct": 377.03,
+      "holdout_trades": 406,
+      "holdout_avg_pct": -0.1749,
+      "total_net_pct": -376.28,
+      "max_drawdown_pct": 378.23,
       "trades_per_week": 7.09,
-      "baseline_avg_pct": -0.1592,
+      "baseline_avg_pct": -0.1542,
       "edge_ci95": [
-       -0.0354,
-       0.0118
+       -0.0405,
+       0.0055
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -960,30 +960,30 @@
       "rule": "BREAKOUT_LONG",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 2065,
-      "targets": 879,
-      "stops": 885,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 2072,
+      "targets": 885,
+      "stops": 886,
       "timeouts": 301,
-      "win_rate": 0.4523,
-      "avg_net_pct": -0.1654,
+      "win_rate": 0.4537,
+      "avg_net_pct": -0.1637,
       "avg_net_ci95": [
-       -0.1921,
-       -0.1392
+       -0.1897,
+       -0.1369
       ],
       "halves_pct": [
-       -0.1644,
-       -0.1663
+       -0.1618,
+       -0.1657
       ],
-      "holdout_trades": 386,
-      "holdout_avg_pct": -0.173,
-      "total_net_pct": -341.47,
+      "holdout_trades": 382,
+      "holdout_avg_pct": -0.169,
+      "total_net_pct": -339.27,
       "max_drawdown_pct": 343.67,
       "trades_per_week": 6.68,
-      "baseline_avg_pct": -0.1573,
+      "baseline_avg_pct": -0.1464,
       "edge_ci95": [
-       -0.0367,
-       0.0215
+       -0.0455,
+       0.0117
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -999,30 +999,30 @@
       "rule": "BREAKOUT_SHORT",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 1999,
-      "targets": 641,
-      "stops": 1253,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 2006,
+      "targets": 642,
+      "stops": 1259,
       "timeouts": 105,
-      "win_rate": 0.3367,
-      "avg_net_pct": -0.1898,
+      "win_rate": 0.336,
+      "avg_net_pct": -0.1905,
       "avg_net_ci95": [
-       -0.2106,
-       -0.1685
+       -0.2113,
+       -0.1696
       ],
       "halves_pct": [
-       -0.2118,
-       -0.1678
+       -0.2132,
+       -0.1679
       ],
-      "holdout_trades": 453,
-      "holdout_avg_pct": -0.1289,
-      "total_net_pct": -379.38,
-      "max_drawdown_pct": 378.83,
+      "holdout_trades": 460,
+      "holdout_avg_pct": -0.133,
+      "total_net_pct": -382.18,
+      "max_drawdown_pct": 381.63,
       "trades_per_week": 6.47,
-      "baseline_avg_pct": -0.1544,
+      "baseline_avg_pct": -0.1652,
       "edge_ci95": [
-       -0.0595,
-       -0.0114
+       -0.0496,
+       -0.0
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -1038,30 +1038,30 @@
       "rule": "BREAKOUT_SHORT",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 1912,
-      "targets": 817,
-      "stops": 867,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 1919,
+      "targets": 819,
+      "stops": 872,
       "timeouts": 228,
-      "win_rate": 0.4482,
-      "avg_net_pct": -0.1791,
+      "win_rate": 0.4476,
+      "avg_net_pct": -0.1801,
       "avg_net_ci95": [
-       -0.2057,
-       -0.1513
+       -0.2075,
+       -0.1534
       ],
       "halves_pct": [
-       -0.2048,
-       -0.1535
+       -0.2053,
+       -0.1549
       ],
-      "holdout_trades": 438,
-      "holdout_avg_pct": -0.1308,
-      "total_net_pct": -342.52,
-      "max_drawdown_pct": 341.72,
-      "trades_per_week": 6.18,
-      "baseline_avg_pct": -0.146,
+      "holdout_trades": 445,
+      "holdout_avg_pct": -0.1355,
+      "total_net_pct": -345.52,
+      "max_drawdown_pct": 344.72,
+      "trades_per_week": 6.19,
+      "baseline_avg_pct": -0.14,
       "edge_ci95": [
-       -0.0631,
-       -0.0011
+       -0.0739,
+       -0.01
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -1077,30 +1077,30 @@
       "rule": "PULLBACK_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 5288,
-      "targets": 1615,
-      "stops": 2942,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 5316,
+      "targets": 1620,
+      "stops": 2965,
       "timeouts": 731,
-      "win_rate": 0.3665,
-      "avg_net_pct": -0.1568,
+      "win_rate": 0.3655,
+      "avg_net_pct": -0.1579,
       "avg_net_ci95": [
-       -0.1697,
-       -0.1441
+       -0.1707,
+       -0.1452
       ],
       "halves_pct": [
-       -0.1641,
-       -0.1495
+       -0.1634,
+       -0.1523
       ],
-      "holdout_trades": 903,
-      "holdout_avg_pct": -0.1496,
-      "total_net_pct": -829.05,
-      "max_drawdown_pct": 830.55,
-      "trades_per_week": 17.11,
-      "baseline_avg_pct": -0.1606,
+      "holdout_trades": 924,
+      "holdout_avg_pct": -0.1557,
+      "total_net_pct": -839.2,
+      "max_drawdown_pct": 841.2,
+      "trades_per_week": 17.15,
+      "baseline_avg_pct": -0.1624,
       "edge_ci95": [
-       -0.0116,
-       0.0181
+       -0.0102,
+       0.0199
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -1116,30 +1116,30 @@
       "rule": "PULLBACK_LONG",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 4456,
-      "targets": 1674,
-      "stops": 1800,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 4476,
+      "targets": 1682,
+      "stops": 1812,
       "timeouts": 982,
-      "win_rate": 0.4502,
-      "avg_net_pct": -0.1589,
+      "win_rate": 0.45,
+      "avg_net_pct": -0.1594,
       "avg_net_ci95": [
-       -0.1761,
-       -0.1421
+       -0.1762,
+       -0.1423
       ],
       "halves_pct": [
-       -0.1654,
-       -0.1524
+       -0.1646,
+       -0.1542
       ],
-      "holdout_trades": 757,
-      "holdout_avg_pct": -0.1481,
-      "total_net_pct": -707.91,
-      "max_drawdown_pct": 708.91,
-      "trades_per_week": 14.41,
-      "baseline_avg_pct": -0.1649,
+      "holdout_trades": 772,
+      "holdout_avg_pct": -0.1519,
+      "total_net_pct": -713.51,
+      "max_drawdown_pct": 715.51,
+      "trades_per_week": 14.44,
+      "baseline_avg_pct": -0.1575,
       "edge_ci95": [
-       -0.0133,
-       0.0265
+       -0.022,
+       0.0177
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -1155,69 +1155,69 @@
       "rule": "FLOW_BREAKOUT_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 599,
-      "targets": 202,
-      "stops": 352,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 601,
+      "targets": 203,
+      "stops": 353,
       "timeouts": 45,
-      "win_rate": 0.3623,
-      "avg_net_pct": -0.1613,
+      "win_rate": 0.3627,
+      "avg_net_pct": -0.1609,
       "avg_net_ci95": [
-       -0.2119,
-       -0.1113
+       -0.2115,
+       -0.1105
       ],
       "halves_pct": [
-       -0.1656,
-       -0.157
-      ],
-      "holdout_trades": 149,
-      "holdout_avg_pct": -0.1568,
-      "total_net_pct": -96.63,
-      "max_drawdown_pct": 99.03,
-      "trades_per_week": 1.94,
-      "baseline_avg_pct": -0.1597,
-      "edge_ci95": [
-       -0.0605,
-       0.0578
-      ],
-      "qualified": false,
-      "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
-      "checks": {
-       "at least 100 trades": true,
-       "average net CI above zero": false,
-       "both halves positive": false,
-       "final holdout positive": false,
-       "beats evenly-timed entries (CI)": false
-      }
-     },
-     {
-      "rule": "FLOW_BREAKOUT_LONG",
-      "stop": 0.0065,
-      "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 587,
-      "targets": 249,
-      "stops": 239,
-      "timeouts": 99,
-      "win_rate": 0.4566,
-      "avg_net_pct": -0.1495,
-      "avg_net_ci95": [
-       -0.2127,
-       -0.0892
-      ],
-      "halves_pct": [
-       -0.1507,
-       -0.1482
+       -0.1669,
+       -0.1548
       ],
       "holdout_trades": 145,
-      "holdout_avg_pct": -0.1555,
-      "total_net_pct": -87.75,
+      "holdout_avg_pct": -0.1604,
+      "total_net_pct": -96.68,
+      "max_drawdown_pct": 99.08,
+      "trades_per_week": 1.94,
+      "baseline_avg_pct": -0.1665,
+      "edge_ci95": [
+       -0.0531,
+       0.0623
+      ],
+      "qualified": false,
+      "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
+      "checks": {
+       "at least 100 trades": true,
+       "average net CI above zero": false,
+       "both halves positive": false,
+       "final holdout positive": false,
+       "beats evenly-timed entries (CI)": false
+      }
+     },
+     {
+      "rule": "FLOW_BREAKOUT_LONG",
+      "stop": 0.0065,
+      "cost": 0.0015,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 589,
+      "targets": 251,
+      "stops": 239,
+      "timeouts": 99,
+      "win_rate": 0.4584,
+      "avg_net_pct": -0.1473,
+      "avg_net_ci95": [
+       -0.2101,
+       -0.0833
+      ],
+      "halves_pct": [
+       -0.1485,
+       -0.146
+      ],
+      "holdout_trades": 141,
+      "holdout_avg_pct": -0.1556,
+      "total_net_pct": -86.75,
       "max_drawdown_pct": 92.0,
       "trades_per_week": 1.9,
-      "baseline_avg_pct": -0.1693,
+      "baseline_avg_pct": -0.1569,
       "edge_ci95": [
-       -0.0526,
-       0.0948
+       -0.0614,
+       0.0833
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -1233,7 +1233,7 @@
       "rule": "TAKER_SURGE_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
+      "period": "2021-01-01 -> 2026-12-11",
       "trades": 230,
       "targets": 54,
       "stops": 125,
@@ -1248,15 +1248,15 @@
        -0.2257,
        -0.1715
       ],
-      "holdout_trades": 111,
-      "holdout_avg_pct": -0.1649,
+      "holdout_trades": 109,
+      "holdout_avg_pct": -0.1681,
       "total_net_pct": -45.68,
       "max_drawdown_pct": 46.18,
       "trades_per_week": 0.74,
-      "baseline_avg_pct": -0.1507,
+      "baseline_avg_pct": -0.1709,
       "edge_ci95": [
-       -0.1352,
-       0.0436
+       -0.1171,
+       0.0644
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -1272,7 +1272,7 @@
       "rule": "TAKER_SURGE_LONG",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
+      "period": "2021-01-01 -> 2026-12-11",
       "trades": 227,
       "targets": 68,
       "stops": 83,
@@ -1287,15 +1287,15 @@
        -0.1982,
        -0.195
       ],
-      "holdout_trades": 109,
-      "holdout_avg_pct": -0.1849,
+      "holdout_trades": 107,
+      "holdout_avg_pct": -0.1884,
       "total_net_pct": -44.62,
       "max_drawdown_pct": 45.12,
       "trades_per_week": 0.73,
-      "baseline_avg_pct": -0.167,
+      "baseline_avg_pct": -0.176,
       "edge_ci95": [
-       -0.1399,
-       0.0756
+       -0.1282,
+       0.0863
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -1311,7 +1311,7 @@
       "rule": "FUNDING_FADE_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
+      "period": "2021-01-01 -> 2026-12-11",
       "trades": 0,
       "targets": 0,
       "stops": 0,
@@ -1335,7 +1335,7 @@
       "rule": "FUNDING_FADE_LONG",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
+      "period": "2021-01-01 -> 2026-12-11",
       "trades": 0,
       "targets": 0,
       "stops": 0,
@@ -1359,7 +1359,7 @@
       "rule": "CAPITULATION_REVERSAL_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
+      "period": "2021-01-01 -> 2026-12-11",
       "trades": 229,
       "targets": 75,
       "stops": 153,
@@ -1379,10 +1379,10 @@
       "total_net_pct": -46.35,
       "max_drawdown_pct": 47.3,
       "trades_per_week": 0.74,
-      "baseline_avg_pct": -0.1614,
+      "baseline_avg_pct": -0.1355,
       "edge_ci95": [
-       -0.1325,
-       0.0536
+       -0.1651,
+       0.0282
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -1398,7 +1398,7 @@
       "rule": "CAPITULATION_REVERSAL_LONG",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
+      "period": "2021-01-01 -> 2026-12-11",
       "trades": 228,
       "targets": 110,
       "stops": 113,
@@ -1418,10 +1418,10 @@
       "total_net_pct": -36.37,
       "max_drawdown_pct": 39.47,
       "trades_per_week": 0.74,
-      "baseline_avg_pct": -0.1571,
+      "baseline_avg_pct": -0.1741,
       "edge_ci95": [
-       -0.1262,
-       0.1148
+       -0.1077,
+       0.1324
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -1437,30 +1437,30 @@
       "rule": "INTRADAY_MOMENTUM_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 1094,
-      "targets": 330,
-      "stops": 571,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 1098,
+      "targets": 332,
+      "stops": 573,
       "timeouts": 193,
-      "win_rate": 0.3519,
-      "avg_net_pct": -0.1561,
+      "win_rate": 0.3525,
+      "avg_net_pct": -0.1556,
       "avg_net_ci95": [
-       -0.1925,
-       -0.1195
+       -0.1926,
+       -0.1218
       ],
       "halves_pct": [
-       -0.1383,
-       -0.1739
+       -0.1379,
+       -0.1734
       ],
       "holdout_trades": 215,
-      "holdout_avg_pct": -0.2054,
-      "total_net_pct": -170.76,
-      "max_drawdown_pct": 170.21,
+      "holdout_avg_pct": -0.2045,
+      "total_net_pct": -170.86,
+      "max_drawdown_pct": 170.81,
       "trades_per_week": 3.54,
-      "baseline_avg_pct": -0.1542,
+      "baseline_avg_pct": -0.1796,
       "edge_ci95": [
-       -0.0469,
-       0.0371
+       -0.0184,
+       0.0654
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -1476,30 +1476,30 @@
       "rule": "INTRADAY_MOMENTUM_LONG",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 1094,
-      "targets": 407,
-      "stops": 363,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 1098,
+      "targets": 410,
+      "stops": 364,
       "timeouts": 324,
-      "win_rate": 0.4424,
-      "avg_net_pct": -0.1336,
+      "win_rate": 0.4435,
+      "avg_net_pct": -0.1324,
       "avg_net_ci95": [
-       -0.1775,
-       -0.0898
+       -0.1757,
+       -0.0899
       ],
       "halves_pct": [
-       -0.1063,
-       -0.1608
+       -0.1064,
+       -0.1584
       ],
       "holdout_trades": 215,
-      "holdout_avg_pct": -0.1954,
-      "total_net_pct": -146.11,
-      "max_drawdown_pct": 145.31,
+      "holdout_avg_pct": -0.1909,
+      "total_net_pct": -145.41,
+      "max_drawdown_pct": 146.11,
       "trades_per_week": 3.54,
-      "baseline_avg_pct": -0.1411,
+      "baseline_avg_pct": -0.1767,
       "edge_ci95": [
-       -0.042,
-       0.0578
+       -0.0079,
+       0.0937
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -1515,69 +1515,69 @@
       "rule": "LATE_HOUR_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 2165,
-      "targets": 636,
-      "stops": 1135,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 2171,
+      "targets": 637,
+      "stops": 1140,
       "timeouts": 394,
-      "win_rate": 0.3598,
-      "avg_net_pct": -0.1547,
+      "win_rate": 0.3593,
+      "avg_net_pct": -0.1553,
       "avg_net_ci95": [
-       -0.1803,
-       -0.1292
+       -0.1798,
+       -0.1304
       ],
       "halves_pct": [
-       -0.1579,
-       -0.1516
+       -0.1561,
+       -0.1546
       ],
-      "holdout_trades": 433,
-      "holdout_avg_pct": -0.167,
-      "total_net_pct": -334.99,
-      "max_drawdown_pct": 334.94,
+      "holdout_trades": 434,
+      "holdout_avg_pct": -0.1696,
+      "total_net_pct": -337.24,
+      "max_drawdown_pct": 337.19,
+      "trades_per_week": 7.0,
+      "baseline_avg_pct": -0.1646,
+      "edge_ci95": [
+       -0.0204,
+       0.0377
+      ],
+      "qualified": false,
+      "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
+      "checks": {
+       "at least 100 trades": true,
+       "average net CI above zero": false,
+       "both halves positive": false,
+       "final holdout positive": false,
+       "beats evenly-timed entries (CI)": false
+      }
+     },
+     {
+      "rule": "LATE_HOUR_LONG",
+      "stop": 0.0065,
+      "cost": 0.0015,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 2171,
+      "targets": 781,
+      "stops": 759,
+      "timeouts": 631,
+      "win_rate": 0.4417,
+      "avg_net_pct": -0.1451,
+      "avg_net_ci95": [
+       -0.1759,
+       -0.1135
+      ],
+      "halves_pct": [
+       -0.143,
+       -0.1472
+      ],
+      "holdout_trades": 434,
+      "holdout_avg_pct": -0.1674,
+      "total_net_pct": -314.93,
+      "max_drawdown_pct": 314.63,
       "trades_per_week": 7.0,
       "baseline_avg_pct": -0.1647,
       "edge_ci95": [
-       -0.0185,
-       0.0404
-      ],
-      "qualified": false,
-      "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
-      "checks": {
-       "at least 100 trades": true,
-       "average net CI above zero": false,
-       "both halves positive": false,
-       "final holdout positive": false,
-       "beats evenly-timed entries (CI)": false
-      }
-     },
-     {
-      "rule": "LATE_HOUR_LONG",
-      "stop": 0.0065,
-      "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 2165,
-      "targets": 780,
-      "stops": 755,
-      "timeouts": 630,
-      "win_rate": 0.4425,
-      "avg_net_pct": -0.144,
-      "avg_net_ci95": [
-       -0.1757,
-       -0.1128
-      ],
-      "halves_pct": [
-       -0.1447,
-       -0.1433
-      ],
-      "holdout_trades": 433,
-      "holdout_avg_pct": -0.1634,
-      "total_net_pct": -311.8,
-      "max_drawdown_pct": 311.5,
-      "trades_per_week": 7.0,
-      "baseline_avg_pct": -0.163,
-      "edge_ci95": [
-       -0.019,
-       0.0568
+       -0.0167,
+       0.058
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -1593,16 +1593,16 @@
    }
   },
   "ETHUSDT": {
-   "bars_1h": 51946,
+   "bars_1h": 52090,
    "first": "2021-01-01 00:00:00+00:00",
-   "last": "2026-12-05 23:00:00+00:00",
+   "last": "2026-12-11 23:00:00+00:00",
    "data_quality": {
     "status": "FAIL",
     "checks": [
      {
       "code": "freshness",
       "status": "FAIL",
-      "value": "15"
+      "value": "17"
      },
      {
       "code": "coverage",
@@ -1630,53 +1630,53 @@
       "value": "1"
      }
     ],
-    "bars": 51946,
+    "bars": 52090,
     "first": "2021-01-01 00:00:00+00:00",
-    "last": "2026-12-05 23:00:00+00:00"
+    "last": "2026-12-11 23:00:00+00:00"
    },
    "HOURS": {
     "horizon": "HOURS",
     "version": "planner-daily-1.0.0",
-    "period": "2021-07-02 → 2026-12-05",
-    "decision_days": 47558,
-    "direction_accuracy": 0.5151,
-    "direction_baseline": 0.5051,
-    "trades": 3122,
-    "not_filled": 430,
-    "tp_first_rate": 0.2979,
-    "timeout_rate": 0.3075,
+    "period": "2021-07-02 → 2026-12-11",
+    "decision_days": 47702,
+    "direction_accuracy": 0.5149,
+    "direction_baseline": 0.505,
+    "trades": 3127,
+    "not_filled": 431,
+    "tp_first_rate": 0.2974,
+    "timeout_rate": 0.307,
     "avg_win_pct": 1.523,
-    "avg_loss_pct": -1.265,
-    "expectancy_pct": -0.054,
+    "avg_loss_pct": -1.268,
+    "expectancy_pct": -0.057,
     "expectancy_ci95": [
-     -0.111,
-     0.003
+     -0.117,
+     0.001
     ],
     "expectancy_halves": [
      -0.035,
-     -0.073
+     -0.08
     ],
-    "holdout_expectancy_pct": -0.026,
-    "holdout_trades": 346,
+    "holdout_expectancy_pct": -0.064,
+    "holdout_trades": 347,
     "max_drawdown_pct": 232.877,
-    "profit_factor": 0.924,
+    "profit_factor": 0.92,
     "median_days_to_target": 3.0,
-    "brier_tp": 0.2057,
-    "brier_climatology": 0.2102,
-    "reliability_gap": 0.072,
+    "brier_tp": 0.2056,
+    "brier_climatology": 0.21,
+    "reliability_gap": 0.0728,
     "plans_used": {
-     "L_MARKET_2.0_1.5": 1071,
-     "S_MARKET_2.0_1.5": 820,
+     "L_MARKET_2.0_1.5": 1072,
+     "S_MARKET_2.0_1.5": 823,
      "L_MARKET_2.0_1.0": 352,
      "S_MARKET_2.0_1.0": 265,
      "L_LIMIT_2.0_1.5": 167,
      "S_LIMIT_2.0_1.5": 137
     },
     "baseline_plan": "L_MARKET_2.0_1.5",
-    "baseline_expectancy_pct": -0.139,
-    "baseline_trades": 7413,
+    "baseline_expectancy_pct": -0.137,
+    "baseline_trades": 7437,
     "edge_over_baseline_ci95": [
-     0.019,
+     0.015,
      0.149
     ],
     "qualified": false,
@@ -1711,46 +1711,46 @@
    "HOURS_perp": {
     "horizon": "HOURS",
     "version": "planner-daily-1.0.0",
-    "period": "2021-07-02 → 2026-12-05",
-    "decision_days": 47558,
-    "direction_accuracy": 0.5151,
-    "direction_baseline": 0.5051,
-    "trades": 3122,
-    "not_filled": 430,
-    "tp_first_rate": 0.2979,
-    "timeout_rate": 0.3075,
+    "period": "2021-07-02 → 2026-12-11",
+    "decision_days": 47702,
+    "direction_accuracy": 0.5149,
+    "direction_baseline": 0.505,
+    "trades": 3127,
+    "not_filled": 431,
+    "tp_first_rate": 0.2974,
+    "timeout_rate": 0.307,
     "avg_win_pct": 1.523,
-    "avg_loss_pct": -1.265,
-    "expectancy_pct": -0.054,
+    "avg_loss_pct": -1.268,
+    "expectancy_pct": -0.057,
     "expectancy_ci95": [
-     -0.111,
-     0.003
+     -0.117,
+     0.001
     ],
     "expectancy_halves": [
      -0.035,
-     -0.073
+     -0.08
     ],
-    "holdout_expectancy_pct": -0.026,
-    "holdout_trades": 346,
+    "holdout_expectancy_pct": -0.064,
+    "holdout_trades": 347,
     "max_drawdown_pct": 232.877,
-    "profit_factor": 0.924,
+    "profit_factor": 0.92,
     "median_days_to_target": 3.0,
-    "brier_tp": 0.2057,
-    "brier_climatology": 0.2102,
-    "reliability_gap": 0.072,
+    "brier_tp": 0.2056,
+    "brier_climatology": 0.21,
+    "reliability_gap": 0.0728,
     "plans_used": {
-     "L_MARKET_2.0_1.5": 1071,
-     "S_MARKET_2.0_1.5": 820,
+     "L_MARKET_2.0_1.5": 1072,
+     "S_MARKET_2.0_1.5": 823,
      "L_MARKET_2.0_1.0": 352,
      "S_MARKET_2.0_1.0": 265,
      "L_LIMIT_2.0_1.5": 167,
      "S_LIMIT_2.0_1.5": 137
     },
     "baseline_plan": "L_MARKET_2.0_1.5",
-    "baseline_expectancy_pct": -0.139,
-    "baseline_trades": 7413,
+    "baseline_expectancy_pct": -0.137,
+    "baseline_trades": 7437,
     "edge_over_baseline_ci95": [
-     0.019,
+     0.015,
      0.149
     ],
     "qualified": false,
@@ -1786,46 +1786,46 @@
     "base": {
      "horizon": "HOURS",
      "version": "planner-daily-1.0.0",
-     "period": "2021-07-02 → 2026-12-05",
-     "decision_days": 47558,
-     "direction_accuracy": 0.5151,
-     "direction_baseline": 0.5051,
-     "trades": 3122,
-     "not_filled": 430,
-     "tp_first_rate": 0.2979,
-     "timeout_rate": 0.3075,
+     "period": "2021-07-02 → 2026-12-11",
+     "decision_days": 47702,
+     "direction_accuracy": 0.5149,
+     "direction_baseline": 0.505,
+     "trades": 3127,
+     "not_filled": 431,
+     "tp_first_rate": 0.2974,
+     "timeout_rate": 0.307,
      "avg_win_pct": 1.523,
-     "avg_loss_pct": -1.265,
-     "expectancy_pct": -0.054,
+     "avg_loss_pct": -1.268,
+     "expectancy_pct": -0.057,
      "expectancy_ci95": [
-      -0.111,
-      0.003
+      -0.117,
+      0.001
      ],
      "expectancy_halves": [
       -0.035,
-      -0.073
+      -0.08
      ],
-     "holdout_expectancy_pct": -0.026,
-     "holdout_trades": 346,
+     "holdout_expectancy_pct": -0.064,
+     "holdout_trades": 347,
      "max_drawdown_pct": 232.877,
-     "profit_factor": 0.924,
+     "profit_factor": 0.92,
      "median_days_to_target": 3.0,
-     "brier_tp": 0.2057,
-     "brier_climatology": 0.2102,
-     "reliability_gap": 0.072,
+     "brier_tp": 0.2056,
+     "brier_climatology": 0.21,
+     "reliability_gap": 0.0728,
      "plans_used": {
-      "L_MARKET_2.0_1.5": 1071,
-      "S_MARKET_2.0_1.5": 820,
+      "L_MARKET_2.0_1.5": 1072,
+      "S_MARKET_2.0_1.5": 823,
       "L_MARKET_2.0_1.0": 352,
       "S_MARKET_2.0_1.0": 265,
       "L_LIMIT_2.0_1.5": 167,
       "S_LIMIT_2.0_1.5": 137
      },
      "baseline_plan": "L_MARKET_2.0_1.5",
-     "baseline_expectancy_pct": -0.139,
-     "baseline_trades": 7413,
+     "baseline_expectancy_pct": -0.137,
+     "baseline_trades": 7437,
      "edge_over_baseline_ci95": [
-      0.019,
+      0.015,
       0.149
      ],
      "qualified": false,
@@ -1860,47 +1860,47 @@
     "btc_lead": {
      "horizon": "HOURS",
      "version": "planner-daily-1.0.0",
-     "period": "2021-07-02 → 2026-12-05",
-     "decision_days": 47558,
-     "direction_accuracy": 0.5142,
-     "direction_baseline": 0.5051,
-     "trades": 3136,
-     "not_filled": 463,
-     "tp_first_rate": 0.2988,
-     "timeout_rate": 0.3001,
+     "period": "2021-07-02 → 2026-12-11",
+     "decision_days": 47702,
+     "direction_accuracy": 0.5141,
+     "direction_baseline": 0.505,
+     "trades": 3142,
+     "not_filled": 465,
+     "tp_first_rate": 0.2982,
+     "timeout_rate": 0.2998,
      "avg_win_pct": 1.544,
-     "avg_loss_pct": -1.277,
-     "expectancy_pct": -0.061,
+     "avg_loss_pct": -1.279,
+     "expectancy_pct": -0.064,
      "expectancy_ci95": [
       -0.122,
-      -0.004
+      -0.005
      ],
      "expectancy_halves": [
-      -0.037,
-      -0.085
+      -0.038,
+      -0.089
      ],
-     "holdout_expectancy_pct": -0.097,
-     "holdout_trades": 347,
-     "max_drawdown_pct": 221.571,
-     "profit_factor": 0.916,
+     "holdout_expectancy_pct": -0.128,
+     "holdout_trades": 349,
+     "max_drawdown_pct": 227.817,
+     "profit_factor": 0.913,
      "median_days_to_target": 3.0,
-     "brier_tp": 0.2054,
-     "brier_climatology": 0.2092,
-     "reliability_gap": 0.0535,
+     "brier_tp": 0.2052,
+     "brier_climatology": 0.2089,
+     "reliability_gap": 0.0542,
      "plans_used": {
-      "L_MARKET_2.0_1.5": 1062,
-      "S_MARKET_2.0_1.5": 754,
+      "L_MARKET_2.0_1.5": 1063,
+      "S_MARKET_2.0_1.5": 757,
       "L_MARKET_2.0_1.0": 375,
       "S_MARKET_2.0_1.0": 296,
-      "L_LIMIT_2.0_1.5": 159,
+      "L_LIMIT_2.0_1.5": 160,
       "S_LIMIT_2.0_1.5": 152
      },
      "baseline_plan": "L_MARKET_2.0_1.5",
-     "baseline_expectancy_pct": -0.139,
-     "baseline_trades": 7413,
+     "baseline_expectancy_pct": -0.137,
+     "baseline_trades": 7437,
      "edge_over_baseline_ci95": [
-      0.013,
-      0.146
+      0.011,
+      0.142
      ],
      "qualified": false,
      "probabilities_calibrated": false,
@@ -1938,47 +1938,47 @@
    "WEEK": {
     "horizon": "WEEK",
     "version": "planner-daily-1.0.0",
-    "period": "2020-09-27 → 2026-12-01",
-    "decision_days": 2256,
+    "period": "2020-09-27 → 2026-12-07",
+    "decision_days": 2262,
     "direction_accuracy": 0.5035,
     "direction_baseline": 0.5155,
-    "trades": 424,
-    "not_filled": 38,
-    "tp_first_rate": 0.1816,
-    "timeout_rate": 0.5425,
+    "trades": 426,
+    "not_filled": 39,
+    "tp_first_rate": 0.1808,
+    "timeout_rate": 0.5399,
     "avg_win_pct": 5.762,
-    "avg_loss_pct": -5.528,
-    "expectancy_pct": 0.037,
+    "avg_loss_pct": -5.561,
+    "expectancy_pct": -0.006,
     "expectancy_ci95": [
-     -0.604,
-     0.693
+     -0.718,
+     0.613
     ],
     "expectancy_halves": [
-     0.235,
-     -0.161
+     0.236,
+     -0.248
     ],
-    "holdout_expectancy_pct": 0.087,
-    "holdout_trades": 118,
+    "holdout_expectancy_pct": 0.03,
+    "holdout_trades": 119,
     "max_drawdown_pct": 138.354,
-    "profit_factor": 1.013,
+    "profit_factor": 0.998,
     "median_days_to_target": 3.0,
-    "brier_tp": 0.1334,
-    "brier_climatology": 0.144,
-    "reliability_gap": 0.0754,
+    "brier_tp": 0.1332,
+    "brier_climatology": 0.1438,
+    "reliability_gap": 0.077,
     "plans_used": {
      "L_MARKET_2.5_1.5": 243,
      "S_MARKET_2.5_1.5": 32,
-     "L_MARKET_2.0_1.5": 29,
+     "L_MARKET_2.0_1.5": 30,
      "S_MARKET_2.0_1.5": 27,
      "S_MARKET_1.0_1.0": 22,
      "S_MARKET_1.5_1.0": 21
     },
     "baseline_plan": "L_MARKET_2.5_1.5",
-    "baseline_expectancy_pct": -0.031,
-    "baseline_trades": 431,
+    "baseline_expectancy_pct": -0.034,
+    "baseline_trades": 433,
     "edge_over_baseline_ci95": [
-     -0.895,
-     1.059
+     -0.932,
+     0.968
     ],
     "qualified": false,
     "probabilities_calibrated": false,
@@ -2010,47 +2010,47 @@
    "WEEK_perp": {
     "horizon": "WEEK",
     "version": "planner-daily-1.0.0",
-    "period": "2020-09-27 → 2026-12-01",
-    "decision_days": 2256,
+    "period": "2020-09-27 → 2026-12-07",
+    "decision_days": 2262,
     "direction_accuracy": 0.5035,
     "direction_baseline": 0.5155,
-    "trades": 428,
+    "trades": 430,
     "not_filled": 29,
-    "tp_first_rate": 0.1799,
-    "timeout_rate": 0.5537,
+    "tp_first_rate": 0.1791,
+    "timeout_rate": 0.5535,
     "avg_win_pct": 5.897,
-    "avg_loss_pct": -5.293,
-    "expectancy_pct": 0.224,
+    "avg_loss_pct": -5.32,
+    "expectancy_pct": 0.184,
     "expectancy_ci95": [
-     -0.431,
-     0.881
+     -0.469,
+     0.803
     ],
     "expectancy_halves": [
-     0.287,
-     0.16
+     0.288,
+     0.08
     ],
-    "holdout_expectancy_pct": 0.289,
-    "holdout_trades": 119,
+    "holdout_expectancy_pct": 0.244,
+    "holdout_trades": 120,
     "max_drawdown_pct": 98.268,
-    "profit_factor": 1.083,
+    "profit_factor": 1.068,
     "median_days_to_target": 3.0,
-    "brier_tp": 0.1332,
-    "brier_climatology": 0.1438,
+    "brier_tp": 0.1327,
+    "brier_climatology": 0.1432,
     "reliability_gap": 0.0802,
     "plans_used": {
      "L_MARKET_2.5_1.5": 244,
      "S_MARKET_2.5_1.5": 32,
-     "L_MARKET_2.0_1.5": 30,
-     "S_MARKET_2.0_1.5": 26,
+     "L_MARKET_2.0_1.5": 31,
+     "S_MARKET_2.0_1.5": 27,
      "S_MARKET_1.0_1.0": 23,
      "S_MARKET_1.5_1.0": 21
     },
     "baseline_plan": "L_MARKET_2.5_1.5",
-    "baseline_expectancy_pct": 0.069,
-    "baseline_trades": 431,
+    "baseline_expectancy_pct": 0.066,
+    "baseline_trades": 433,
     "edge_over_baseline_ci95": [
-     -0.82,
-     1.094
+     -0.828,
+     1.078
     ],
     "qualified": false,
     "probabilities_calibrated": false,
@@ -2083,47 +2083,47 @@
     "TREND": {
      "horizon": "WEEK",
      "version": "planner-daily-1.0.0",
-     "period": "2020-09-27 → 2026-12-01",
-     "decision_days": 1448,
-     "direction_accuracy": 0.5152,
-     "direction_baseline": 0.5035,
-     "trades": 321,
-     "not_filled": 22,
-     "tp_first_rate": 0.1994,
-     "timeout_rate": 0.4829,
+     "period": "2020-09-27 → 2026-12-07",
+     "decision_days": 1454,
+     "direction_accuracy": 0.5151,
+     "direction_baseline": 0.5034,
+     "trades": 322,
+     "not_filled": 23,
+     "tp_first_rate": 0.1988,
+     "timeout_rate": 0.4814,
      "avg_win_pct": 6.441,
-     "avg_loss_pct": -5.558,
-     "expectancy_pct": 0.011,
+     "avg_loss_pct": -5.565,
+     "expectancy_pct": -0.01,
      "expectancy_ci95": [
-      -0.78,
-      0.825
+      -0.786,
+      0.821
      ],
      "expectancy_halves": [
-      -0.214,
-      0.235
+      -0.21,
+      0.19
      ],
-     "holdout_expectancy_pct": 0.331,
+     "holdout_expectancy_pct": 0.378,
      "holdout_trades": 98,
      "max_drawdown_pct": 133.344,
-     "profit_factor": 1.004,
+     "profit_factor": 0.997,
      "median_days_to_target": 3.0,
-     "brier_tp": 0.1519,
-     "brier_climatology": 0.1582,
+     "brier_tp": 0.1516,
+     "brier_climatology": 0.1579,
      "reliability_gap": 0.1927,
      "plans_used": {
       "L_MARKET_2.5_1.5": 175,
       "S_MARKET_1.5_1.0": 47,
       "L_MARKET_2.0_1.5": 26,
-      "L_MARKET_1.5_1.0": 13,
+      "L_MARKET_1.5_1.0": 14,
       "L_LIMIT_2.0_1.5": 12,
       "S_MARKET_2.5_1.5": 12
      },
      "baseline_plan": "L_MARKET_2.5_1.5",
-     "baseline_expectancy_pct": 0.147,
-     "baseline_trades": 323,
+     "baseline_expectancy_pct": 0.143,
+     "baseline_trades": 325,
      "edge_over_baseline_ci95": [
-      -1.262,
-      0.951
+      -1.307,
+      0.953
      ],
      "qualified": false,
      "probabilities_calibrated": false,
@@ -2155,7 +2155,7 @@
     "RANGE": {
      "horizon": "WEEK",
      "version": "planner-daily-1.0.0",
-     "period": "2020-09-27 → 2026-12-01",
+     "period": "2020-09-27 → 2026-12-07",
      "decision_days": 226,
      "direction_accuracy": 0.4292,
      "direction_baseline": 0.5221,
@@ -2227,35 +2227,35 @@
     "HIGH_VOL": {
      "horizon": "WEEK",
      "version": "planner-daily-1.0.0",
-     "period": "2020-09-27 → 2026-12-01",
-     "decision_days": 436,
-     "direction_accuracy": 0.4862,
-     "direction_baseline": 0.5138,
-     "trades": 75,
-     "not_filled": 28,
-     "tp_first_rate": 0.0667,
-     "timeout_rate": 0.6933,
+     "period": "2020-09-27 → 2026-12-07",
+     "decision_days": 442,
+     "direction_accuracy": 0.4864,
+     "direction_baseline": 0.5136,
+     "trades": 76,
+     "not_filled": 29,
+     "tp_first_rate": 0.0658,
+     "timeout_rate": 0.6842,
      "avg_win_pct": 5.876,
-     "avg_loss_pct": -7.82,
-     "expectancy_pct": -1.063,
+     "avg_loss_pct": -7.872,
+     "expectancy_pct": -1.179,
      "expectancy_ci95": [
-      -3.033,
-      0.968
+      -3.15,
+      0.806
      ],
      "expectancy_halves": [
-      -1.564,
-      -0.575
+      -1.65,
+      -0.708
      ],
-     "holdout_expectancy_pct": -0.873,
+     "holdout_expectancy_pct": -0.823,
      "holdout_trades": 15,
      "max_drawdown_pct": 104.635,
-     "profit_factor": 0.732,
+     "profit_factor": 0.708,
      "median_days_to_target": 3.0,
-     "brier_tp": 0.0646,
-     "brier_climatology": 0.0583,
+     "brier_tp": 0.0638,
+     "brier_climatology": 0.0575,
      "reliability_gap": 0.0976,
      "plans_used": {
-      "L_LIMIT_2.5_1.5": 26,
+      "L_LIMIT_2.5_1.5": 27,
       "S_MARKET_2.5_1.5": 19,
       "S_MARKET_1.5_1.0": 11,
       "L_MARKET_2.0_1.5": 4,
@@ -2263,11 +2263,11 @@
       "L_MARKET_2.5_1.5": 3
      },
      "baseline_plan": "L_LIMIT_2.5_1.5",
-     "baseline_expectancy_pct": 0.041,
-     "baseline_trades": 56,
+     "baseline_expectancy_pct": -0.133,
+     "baseline_trades": 57,
      "edge_over_baseline_ci95": [
-      -4.303,
-      2.224
+      -4.118,
+      2.023
      ],
      "qualified": false,
      "probabilities_calibrated": false,
@@ -2300,37 +2300,37 @@
    "MONTH": {
     "horizon": "MONTH",
     "version": "planner-daily-1.0.0",
-    "period": "2020-09-27 → 2026-11-15",
-    "decision_days": 2240,
-    "direction_accuracy": 0.4763,
-    "direction_baseline": 0.5036,
-    "trades": 137,
+    "period": "2020-09-27 → 2026-11-21",
+    "decision_days": 2246,
+    "direction_accuracy": 0.4777,
+    "direction_baseline": 0.5049,
+    "trades": 138,
     "not_filled": 1,
-    "tp_first_rate": 0.1606,
-    "timeout_rate": 0.4672,
-    "avg_win_pct": 13.827,
+    "tp_first_rate": 0.1667,
+    "timeout_rate": 0.4638,
+    "avg_win_pct": 13.966,
     "avg_loss_pct": -12.265,
-    "expectancy_pct": -0.076,
+    "expectancy_pct": 0.091,
     "expectancy_ci95": [
-     -2.61,
-     2.398
+     -2.437,
+     2.699
     ],
     "expectancy_halves": [
-     -1.526,
-     1.353
+     -1.538,
+     1.719
     ],
-    "holdout_expectancy_pct": 2.557,
+    "holdout_expectancy_pct": 3.622,
     "holdout_trades": 37,
     "max_drawdown_pct": 209.732,
-    "profit_factor": 0.988,
+    "profit_factor": 1.014,
     "median_days_to_target": 12.0,
-    "brier_tp": 0.1721,
-    "brier_climatology": 0.141,
+    "brier_tp": 0.1755,
+    "brier_climatology": 0.1451,
     "reliability_gap": 0.3246,
     "plans_used": {
      "L_MARKET_5.0_3.0": 71,
      "L_MARKET_4.0_2.5": 30,
-     "S_MARKET_4.0_2.5": 18,
+     "S_MARKET_4.0_2.5": 19,
      "S_MARKET_3.0_2.0": 9,
      "S_MARKET_5.0_3.0": 4,
      "L_LIMIT_5.0_3.0": 3
@@ -2339,8 +2339,8 @@
     "baseline_expectancy_pct": 1.527,
     "baseline_trades": 129,
     "edge_over_baseline_ci95": [
-     -5.284,
-     1.986
+     -5.293,
+     2.181
     ],
     "qualified": false,
     "probabilities_calibrated": false,
@@ -2372,37 +2372,37 @@
    "MONTH_perp": {
     "horizon": "MONTH",
     "version": "planner-daily-1.0.0",
-    "period": "2020-09-27 → 2026-11-15",
-    "decision_days": 2240,
-    "direction_accuracy": 0.4763,
-    "direction_baseline": 0.5036,
-    "trades": 137,
+    "period": "2020-09-27 → 2026-11-21",
+    "decision_days": 2246,
+    "direction_accuracy": 0.4777,
+    "direction_baseline": 0.5049,
+    "trades": 138,
     "not_filled": 1,
-    "tp_first_rate": 0.1606,
-    "timeout_rate": 0.4672,
-    "avg_win_pct": 13.927,
+    "tp_first_rate": 0.1667,
+    "timeout_rate": 0.4638,
+    "avg_win_pct": 14.066,
     "avg_loss_pct": -12.165,
-    "expectancy_pct": 0.024,
+    "expectancy_pct": 0.191,
     "expectancy_ci95": [
-     -2.51,
-     2.498
+     -2.337,
+     2.799
     ],
     "expectancy_halves": [
-     -1.426,
-     1.453
+     -1.438,
+     1.819
     ],
-    "holdout_expectancy_pct": 2.657,
+    "holdout_expectancy_pct": 3.722,
     "holdout_trades": 37,
     "max_drawdown_pct": 202.032,
-    "profit_factor": 1.004,
+    "profit_factor": 1.03,
     "median_days_to_target": 12.0,
-    "brier_tp": 0.1721,
-    "brier_climatology": 0.141,
+    "brier_tp": 0.1755,
+    "brier_climatology": 0.1451,
     "reliability_gap": 0.3246,
     "plans_used": {
      "L_MARKET_5.0_3.0": 71,
      "L_MARKET_4.0_2.5": 30,
-     "S_MARKET_4.0_2.5": 18,
+     "S_MARKET_4.0_2.5": 19,
      "S_MARKET_3.0_2.0": 9,
      "S_MARKET_5.0_3.0": 4,
      "L_LIMIT_5.0_3.0": 3
@@ -2411,8 +2411,8 @@
     "baseline_expectancy_pct": 1.627,
     "baseline_trades": 129,
     "edge_over_baseline_ci95": [
-     -5.284,
-     1.986
+     -5.293,
+     2.181
     ],
     "qualified": false,
     "probabilities_calibrated": false,
@@ -2445,47 +2445,47 @@
     "TREND": {
      "horizon": "MONTH",
      "version": "planner-daily-1.0.0",
-     "period": "2020-09-27 → 2026-11-15",
-     "decision_days": 1432,
-     "direction_accuracy": 0.4839,
-     "direction_baseline": 0.5112,
-     "trades": 121,
+     "period": "2020-09-27 → 2026-11-21",
+     "decision_days": 1438,
+     "direction_accuracy": 0.4861,
+     "direction_baseline": 0.509,
+     "trades": 122,
      "not_filled": 1,
-     "tp_first_rate": 0.1983,
-     "timeout_rate": 0.4463,
-     "avg_win_pct": 13.88,
+     "tp_first_rate": 0.2049,
+     "timeout_rate": 0.4426,
+     "avg_win_pct": 13.935,
      "avg_loss_pct": -11.575,
-     "expectancy_pct": 0.837,
+     "expectancy_pct": 0.971,
      "expectancy_ci95": [
-      -1.88,
-      3.463
+      -1.482,
+      3.714
      ],
      "expectancy_halves": [
-      -0.691,
-      2.34
+      -0.585,
+      2.527
      ],
-     "holdout_expectancy_pct": 1.905,
-     "holdout_trades": 33,
+     "holdout_expectancy_pct": 2.355,
+     "holdout_trades": 34,
      "max_drawdown_pct": 120.916,
-     "profit_factor": 1.141,
+     "profit_factor": 1.165,
      "median_days_to_target": 11.0,
-     "brier_tp": 0.1754,
-     "brier_climatology": 0.17,
+     "brier_tp": 0.1779,
+     "brier_climatology": 0.1735,
      "reliability_gap": 0.2616,
      "plans_used": {
       "L_MARKET_5.0_3.0": 54,
       "L_MARKET_4.0_2.5": 37,
-      "S_MARKET_3.0_2.0": 17,
+      "S_MARKET_3.0_2.0": 18,
       "S_MARKET_4.0_2.5": 6,
       "L_LIMIT_5.0_3.0": 3,
       "L_MARKET_3.0_2.0": 3
      },
      "baseline_plan": "L_MARKET_5.0_3.0",
-     "baseline_expectancy_pct": 1.422,
-     "baseline_trades": 111,
+     "baseline_expectancy_pct": 1.254,
+     "baseline_trades": 112,
      "edge_over_baseline_ci95": [
-      -4.534,
-      3.373
+      -4.335,
+      3.742
      ],
      "qualified": false,
      "probabilities_calibrated": false,
@@ -2517,7 +2517,7 @@
     "RANGE": {
      "horizon": "MONTH",
      "version": "planner-daily-1.0.0",
-     "period": "2020-09-27 → 2026-11-15",
+     "period": "2020-09-27 → 2026-11-21",
      "decision_days": 226,
      "direction_accuracy": 0.4115,
      "direction_baseline": 0.5088,
@@ -2589,10 +2589,10 @@
     "HIGH_VOL": {
      "horizon": "MONTH",
      "version": "planner-daily-1.0.0",
-     "period": "2020-09-27 → 2026-11-15",
-     "decision_days": 420,
-     "direction_accuracy": 0.4262,
-     "direction_baseline": 0.5738,
+     "period": "2020-09-27 → 2026-11-21",
+     "decision_days": 426,
+     "direction_accuracy": 0.4343,
+     "direction_baseline": 0.5798,
      "trades": 35,
      "not_filled": 3,
      "tp_first_rate": 0.0857,
@@ -2666,30 +2666,30 @@
       "rule": "BREAKOUT_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 2490,
-      "targets": 889,
-      "stops": 1546,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 2498,
+      "targets": 893,
+      "stops": 1550,
       "timeouts": 55,
-      "win_rate": 0.3614,
-      "avg_net_pct": -0.1663,
+      "win_rate": 0.3619,
+      "avg_net_pct": -0.1658,
       "avg_net_ci95": [
-       -0.1862,
-       -0.1468
+       -0.1845,
+       -0.1471
       ],
       "halves_pct": [
-       -0.1653,
-       -0.1673
+       -0.1665,
+       -0.1651
       ],
-      "holdout_trades": 403,
-      "holdout_avg_pct": -0.1533,
-      "total_net_pct": -414.01,
-      "max_drawdown_pct": 415.01,
-      "trades_per_week": 8.05,
-      "baseline_avg_pct": -0.1596,
+      "holdout_trades": 399,
+      "holdout_avg_pct": -0.152,
+      "total_net_pct": -414.21,
+      "max_drawdown_pct": 416.66,
+      "trades_per_week": 8.06,
+      "baseline_avg_pct": -0.1653,
       "edge_ci95": [
-       -0.0279,
-       0.0158
+       -0.0222,
+       0.0203
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -2705,30 +2705,30 @@
       "rule": "BREAKOUT_LONG",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 2329,
-      "targets": 1082,
-      "stops": 1105,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 2337,
+      "targets": 1088,
+      "stops": 1107,
       "timeouts": 142,
-      "win_rate": 0.4753,
-      "avg_net_pct": -0.1623,
+      "win_rate": 0.4763,
+      "avg_net_pct": -0.1611,
       "avg_net_ci95": [
-       -0.1891,
-       -0.136
+       -0.1888,
+       -0.1363
       ],
       "halves_pct": [
-       -0.1432,
-       -0.1813
+       -0.1444,
+       -0.1778
       ],
-      "holdout_trades": 376,
-      "holdout_avg_pct": -0.1663,
-      "total_net_pct": -377.91,
-      "max_drawdown_pct": 378.91,
-      "trades_per_week": 7.53,
-      "baseline_avg_pct": -0.1713,
+      "holdout_trades": 372,
+      "holdout_avg_pct": -0.156,
+      "total_net_pct": -376.51,
+      "max_drawdown_pct": 380.51,
+      "trades_per_week": 7.54,
+      "baseline_avg_pct": -0.1666,
       "edge_ci95": [
-       -0.0194,
-       0.0386
+       -0.0232,
+       0.0346
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -2744,30 +2744,30 @@
       "rule": "BREAKOUT_SHORT",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 2030,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 2034,
       "targets": 698,
-      "stops": 1301,
+      "stops": 1305,
       "timeouts": 31,
-      "win_rate": 0.3463,
-      "avg_net_pct": -0.1834,
+      "win_rate": 0.3456,
+      "avg_net_pct": -0.1842,
       "avg_net_ci95": [
-       -0.2051,
-       -0.1623
+       -0.2046,
+       -0.1625
       ],
       "halves_pct": [
-       -0.212,
-       -0.1549
+       -0.2116,
+       -0.1567
       ],
-      "holdout_trades": 425,
-      "holdout_avg_pct": -0.129,
-      "total_net_pct": -372.39,
-      "max_drawdown_pct": 372.84,
-      "trades_per_week": 6.57,
-      "baseline_avg_pct": -0.1566,
+      "holdout_trades": 427,
+      "holdout_avg_pct": -0.131,
+      "total_net_pct": -374.59,
+      "max_drawdown_pct": 374.04,
+      "trades_per_week": 6.56,
+      "baseline_avg_pct": -0.1472,
       "edge_ci95": [
-       -0.0513,
-       -0.0036
+       -0.0606,
+       -0.0123
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -2783,30 +2783,30 @@
       "rule": "BREAKOUT_SHORT",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 1928,
-      "targets": 888,
-      "stops": 953,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 1932,
+      "targets": 889,
+      "stops": 956,
       "timeouts": 87,
-      "win_rate": 0.4668,
-      "avg_net_pct": -0.1778,
+      "win_rate": 0.4664,
+      "avg_net_pct": -0.1784,
       "avg_net_ci95": [
-       -0.2057,
-       -0.1486
+       -0.2053,
+       -0.1503
       ],
       "halves_pct": [
-       -0.1915,
-       -0.164
+       -0.1901,
+       -0.1667
       ],
-      "holdout_trades": 403,
-      "holdout_avg_pct": -0.1442,
-      "total_net_pct": -342.74,
-      "max_drawdown_pct": 342.94,
-      "trades_per_week": 6.24,
-      "baseline_avg_pct": -0.1645,
+      "holdout_trades": 406,
+      "holdout_avg_pct": -0.1491,
+      "total_net_pct": -344.64,
+      "max_drawdown_pct": 343.84,
+      "trades_per_week": 6.23,
+      "baseline_avg_pct": -0.1565,
       "edge_ci95": [
-       -0.0456,
-       0.0199
+       -0.0547,
+       0.011
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -2822,30 +2822,30 @@
       "rule": "PULLBACK_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 6058,
-      "targets": 2032,
-      "stops": 3646,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 6082,
+      "targets": 2038,
+      "stops": 3664,
       "timeouts": 380,
-      "win_rate": 0.3646,
-      "avg_net_pct": -0.1639,
+      "win_rate": 0.3642,
+      "avg_net_pct": -0.1644,
       "avg_net_ci95": [
-       -0.1762,
-       -0.1512
+       -0.1759,
+       -0.1524
       ],
       "halves_pct": [
-       -0.1689,
-       -0.1589
+       -0.1686,
+       -0.1602
       ],
-      "holdout_trades": 1064,
-      "holdout_avg_pct": -0.1676,
-      "total_net_pct": -992.89,
-      "max_drawdown_pct": 993.0,
-      "trades_per_week": 19.6,
-      "baseline_avg_pct": -0.1607,
+      "holdout_trades": 1071,
+      "holdout_avg_pct": -0.1748,
+      "total_net_pct": -999.79,
+      "max_drawdown_pct": 999.24,
+      "trades_per_week": 19.62,
+      "baseline_avg_pct": -0.1561,
       "edge_ci95": [
-       -0.0181,
-       0.0109
+       -0.0226,
+       0.006
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -2861,30 +2861,30 @@
       "rule": "PULLBACK_LONG",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 5177,
-      "targets": 2214,
-      "stops": 2403,
-      "timeouts": 560,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 5198,
+      "targets": 2223,
+      "stops": 2414,
+      "timeouts": 561,
       "win_rate": 0.4675,
-      "avg_net_pct": -0.1669,
+      "avg_net_pct": -0.167,
       "avg_net_ci95": [
-       -0.1826,
-       -0.1498
+       -0.1835,
+       -0.1503
       ],
       "halves_pct": [
        -0.1701,
-       -0.1636
+       -0.1639
       ],
-      "holdout_trades": 883,
-      "holdout_avg_pct": -0.1782,
-      "total_net_pct": -863.78,
-      "max_drawdown_pct": 864.68,
-      "trades_per_week": 16.75,
-      "baseline_avg_pct": -0.1551,
+      "holdout_trades": 890,
+      "holdout_avg_pct": -0.1841,
+      "total_net_pct": -867.92,
+      "max_drawdown_pct": 868.32,
+      "trades_per_week": 16.77,
+      "baseline_avg_pct": -0.1652,
       "edge_ci95": [
-       -0.0301,
-       0.0076
+       -0.0215,
+       0.019
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -2900,30 +2900,30 @@
       "rule": "FLOW_BREAKOUT_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 532,
-      "targets": 206,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 533,
+      "targets": 207,
       "stops": 306,
       "timeouts": 20,
-      "win_rate": 0.391,
-      "avg_net_pct": -0.1293,
+      "win_rate": 0.3921,
+      "avg_net_pct": -0.1282,
       "avg_net_ci95": [
-       -0.1825,
-       -0.0741
+       -0.1814,
+       -0.072
       ],
       "halves_pct": [
        -0.121,
-       -0.1376
+       -0.1352
       ],
       "holdout_trades": 124,
-      "holdout_avg_pct": -0.1311,
-      "total_net_pct": -68.8,
+      "holdout_avg_pct": -0.1226,
+      "total_net_pct": -68.3,
       "max_drawdown_pct": 69.65,
       "trades_per_week": 1.72,
-      "baseline_avg_pct": -0.1678,
+      "baseline_avg_pct": -0.1341,
       "edge_ci95": [
-       -0.0226,
-       0.1014
+       -0.0566,
+       0.0656
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -2939,30 +2939,30 @@
       "rule": "FLOW_BREAKOUT_LONG",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 520,
-      "targets": 252,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 521,
+      "targets": 253,
       "stops": 218,
       "timeouts": 50,
-      "win_rate": 0.4942,
-      "avg_net_pct": -0.1196,
+      "win_rate": 0.4952,
+      "avg_net_pct": -0.1184,
       "avg_net_ci95": [
-       -0.197,
-       -0.046
+       -0.1876,
+       -0.0419
       ],
       "halves_pct": [
        -0.1068,
-       -0.1324
+       -0.1299
       ],
       "holdout_trades": 121,
-      "holdout_avg_pct": -0.1039,
-      "total_net_pct": -62.18,
+      "holdout_avg_pct": -0.0931,
+      "total_net_pct": -61.68,
       "max_drawdown_pct": 62.28,
       "trades_per_week": 1.68,
-      "baseline_avg_pct": -0.1687,
+      "baseline_avg_pct": -0.1591,
       "edge_ci95": [
-       -0.0293,
-       0.1305
+       -0.035,
+       0.1157
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -2978,7 +2978,7 @@
       "rule": "TAKER_SURGE_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
+      "period": "2021-01-01 -> 2026-12-11",
       "trades": 213,
       "targets": 77,
       "stops": 111,
@@ -2998,10 +2998,10 @@
       "total_net_pct": -26.02,
       "max_drawdown_pct": 26.73,
       "trades_per_week": 0.69,
-      "baseline_avg_pct": -0.1876,
+      "baseline_avg_pct": -0.1878,
       "edge_ci95": [
-       -0.0344,
-       0.1655
+       -0.0323,
+       0.1715
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -3017,7 +3017,7 @@
       "rule": "TAKER_SURGE_LONG",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
+      "period": "2021-01-01 -> 2026-12-11",
       "trades": 210,
       "targets": 86,
       "stops": 79,
@@ -3037,10 +3037,10 @@
       "total_net_pct": -33.06,
       "max_drawdown_pct": 33.27,
       "trades_per_week": 0.68,
-      "baseline_avg_pct": -0.1562,
+      "baseline_avg_pct": -0.1749,
       "edge_ci95": [
-       -0.1248,
-       0.1231
+       -0.0952,
+       0.1484
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -3056,7 +3056,7 @@
       "rule": "FUNDING_FADE_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
+      "period": "2021-01-01 -> 2026-12-11",
       "trades": 0,
       "targets": 0,
       "stops": 0,
@@ -3080,7 +3080,7 @@
       "rule": "FUNDING_FADE_LONG",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
+      "period": "2021-01-01 -> 2026-12-11",
       "trades": 0,
       "targets": 0,
       "stops": 0,
@@ -3104,7 +3104,7 @@
       "rule": "CAPITULATION_REVERSAL_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
+      "period": "2021-01-01 -> 2026-12-11",
       "trades": 431,
       "targets": 152,
       "stops": 278,
@@ -3124,10 +3124,10 @@
       "total_net_pct": -76.92,
       "max_drawdown_pct": 76.82,
       "trades_per_week": 1.39,
-      "baseline_avg_pct": -0.1423,
+      "baseline_avg_pct": -0.16,
       "edge_ci95": [
-       -0.115,
-       0.0338
+       -0.0929,
+       0.0542
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -3143,7 +3143,7 @@
       "rule": "CAPITULATION_REVERSAL_LONG",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
+      "period": "2021-01-01 -> 2026-12-11",
       "trades": 428,
       "targets": 197,
       "stops": 227,
@@ -3163,10 +3163,10 @@
       "total_net_pct": -83.17,
       "max_drawdown_pct": 82.87,
       "trades_per_week": 1.38,
-      "baseline_avg_pct": -0.1577,
+      "baseline_avg_pct": -0.1707,
       "edge_ci95": [
-       -0.1247,
-       0.0646
+       -0.114,
+       0.0655
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -3182,30 +3182,30 @@
       "rule": "INTRADAY_MOMENTUM_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 1101,
-      "targets": 371,
-      "stops": 635,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 1104,
+      "targets": 373,
+      "stops": 636,
       "timeouts": 95,
-      "win_rate": 0.3633,
-      "avg_net_pct": -0.1559,
+      "win_rate": 0.3641,
+      "avg_net_pct": -0.1551,
       "avg_net_ci95": [
-       -0.1919,
-       -0.1166
+       -0.1916,
+       -0.1169
       ],
       "halves_pct": [
-       -0.151,
-       -0.1608
+       -0.1486,
+       -0.1615
       ],
-      "holdout_trades": 207,
-      "holdout_avg_pct": -0.2147,
-      "total_net_pct": -171.66,
-      "max_drawdown_pct": 171.56,
+      "holdout_trades": 206,
+      "holdout_avg_pct": -0.2103,
+      "total_net_pct": -171.21,
+      "max_drawdown_pct": 172.11,
       "trades_per_week": 3.56,
-      "baseline_avg_pct": -0.1798,
+      "baseline_avg_pct": -0.1667,
       "edge_ci95": [
-       -0.0187,
-       0.0648
+       -0.0298,
+       0.056
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -3221,30 +3221,30 @@
       "rule": "INTRADAY_MOMENTUM_LONG",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 1101,
-      "targets": 466,
-      "stops": 458,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 1104,
+      "targets": 468,
+      "stops": 459,
       "timeouts": 177,
-      "win_rate": 0.4632,
-      "avg_net_pct": -0.1485,
+      "win_rate": 0.4638,
+      "avg_net_pct": -0.1479,
       "avg_net_ci95": [
-       -0.1932,
-       -0.0989
+       -0.1905,
+       -0.099
       ],
       "halves_pct": [
-       -0.1291,
-       -0.1678
+       -0.1268,
+       -0.169
       ],
-      "holdout_trades": 207,
-      "holdout_avg_pct": -0.2301,
-      "total_net_pct": -163.46,
-      "max_drawdown_pct": 165.46,
+      "holdout_trades": 206,
+      "holdout_avg_pct": -0.2245,
+      "total_net_pct": -163.26,
+      "max_drawdown_pct": 166.26,
       "trades_per_week": 3.56,
-      "baseline_avg_pct": -0.1933,
+      "baseline_avg_pct": -0.165,
       "edge_ci95": [
-       -0.0059,
-       0.0945
+       -0.0341,
+       0.069
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -3260,30 +3260,30 @@
       "rule": "LATE_HOUR_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 2165,
-      "targets": 722,
-      "stops": 1236,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 2171,
+      "targets": 724,
+      "stops": 1240,
       "timeouts": 207,
-      "win_rate": 0.3686,
-      "avg_net_pct": -0.1537,
+      "win_rate": 0.3685,
+      "avg_net_pct": -0.1538,
       "avg_net_ci95": [
        -0.1812,
-       -0.127
+       -0.1249
       ],
       "halves_pct": [
-       -0.1598,
-       -0.1476
+       -0.1589,
+       -0.1487
       ],
-      "holdout_trades": 433,
-      "holdout_avg_pct": -0.1618,
-      "total_net_pct": -332.73,
-      "max_drawdown_pct": 332.68,
+      "holdout_trades": 434,
+      "holdout_avg_pct": -0.1578,
+      "total_net_pct": -333.93,
+      "max_drawdown_pct": 333.88,
       "trades_per_week": 7.0,
-      "baseline_avg_pct": -0.1712,
+      "baseline_avg_pct": -0.1697,
       "edge_ci95": [
-       -0.0139,
-       0.0469
+       -0.0144,
+       0.0502
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -3299,30 +3299,30 @@
       "rule": "LATE_HOUR_LONG",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 2165,
-      "targets": 892,
-      "stops": 914,
-      "timeouts": 359,
-      "win_rate": 0.4624,
-      "avg_net_pct": -0.1543,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 2171,
+      "targets": 894,
+      "stops": 917,
+      "timeouts": 360,
+      "win_rate": 0.462,
+      "avg_net_pct": -0.1547,
       "avg_net_ci95": [
-       -0.1892,
-       -0.1213
+       -0.1877,
+       -0.1182
       ],
       "halves_pct": [
-       -0.1679,
-       -0.1407
+       -0.166,
+       -0.1435
       ],
-      "holdout_trades": 433,
-      "holdout_avg_pct": -0.181,
-      "total_net_pct": -333.97,
-      "max_drawdown_pct": 333.67,
+      "holdout_trades": 434,
+      "holdout_avg_pct": -0.1759,
+      "total_net_pct": -335.95,
+      "max_drawdown_pct": 335.65,
       "trades_per_week": 7.0,
-      "baseline_avg_pct": -0.175,
+      "baseline_avg_pct": -0.1749,
       "edge_ci95": [
-       -0.0172,
-       0.0593
+       -0.0174,
+       0.06
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -3338,16 +3338,16 @@
    }
   },
   "SOLUSDT": {
-   "bars_1h": 51946,
+   "bars_1h": 52090,
    "first": "2021-01-01 00:00:00+00:00",
-   "last": "2026-12-05 23:00:00+00:00",
+   "last": "2026-12-11 23:00:00+00:00",
    "data_quality": {
     "status": "FAIL",
     "checks": [
      {
       "code": "freshness",
       "status": "FAIL",
-      "value": "15"
+      "value": "17"
      },
      {
       "code": "coverage",
@@ -3375,42 +3375,42 @@
       "value": "1"
      }
     ],
-    "bars": 51946,
+    "bars": 52090,
     "first": "2021-01-01 00:00:00+00:00",
-    "last": "2026-12-05 23:00:00+00:00"
+    "last": "2026-12-11 23:00:00+00:00"
    },
    "HOURS": {
     "horizon": "HOURS",
     "version": "planner-daily-1.0.0",
-    "period": "2021-07-02 → 2026-12-05",
-    "decision_days": 47558,
-    "direction_accuracy": 0.5133,
-    "direction_baseline": 0.5054,
-    "trades": 5216,
-    "not_filled": 483,
+    "period": "2021-07-02 → 2026-12-11",
+    "decision_days": 47702,
+    "direction_accuracy": 0.5136,
+    "direction_baseline": 0.5056,
+    "trades": 5224,
+    "not_filled": 484,
     "tp_first_rate": 0.2778,
-    "timeout_rate": 0.2952,
-    "avg_win_pct": 2.019,
-    "avg_loss_pct": -1.722,
-    "expectancy_pct": -0.079,
+    "timeout_rate": 0.2954,
+    "avg_win_pct": 2.018,
+    "avg_loss_pct": -1.723,
+    "expectancy_pct": -0.078,
     "expectancy_ci95": [
-     -0.142,
-     -0.015
+     -0.139,
+     -0.016
     ],
     "expectancy_halves": [
-     -0.103,
-     -0.055
+     -0.104,
+     -0.053
     ],
-    "holdout_expectancy_pct": -0.055,
-    "holdout_trades": 574,
+    "holdout_expectancy_pct": -0.045,
+    "holdout_trades": 571,
     "max_drawdown_pct": 465.691,
-    "profit_factor": 0.918,
+    "profit_factor": 0.919,
     "median_days_to_target": 4.0,
-    "brier_tp": 0.1978,
-    "brier_climatology": 0.199,
+    "brier_tp": 0.1977,
+    "brier_climatology": 0.1989,
     "reliability_gap": 0.0727,
     "plans_used": {
-     "S_MARKET_2.0_1.5": 1617,
+     "S_MARKET_2.0_1.5": 1624,
      "S_MARKET_2.0_1.0": 1261,
      "L_MARKET_2.0_1.5": 1037,
      "L_MARKET_2.0_1.0": 574,
@@ -3419,10 +3419,10 @@
     },
     "baseline_plan": "S_MARKET_2.0_1.5",
     "baseline_expectancy_pct": -0.129,
-    "baseline_trades": 7319,
+    "baseline_trades": 7340,
     "edge_over_baseline_ci95": [
-     -0.027,
-     0.127
+     -0.029,
+     0.131
     ],
     "qualified": false,
     "probabilities_calibrated": false,
@@ -3456,35 +3456,35 @@
    "HOURS_perp": {
     "horizon": "HOURS",
     "version": "planner-daily-1.0.0",
-    "period": "2021-07-02 → 2026-12-05",
-    "decision_days": 47558,
-    "direction_accuracy": 0.5133,
-    "direction_baseline": 0.5054,
-    "trades": 5216,
-    "not_filled": 483,
+    "period": "2021-07-02 → 2026-12-11",
+    "decision_days": 47702,
+    "direction_accuracy": 0.5136,
+    "direction_baseline": 0.5056,
+    "trades": 5224,
+    "not_filled": 484,
     "tp_first_rate": 0.2778,
-    "timeout_rate": 0.2952,
-    "avg_win_pct": 2.019,
-    "avg_loss_pct": -1.722,
-    "expectancy_pct": -0.079,
+    "timeout_rate": 0.2954,
+    "avg_win_pct": 2.018,
+    "avg_loss_pct": -1.723,
+    "expectancy_pct": -0.078,
     "expectancy_ci95": [
-     -0.142,
-     -0.015
+     -0.139,
+     -0.016
     ],
     "expectancy_halves": [
-     -0.103,
-     -0.055
+     -0.104,
+     -0.053
     ],
-    "holdout_expectancy_pct": -0.055,
-    "holdout_trades": 574,
+    "holdout_expectancy_pct": -0.045,
+    "holdout_trades": 571,
     "max_drawdown_pct": 465.691,
-    "profit_factor": 0.918,
+    "profit_factor": 0.919,
     "median_days_to_target": 4.0,
-    "brier_tp": 0.1978,
-    "brier_climatology": 0.199,
+    "brier_tp": 0.1977,
+    "brier_climatology": 0.1989,
     "reliability_gap": 0.0727,
     "plans_used": {
-     "S_MARKET_2.0_1.5": 1617,
+     "S_MARKET_2.0_1.5": 1624,
      "S_MARKET_2.0_1.0": 1261,
      "L_MARKET_2.0_1.5": 1037,
      "L_MARKET_2.0_1.0": 574,
@@ -3493,10 +3493,10 @@
     },
     "baseline_plan": "S_MARKET_2.0_1.5",
     "baseline_expectancy_pct": -0.129,
-    "baseline_trades": 7319,
+    "baseline_trades": 7340,
     "edge_over_baseline_ci95": [
-     -0.027,
-     0.127
+     -0.029,
+     0.131
     ],
     "qualified": false,
     "probabilities_calibrated": false,
@@ -3531,35 +3531,35 @@
     "base": {
      "horizon": "HOURS",
      "version": "planner-daily-1.0.0",
-     "period": "2021-07-02 → 2026-12-05",
-     "decision_days": 47558,
-     "direction_accuracy": 0.5133,
-     "direction_baseline": 0.5054,
-     "trades": 5216,
-     "not_filled": 483,
+     "period": "2021-07-02 → 2026-12-11",
+     "decision_days": 47702,
+     "direction_accuracy": 0.5136,
+     "direction_baseline": 0.5056,
+     "trades": 5224,
+     "not_filled": 484,
      "tp_first_rate": 0.2778,
-     "timeout_rate": 0.2952,
-     "avg_win_pct": 2.019,
-     "avg_loss_pct": -1.722,
-     "expectancy_pct": -0.079,
+     "timeout_rate": 0.2954,
+     "avg_win_pct": 2.018,
+     "avg_loss_pct": -1.723,
+     "expectancy_pct": -0.078,
      "expectancy_ci95": [
-      -0.142,
-      -0.015
+      -0.139,
+      -0.016
      ],
      "expectancy_halves": [
-      -0.103,
-      -0.055
+      -0.104,
+      -0.053
      ],
-     "holdout_expectancy_pct": -0.055,
-     "holdout_trades": 574,
+     "holdout_expectancy_pct": -0.045,
+     "holdout_trades": 571,
      "max_drawdown_pct": 465.691,
-     "profit_factor": 0.918,
+     "profit_factor": 0.919,
      "median_days_to_target": 4.0,
-     "brier_tp": 0.1978,
-     "brier_climatology": 0.199,
+     "brier_tp": 0.1977,
+     "brier_climatology": 0.1989,
      "reliability_gap": 0.0727,
      "plans_used": {
-      "S_MARKET_2.0_1.5": 1617,
+      "S_MARKET_2.0_1.5": 1624,
       "S_MARKET_2.0_1.0": 1261,
       "L_MARKET_2.0_1.5": 1037,
       "L_MARKET_2.0_1.0": 574,
@@ -3568,10 +3568,10 @@
      },
      "baseline_plan": "S_MARKET_2.0_1.5",
      "baseline_expectancy_pct": -0.129,
-     "baseline_trades": 7319,
+     "baseline_trades": 7340,
      "edge_over_baseline_ci95": [
-      -0.027,
-      0.127
+      -0.029,
+      0.131
      ],
      "qualified": false,
      "probabilities_calibrated": false,
@@ -3605,36 +3605,36 @@
     "btc_lead": {
      "horizon": "HOURS",
      "version": "planner-daily-1.0.0",
-     "period": "2021-07-02 → 2026-12-05",
-     "decision_days": 47558,
-     "direction_accuracy": 0.5118,
-     "direction_baseline": 0.5054,
-     "trades": 5266,
-     "not_filled": 530,
-     "tp_first_rate": 0.2748,
-     "timeout_rate": 0.2945,
+     "period": "2021-07-02 → 2026-12-11",
+     "decision_days": 47702,
+     "direction_accuracy": 0.512,
+     "direction_baseline": 0.5056,
+     "trades": 5274,
+     "not_filled": 531,
+     "tp_first_rate": 0.2746,
+     "timeout_rate": 0.2948,
      "avg_win_pct": 2.055,
      "avg_loss_pct": -1.693,
-     "expectancy_pct": -0.067,
+     "expectancy_pct": -0.066,
      "expectancy_ci95": [
-      -0.129,
-      -0.006
+      -0.126,
+      -0.007
      ],
      "expectancy_halves": [
       -0.079,
-      -0.056
+      -0.054
      ],
-     "holdout_expectancy_pct": -0.081,
-     "holdout_trades": 582,
+     "holdout_expectancy_pct": -0.068,
+     "holdout_trades": 579,
      "max_drawdown_pct": 405.561,
-     "profit_factor": 0.93,
+     "profit_factor": 0.931,
      "median_days_to_target": 4.0,
-     "brier_tp": 0.1959,
-     "brier_climatology": 0.1966,
+     "brier_tp": 0.1958,
+     "brier_climatology": 0.1965,
      "reliability_gap": 0.0671,
      "plans_used": {
-      "S_MARKET_2.0_1.5": 1490,
-      "S_MARKET_2.0_1.0": 1372,
+      "S_MARKET_2.0_1.5": 1496,
+      "S_MARKET_2.0_1.0": 1373,
       "L_MARKET_2.0_1.5": 971,
       "L_MARKET_2.0_1.0": 618,
       "S_LIMIT_1.0_1.0": 138,
@@ -3642,9 +3642,9 @@
      },
      "baseline_plan": "S_MARKET_2.0_1.5",
      "baseline_expectancy_pct": -0.129,
-     "baseline_trades": 7319,
+     "baseline_trades": 7340,
      "edge_over_baseline_ci95": [
-      -0.019,
+      -0.015,
       0.143
      ],
      "qualified": false,
@@ -3683,47 +3683,47 @@
    "WEEK": {
     "horizon": "WEEK",
     "version": "planner-daily-1.0.0",
-    "period": "2023-05-29 → 2026-12-01",
-    "decision_days": 1282,
-    "direction_accuracy": 0.4782,
-    "direction_baseline": 0.5016,
-    "trades": 250,
+    "period": "2023-05-29 → 2026-12-07",
+    "decision_days": 1288,
+    "direction_accuracy": 0.4775,
+    "direction_baseline": 0.5023,
+    "trades": 252,
     "not_filled": 19,
-    "tp_first_rate": 0.252,
-    "timeout_rate": 0.456,
-    "avg_win_pct": 7.953,
-    "avg_loss_pct": -6.067,
-    "expectancy_pct": 0.887,
+    "tp_first_rate": 0.254,
+    "timeout_rate": 0.4563,
+    "avg_win_pct": 8.023,
+    "avg_loss_pct": -6.04,
+    "expectancy_pct": 0.936,
     "expectancy_ci95": [
-     -0.104,
-     1.922
+     -0.043,
+     1.93
     ],
     "expectancy_halves": [
-     1.652,
-     0.122
+     1.662,
+     0.21
     ],
-    "holdout_expectancy_pct": 0.131,
-    "holdout_trades": 85,
+    "holdout_expectancy_pct": 0.29,
+    "holdout_trades": 87,
     "max_drawdown_pct": 56.796,
-    "profit_factor": 1.29,
+    "profit_factor": 1.307,
     "median_days_to_target": 3.0,
-    "brier_tp": 0.1827,
-    "brier_climatology": 0.1854,
+    "brier_tp": 0.1845,
+    "brier_climatology": 0.1872,
     "reliability_gap": 0.1398,
     "plans_used": {
      "L_MARKET_2.5_1.5": 71,
      "S_MARKET_1.5_1.0": 51,
-     "S_MARKET_2.5_1.5": 38,
+     "S_MARKET_2.5_1.5": 40,
      "L_MARKET_1.5_1.0": 34,
      "L_MARKET_2.0_1.5": 25,
      "S_MARKET_2.0_1.5": 9
     },
     "baseline_plan": "L_MARKET_2.5_1.5",
-    "baseline_expectancy_pct": 0.523,
-    "baseline_trades": 244,
+    "baseline_expectancy_pct": 0.485,
+    "baseline_trades": 246,
     "edge_over_baseline_ci95": [
-     -1.081,
-     1.764
+     -1.013,
+     1.873
     ],
     "qualified": false,
     "probabilities_calibrated": false,
@@ -3755,54 +3755,54 @@
    "WEEK_perp": {
     "horizon": "WEEK",
     "version": "planner-daily-1.0.0",
-    "period": "2023-05-29 → 2026-12-01",
-    "decision_days": 1282,
-    "direction_accuracy": 0.4782,
-    "direction_baseline": 0.5016,
-    "trades": 253,
+    "period": "2023-05-29 → 2026-12-07",
+    "decision_days": 1288,
+    "direction_accuracy": 0.4775,
+    "direction_baseline": 0.5023,
+    "trades": 255,
     "not_filled": 16,
-    "tp_first_rate": 0.249,
-    "timeout_rate": 0.4625,
-    "avg_win_pct": 7.949,
-    "avg_loss_pct": -6.025,
-    "expectancy_pct": 0.934,
+    "tp_first_rate": 0.251,
+    "timeout_rate": 0.4627,
+    "avg_win_pct": 8.019,
+    "avg_loss_pct": -5.998,
+    "expectancy_pct": 0.983,
     "expectancy_ci95": [
-     -0.068,
-     1.944
+     0.025,
+     2.009
     ],
     "expectancy_halves": [
-     1.744,
-     0.131
+     1.87,
+     0.102
     ],
-    "holdout_expectancy_pct": -0.059,
-    "holdout_trades": 87,
+    "holdout_expectancy_pct": -0.068,
+    "holdout_trades": 88,
     "max_drawdown_pct": 49.365,
-    "profit_factor": 1.309,
+    "profit_factor": 1.326,
     "median_days_to_target": 3.0,
-    "brier_tp": 0.1803,
-    "brier_climatology": 0.1835,
+    "brier_tp": 0.1821,
+    "brier_climatology": 0.1853,
     "reliability_gap": 0.1265,
     "plans_used": {
      "L_MARKET_2.5_1.5": 74,
      "S_MARKET_1.5_1.0": 50,
-     "S_MARKET_2.5_1.5": 42,
+     "S_MARKET_2.5_1.5": 44,
      "L_MARKET_1.5_1.0": 36,
      "L_MARKET_2.0_1.5": 25,
      "S_MARKET_2.0_1.5": 9
     },
     "baseline_plan": "L_MARKET_2.5_1.5",
-    "baseline_expectancy_pct": 0.633,
-    "baseline_trades": 244,
+    "baseline_expectancy_pct": 0.595,
+    "baseline_trades": 246,
     "edge_over_baseline_ci95": [
-     -1.196,
-     1.726
+     -1.055,
+     1.877
     ],
     "qualified": false,
     "probabilities_calibrated": false,
-    "reason": "failed: expectancy CI above zero; final holdout positive; beats the no-model baseline (CI)",
+    "reason": "failed: final holdout positive; beats the no-model baseline (CI)",
     "checks": {
      "enough trades (>=30)": true,
-     "expectancy CI above zero": false,
+     "expectancy CI above zero": true,
      "both halves positive": true,
      "final holdout positive": false,
      "beats the no-model baseline (CI)": false,
@@ -3828,35 +3828,35 @@
     "TREND": {
      "horizon": "WEEK",
      "version": "planner-daily-1.0.0",
-     "period": "2023-05-29 → 2026-12-01",
-     "decision_days": 753,
-     "direction_accuracy": 0.4781,
-     "direction_baseline": 0.506,
-     "trades": 164,
+     "period": "2023-05-29 → 2026-12-07",
+     "decision_days": 759,
+     "direction_accuracy": 0.4796,
+     "direction_baseline": 0.5072,
+     "trades": 166,
      "not_filled": 15,
-     "tp_first_rate": 0.2317,
-     "timeout_rate": 0.4634,
-     "avg_win_pct": 7.905,
-     "avg_loss_pct": -6.501,
-     "expectancy_pct": 0.351,
+     "tp_first_rate": 0.2349,
+     "timeout_rate": 0.4639,
+     "avg_win_pct": 8.018,
+     "avg_loss_pct": -6.456,
+     "expectancy_pct": 0.432,
      "expectancy_ci95": [
-      -0.818,
-      1.657
+      -0.894,
+      1.762
      ],
      "expectancy_halves": [
-      0.187,
-      0.514
+      0.376,
+      0.488
      ],
-     "holdout_expectancy_pct": 0.642,
-     "holdout_trades": 57,
+     "holdout_expectancy_pct": 0.676,
+     "holdout_trades": 58,
      "max_drawdown_pct": 53.732,
-     "profit_factor": 1.103,
+     "profit_factor": 1.128,
      "median_days_to_target": 3.0,
-     "brier_tp": 0.1675,
-     "brier_climatology": 0.1759,
+     "brier_tp": 0.1702,
+     "brier_climatology": 0.1786,
      "reliability_gap": 0.1224,
      "plans_used": {
-      "S_MARKET_2.5_1.5": 53,
+      "S_MARKET_2.5_1.5": 55,
       "L_MARKET_2.5_1.5": 37,
       "L_MARKET_1.5_1.0": 21,
       "L_MARKET_2.0_1.5": 14,
@@ -3864,11 +3864,11 @@
       "S_MARKET_1.0_1.0": 7
      },
      "baseline_plan": "S_MARKET_2.5_1.5",
-     "baseline_expectancy_pct": -0.749,
-     "baseline_trades": 173,
+     "baseline_expectancy_pct": -0.76,
+     "baseline_trades": 174,
      "edge_over_baseline_ci95": [
-      -0.728,
-      2.842
+      -0.639,
+      2.974
      ],
      "qualified": false,
      "probabilities_calibrated": false,
@@ -3900,7 +3900,7 @@
     "RANGE": {
      "horizon": "WEEK",
      "version": "planner-daily-1.0.0",
-     "period": "2023-05-29 → 2026-12-01",
+     "period": "2023-05-29 → 2026-12-07",
      "decision_days": 158,
      "direction_accuracy": 0.4747,
      "direction_baseline": 0.5253,
@@ -3972,47 +3972,47 @@
     "HIGH_VOL": {
      "horizon": "WEEK",
      "version": "planner-daily-1.0.0",
-     "period": "2023-05-29 → 2026-12-01",
-     "decision_days": 230,
-     "direction_accuracy": 0.4913,
-     "direction_baseline": 0.5087,
-     "trades": 52,
-     "not_filled": 3,
-     "tp_first_rate": 0.1731,
-     "timeout_rate": 0.5769,
+     "period": "2023-05-29 → 2026-12-07",
+     "decision_days": 236,
+     "direction_accuracy": 0.5,
+     "direction_baseline": 0.5127,
+     "trades": 53,
+     "not_filled": 4,
+     "tp_first_rate": 0.1698,
+     "timeout_rate": 0.566,
      "avg_win_pct": 7.856,
-     "avg_loss_pct": -7.405,
-     "expectancy_pct": 0.519,
+     "avg_loss_pct": -7.53,
+     "expectancy_pct": 0.308,
      "expectancy_ci95": [
-      -2.008,
-      3.066
+      -2.034,
+      2.662
      ],
      "expectancy_halves": [
       1.644,
-      -0.606
+      -0.979
      ],
-     "holdout_expectancy_pct": 2.484,
-     "holdout_trades": 12,
+     "holdout_expectancy_pct": 1.472,
+     "holdout_trades": 13,
      "max_drawdown_pct": 62.229,
-     "profit_factor": 1.146,
+     "profit_factor": 1.083,
      "median_days_to_target": 3.0,
-     "brier_tp": 0.1405,
-     "brier_climatology": 0.1408,
-     "reliability_gap": 0.0128,
+     "brier_tp": 0.1379,
+     "brier_climatology": 0.1382,
+     "reliability_gap": 0.0141,
      "plans_used": {
       "S_MARKET_1.0_1.0": 13,
       "L_MARKET_1.5_1.0": 13,
       "L_MARKET_2.0_1.5": 9,
-      "L_LIMIT_2.5_1.5": 8,
+      "L_LIMIT_2.5_1.5": 9,
       "L_MARKET_2.5_1.5": 5,
       "L_LIMIT_2.0_1.5": 4
      },
      "baseline_plan": "S_MARKET_1.0_1.0",
-     "baseline_expectancy_pct": 0.02,
-     "baseline_trades": 61,
+     "baseline_expectancy_pct": -0.125,
+     "baseline_trades": 62,
      "edge_over_baseline_ci95": [
-      -2.799,
-      3.768
+      -2.518,
+      3.429
      ],
      "qualified": false,
      "probabilities_calibrated": false,
@@ -4045,47 +4045,47 @@
    "MONTH": {
     "horizon": "MONTH",
     "version": "planner-daily-1.0.0",
-    "period": "2023-05-29 → 2026-11-15",
-    "decision_days": 1266,
-    "direction_accuracy": 0.4803,
-    "direction_baseline": 0.5174,
-    "trades": 82,
+    "period": "2023-05-29 → 2026-11-21",
+    "decision_days": 1272,
+    "direction_accuracy": 0.4819,
+    "direction_baseline": 0.5149,
+    "trades": 83,
     "not_filled": 4,
-    "tp_first_rate": 0.2805,
-    "timeout_rate": 0.4024,
+    "tp_first_rate": 0.2771,
+    "timeout_rate": 0.3976,
     "avg_win_pct": 16.439,
-    "avg_loss_pct": -12.814,
-    "expectancy_pct": 1.099,
+    "avg_loss_pct": -12.83,
+    "expectancy_pct": 0.923,
     "expectancy_ci95": [
-     -2.464,
-     4.749
+     -2.663,
+     4.557
     ],
     "expectancy_halves": [
      1.482,
-     0.716
+     0.377
     ],
-    "holdout_expectancy_pct": 1.782,
+    "holdout_expectancy_pct": 0.567,
     "holdout_trades": 26,
     "max_drawdown_pct": 89.385,
-    "profit_factor": 1.164,
+    "profit_factor": 1.136,
     "median_days_to_target": 9.0,
-    "brier_tp": 0.1884,
-    "brier_climatology": 0.1936,
+    "brier_tp": 0.1873,
+    "brier_climatology": 0.1924,
     "reliability_gap": 0.0291,
     "plans_used": {
      "L_MARKET_5.0_3.0": 23,
      "S_MARKET_5.0_3.0": 15,
+     "L_MARKET_3.0_2.0": 11,
      "S_MARKET_3.0_2.0": 10,
-     "L_MARKET_3.0_2.0": 10,
      "S_MARKET_4.0_2.5": 9,
      "L_LIMIT_5.0_3.0": 7
     },
     "baseline_plan": "L_MARKET_5.0_3.0",
-    "baseline_expectancy_pct": 2.041,
-    "baseline_trades": 72,
+    "baseline_expectancy_pct": 1.737,
+    "baseline_trades": 73,
     "edge_over_baseline_ci95": [
-     -6.285,
-     4.577
+     -6.202,
+     4.501
     ],
     "qualified": false,
     "probabilities_calibrated": false,
@@ -4117,47 +4117,47 @@
    "MONTH_perp": {
     "horizon": "MONTH",
     "version": "planner-daily-1.0.0",
-    "period": "2023-05-29 → 2026-11-15",
-    "decision_days": 1266,
-    "direction_accuracy": 0.4803,
-    "direction_baseline": 0.5174,
-    "trades": 82,
+    "period": "2023-05-29 → 2026-11-21",
+    "decision_days": 1272,
+    "direction_accuracy": 0.4819,
+    "direction_baseline": 0.5149,
+    "trades": 83,
     "not_filled": 4,
-    "tp_first_rate": 0.2805,
-    "timeout_rate": 0.4024,
+    "tp_first_rate": 0.2771,
+    "timeout_rate": 0.3976,
     "avg_win_pct": 16.549,
-    "avg_loss_pct": -12.781,
-    "expectancy_pct": 1.169,
+    "avg_loss_pct": -12.796,
+    "expectancy_pct": 0.993,
     "expectancy_ci95": [
-     -2.428,
-     4.844
+     -2.569,
+     4.667
     ],
     "expectancy_halves": [
      1.511,
-     0.826
+     0.487
     ],
-    "holdout_expectancy_pct": 1.892,
+    "holdout_expectancy_pct": 0.677,
     "holdout_trades": 26,
     "max_drawdown_pct": 87.516,
-    "profit_factor": 1.174,
+    "profit_factor": 1.146,
     "median_days_to_target": 9.0,
-    "brier_tp": 0.188,
-    "brier_climatology": 0.1934,
+    "brier_tp": 0.1868,
+    "brier_climatology": 0.1922,
     "reliability_gap": 0.0291,
     "plans_used": {
      "L_MARKET_5.0_3.0": 23,
      "S_MARKET_5.0_3.0": 15,
+     "L_MARKET_3.0_2.0": 11,
      "S_MARKET_3.0_2.0": 10,
-     "L_MARKET_3.0_2.0": 10,
      "S_MARKET_4.0_2.5": 9,
      "L_LIMIT_5.0_3.0": 7
     },
     "baseline_plan": "L_MARKET_5.0_3.0",
-    "baseline_expectancy_pct": 2.151,
-    "baseline_trades": 72,
+    "baseline_expectancy_pct": 1.847,
+    "baseline_trades": 73,
     "edge_over_baseline_ci95": [
-     -6.35,
-     4.552
+     -6.202,
+     4.437
     ],
     "qualified": false,
     "probabilities_calibrated": false,
@@ -4190,10 +4190,10 @@
     "TREND": {
      "horizon": "MONTH",
      "version": "planner-daily-1.0.0",
-     "period": "2023-05-29 → 2026-11-15",
-     "decision_days": 737,
-     "direction_accuracy": 0.4437,
-     "direction_baseline": 0.54,
+     "period": "2023-05-29 → 2026-11-21",
+     "decision_days": 743,
+     "direction_accuracy": 0.4482,
+     "direction_baseline": 0.5357,
      "trades": 67,
      "not_filled": 4,
      "tp_first_rate": 0.1642,
@@ -4226,11 +4226,11 @@
       "S_MARKET_3.0_2.0": 3
      },
      "baseline_plan": "L_MARKET_5.0_3.0",
-     "baseline_expectancy_pct": 1.994,
-     "baseline_trades": 64,
+     "baseline_expectancy_pct": 1.655,
+     "baseline_trades": 65,
      "edge_over_baseline_ci95": [
-      -9.209,
-      2.812
+      -8.981,
+      2.835
      ],
      "qualified": false,
      "probabilities_calibrated": false,
@@ -4262,7 +4262,7 @@
     "RANGE": {
      "horizon": "MONTH",
      "version": "planner-daily-1.0.0",
-     "period": "2023-05-29 → 2026-11-15",
+     "period": "2023-05-29 → 2026-11-21",
      "decision_days": 158,
      "direction_accuracy": 0.5759,
      "direction_baseline": 0.557,
@@ -4334,10 +4334,10 @@
     "HIGH_VOL": {
      "horizon": "MONTH",
      "version": "planner-daily-1.0.0",
-     "period": "2023-05-29 → 2026-11-15",
-     "decision_days": 214,
-     "direction_accuracy": 0.4533,
-     "direction_baseline": 0.5981,
+     "period": "2023-05-29 → 2026-11-21",
+     "decision_days": 220,
+     "direction_accuracy": 0.4682,
+     "direction_baseline": 0.6091,
      "trades": 22,
      "not_filled": 1,
      "tp_first_rate": 0.2273,
@@ -4411,30 +4411,30 @@
       "rule": "BREAKOUT_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 2894,
-      "targets": 924,
-      "stops": 1961,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 2903,
+      "targets": 926,
+      "stops": 1968,
       "timeouts": 9,
-      "win_rate": 0.3207,
-      "avg_net_pct": -0.2132,
+      "win_rate": 0.3204,
+      "avg_net_pct": -0.2135,
       "avg_net_ci95": [
-       -0.2311,
-       -0.1953
+       -0.2306,
+       -0.1958
       ],
       "halves_pct": [
-       -0.2405,
-       -0.1859
+       -0.2392,
+       -0.1879
       ],
-      "holdout_trades": 460,
-      "holdout_avg_pct": -0.1854,
-      "total_net_pct": -617.02,
-      "max_drawdown_pct": 616.97,
+      "holdout_trades": 452,
+      "holdout_avg_pct": -0.1859,
+      "total_net_pct": -619.87,
+      "max_drawdown_pct": 620.32,
       "trades_per_week": 9.36,
-      "baseline_avg_pct": -0.1842,
+      "baseline_avg_pct": -0.18,
       "edge_ci95": [
-       -0.0484,
-       -0.0097
+       -0.054,
+       -0.0123
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -4450,30 +4450,30 @@
       "rule": "BREAKOUT_LONG",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 2773,
-      "targets": 1219,
-      "stops": 1506,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 2781,
+      "targets": 1225,
+      "stops": 1508,
       "timeouts": 48,
-      "win_rate": 0.4432,
-      "avg_net_pct": -0.2186,
+      "win_rate": 0.4441,
+      "avg_net_pct": -0.2174,
       "avg_net_ci95": [
-       -0.2424,
-       -0.1952
+       -0.2402,
+       -0.1934
       ],
       "halves_pct": [
-       -0.2583,
-       -0.1789
+       -0.2571,
+       -0.1778
       ],
-      "holdout_trades": 432,
-      "holdout_avg_pct": -0.1799,
-      "total_net_pct": -606.11,
-      "max_drawdown_pct": 605.81,
+      "holdout_trades": 426,
+      "holdout_avg_pct": -0.1742,
+      "total_net_pct": -604.71,
+      "max_drawdown_pct": 606.11,
       "trades_per_week": 8.97,
-      "baseline_avg_pct": -0.1845,
+      "baseline_avg_pct": -0.1658,
       "edge_ci95": [
-       -0.0629,
-       -0.0057
+       -0.0779,
+       -0.0249
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -4489,30 +4489,30 @@
       "rule": "BREAKOUT_SHORT",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 2531,
-      "targets": 749,
-      "stops": 1767,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 2538,
+      "targets": 752,
+      "stops": 1771,
       "timeouts": 15,
-      "win_rate": 0.2967,
-      "avg_net_pct": -0.2369,
+      "win_rate": 0.2971,
+      "avg_net_pct": -0.2365,
       "avg_net_ci95": [
-       -0.2558,
-       -0.2183
+       -0.2543,
+       -0.218
       ],
       "halves_pct": [
-       -0.2801,
+       -0.2793,
        -0.1937
       ],
-      "holdout_trades": 488,
-      "holdout_avg_pct": -0.1697,
-      "total_net_pct": -599.56,
-      "max_drawdown_pct": 600.01,
+      "holdout_trades": 495,
+      "holdout_avg_pct": -0.1688,
+      "total_net_pct": -600.26,
+      "max_drawdown_pct": 600.66,
       "trades_per_week": 8.19,
-      "baseline_avg_pct": -0.1574,
+      "baseline_avg_pct": -0.1562,
       "edge_ci95": [
        -0.1021,
-       -0.0588
+       -0.0579
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -4528,30 +4528,30 @@
       "rule": "BREAKOUT_SHORT",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 2435,
-      "targets": 1023,
-      "stops": 1365,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 2441,
+      "targets": 1027,
+      "stops": 1367,
       "timeouts": 47,
-      "win_rate": 0.4222,
-      "avg_net_pct": -0.2434,
+      "win_rate": 0.4228,
+      "avg_net_pct": -0.2427,
       "avg_net_ci95": [
-       -0.2691,
-       -0.2188
+       -0.2673,
+       -0.2171
       ],
       "halves_pct": [
-       -0.3031,
-       -0.1838
+       -0.3011,
+       -0.1843
       ],
-      "holdout_trades": 460,
-      "holdout_avg_pct": -0.1354,
-      "total_net_pct": -592.74,
+      "holdout_trades": 466,
+      "holdout_avg_pct": -0.1328,
+      "total_net_pct": -592.34,
       "max_drawdown_pct": 592.94,
-      "trades_per_week": 7.88,
-      "baseline_avg_pct": -0.1615,
+      "trades_per_week": 7.87,
+      "baseline_avg_pct": -0.1509,
       "edge_ci95": [
-       -0.1108,
-       -0.0522
+       -0.1196,
+       -0.0632
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -4567,30 +4567,30 @@
       "rule": "PULLBACK_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 7475,
-      "targets": 2745,
-      "stops": 4637,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 7499,
+      "targets": 2753,
+      "stops": 4653,
       "timeouts": 93,
-      "win_rate": 0.3734,
-      "avg_net_pct": -0.1575,
+      "win_rate": 0.3732,
+      "avg_net_pct": -0.1576,
       "avg_net_ci95": [
-       -0.1687,
-       -0.146
+       -0.1683,
+       -0.1459
       ],
       "halves_pct": [
-       -0.1576,
-       -0.1574
+       -0.1572,
+       -0.158
       ],
-      "holdout_trades": 1200,
-      "holdout_avg_pct": -0.1684,
-      "total_net_pct": -1177.26,
-      "max_drawdown_pct": 1179.79,
-      "trades_per_week": 24.18,
-      "baseline_avg_pct": -0.1764,
+      "holdout_trades": 1202,
+      "holdout_avg_pct": -0.1717,
+      "total_net_pct": -1182.06,
+      "max_drawdown_pct": 1184.06,
+      "trades_per_week": 24.19,
+      "baseline_avg_pct": -0.1715,
       "edge_ci95": [
-       0.0059,
-       0.032
+       0.0002,
+       0.0271
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive",
@@ -4606,30 +4606,30 @@
       "rule": "PULLBACK_LONG",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 6513,
-      "targets": 3070,
-      "stops": 3264,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 6534,
+      "targets": 3079,
+      "stops": 3276,
       "timeouts": 179,
-      "win_rate": 0.4821,
-      "avg_net_pct": -0.168,
+      "win_rate": 0.4819,
+      "avg_net_pct": -0.1683,
       "avg_net_ci95": [
-       -0.183,
-       -0.1531
+       -0.1835,
+       -0.1535
       ],
       "halves_pct": [
-       -0.1735,
-       -0.1626
+       -0.1743,
+       -0.1623
       ],
-      "holdout_trades": 982,
-      "holdout_avg_pct": -0.1665,
-      "total_net_pct": -1094.41,
-      "max_drawdown_pct": 1096.44,
-      "trades_per_week": 21.07,
-      "baseline_avg_pct": -0.1749,
+      "holdout_trades": 983,
+      "holdout_avg_pct": -0.1713,
+      "total_net_pct": -1099.51,
+      "max_drawdown_pct": 1101.51,
+      "trades_per_week": 21.08,
+      "baseline_avg_pct": -0.1773,
       "edge_ci95": [
-       -0.0112,
-       0.0246
+       -0.0093,
+       0.0267
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -4645,30 +4645,30 @@
       "rule": "FLOW_BREAKOUT_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 524,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 526,
       "targets": 147,
-      "stops": 373,
+      "stops": 375,
       "timeouts": 4,
-      "win_rate": 0.2863,
-      "avg_net_pct": -0.2506,
+      "win_rate": 0.2852,
+      "avg_net_pct": -0.2518,
       "avg_net_ci95": [
-       -0.3006,
-       -0.2005
+       -0.3033,
+       -0.1996
       ],
       "halves_pct": [
-       -0.2754,
-       -0.2259
+       -0.2764,
+       -0.2271
       ],
-      "holdout_trades": 125,
-      "holdout_avg_pct": -0.1898,
-      "total_net_pct": -131.33,
-      "max_drawdown_pct": 130.78,
+      "holdout_trades": 124,
+      "holdout_avg_pct": -0.1954,
+      "total_net_pct": -132.43,
+      "max_drawdown_pct": 131.88,
       "trades_per_week": 1.7,
-      "baseline_avg_pct": -0.1813,
+      "baseline_avg_pct": -0.1724,
       "edge_ci95": [
-       -0.1233,
-       -0.0067
+       -0.146,
+       -0.0191
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -4684,30 +4684,30 @@
       "rule": "FLOW_BREAKOUT_LONG",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 514,
-      "targets": 224,
-      "stops": 279,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 516,
+      "targets": 225,
+      "stops": 280,
       "timeouts": 11,
-      "win_rate": 0.4455,
-      "avg_net_pct": -0.2179,
+      "win_rate": 0.4457,
+      "avg_net_pct": -0.2177,
       "avg_net_ci95": [
-       -0.2925,
-       -0.1456
+       -0.2868,
+       -0.1472
       ],
       "halves_pct": [
-       -0.2338,
-       -0.202
+       -0.236,
+       -0.1993
       ],
-      "holdout_trades": 123,
-      "holdout_avg_pct": -0.1742,
-      "total_net_pct": -112.01,
+      "holdout_trades": 122,
+      "holdout_avg_pct": -0.169,
+      "total_net_pct": -112.31,
       "max_drawdown_pct": 113.46,
       "trades_per_week": 1.66,
-      "baseline_avg_pct": -0.1805,
+      "baseline_avg_pct": -0.1787,
       "edge_ci95": [
-       -0.1162,
-       0.0431
+       -0.1239,
+       0.0446
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -4723,30 +4723,30 @@
       "rule": "TAKER_SURGE_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 267,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 268,
       "targets": 96,
-      "stops": 166,
+      "stops": 167,
       "timeouts": 5,
-      "win_rate": 0.367,
-      "avg_net_pct": -0.1641,
+      "win_rate": 0.3657,
+      "avg_net_pct": -0.1655,
       "avg_net_ci95": [
-       -0.239,
-       -0.0836
+       -0.2403,
+       -0.0873
       ],
       "halves_pct": [
-       -0.1632,
+       -0.166,
        -0.165
       ],
-      "holdout_trades": 96,
-      "holdout_avg_pct": -0.122,
-      "total_net_pct": -43.81,
+      "holdout_trades": 95,
+      "holdout_avg_pct": -0.1285,
+      "total_net_pct": -44.36,
       "max_drawdown_pct": 44.76,
       "trades_per_week": 0.86,
-      "baseline_avg_pct": -0.1738,
+      "baseline_avg_pct": -0.2074,
       "edge_ci95": [
-       -0.0891,
-       0.1022
+       -0.0455,
+       0.1363
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -4762,30 +4762,30 @@
       "rule": "TAKER_SURGE_LONG",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 262,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 263,
       "targets": 128,
-      "stops": 123,
+      "stops": 124,
       "timeouts": 11,
-      "win_rate": 0.5,
-      "avg_net_pct": -0.1373,
+      "win_rate": 0.4981,
+      "avg_net_pct": -0.1399,
       "avg_net_ci95": [
-       -0.2392,
-       -0.031
+       -0.2373,
+       -0.0396
       ],
       "halves_pct": [
        -0.1521,
-       -0.1226
+       -0.1277
       ],
-      "holdout_trades": 94,
-      "holdout_avg_pct": -0.0246,
-      "total_net_pct": -35.98,
+      "holdout_trades": 93,
+      "holdout_avg_pct": -0.0302,
+      "total_net_pct": -36.78,
       "max_drawdown_pct": 36.68,
       "trades_per_week": 0.85,
-      "baseline_avg_pct": -0.1903,
+      "baseline_avg_pct": -0.2168,
       "edge_ci95": [
-       -0.0543,
-       0.1634
+       -0.0362,
+       0.1938
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -4801,7 +4801,7 @@
       "rule": "FUNDING_FADE_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
+      "period": "2021-01-01 -> 2026-12-11",
       "trades": 0,
       "targets": 0,
       "stops": 0,
@@ -4825,7 +4825,7 @@
       "rule": "FUNDING_FADE_LONG",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
+      "period": "2021-01-01 -> 2026-12-11",
       "trades": 0,
       "targets": 0,
       "stops": 0,
@@ -4849,7 +4849,7 @@
       "rule": "CAPITULATION_REVERSAL_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
+      "period": "2021-01-01 -> 2026-12-11",
       "trades": 632,
       "targets": 191,
       "stops": 441,
@@ -4869,10 +4869,10 @@
       "total_net_pct": -147.05,
       "max_drawdown_pct": 146.95,
       "trades_per_week": 2.04,
-      "baseline_avg_pct": -0.1843,
+      "baseline_avg_pct": -0.1861,
       "edge_ci95": [
-       -0.1049,
-       0.0111
+       -0.1019,
+       0.014
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -4888,7 +4888,7 @@
       "rule": "CAPITULATION_REVERSAL_LONG",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
+      "period": "2021-01-01 -> 2026-12-11",
       "trades": 631,
       "targets": 282,
       "stops": 348,
@@ -4908,10 +4908,10 @@
       "total_net_pct": -137.72,
       "max_drawdown_pct": 138.32,
       "trades_per_week": 2.04,
-      "baseline_avg_pct": -0.175,
+      "baseline_avg_pct": -0.1824,
       "edge_ci95": [
-       -0.1181,
-       0.032
+       -0.1085,
+       0.0431
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -4927,30 +4927,30 @@
       "rule": "INTRADAY_MOMENTUM_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 1096,
-      "targets": 418,
-      "stops": 659,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 1099,
+      "targets": 419,
+      "stops": 661,
       "timeouts": 19,
-      "win_rate": 0.3914,
-      "avg_net_pct": -0.1394,
+      "win_rate": 0.3913,
+      "avg_net_pct": -0.1395,
       "avg_net_ci95": [
-       -0.1793,
-       -0.0997
+       -0.1791,
+       -0.0991
       ],
       "halves_pct": [
-       -0.1565,
-       -0.1223
+       -0.1572,
+       -0.1219
       ],
       "holdout_trades": 203,
-      "holdout_avg_pct": -0.1879,
-      "total_net_pct": -152.74,
-      "max_drawdown_pct": 153.24,
+      "holdout_avg_pct": -0.1931,
+      "total_net_pct": -153.34,
+      "max_drawdown_pct": 154.34,
       "trades_per_week": 3.55,
-      "baseline_avg_pct": -0.1834,
+      "baseline_avg_pct": -0.1739,
       "edge_ci95": [
-       -0.0003,
-       0.0895
+       -0.0085,
+       0.0802
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -4966,30 +4966,30 @@
       "rule": "INTRADAY_MOMENTUM_LONG",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 1096,
-      "targets": 513,
-      "stops": 538,
-      "timeouts": 45,
-      "win_rate": 0.4799,
-      "avg_net_pct": -0.1669,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 1099,
+      "targets": 514,
+      "stops": 539,
+      "timeouts": 46,
+      "win_rate": 0.4804,
+      "avg_net_pct": -0.1666,
       "avg_net_ci95": [
-       -0.219,
-       -0.1194
+       -0.2157,
+       -0.1176
       ],
       "halves_pct": [
-       -0.1712,
-       -0.1626
+       -0.1723,
+       -0.161
       ],
       "holdout_trades": 203,
-      "holdout_avg_pct": -0.2509,
-      "total_net_pct": -182.91,
-      "max_drawdown_pct": 183.41,
+      "holdout_avg_pct": -0.253,
+      "total_net_pct": -183.13,
+      "max_drawdown_pct": 184.21,
       "trades_per_week": 3.55,
-      "baseline_avg_pct": -0.1931,
+      "baseline_avg_pct": -0.1838,
       "edge_ci95": [
-       -0.0275,
-       0.0796
+       -0.0392,
+       0.0753
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -5005,30 +5005,30 @@
       "rule": "LATE_HOUR_LONG",
       "stop": 0.004,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 2165,
-      "targets": 763,
-      "stops": 1351,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 2171,
+      "targets": 764,
+      "stops": 1356,
       "timeouts": 51,
-      "win_rate": 0.3635,
-      "avg_net_pct": -0.1677,
+      "win_rate": 0.363,
+      "avg_net_pct": -0.1683,
       "avg_net_ci95": [
-       -0.1936,
-       -0.1394
+       -0.196,
+       -0.1386
       ],
       "halves_pct": [
-       -0.1781,
-       -0.1574
+       -0.1772,
+       -0.1594
       ],
-      "holdout_trades": 433,
-      "holdout_avg_pct": -0.1672,
-      "total_net_pct": -363.12,
-      "max_drawdown_pct": 363.07,
+      "holdout_trades": 434,
+      "holdout_avg_pct": -0.1681,
+      "total_net_pct": -365.37,
+      "max_drawdown_pct": 365.32,
       "trades_per_week": 7.0,
-      "baseline_avg_pct": -0.1811,
+      "baseline_avg_pct": -0.1792,
       "edge_ci95": [
-       -0.0198,
-       0.047
+       -0.0207,
+       0.0421
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -5044,30 +5044,30 @@
       "rule": "LATE_HOUR_LONG",
       "stop": 0.0065,
       "cost": 0.0015,
-      "period": "2021-01-01 -> 2026-12-05",
-      "trades": 2165,
-      "targets": 986,
-      "stops": 1069,
-      "timeouts": 110,
-      "win_rate": 0.4725,
-      "avg_net_pct": -0.1744,
+      "period": "2021-01-01 -> 2026-12-11",
+      "trades": 2171,
+      "targets": 987,
+      "stops": 1073,
+      "timeouts": 111,
+      "win_rate": 0.4717,
+      "avg_net_pct": -0.1753,
       "avg_net_ci95": [
-       -0.2098,
-       -0.1383
+       -0.2112,
+       -0.1392
       ],
       "halves_pct": [
-       -0.1908,
-       -0.1581
+       -0.19,
+       -0.1606
       ],
-      "holdout_trades": 433,
-      "holdout_avg_pct": -0.1704,
-      "total_net_pct": -377.62,
-      "max_drawdown_pct": 377.52,
+      "holdout_trades": 434,
+      "holdout_avg_pct": -0.1742,
+      "total_net_pct": -380.63,
+      "max_drawdown_pct": 380.53,
       "trades_per_week": 7.0,
-      "baseline_avg_pct": -0.1869,
+      "baseline_avg_pct": -0.1882,
       "edge_ci95": [
-       -0.0305,
-       0.0516
+       -0.0299,
+       0.0531
       ],
       "qualified": false,
       "reason": "failed: average net CI above zero; both halves positive; final holdout positive; beats evenly-timed entries (CI)",
@@ -5085,32 +5085,32 @@
  },
  "activity": {
   "BTC": {
-   "skill": 0.2543,
+   "skill": 0.2548,
    "skill_ci99": [
-    0.2297,
-    0.2807
+    0.2273,
+    0.2797
    ],
-   "holdout_skill": 0.1329,
-   "qualified": false,
-   "reason": "failed: calibrated (5 points)"
+   "holdout_skill": 0.1332,
+   "qualified": true,
+   "reason": "qualified"
   },
   "ETH": {
-   "skill": 0.2494,
+   "skill": 0.2488,
    "skill_ci99": [
-    0.2192,
-    0.2778
+    0.2165,
+    0.2798
    ],
-   "holdout_skill": 0.1262,
+   "holdout_skill": 0.1251,
    "qualified": false,
    "reason": "failed: calibrated (5 points)"
   },
   "SOL": {
-   "skill": 0.1481,
+   "skill": 0.1482,
    "skill_ci99": [
-    0.1152,
-    0.1814
+    0.1123,
+    0.1846
    ],
-   "holdout_skill": 0.212,
+   "holdout_skill": 0.2126,
    "qualified": true,
    "reason": "qualified"
   }
