@@ -17,10 +17,10 @@ object OurTrades {
     data class Sum(val n: Int, val wins: Int, val open: Int, val winRate: Double?, val realized: Double, val openNow: Double,
                    val net: Double)
     data class Win(val asset: String, val entry: Double, val opened: String, val exit: Double, val closed: String,
-                   val pct: Double, val waited: Boolean, val strength: String?)
+                   val pct: Double, val waited: Boolean, val strength: String?, val kind: String? = null)
     data class Open(val asset: String, val entry: Double, val opened: String, val target: Double, val now: Double?,
                     val nowPct: Double?, val days: Double, val strength: String?,
-                    val sellIf: Double? = null)
+                    val sellIf: Double? = null, val kind: String? = null)
     data class Stats(val total: Sum, val byAsset: Map<String, Sum>, val wins: List<Win>, val open: List<Open>, val since: String?)
 
     private fun sum(o: JSONObject?) = Sum(o?.optInt("n") ?: 0, o?.optInt("wins") ?: 0, o?.optInt("open") ?: 0,
@@ -37,11 +37,11 @@ object OurTrades {
         Stats(sum(o.optJSONObject("total")), Assets.ALL.associateWith { sum(ba?.optJSONObject(it)) },
             (0 until (w?.length() ?: 0)).map { i -> val x = w!!.getJSONObject(i)
                 Win(x.optString("asset"), x.optDouble("entry"), x.optString("opened"), x.optDouble("exit"), x.optString("closed"),
-                    x.optDouble("pnl_pct"), x.optBoolean("waited"), s(x, "strength")) },
+                    x.optDouble("pnl_pct"), x.optBoolean("waited"), s(x, "strength"), s(x, "kind")) },
             (0 until (op?.length() ?: 0)).map { i -> val x = op!!.getJSONObject(i)
                 Open(x.optString("asset"), x.optDouble("entry"), x.optString("opened"), x.optDouble("target"),
                     if (x.isNull("now")) null else x.optDouble("now"), if (x.isNull("now_pct")) null else x.optDouble("now_pct"),
-                    x.optDouble("days"), s(x, "strength"), if (x.isNull("sell_if")) null else x.optDouble("sell_if", Double.NaN).takeIf { !it.isNaN() }) },
+                    x.optDouble("days"), s(x, "strength"), if (x.isNull("sell_if")) null else x.optDouble("sell_if", Double.NaN).takeIf { !it.isNaN() }, s(x, "kind")) },
             s(o, "since"))
     } catch (e: Exception) { null }
 

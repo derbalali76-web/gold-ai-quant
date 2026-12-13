@@ -1355,7 +1355,7 @@
     <string name="ot_open_days">Aberta há %1$d dias</string>
     <string name="ot_open_hours">Aberta há %1$d h</string>
     <string name="ot_wins_at">Ganha em %1$s · preço agora %2$s</string>
-    <string name="ot_rules" formatted="false">Compra no nível indicado. Após +0,65% (ouro +15 $) espera enquanto sobe e então vende, nunca abaixo desse alvo. Sem stop: a que não voltou fica aberta e conta com o resultado atual.</string>
+    <string name="ot_rules" formatted="false">Compra quando o app diz «Comprar agora» (ao preço do momento) ou no suporte indicado. Após +0,65% (ouro +15 $) espera enquanto sobe e vende, nunca abaixo desse alvo. Sem stop: uma operação sem repique fica aberta, com o resultado atual.</string>
     <string name="ot_strong" formatted="false">nível forte</string>
     <string name="ot_medium" formatted="false">nível médio</string>
     <string name="ot_weak" formatted="false">nível fraco</string>
@@ -1594,4 +1594,6 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="os_waited">esperou — a queda continuou</string>
     <string name="os_now_rebuy">Preço agora · recompra a</string>
     <string name="os_rules" formatted="false">Vende no nível indicado a quem tem o ativo. Após −0,65% (ouro −15 $) espera enquanto cai e recompra, nunca acima desse alvo. Sem stop: uma venda seguida de alta fica aberta, contada pelo custo da alta.</string>
+    <string name="ot_kind_now">Comprar agora</string>
+    <string name="ot_kind_dip">Comprar no suporte</string>
 </resources>
