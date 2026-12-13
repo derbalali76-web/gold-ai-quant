@@ -38,6 +38,13 @@ object HorizonScenarios {
         val res = c.levels?.resistances.orEmpty()
         if (down == null && sup.isNotEmpty()) down = Side(sup[0].price, sup.getOrNull(1)?.price)
         if (up == null && res.isNotEmpty()) up = Side(res[0].price, res.getOrNull(1)?.price)
+        // owner 2026-12-13 («الفرق 2 دولار — هل هذا سيناريو؟»): a target must be a real move past its trigger — at least
+        // the app's own step (gold 15 USD, else 0.65 %); a nearer one gives way to the next level of the same side, or none
+        val step = { t: Double -> if (asset == "XAU") 15.0 else t * 0.0065 }
+        down = down?.let { d0 -> if (d0.target != null && d0.trigger - d0.target >= step(d0.trigger)) d0
+            else d0.copy(target = sup.map { it.price }.firstOrNull { d0.trigger - it >= step(d0.trigger) }) }
+        up = up?.let { u0 -> if (u0.target != null && u0.target - u0.trigger >= step(u0.trigger)) u0
+            else u0.copy(target = res.map { it.price }.firstOrNull { it - u0.trigger >= step(u0.trigger) }) }
 
         val plan = c.plan
         // 2026-12-07 OD_PREREG: the tested week / month table (only with its usable cell)

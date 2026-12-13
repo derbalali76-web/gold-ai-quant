@@ -249,7 +249,7 @@ private fun CandleChart(c: Candles?, modifier: Modifier) {
 @Composable
 internal fun H2PriceCard(d: Decision?, s: UiState, modifier: Modifier, onChart: () -> Unit) {
     val tick = s.live[s.asset]?.takeIf { System.currentTimeMillis() - it.at < 15_000 && d?.marketClosed != true }
-    val price = tick?.price ?: d?.quote
+    val price = shownPx(s, d)
     GlowCard(modifier, onClick = onChart) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             // the chart on the right in RTL (first child), the price on the left
@@ -334,8 +334,13 @@ private fun Arrow(up: Boolean, color: Color, modifier: Modifier) = Canvas(modifi
 /** The live levels and the likely side of the selected card (same rules as the scenario card). */
 internal data class H2View(val c: HorizonCard, val v: HorizonScenarios.View, val tested: Boolean)
 
+/** The price the price card shows (owner 2026-12-13: «إذا كسر 3733 ينزل إلى 3731» while the card said 3729.84): a live
+ *  tick only while fresh and the market open, else the decision's quote — the scenarios use the same one. */
+internal fun shownPx(s: UiState, d: Decision?): Double? =
+    s.live[s.asset]?.takeIf { System.currentTimeMillis() - it.at < 15_000 && d?.marketClosed != true }?.price ?: d?.quote
+
 internal fun h2View(c0: HorizonCard, s: UiState, d: Decision): H2View {
-    val px = s.live[s.asset]?.price ?: d.quote
+    val px = shownPx(s, d)
     val c = c0.copy(levels = LiveLevels.reanchor(c0.levels, px))
     val ev = HorizonScenarios.of(c, d.brief.takeIf { LiveLevels.briefConsistent(it, px) }, d.isDemo, s.asset, px)
     val v = looseLikely(ev, c.trend?.direction)
