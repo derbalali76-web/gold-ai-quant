@@ -52,6 +52,14 @@ internal fun strengthText(s: String?): String? = when (s) {
     else -> null
 }
 
+@Composable
+private fun head(opened: String, kind: String?): String =
+    "📅 " + ltr(at(opened).substringBefore(' ')) + when (kind) {
+        "BUY_NOW" -> " · " + stringResource(R.string.ot_kind_now)
+        null -> ""
+        else -> " · " + stringResource(R.string.ot_kind_dip)
+    }
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun OurTradesPage(startAsset: String, onClose: () -> Unit) {
@@ -139,7 +147,8 @@ internal fun OurTradesPage(startAsset: String, onClose: () -> Unit) {
                     stringResource(if (side == 1) R.string.os_bought_back else R.string.ot_sold_at), px(w.exit), stringResource(R.string.ot_dur), dur(hrs),
                     stringResource(if (side == 1) R.string.os_when else R.string.ot_when, ltr(at(w.opened)), ltr(at(w.closed))) +
                         (if (w.waited) " · " + stringResource(if (side == 1) R.string.os_waited else R.string.ot_waited) else "") +
-                        (strengthText(w.strength)?.let { " · $it" } ?: ""), null, if (side == 1) stringResource(R.string.os_sold_at) else null)
+                        (strengthText(w.strength)?.let { " · $it" } ?: ""), null, if (side == 1) stringResource(R.string.os_sold_at) else null,
+                    head(w.opened, if (side == 1) null else w.kind))
             }
         } else {
             if (open.isEmpty()) Empty(stringResource(R.string.ot_none_open))
@@ -152,7 +161,7 @@ internal fun OurTradesPage(startAsset: String, onClose: () -> Unit) {
                     (o.now?.let { px(it) } ?: "—") + " · " + px(o.target), stringResource(R.string.ot_since), dur(hrs),
                     stringResource(if (side == 1) R.string.os_sold_when else R.string.ot_bought_at, ltr(at(o.opened))) +
                         (strengthText(o.strength)?.let { " · $it" } ?: ""), if (side == 1) null else extra,
-                    if (side == 1) stringResource(R.string.os_sold_at) else null)
+                    if (side == 1) stringResource(R.string.os_sold_at) else null, head(o.opened, if (side == 1) null else o.kind))
             }
         }
         Text(stringResource(if (side == 1) R.string.os_rules else R.string.ot_rules), color = TextDim, fontSize = 12.sp, lineHeight = 18.sp, textAlign = TextAlign.Center,
@@ -173,9 +182,11 @@ private fun dur(h: Double): String {
 
 @Composable
 private fun TradeCard(bg: Color, edge: Color, buy: String, pct: String, pctColor: Color, l1: String, v1: String, l2: String,
-                      v2: String, foot: String, extra: String?, top: String? = null) {
+                      v2: String, foot: String, extra: String?, top: String? = null, head: String? = null) {
     val box = RoundedCornerShape(14.dp)
     Column(Modifier.fillMaxWidth().background(bg, box).border(1.dp, edge, box).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // owner 2026-12-13: the date on top of every card (and which «اشترِ» it was)
+        head?.let { Text(it, color = H2Gold, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(top ?: stringResource(R.string.ot_buy_price), color = TextDim, fontSize = 12.sp, modifier = Modifier.weight(1f))
             Text(pct, color = pctColor, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)

@@ -1466,7 +1466,7 @@
     <string name="ot_open_days">Open for %1$d days</string>
     <string name="ot_open_hours">Open for %1$d h</string>
     <string name="ot_wins_at">Wins at %1$s · price now %2$s</string>
-    <string name="ot_rules" formatted="false">Bought at the level the app named. After +0.65 % (gold +15 $) it waits while the price keeps rising, then sells — never under that target. No stop: a trade that has not bounced stays open and is counted with its result now.</string>
+    <string name="ot_rules" formatted="false">Buys when the app says «Buy now» (at that moment\'s price) or at the support it names. After +0.65 % (gold +15 $) it waits while the price keeps rising, then sells — never under that target. No stop: a trade that did not bounce stays open, counted at its current result.</string>
     <string name="ot_strong" formatted="false">strong level</string>
     <string name="ot_medium" formatted="false">medium level</string>
     <string name="ot_weak" formatted="false">weak level</string>
@@ -1705,4 +1705,6 @@ It usually bounces %2$d%% — your call</string>
     <string name="os_waited">waited — the fall went on</string>
     <string name="os_now_rebuy">Price now · buy back at</string>
     <string name="os_rules" formatted="false">Sells at the level the app named for a holder. After −0.65 % (gold −15 $) it waits while the price keeps falling, then buys back — never above that target. No stop: a sale the price rose after stays open, counted with what the rise cost now.</string>
+    <string name="ot_kind_now">Buy now</string>
+    <string name="ot_kind_dip">Buy at the support</string>
 </resources>
