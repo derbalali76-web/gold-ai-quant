@@ -2573,7 +2573,7 @@ internal fun scHorizon(h: String): String = stringResource(when (h) {
 private fun ScenarioCard(c0: HorizonCard, s: UiState, d: Decision, compact: Boolean, modifier: Modifier,
                          onLevel: (Level, Boolean) -> Unit) {
     // levels the live price already crossed change role (2026-11-24); stale hours triggers are dropped
-    val px = s.live[s.asset]?.price ?: d.quote
+    val px = shownPx(s, d)
     val c = c0.copy(levels = LiveLevels.reanchor(c0.levels, px))
     val ev = HorizonScenarios.of(c, d.brief.takeIf { LiveLevels.briefConsistent(it, px) }, d.isDemo, s.asset, px)
     val v = looseLikely(ev, c.trend?.direction)
