@@ -18,7 +18,8 @@ studies/our_trades_v2.json (what the app reads). Starts at its first run (no bac
 0.3 (owner 2026-12-13 «نعم»: «اعطاني صفقات ناجحة لكنه لم يسجلها»): the VIEW BUY_NOW idea («اشترِ الآن») is a trade
 too — bought at the idea's own price (buy_at, the price when the app said it), from the next closed hour on the same
 exits (target 0.65 % / 15 USD, trail, no stop). One BUY_NOW trade per asset at a time (the idea is re-recorded every
-hour while it stands), and only in the hour right after it was said (its price is that moment's). Backfilled once from «since» on the recorded ideas (each one recorded before the bars it uses).
+hour while it stands — 0.3.1: one per price, a new «اشترِ الآن» 0.65 % away from every open one is its own
+trade; 0.3 held them all behind one old open trade, so it was reset and rebuilt, a RESET line says so), and only in the hour right after it was said (its price is that moment's). Backfilled once from «since» on the recorded ideas (each one recorded before the bars it uses).
 """
 from __future__ import annotations
 
@@ -29,7 +30,7 @@ from typing import Optional
 
 from ideas import BARS, FEE, FILE as IDEAS, _append, _load, _ts
 
-VERSION = "our-trades-0.3"   # 0.2 (2026-12-10): a fall back under the sell level INSIDE an hour sells at that level
+VERSION = "our-trades-0.3.1"   # 0.2 (2026-12-10): a fall back under the sell level INSIDE an hour sells at that level
 ASSETS = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
 FILE = Path("studies") / "our_trades_01.jsonl"
 STATE = Path("studies") / "our_trades_01_state.json"
@@ -83,7 +84,8 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
     i = _active(ideas, t)
     if i and i["kind"] == "BUY_NOW" and "BUY_NOW" in kinds and str(i.get("rule") or "").startswith("VIEW") \
             and i["buy_at"] is not None and i["seq"] not in st["used"] and t - i["at"] <= timedelta(hours=1) \
-            and not any(x["asset"] == a and x.get("kind") == "BUY_NOW" for x in st["open"]):
+            and not any(x["asset"] == a and x.get("kind") == "BUY_NOW"
+                        and abs(x["entry"] - float(i["buy_at"])) < target(a, x["entry"]) - x["entry"] for x in st["open"]):
         st["seq"] += 1
         tr = {"id": st["seq"], "asset": a, "idea": i["seq"], "entry": round(float(i["buy_at"]), 6), "opened": _iso(i["at"]),
               "bar": None, "peak": None, "strength": i.get("strength"), "kind": "BUY_NOW"}
@@ -169,9 +171,13 @@ def correct(repo: Path, lines: list, st: dict, bars: dict, now: datetime) -> int
 
 def stats(lines: list, st: dict, last: dict, now: datetime) -> dict:
     fixes = {e["data"]["id"]: e["data"] for e in lines if e["kind"] == "CORRECT"}
+    resets = [k for k, e in enumerate(lines) if e["kind"] == "RESET"]
+    cut = resets[-1] if resets else -1
     wins = []
-    for e in lines:
+    for k, e in enumerate(lines):
         if e["kind"] != "WIN":
+            continue
+        if k < cut and e["data"].get("kind") == "BUY_NOW":
             continue
         d, f = e["data"], fixes.get(e["data"]["id"])
         if f and f.get("reopen") and d.get("version") == "our-trades-0.1":
@@ -216,6 +222,14 @@ def apply(repo: str = ".", now: Optional[datetime] = None) -> dict:
         bars = [b for b in bars if _ts(b[0]) + timedelta(hours=1) <= now]
         allb[a] = bars
     correct(rp, lines, st, allb, now)
+    if st.get("buy_now_from") and st.get("buy_now_v") != "0.3.1":   # 0.3.1: rebuild «اشترِ الآن» once, per price
+        drop = [x for x in st["open"] if x.get("kind") == "BUY_NOW"]
+        ids = {e["data"]["idea"] for e in lines if e["kind"] == "OPEN" and e["data"].get("kind") == "BUY_NOW"}
+        _append(rp / FILE, lines, "RESET", {"kind": "BUY_NOW", "dropped_open": len(drop), "version": VERSION,
+                "reason": "0.3 held every new «اشترِ الآن» behind one old open trade of the asset; rebuilt one per price"}, now)
+        st["open"] = [x for x in st["open"] if x.get("kind") != "BUY_NOW"]
+        st["used"] = [u for u in st["used"] if u not in ids]
+        st["buy_now_from"] = None
     if not st.get("buy_now_from"):         # 0.3: once — «اشترِ الآن» since the start, on the bars already walked
         since = st.get("since") or _iso(now)
         for a in ASSETS:
@@ -224,6 +238,7 @@ def apply(repo: str = ".", now: Optional[datetime] = None) -> dict:
                 if lb is not None and since <= b[0] <= lb:
                     step(rp, lines, st, a, b, ideas[a], now, ("BUY_NOW",))
         st["buy_now_from"] = since
+        st["buy_now_v"] = "0.3.1"
     for a in ASSETS:
         bars = allb[a]
         if not bars:
