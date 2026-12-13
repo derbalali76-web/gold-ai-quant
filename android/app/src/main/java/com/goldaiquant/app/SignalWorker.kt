@@ -325,8 +325,8 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val fc = p.forecast ?: return
         if (!p.view) return
         val down = fc == "DOWN"
-        val gap = if (asset == "XAU") 15.0 else lv * 0.0065
-        val at = if (down) price <= lv + gap else price >= lv - gap
+        // 2026-12-13 (owner: «قال وصل إلى 58.35 والسعر 58.15»): the level itself, touched — no nearness band
+        val at = if (down) price <= lv else price >= lv
         val broke = p.other?.let { o -> if (down) price >= o else price <= o } ?: false
         val ev = if (broke) "X" else if (at) "L" else return
         val key = "lv_n_${asset}_${hz}"
