@@ -40,3 +40,26 @@ def test_one_buy_now_at_a_time(tmp_path):
               "strength": "STRONG"}, T0 + timedelta(hours=6, minutes=1))
     r = O.apply(str(tmp_path), now=T0 + timedelta(hours=13))
     assert r["total"]["n"] == 1
+
+
+def test_new_price_is_its_own_trade(tmp_path):
+    _setup(tmp_path)
+    (tmp_path / I.FILE).unlink()                                 # ideas in record order: 62.0 at 02:01, 57.94 at 05:01
+    ls = []
+    for h, px in ((2, 62.0), (5, 57.94)):
+        I._append(tmp_path / I.FILE, ls, "IDEA", {"asset": "SOL", "horizon": "HOURS", "mode": "cash", "kind": "BUY_NOW",
+                  "rule": "VIEW-1.1", "buy_at": px, "expires": iso(T0 + timedelta(hours=h + 24)), "strength": "STRONG"},
+                  T0 + timedelta(hours=h, minutes=1))
+    r = O.apply(str(tmp_path), now=T0 + timedelta(hours=13))
+    assert r["total"]["n"] == 2 and r["total"]["open"] == 1     # 62.0 stays open; 57.94 is its own trade and wins
+
+
+def test_reset_rebuilds_once(tmp_path):
+    test_new_price_is_its_own_trade(tmp_path)
+    st = json.loads((tmp_path / O.STATE).read_text())
+    st.pop("buy_now_v")                                          # as a 0.3 state
+    (tmp_path / O.STATE).write_text(json.dumps(st))
+    r = O.apply(str(tmp_path), now=T0 + timedelta(hours=13))
+    assert r["total"]["n"] == 2 and r["total"]["wins"] == 1
+    assert sum(1 for e in I._load(tmp_path / O.FILE) if e["kind"] == "RESET") == 1
+    assert O.apply(str(tmp_path), now=T0 + timedelta(hours=13))["total"]["n"] == 2
