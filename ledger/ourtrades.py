@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""«صفقاتنا» our-trades-0.1 (owner 2026-12-09 «نعم» to the mockup s2): one trade every time the app said «اشترِ عند X».
+"""
+
+0.4 (owner 2026-12-14 «نعم», research/exits exits-0.1 verdict A+C, 7 of 7 assets better): every NEW trade has an exit
+where the forecast failed — «اشترِ الآن» at the nearest support under it, «اشترِ عند S» at the next support under S
+(none: one ATR h1 under) — sold at min(exit, open) the first hour whose low touches it; no new trade in an asset while
+one of its open trades closed an hour at −0.65 % (gold −15 $) or worse; new trades only in gold and ETH (the only two
+the test left positive). Trades opened before 0.4 keep their rule (no exit), shown as they are.
+«صفقاتنا» our-trades-0.1 (owner 2026-12-09 «نعم» to the mockup s2): one trade every time the app said «اشترِ عند X».
 
 Owner: «اريده ان يسجل عندما يقول التطبيق اشتر من السعر كذا اذا ارتد بنسبة 0.65 يبيع ويسجل صفقة ناجحة واذا رأى التطبيق
 ان السعر ما زال صاعدا ينتظر ثم يبيع وكل صفقة يسجلها بنسبة ربح. صفقات مفتوحة اذا لم يرتد السعر وكسر السعر ... تبقى
@@ -30,7 +37,7 @@ from typing import Optional
 
 from ideas import BARS, FEE, FILE as IDEAS, _append, _load, _ts
 
-VERSION = "our-trades-0.3.1"   # 0.2 (2026-12-10): a fall back under the sell level INSIDE an hour sells at that level
+VERSION = "our-trades-0.4"   # 0.2 (2026-12-10): a fall back under the sell level INSIDE an hour sells at that level
 ASSETS = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
 FILE = Path("studies") / "our_trades_01.jsonl"
 STATE = Path("studies") / "our_trades_01_state.json"
@@ -65,7 +72,8 @@ def _ideas(repo: Path) -> dict:
             continue
         out[d["asset"]].append({"seq": e["seq"], "at": _ts(e["recorded_at"]), "exp": _ts(d["expires"]),
                                 "kind": d.get("kind"), "rule": d.get("rule"), "buy_at": d.get("buy_at"),
-                                "strength": d.get("strength"), "price": d.get("price")})
+                                "strength": d.get("strength"), "price": d.get("price"),
+                                "supports": d.get("supports") or [], "atr": d.get("atr_h1")})
     return out
 
 
@@ -77,18 +85,36 @@ def _active(ideas: list, t: datetime) -> Optional[dict]:
     return cur if cur is not None and t < cur["exp"] else None
 
 
+LIVE = ("XAU", "ETH")      # 0.4: new trades only here
+
+
+def _exit(i: dict, e: float) -> Optional[float]:
+    sup = sorted([float(x) for x in i.get("supports") or [] if x is not None and float(x) < e - 1e-12], reverse=True)
+    if i["kind"] == "BUY_NOW":
+        return sup[0] if sup else None
+    lower = [x for x in sup if x < float(i["buy_at"]) * (1 - 1e-6)]
+    return lower[0] if lower else (float(i["buy_at"]) - float(i["atr"]) if i.get("atr") else None)
+
+
+def _hurt(a: str, tr: dict, c: float) -> bool:
+    return c <= tr["entry"] - 15.0 if a == "XAU" else c <= tr["entry"] * (1 - 0.0065)
+
+
 def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now: datetime,
-         kinds: tuple = ("WAIT_DIP", "BUY_NOW")) -> None:
+         kinds: tuple = ("WAIT_DIP", "BUY_NOW"), v04: bool = True) -> None:
     t = _ts(bar[0]); o, h, lo, c = float(bar[1]), float(bar[2]), float(bar[3]), float(bar[4])
+    blocked = v04 and (a not in LIVE or any(x["asset"] == a and x.get("hurt") for x in st["open"]))
     # 0.3: «اشترِ الآن» — the idea was said before this hour began, so this whole hour already counts for its exits
     i = _active(ideas, t)
-    if i and i["kind"] == "BUY_NOW" and "BUY_NOW" in kinds and str(i.get("rule") or "").startswith("VIEW") \
+    if i and not blocked and i["kind"] == "BUY_NOW" and "BUY_NOW" in kinds and str(i.get("rule") or "").startswith("VIEW") \
             and i["buy_at"] is not None and i["seq"] not in st["used"] and t - i["at"] <= timedelta(hours=1) \
             and not any(x["asset"] == a and x.get("kind") == "BUY_NOW"
                         and abs(x["entry"] - float(i["buy_at"])) < target(a, x["entry"]) - x["entry"] for x in st["open"]):
         st["seq"] += 1
         tr = {"id": st["seq"], "asset": a, "idea": i["seq"], "entry": round(float(i["buy_at"]), 6), "opened": _iso(i["at"]),
               "bar": None, "peak": None, "strength": i.get("strength"), "kind": "BUY_NOW"}
+        if v04:
+            tr["stop"] = _exit(i, tr["entry"])
         st["used"].append(i["seq"]); st["used"] = st["used"][-500:]
         _append(repo / FILE, lines, "OPEN", {k: tr[k] for k in ("asset", "id", "idea", "entry", "opened", "strength", "kind")}
                 | {"version": VERSION}, now)
@@ -105,6 +131,13 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
                                                 "waited": px > target(a, tr["entry"]), "strength": tr.get("strength"),
                                                 "kind": tr.get("kind", "WAIT_DIP"), "version": VERSION}, now)
             continue
+        if tr["peak"] is None and tr.get("stop") is not None and lo <= tr["stop"]:   # 0.4: the forecast failed
+            px = min(tr["stop"], o)
+            _append(repo / FILE, lines, "STOP", {"asset": a, "id": tr["id"], "idea": tr["idea"], "entry": tr["entry"],
+                                                 "opened": tr["opened"], "exit": round(px, 6), "closed": bar[0],
+                                                 "pnl_pct": round(_pct(a, tr["entry"], px), 4), "strength": tr.get("strength"),
+                                                 "kind": tr.get("kind", "WAIT_DIP"), "version": VERSION}, now)
+            continue
         if tr["peak"] is not None:
             tr["peak"] = max(tr["peak"], h)
         elif h >= target(a, tr["entry"]):
@@ -119,14 +152,18 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
                                                 "waited": px > target(a, tr["entry"]), "strength": tr.get("strength"),
                                                 "kind": tr.get("kind", "WAIT_DIP"), "version": VERSION}, now)
             continue
+        tr["hurt"] = _hurt(a, tr, c)
         keep.append(tr)
     st["open"] = keep
-    if i and i["kind"] == "WAIT_DIP" and "WAIT_DIP" in kinds and str(i.get("rule") or "").startswith("VIEW") and i["buy_at"] is not None \
+    blocked = v04 and (a not in LIVE or any(x["asset"] == a and x.get("hurt") for x in st["open"]))
+    if i and not blocked and i["kind"] == "WAIT_DIP" and "WAIT_DIP" in kinds and str(i.get("rule") or "").startswith("VIEW") and i["buy_at"] is not None \
             and i["seq"] not in st["used"] and lo <= float(i["buy_at"]):
         e = min(float(i["buy_at"]), o)
         st["seq"] += 1
         tr = {"id": st["seq"], "asset": a, "idea": i["seq"], "entry": round(e, 6), "opened": bar[0], "bar": bar[0],
               "peak": None, "strength": i.get("strength"), "kind": "WAIT_DIP"}
+        if v04:
+            tr["stop"] = _exit(i, e)
         st["used"].append(i["seq"]); st["used"] = st["used"][-500:]
         _append(repo / FILE, lines, "OPEN", {k: tr[k] for k in ("asset", "id", "idea", "entry", "opened", "strength")}
                 | {"version": VERSION}, now)
@@ -193,17 +230,22 @@ def stats(lines: list, st: dict, last: dict, now: datetime) -> dict:
                       "now": c, "now_pct": round(_pct(tr["asset"], tr["entry"], c), 4) if c else None,
                       "days": round((now - _ts(tr["opened"])).total_seconds() / 86400, 1),
                       # target reached: it now waits while the price rises and sells at this level (2026-12-10)
-                      "peak": tr.get("peak"), "sell_if": round(trail(tr["asset"], tr["peak"], tr["entry"]), 6) if tr.get("peak") else None})
+                      "peak": tr.get("peak"), "sell_if": round(trail(tr["asset"], tr["peak"], tr["entry"]), 6) if tr.get("peak") else None,
+                      "stop": tr.get("stop")})
+    stops = [dict(e["data"]) for e in lines if e["kind"] == "STOP"]    # 0.4: closed at the exit, a loss
 
-    def summ(ws, os_):
-        n = len(ws) + len(os_)
-        real = sum(w["pnl_pct"] for w in ws)
+    def summ(ws, os_, ss=()):
+        ss = list(ss)
+        n = len(ws) + len(os_) + len(ss)
+        real = sum(w["pnl_pct"] for w in ws) + sum(x["pnl_pct"] for x in ss)
         float_ = sum(x["now_pct"] or 0.0 for x in os_)
-        return {"n": n, "wins": len(ws), "open": len(os_), "win_rate": round(len(ws) / n, 3) if n else None,
+        return {"n": n, "wins": len(ws), "open": len(os_), "stopped": len(ss), "win_rate": round(len(ws) / n, 3) if n else None,
                 "realized_pct": round(real, 3), "open_now_pct": round(float_, 3), "net_pct": round(real + float_, 3)}
-    return {"version": VERSION, "since": st.get("since"), "total": summ(wins, opens),
-            "by_asset": {a: summ([w for w in wins if w["asset"] == a], [x for x in opens if x["asset"] == a]) for a in ASSETS},
+    return {"version": VERSION, "since": st.get("since"), "total": summ(wins, opens, stops), "live": list(LIVE),
+            "by_asset": {a: summ([w for w in wins if w["asset"] == a], [x for x in opens if x["asset"] == a],
+                                 [x for x in stops if x["asset"] == a]) for a in ASSETS},
             "wins": list(reversed(wins[-300:])), "open": sorted(opens, key=lambda x: x["opened"]),
+            "stops": list(reversed(stops[-300:])),
             "built_at": _iso(now)}
 
 
@@ -236,7 +278,7 @@ def apply(repo: str = ".", now: Optional[datetime] = None) -> dict:
             lb = st["last_bar"].get(a)
             for b in allb[a]:
                 if lb is not None and since <= b[0] <= lb:
-                    step(rp, lines, st, a, b, ideas[a], now, ("BUY_NOW",))
+                    step(rp, lines, st, a, b, ideas[a], now, ("BUY_NOW",), v04=False)
         st["buy_now_from"] = since
         st["buy_now_v"] = "0.3.1"
     for a in ASSETS:

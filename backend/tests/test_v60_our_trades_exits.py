@@ -1,0 +1,48 @@
+"""our-trades-0.4 (exits-0.1 A+C): exit where the forecast failed, pause while hurt, new trades only in XAU / ETH."""
+import json, sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ledger"))
+import ideas as I  # noqa: E402
+import ourtrades as O  # noqa: E402
+
+iso = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")  # noqa: E731
+T0 = datetime(2026, 12, 15, tzinfo=timezone.utc)
+
+
+def _run(d: Path, asset: str, bars: list, ideas: list):
+    (d / "studies").mkdir(exist_ok=True)
+    ls = []
+    for h, data in ideas:
+        I._append(d / I.FILE, ls, "IDEA", dict({"asset": asset, "horizon": "HOURS", "mode": "cash", "rule": "VIEW-1.1",
+                  "expires": iso(T0 + timedelta(hours=h + 24)), "strength": "STRONG"}, **data), T0 + timedelta(hours=h, minutes=1))
+    (d / I.BARS[asset]).write_text(json.dumps(bars))
+    (d / O.STATE).write_text(json.dumps({"seq": 0, "open": [], "used": [], "last_bar": {asset: iso(T0 - timedelta(hours=1))}, "since": iso(T0),
+                                         "buy_now_from": iso(T0), "buy_now_v": "0.3.1"}))
+    return O.apply(str(d), now=T0 + timedelta(hours=len(bars) + 1))
+
+
+def bar(h, o, hi, lo, c):
+    return [iso(T0 + timedelta(hours=h)), o, hi, lo, c]
+
+
+def test_buy_now_stops_at_the_support(tmp_path):
+    bars = [bar(0, 3700, 3701, 3699, 3700), bar(1, 3700, 3702, 3690, 3692), bar(2, 3692, 3693, 3670, 3672), bar(3, 3672, 3675, 3665, 3670)]
+    r = _run(tmp_path, "XAU", bars, [(0, {"kind": "BUY_NOW", "buy_at": 3700.0, "supports": [3680.0, 3650.0], "atr_h1": 8})])
+    assert r["total"]["stopped"] == 1 and r["total"]["open"] == 0
+    assert r["stops"][0]["exit"] == 3680.0 and r["stops"][0]["pnl_pct"] < 0
+
+
+def test_no_new_trades_outside_live(tmp_path):
+    bars = [bar(h, 57.9, 58.0, 57.8, 57.9) for h in range(5)]
+    r = _run(tmp_path, "SOL", bars, [(0, {"kind": "BUY_NOW", "buy_at": 57.9, "supports": [57.0], "atr_h1": 0.3})])
+    assert r["total"]["n"] == 0
+
+
+def test_pause_while_hurt(tmp_path):
+    bars = [bar(0, 3700, 3701, 3699, 3700), bar(1, 3700, 3700, 3683, 3684), bar(2, 3684, 3686, 3682, 3684),
+            bar(3, 3684, 3690, 3683, 3685), bar(4, 3685, 3690, 3684, 3686)]
+    r = _run(tmp_path, "XAU", bars, [(0, {"kind": "BUY_NOW", "buy_at": 3700.0, "supports": [3650.0], "atr_h1": 8}),
+                                     (2, {"kind": "BUY_NOW", "buy_at": 3640.0, "supports": [3600.0], "atr_h1": 8})])
+    assert r["total"]["n"] == 1      # the 3640 idea came while the 3700 trade closed at −16 $: no new trade

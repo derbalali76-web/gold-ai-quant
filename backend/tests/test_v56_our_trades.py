@@ -107,3 +107,11 @@ def test_an_old_win_under_its_target_is_corrected_in_the_record(tmp_path):
     assert [e["kind"] for e in I._load(tmp_path / OT.FILE)] == ["WIN", "CORRECT"]
     OT.apply(str(tmp_path), T0 + timedelta(hours=4))
     assert [e["kind"] for e in I._load(tmp_path / OT.FILE)] == ["WIN", "CORRECT"]   # once
+
+
+import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _all_live(monkeypatch):     # these 0.1 / 0.2 cases run on SOL; 0.4 limits NEW trades to O.LIVE
+    monkeypatch.setattr(OT, "LIVE", tuple(OT.ASSETS))
