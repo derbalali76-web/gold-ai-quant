@@ -426,7 +426,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
                 Text("${k + 1}   $t", color = TextMain, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.fillMaxWidth()
                     .background(Color(0xFF0B0B0D), RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 8.dp))
             }
-            pl.reach?.let { r ->
+            gradeReach(pl)?.let { r ->
                 val first = Math.round(r * 100).toInt()
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
                     Chance(stringResource(if (down) R.string.at_first_down else R.string.at_first_up), "$first%", OppGreen)
@@ -473,7 +473,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         }
         if (hold && down) Text(stringResource(R.string.vw_sell_now_better), color = TextMain, fontSize = 15.sp, textAlign = TextAlign.Center)
         val phone = if (pl.reach == null) reachChance(asset, lv, price) else null
-        val reach = pl.reach ?: phone
+        val reach = gradeReach(pl) ?: phone
         Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Chance(stringResource(R.string.vw_reach), reach?.let { "${Math.round(it * 100)}%" } ?: "—", Color.White)
             // audit 2026-12-10: the bounce at the TARGET means nothing to a buyer — only the holder (who sells there) sees it
@@ -492,6 +492,11 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
     }
 }
+
+/** owner 2026-12-14 («نسبة التوقع 79% لكن في الأسفل يصل إليه 50%»): with «★ توقع قوي» the card shows ONE figure for
+ *  «it reaches the nearer level first» — the tested grade share (A: the other level ≥ 2× farther), not the overall table. */
+internal fun gradeReach(pl: com.goldaiquant.app.LedgerPlans.Plan): Double? =
+    if (pl.grade == "A" && pl.gradePct != null) pl.gradePct.toDouble() / 100.0 else pl.reach
 
 /** «⏱ متى تنجح الصفقة؟» — the tested share of buys at a support that reached the profit within 6 h … 30 d. */
 @Composable
