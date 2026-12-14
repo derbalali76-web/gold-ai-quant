@@ -1596,4 +1596,15 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="os_rules" formatted="false">Vende en el nivel indicado al que tiene el activo. Tras −0,65 % (oro −15 $) espera mientras baja y recompra, nunca por encima de ese objetivo. Sin stop: una venta tras la que el precio subió queda abierta, contada con lo que costó la subida.</string>
     <string name="ot_kind_now">Comprar ahora</string>
     <string name="ot_kind_dip">Comprar en el soporte</string>
+    <string name="ex_watch" formatted="false">Solo para seguir</string>
+    <string name="ex_fc_down">Previsión: baja a %1$s primero</string>
+    <string name="ex_fc_up">Previsión: sube a %1$s primero</string>
+    <string name="ex_watch_sub" formatted="false">Las compras rápidas en esta moneda perdieron en la prueba — usa la semana o el mes.</string>
+    <string name="ex_paused" formatted="false">Sin compra nueva ahora</string>
+    <string name="ex_paused_sub" formatted="false">Una operación anterior en este activo pierde y no se ha recuperado. «Comprar» vuelve cuando se recupere o salga.</string>
+    <string name="ex_exit_at" formatted="false">Sal si baja a</string>
+    <string name="ex_exit_sub" formatted="false">Ahí la previsión falló: sal con una pérdida pequeña, no esperes</string>
+    <string name="ot_tab_stop">🛑 Salidas (%1$d)</string>
+    <string name="ot_none_stop" formatted="false">Ninguna operación salió en su nivel de salida.</string>
+    <string name="ot_exited_at" formatted="false">Salió a</string>
 </resources>

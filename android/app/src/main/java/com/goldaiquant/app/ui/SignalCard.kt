@@ -352,6 +352,19 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             }
         }
         val down = pl.forecast == "DOWN"
+        // owner 2026-12-14 (research/exits, «نعم»): quick hours buys only where the test stayed positive (gold, ETH),
+        // and none in an asset while one of «صفقاتنا» there is losing 0.65 % or more
+        if (horizon == "HOURS" && !hold && asset !in com.goldaiquant.app.OurTrades.LIVE) {
+            Text(stringResource(R.string.ex_watch), color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(if (down) R.string.ex_fc_down else R.string.ex_fc_up, f(lv)), color = TextMain, fontSize = 14.sp)
+            Text(stringResource(R.string.ex_watch_sub), color = TextDim, fontSize = 13.sp, textAlign = TextAlign.Center, lineHeight = 20.sp)
+            return@Column
+        }
+        if (horizon == "HOURS" && !hold && com.goldaiquant.app.OurTrades.hurt(asset)) {
+            Text(stringResource(R.string.ex_paused), color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.ex_paused_sub), color = TextMain, fontSize = 13.5.sp, textAlign = TextAlign.Center, lineHeight = 20.sp)
+            return@Column
+        }
         // owner 2026-12-09: the live price already reached the level, passed the other one, or is too near the level
         // (HOURS gap 15 USD gold / 0.65 %; WEEK / MONTH half of their range) — the recorded forecast is old: say so
         val gap = if (asset == "XAU") 15.0 else lv * 0.0065
@@ -472,6 +485,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
                 modifier = Modifier.background(Color(0xFF2A230F), RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 4.dp))
         }
         if (hold && down) Text(stringResource(R.string.vw_sell_now_better), color = TextMain, fontSize = 15.sp, textAlign = TextAlign.Center)
+        if (horizon == "HOURS" && !hold) exitLevel(asset, down, lv, pl.other)?.let { x -> ExitBox(asset, x, if (down) lv else price) }
         val phone = if (pl.reach == null) reachChance(asset, lv, price) else null
         val reach = gradeReach(pl) ?: phone
         Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -490,6 +504,24 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         if (against) Text(stringResource(R.string.vw_not_dir), color = TextDim, fontSize = 11.5.sp, textAlign = TextAlign.Center,
             lineHeight = 17.sp, modifier = Modifier.padding(top = 4.dp))
         Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
+    }
+}
+
+/** our-trades-0.4: where the hours buy failed — «اشترِ الآن» at the support under the price (the forecast's other level),
+ *  «اشترِ عند S» at the next support under S. Null when there is none. */
+internal fun exitLevel(asset: String, down: Boolean, lv: Double, other: Double?): Double? =
+    if (!down) other
+    else com.goldaiquant.app.LocalView.decision(asset)?.levels?.supports?.map { it.price }?.filter { it < lv * (1 - 1e-6) }?.maxOrNull()
+
+@Composable
+internal fun ExitBox(asset: String, x: Double, entry: Double?) {
+    val rb = RoundedCornerShape(10.dp)
+    val pc = entry?.let { ltr("−" + String.format(java.util.Locale.US, "%.1f", kotlin.math.abs(1 - x / it) * 100) + "%") }
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp).background(Color(0xFF2A1616), rb).border(1.dp, Color(0xFF7A3030), rb)
+        .padding(horizontal = 10.dp, vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(stringResource(R.string.ex_exit_at), color = Color(0xFFF5B5B5), fontSize = 12.5.sp)
+        Text(ltr(Assets.fmtLike(x, x)) + (pc?.let { "  ($it)" } ?: ""), color = Color(0xFFFF8A8A), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.ex_exit_sub), color = TextDim, fontSize = 11.5.sp, textAlign = TextAlign.Center, lineHeight = 16.sp)
     }
 }
 

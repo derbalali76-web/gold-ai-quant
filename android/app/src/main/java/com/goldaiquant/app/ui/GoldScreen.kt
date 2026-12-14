@@ -463,6 +463,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             }
         }
     }
+    LaunchedEffect(Unit) { com.goldaiquant.app.OurTrades.load() }   // 0.4: which assets have a losing trade now
     LaunchedEffect(s.asset, owner) {
         owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
             while (true) { onPollLive(); kotlinx.coroutines.delay(3000) }

@@ -354,7 +354,7 @@ internal fun H2TrendBar(x: H2View, asset: String? = null, price: Double? = null,
     // owner 2026-12-11 «نعم»: the strip shows the SAME coordinated plan as «ماذا أفعل؟»
     // owner 2026-12-11 «اريد ان يبقى الشريط لكن لا يخطئ»: the plan strip, with the live-price guards of Coord
     asset?.let { com.goldaiquant.app.Coord.plan(it, hold, System.currentTimeMillis(), price) }
-        ?.takeIf { it.act != CAct.NONE || it.ceiling != null }?.let { CoordBar(it, onClick); return }
+        ?.takeIf { it.act != CAct.NONE || it.ceiling != null }?.let { CoordBar(it, asset, onClick); return }
     // 2026-12-10 (owner: «الاتجاه الحالي هابط لكن ماذا افعل يقول اشتر الان»; research/trend_vs_near: the nearer-level
     // forecast beat the trend on every frame, 57–63 % vs 54–56 %): the strip shows the SAME forecast as «ماذا أفعل؟».
     val pl0 = asset?.let { com.goldaiquant.app.LedgerPlans.current(it, false, System.currentTimeMillis(), price, x.c.horizon) }
@@ -817,15 +817,19 @@ internal fun BestBuyPage(horizon: String, onPick: (String) -> Unit, onClose: () 
 
 
 @Composable
-private fun CoordBar(cp: com.goldaiquant.app.Coord.Plan, onClick: () -> Unit) {
+private fun CoordBar(cp: com.goldaiquant.app.Coord.Plan, asset: String, onClick: () -> Unit) {
     val f = { v: Double? -> v?.let { ltr(it.p2()) } ?: "—" }
-    val (txt, col) = when (cp.act) {
+    val quickBuy = cp.short && (cp.act == CAct.BUY_AT || cp.act == CAct.BUY_NOW)   // owner 2026-12-14: as «ماذا أفعل؟»
+    val (txt, col) = when {
+        quickBuy && asset !in com.goldaiquant.app.OurTrades.LIVE -> stringResource(R.string.ex_watch) to H2Gold
+        quickBuy && com.goldaiquant.app.OurTrades.hurt(asset) -> stringResource(R.string.ex_paused) to H2Gold
+        else -> when (cp.act) {
         CAct.BUY_AT -> stringResource(R.string.co_buy_at, f(cp.buy)) to H2Gold
         CAct.BUY_NOW -> stringResource(if (cp.short) R.string.co_buy_now_short else R.string.co_buy_now) to H2Green
         CAct.HOLD -> stringResource(R.string.co_hold) + (cp.sell?.let { " · " + stringResource(R.string.co_cell_sell) + " " + f(it) } ?: "") to H2Green
         CAct.SELL_NOW -> stringResource(R.string.co_sell_now) to H2Red
         CAct.NONE -> (cp.ceiling?.let { stringResource(R.string.co_ceiling, f(it)) } ?: "") to H2Gold
-    }
+    } }
     val shape = RoundedCornerShape(12.dp)
     Row(Modifier.fillMaxWidth().clip(shape).background(col.copy(alpha = 0.10f)).border(1.dp, col.copy(alpha = 0.6f), shape)
         .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 10.dp, vertical = 6.dp),
