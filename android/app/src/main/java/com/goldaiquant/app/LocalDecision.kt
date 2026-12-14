@@ -64,16 +64,21 @@ object LocalDecision {
     /** Closed bars: the cached ones plus only what is new since the last cached bar (1000 on the first run).
      *  2026-12-06: where Binance cannot be reached (blocked country, outage) the same bars come from OKX's public
      *  market data (same USDT spot pairs, no key); Binance is tried again after [RETRY_S]. */
+    /** owner 2026-12-14 («تعذر الاتصال… التفاصيل: market» on a weak 4G): a failed download keeps the bars already on the
+     *  phone while they are recent (a few bars behind at most) — the live price still moves; a bad key still says so. */
+    private fun usable(old: List<LocalEngine.Bar>, step: Long, ns: Long, e: ApiException): Boolean =
+        e.kind != ErrorKind.BAD_GOLD_KEY && old.isNotEmpty() && ns - old.last().t <= maxOf(6 * 3600L, 4 * step)
+
     private fun bars(sym: String, interval: String, step: Long, ns: Long): List<LocalEngine.Bar> {
         val key = "${sym}_$interval"
         val old = readCache(key)
         val last = old.lastOrNull()?.t
         val fresh = last != null && ns - last < step * (KEEP - 10)
-        val got = viaFallback { useOkx ->
+        val got = try { viaFallback { useOkx ->
             if (useOkx) okxBars(sym, interval, step, ns, if (fresh) last!! + step else null)
             else parseKlines(get(if (fresh) "$HOST/klines?symbol=$sym&interval=$interval&startTime=${(last!! + step) * 1000}&limit=1000"
                                  else "$HOST/klines?symbol=$sym&interval=$interval&limit=1000"), step, ns)
-        }
+        } } catch (e: ApiException) { if (usable(old, step, ns, e)) return old else throw e }
         val all = if (fresh) merge(old, got) else got
         if (all.isNotEmpty() && all != old) writeCache(key, all)
         return all
@@ -364,8 +369,9 @@ object LocalDecision {
         if (last != null && ns < last + 2 * step) return old  // no new closed bar yet: no call
         val fresh = last != null && ns - last < step * (KEEP - 10)
         val size = if (fresh) (((ns - last!!) / step) + 3).coerceIn(2, 5000) else KEEP.toLong()
-        val got = parseTd(get("$TD/time_series?symbol=XAU/USD&interval=$iv&outputsize=$size&timezone=UTC&apikey=" +
-            java.net.URLEncoder.encode(key, "UTF-8")), step, ns)
+        val got = try { parseTd(get("$TD/time_series?symbol=XAU/USD&interval=$iv&outputsize=$size&timezone=UTC&apikey=" +
+            java.net.URLEncoder.encode(key, "UTF-8"), 25_000), step, ns) }
+            catch (e: ApiException) { if (usable(old, step, ns, e)) return old else throw e }
         val all = if (fresh) merge(old, got) else got
         if (all.isNotEmpty() && all != old) writeCache(ck, all)
         return all
