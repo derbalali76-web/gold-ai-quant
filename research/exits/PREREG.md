@@ -20,3 +20,8 @@ Score per variant, per asset: net % = realized + open marked at the last close; 
 (marked hourly); count.
 Adopt the best variant only if, versus BASE: total net is higher, net is higher in ≥ 5 of 7 assets
 (XAU BTC ETH SOL XRP BNB DOGE), and the total max drawdown is not worse. Otherwise BASE stays and the report says so.
+
+## Result (CI run 49290904030, 2026-12-14)
+VERDICT A+C (stop at the other level + no new trade while one of the asset is −0.65 % or worse): better than BASE in
+7 of 7 assets, total net −137 % vs −7374 %, max drawdown 349 vs 11571. Still negative in total: positive on XAU
+(+15) and ETH (+29), near zero on SOL / DOGE, negative on BTC, XRP, BNB. BASE's 96 % wins hide its open losses.
