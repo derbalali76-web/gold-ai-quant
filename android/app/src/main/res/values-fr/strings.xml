@@ -1596,4 +1596,15 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="os_rules" formatted="false">Vend au niveau donné par l’app au détenteur. Après −0,65 % (or −15 $) il attend tant que le prix baisse, puis rachète — jamais au-dessus de cette cible. Sans stop : une vente suivie d’une hausse reste ouverte, comptée avec ce que la hausse coûte.</string>
     <string name="ot_kind_now">Acheter maintenant</string>
     <string name="ot_kind_dip">Acheter au support</string>
+    <string name="ex_watch" formatted="false">À suivre seulement</string>
+    <string name="ex_fc_down">Prévision : baisse vers %1$s d’abord</string>
+    <string name="ex_fc_up">Prévision : hausse vers %1$s d’abord</string>
+    <string name="ex_watch_sub" formatted="false">Les achats rapides sur cette crypto ont perdu au test — utilisez la semaine ou le mois.</string>
+    <string name="ex_paused" formatted="false">Pas de nouvel achat</string>
+    <string name="ex_paused_sub" formatted="false">Un trade précédent sur cet actif perd et ne s’est pas redressé. « Acheter » revient quand il se redresse ou sort.</string>
+    <string name="ex_exit_at" formatted="false">Sortir s’il tombe à</string>
+    <string name="ex_exit_sub" formatted="false">Là, la prévision a échoué : sortez avec une petite perte, n’attendez pas</string>
+    <string name="ot_tab_stop">🛑 Sortis (%1$d)</string>
+    <string name="ot_none_stop" formatted="false">Aucun trade sorti à son niveau de sortie.</string>
+    <string name="ot_exited_at" formatted="false">Sorti à</string>
 </resources>

@@ -129,8 +129,10 @@ internal fun OurTradesPage(startAsset: String, onClose: () -> Unit) {
             color = TextDim, fontSize = 12.5.sp, lineHeight = 19.sp)
         val wins = s.wins.filter { it.asset == asset }
         val open = s.open.filter { it.asset == asset }
+        val stops = s.stops.filter { it.asset == asset }
         Row(Modifier.fillMaxWidth().background(Color(0xFF16140E), RoundedCornerShape(14.dp)).padding(4.dp)) {
-            listOf(stringResource(R.string.ot_tab_won, wins.size), stringResource(R.string.ot_tab_open, open.size)).forEachIndexed { k, l ->
+            (listOf(stringResource(R.string.ot_tab_won, wins.size), stringResource(R.string.ot_tab_open, open.size)) +
+                (if (side == 0) listOf(stringResource(R.string.ot_tab_stop, stops.size)) else emptyList())).forEachIndexed { k, l ->
                 val on = tab == k
                 Text(l, color = if (on) Color(0xFF111111) else TextDim, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold,
                     textAlign = TextAlign.Center, modifier = Modifier.weight(1f)
@@ -149,6 +151,13 @@ internal fun OurTradesPage(startAsset: String, onClose: () -> Unit) {
                         (if (w.waited) " · " + stringResource(if (side == 1) R.string.os_waited else R.string.ot_waited) else "") +
                         (strengthText(w.strength)?.let { " · $it" } ?: ""), null, if (side == 1) stringResource(R.string.os_sold_at) else null,
                     head(w.opened, if (side == 1) null else w.kind))
+            }
+        } else if (tab == 2) {
+            if (stops.isEmpty()) Empty(stringResource(R.string.ot_none_stop))
+            stops.forEach { w ->
+                TradeCard(Color(0xFF1E1212), Color(0xFF7A3030), px(w.entry), pc(w.pct), Dn, stringResource(R.string.ot_exited_at), px(w.exit),
+                    stringResource(R.string.ot_dur), dur(hoursBetween(w.opened, w.closed)),
+                    stringResource(R.string.ot_when, ltr(at(w.opened)), ltr(at(w.closed))), null, null, head(w.opened, w.kind))
             }
         } else {
             if (open.isEmpty()) Empty(stringResource(R.string.ot_none_open))

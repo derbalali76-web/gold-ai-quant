@@ -1596,4 +1596,15 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="os_rules" formatted="false">Vende no nível indicado a quem tem o ativo. Após −0,65% (ouro −15 $) espera enquanto cai e recompra, nunca acima desse alvo. Sem stop: uma venda seguida de alta fica aberta, contada pelo custo da alta.</string>
     <string name="ot_kind_now">Comprar agora</string>
     <string name="ot_kind_dip">Comprar no suporte</string>
+    <string name="ex_watch" formatted="false">Só para acompanhar</string>
+    <string name="ex_fc_down">Previsão: cai para %1$s primeiro</string>
+    <string name="ex_fc_up">Previsão: sobe para %1$s primeiro</string>
+    <string name="ex_watch_sub" formatted="false">As compras rápidas nesta moeda perderam no teste — use a semana ou o mês.</string>
+    <string name="ex_paused" formatted="false">Sem compra nova agora</string>
+    <string name="ex_paused_sub" formatted="false">Uma operação anterior neste ativo está perdendo e não se recuperou. «Comprar» volta quando ela se recuperar ou sair.</string>
+    <string name="ex_exit_at" formatted="false">Saia se cair para</string>
+    <string name="ex_exit_sub" formatted="false">Ali a previsão falhou: saia com uma perda pequena, não espere</string>
+    <string name="ot_tab_stop">🛑 Saídas (%1$d)</string>
+    <string name="ot_none_stop" formatted="false">Nenhuma operação saiu no nível de saída.</string>
+    <string name="ot_exited_at" formatted="false">Saiu a</string>
 </resources>
