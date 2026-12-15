@@ -1718,4 +1718,5 @@
     <string name="ot_none_stop" formatted="false">لا صفقات خرجت عند نقطة الخروج.</string>
     <string name="ot_exited_at" formatted="false">خرج عند</string>
     <string name="vw_tomorrow_at">غداً %1$s</string>
+    <string name="h2_no_target">لا هدف واضح بعده</string>
 </resources>

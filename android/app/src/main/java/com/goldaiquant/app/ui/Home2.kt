@@ -468,8 +468,11 @@ private fun H2Scenario(up: Boolean, side: HorizonScenarios.Side?, faint: Boolean
             }
             if (side != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(ltr((side.target ?: side.trigger).p2()), color = Color.White, fontFamily = Cairo,
+                    // owner 2026-12-15 («إذا كسر 52 ينزل إلى 52؟»): no level far enough past the trigger = no target, said so
+                    if (side.target != null) Text(ltr(side.target.p2()), color = Color.White, fontFamily = Cairo,
                         fontWeight = FontWeight.Black, fontSize = 24.sp, lineHeight = 27.sp, maxLines = 1, modifier = Modifier.weight(1f))
+                    else Text(stringResource(R.string.h2_no_target), color = Color.White, fontFamily = Cairo,
+                        fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 27.sp, maxLines = 1, modifier = Modifier.weight(1f))
                     Arrow(up, color, Modifier.size(width = 34.dp, height = 22.dp))
                 }
                 Text(stringResource(if (up) R.string.h2_if_up else R.string.h2_if_down, ltr(side.trigger.p2())),

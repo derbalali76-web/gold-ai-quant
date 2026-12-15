@@ -2041,7 +2041,8 @@ private fun CalendarDialog(info: CalendarInfo?, onClose: () -> Unit) {
                 fontSize = 14.sp, fontWeight = FontWeight.Bold)
         }
         if (info.events.isEmpty()) Body(stringResource(R.string.cal_none), TextDim, 12.sp)
-        info.events.forEach { e ->
+        // owner 2026-12-15 «الخبر انتهى وهو لا يزال يظهر»: a release more than an hour old leaves the list
+        info.events.filter { it.time.isAfter(now.minusSeconds(3600)) }.forEach { e ->
             val past = e.time.isBefore(now)
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text("★".repeat(e.importance.coerceIn(1, 3)), color = if (e.importance >= 3) SellRed else WaitGold, fontSize = 11.sp,
