@@ -1719,4 +1719,7 @@
     <string name="ot_exited_at" formatted="false">خرج عند</string>
     <string name="vw_tomorrow_at">غداً %1$s</string>
     <string name="h2_no_target">لا هدف واضح بعده</string>
+    <string name="ex_time" formatted="false">⏱ إن لم يصل الهدف خلال 24 ساعة اخرج بسعر السوق</string>
+    <string name="ex_time_gold" formatted="false">⏱ إن لم يصل الهدف خلال 24 ساعة تداول اخرج بسعر السوق (العطلة لا تُحسب)</string>
+    <string name="ex_time_sub" formatted="false">هكذا لا تبقى الصفقة عالقة. قاعدة مختبرة على سنتين.</string>
 </resources>

@@ -10,6 +10,10 @@ the test left positive). 0.4.1 (owner 2026-12-15, before the app was given to an
 trade, winners as well as the stuck ones, follows the one rule; new files (_02), the state starts with recalc = false.
 0.4.2 (owner 2026-12-15 «اتفقنا أن تعطي صفقات مهما كانت صفقة عالقة»): exits-0.1 variant A (it passed the bar too): the
 pause is dropped; the record since 2026-12-09 is recomputed once more under A.
+0.5 (owner 2026-12-15 «أعد الصفقات السابقة الرابحة والعالقة مع غلق العالقة بعد يوم أو يومين… الذهب لا يُغلق أيام العطل»;
+research/exits exits-0.2 pre-registered, T24 chosen over T48 by total net): every asset again, no level exit — a trade
+that has not reached its target after TMAX hours of an open market (one count per hourly bar; gold has none at the
+weekend) is closed at that hour's close, whatever the price; the record since 2026-12-09 recomputed once under 0.5.
 «صفقاتنا» our-trades-0.1 (owner 2026-12-09 «نعم» to the mockup s2): one trade every time the app said «اشترِ عند X».
 
 Owner: «اريده ان يسجل عندما يقول التطبيق اشتر من السعر كذا اذا ارتد بنسبة 0.65 يبيع ويسجل صفقة ناجحة واذا رأى التطبيق
@@ -41,7 +45,7 @@ from typing import Optional
 
 from ideas import BARS, FEE, FILE as IDEAS, _append, _load, _ts
 
-VERSION = "our-trades-0.4.2"   # 0.2 (2026-12-10): a fall back under the sell level INSIDE an hour sells at that level
+VERSION = "our-trades-0.5"   # 0.2 (2026-12-10): a fall back under the sell level INSIDE an hour sells at that level
 ASSETS = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
 FILE = Path("studies") / "our_trades_02.jsonl"      # 0.4.1: a fresh start (owner 2026-12-15, before any release)
 STATE = Path("studies") / "our_trades_02_state.json"
@@ -89,7 +93,8 @@ def _active(ideas: list, t: datetime) -> Optional[dict]:
     return cur if cur is not None and t < cur["exp"] else None
 
 
-LIVE = ("XAU", "ETH")      # 0.4: new trades only here
+LIVE = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")   # 0.5: every asset again (owner)
+TMAX = 24                  # 0.5: open-market hours before a trade that has not reached its target is closed
 
 
 def _exit(i: dict, e: float) -> Optional[float]:
@@ -118,7 +123,7 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
         tr = {"id": st["seq"], "asset": a, "idea": i["seq"], "entry": round(float(i["buy_at"]), 6), "opened": _iso(i["at"]),
               "bar": None, "peak": None, "strength": i.get("strength"), "kind": "BUY_NOW"}
         if v04:
-            tr["stop"] = _exit(i, tr["entry"])
+            tr["stop"] = None; tr["n"] = 0     # 0.5: the clock, not a level
         st["used"].append(i["seq"]); st["used"] = st["used"][-500:]
         _append(repo / FILE, lines, "OPEN", {k: tr[k] for k in ("asset", "id", "idea", "entry", "opened", "strength", "kind")}
                 | {"version": VERSION}, now)
@@ -156,6 +161,14 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
                                                 "waited": px > target(a, tr["entry"]), "strength": tr.get("strength"),
                                                 "kind": tr.get("kind", "WAIT_DIP"), "version": VERSION}, now)
             continue
+        if "n" in tr:                            # 0.5: one open-market hour more
+            tr["n"] += 1
+            if tr["peak"] is None and tr["n"] >= TMAX:
+                _append(repo / FILE, lines, "STOP", {"asset": a, "id": tr["id"], "idea": tr["idea"], "entry": tr["entry"],
+                                                     "opened": tr["opened"], "exit": round(c, 6), "closed": bar[0], "why": "time",
+                                                     "pnl_pct": round(_pct(a, tr["entry"], c), 4), "strength": tr.get("strength"),
+                                                     "kind": tr.get("kind", "WAIT_DIP"), "version": VERSION}, now)
+                continue
         tr["hurt"] = _hurt(a, tr, c)
         keep.append(tr)
     st["open"] = keep
@@ -167,7 +180,7 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
         tr = {"id": st["seq"], "asset": a, "idea": i["seq"], "entry": round(e, 6), "opened": bar[0], "bar": bar[0],
               "peak": None, "strength": i.get("strength"), "kind": "WAIT_DIP"}
         if v04:
-            tr["stop"] = _exit(i, e)
+            tr["stop"] = None; tr["n"] = 0
         st["used"].append(i["seq"]); st["used"] = st["used"][-500:]
         _append(repo / FILE, lines, "OPEN", {k: tr[k] for k in ("asset", "id", "idea", "entry", "opened", "strength")}
                 | {"version": VERSION}, now)
@@ -245,7 +258,7 @@ def stats(lines: list, st: dict, last: dict, now: datetime) -> dict:
         float_ = sum(x["now_pct"] or 0.0 for x in os_)
         return {"n": n, "wins": len(ws), "open": len(os_), "stopped": len(ss), "win_rate": round(len(ws) / n, 3) if n else None,
                 "realized_pct": round(real, 3), "open_now_pct": round(float_, 3), "net_pct": round(real + float_, 3)}
-    return {"version": VERSION, "since": st.get("since"), "recalculated": "our-trades-0.4" if st.get("recalc") else None, "total": summ(wins, opens, stops), "live": list(LIVE),
+    return {"version": VERSION, "since": st.get("since"), "recalculated": VERSION if st.get("recalc") else None, "total": summ(wins, opens, stops), "live": list(LIVE),
             "by_asset": {a: summ([w for w in wins if w["asset"] == a], [x for x in opens if x["asset"] == a],
                                  [x for x in stops if x["asset"] == a]) for a in ASSETS},
             "wins": list(reversed(wins[-300:])), "open": sorted(opens, key=lambda x: x["opened"]),

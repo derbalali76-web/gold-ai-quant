@@ -488,7 +488,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
                 modifier = Modifier.background(Color(0xFF2A230F), RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 4.dp))
         }
         if (hold && down) Text(stringResource(R.string.vw_sell_now_better), color = TextMain, fontSize = 15.sp, textAlign = TextAlign.Center)
-        if (horizon == "HOURS" && !hold) exitLevel(asset, down, lv, pl.other)?.let { x -> ExitBox(asset, x, if (down) lv else price) }
+        if (horizon == "HOURS" && !hold) TimeExitBox(asset)   // 0.5 (owner): the clock — 24 hours of an open market
         val phone = if (pl.reach == null) reachChance(asset, lv, price) else null
         val reach = gradeReach(pl) ?: phone
         Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -515,6 +515,17 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
 internal fun exitLevel(asset: String, down: Boolean, lv: Double, other: Double?): Double? =
     if (!down) other
     else com.goldaiquant.app.LocalView.decision(asset)?.levels?.supports?.map { it.price }?.filter { it < lv * (1 - 1e-6) }?.maxOrNull()
+
+@Composable
+internal fun TimeExitBox(asset: String) {
+    val rb = RoundedCornerShape(10.dp)
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp).background(Color(0xFF2A1616), rb).border(1.dp, Color(0xFF7A3030), rb)
+        .padding(horizontal = 10.dp, vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(stringResource(if (asset == "XAU") R.string.ex_time_gold else R.string.ex_time), color = Color(0xFFFF8A8A),
+            fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+        Text(stringResource(R.string.ex_time_sub), color = TextDim, fontSize = 11.5.sp, textAlign = TextAlign.Center, lineHeight = 16.sp)
+    }
+}
 
 @Composable
 internal fun ExitBox(asset: String, x: Double, entry: Double?) {
