@@ -38,13 +38,17 @@ object HorizonScenarios {
         val res = c.levels?.resistances.orEmpty()
         if (down == null && sup.isNotEmpty()) down = Side(sup[0].price, sup.getOrNull(1)?.price)
         if (up == null && res.isNotEmpty()) up = Side(res[0].price, res.getOrNull(1)?.price)
-        // owner 2026-12-13 («الفرق 2 دولار — هل هذا سيناريو؟»): a target must be a real move past its trigger — at least
-        // the app's own step (gold 15 USD, else 0.65 %); a nearer one gives way to the next level of the same side, or none
-        val step = { t: Double -> if (asset == "XAU") 15.0 else t * 0.0065 }
-        down = down?.let { d0 -> if (d0.target != null && d0.trigger - d0.target >= step(d0.trigger)) d0
-            else d0.copy(target = sup.map { it.price }.firstOrNull { d0.trigger - it >= step(d0.trigger) }) }
-        up = up?.let { u0 -> if (u0.target != null && u0.target - u0.trigger >= step(u0.trigger)) u0
-            else u0.copy(target = res.map { it.price }.firstOrNull { it - u0.trigger >= step(u0.trigger) }) }
+        // owner 2026-12-15 («لا تعتمد على 0.65 و15 دولار… أعطِ ما يقوله السوق»): the target is the next REAL level past the
+        // trigger's own zone (the market's zone, from the engine), however near; a level inside that zone is the same level
+        val all = sup + res
+        val dBound = { t: Double -> all.firstOrNull { same(it.price, t) }?.zoneLow?.takeIf { it < t } ?: t }
+        val uBound = { t: Double -> all.firstOrNull { same(it.price, t) }?.zoneHigh?.takeIf { it > t } ?: t }
+        down = down?.let { d0 -> val b = dBound(d0.trigger)
+            if (d0.target != null && d0.target < b && !same(d0.target, d0.trigger)) d0
+            else d0.copy(target = sup.map { it.price }.filter { it < b && !same(it, d0.trigger) }.maxOrNull()) }
+        up = up?.let { u0 -> val b = uBound(u0.trigger)
+            if (u0.target != null && u0.target > b && !same(u0.target, u0.trigger)) u0
+            else u0.copy(target = res.map { it.price }.filter { it > b && !same(it, u0.trigger) }.minOrNull()) }
 
         val plan = c.plan
         // 2026-12-07 OD_PREREG: the tested week / month table (only with its usable cell)
