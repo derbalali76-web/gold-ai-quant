@@ -1720,4 +1720,7 @@ It usually bounces %2$d%% — your call</string>
     <string name="ot_exited_at" formatted="false">Exited at</string>
     <string name="vw_tomorrow_at">tomorrow %1$s</string>
     <string name="h2_no_target">no clear target past it</string>
+    <string name="ex_time" formatted="false">⏱ If the target is not reached within 24 hours, exit at market</string>
+    <string name="ex_time_gold" formatted="false">⏱ If the target is not reached within 24 trading hours, exit at market (weekends do not count)</string>
+    <string name="ex_time_sub" formatted="false">So no trade stays stuck. A rule tested over two years.</string>
 </resources>

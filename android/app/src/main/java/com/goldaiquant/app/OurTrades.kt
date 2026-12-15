@@ -11,7 +11,7 @@ import java.net.URI
  *  ledger (studies/our_trades_v2.json, ledger/ourtrades.py). Read-only. */
 object OurTrades {
     /** our-trades-0.4 (owner 2026-12-14, research/exits): quick «اشترِ» in the hours frame only where the test stayed positive. */
-    val LIVE = setOf("XAU", "ETH")
+    val LIVE = setOf("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")   // 0.5 (owner 2026-12-15): every asset again
     @Volatile var last: Stats? = null
     /** An open trade of [asset] closed at −0.65 % (gold −15 $) or worse: no new «اشترِ» there until it recovers or exits. */
     fun hurt(asset: String): Boolean = last?.open?.any { o ->

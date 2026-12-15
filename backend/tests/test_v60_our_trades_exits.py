@@ -27,17 +27,19 @@ def bar(h, o, hi, lo, c):
     return [iso(T0 + timedelta(hours=h)), o, hi, lo, c]
 
 
-def test_buy_now_stops_at_the_support(tmp_path):
-    bars = [bar(0, 3700, 3701, 3699, 3700), bar(1, 3700, 3702, 3690, 3692), bar(2, 3692, 3693, 3670, 3672), bar(3, 3672, 3675, 3665, 3670)]
-    r = _run(tmp_path, "XAU", bars, [(0, {"kind": "BUY_NOW", "buy_at": 3700.0, "supports": [3680.0, 3650.0], "atr_h1": 8})])
+def test_time_exit_after_tmax_open_hours(tmp_path, monkeypatch):     # 0.5: the clock, not a level
+    monkeypatch.setattr(O, "TMAX", 3)
+    bars = [bar(0, 3700, 3701, 3699, 3700), bar(1, 3700, 3702, 3690, 3692), bar(2, 3692, 3693, 3670, 3672),
+            bar(3, 3672, 3675, 3665, 3670), bar(4, 3670, 3671, 3660, 3661)]
+    r = _run(tmp_path, "XAU", bars, [(0, {"kind": "BUY_NOW", "buy_at": 3700.0, "supports": [3680.0], "atr_h1": 8})])
     assert r["total"]["stopped"] == 1 and r["total"]["open"] == 0
-    assert r["stops"][0]["exit"] == 3680.0 and r["stops"][0]["pnl_pct"] < 0
+    assert r["stops"][0]["exit"] == 3670 and r["stops"][0]["closed"] == bars[3][0]
 
 
-def test_no_new_trades_outside_live(tmp_path):
+def test_every_asset_again(tmp_path):
     bars = [bar(h, 57.9, 58.0, 57.8, 57.9) for h in range(5)]
     r = _run(tmp_path, "SOL", bars, [(0, {"kind": "BUY_NOW", "buy_at": 57.9, "supports": [57.0], "atr_h1": 0.3})])
-    assert r["total"]["n"] == 0
+    assert r["total"]["n"] == 1
 
 
 def test_no_pause_while_hurt(tmp_path):   # 0.4.2: the pause was dropped (owner)
@@ -48,7 +50,8 @@ def test_no_pause_while_hurt(tmp_path):   # 0.4.2: the pause was dropped (owner)
     assert r["total"]["n"] == 2      # a second trade opens although the 3700 one is losing
 
 
-def test_recalc_once_from_since(tmp_path):
+def test_recalc_once_from_since(tmp_path, monkeypatch):
+    monkeypatch.setattr(O, "TMAX", 3)
     bars = [bar(0, 3700, 3701, 3699, 3700), bar(1, 3700, 3702, 3690, 3692), bar(2, 3692, 3693, 3670, 3672), bar(3, 3672, 3675, 3665, 3670)]
     _run(tmp_path, "XAU", bars, [(0, {"kind": "BUY_NOW", "buy_at": 3700.0, "supports": [3680.0], "atr_h1": 8})])
     (tmp_path / O.FILE).unlink()

@@ -1609,4 +1609,7 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="ot_exited_at" formatted="false">Saiu a</string>
     <string name="vw_tomorrow_at">amanhã %1$s</string>
     <string name="h2_no_target">sem alvo claro depois</string>
+    <string name="ex_time" formatted="false">⏱ Se não atingir o alvo em 24 horas, saia a mercado</string>
+    <string name="ex_time_gold" formatted="false">⏱ Se não atingir o alvo em 24 horas de pregão, saia a mercado (fim de semana não conta)</string>
+    <string name="ex_time_sub" formatted="false">Assim nenhuma operação fica presa. Regra testada em dois anos.</string>
 </resources>
