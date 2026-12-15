@@ -71,8 +71,10 @@ object NewsAlerts {
     fun events(p: SharedPreferences, now: Instant = Instant.now()): List<Ev> {
         val cached = p.getString("ff_json", null)?.let(::parse).orEmpty()
         val near = cached.any { kotlin.math.abs(it.time.epochSecond - now.epochSecond) < 3 * 3600 }
+        // owner 2026-12-15 «تحديث الأخبار متأخر»: in the 40 min after a release whose actual value is not in yet, every 2 min
+        val waiting = cached.any { it.actual == null && (now.epochSecond - it.time.epochSecond) in 0..(40 * 60) }
         val age = now.toEpochMilli() - p.getLong("ff_at", 0L)
-        if (cached.isEmpty() || age > 60 * 60_000L || (near && age > 10 * 60_000L)) {
+        if (cached.isEmpty() || age > 60 * 60_000L || (near && age > 10 * 60_000L) || (waiting && age > 2 * 60_000L)) {
             fetch()?.takeIf { parse(it).isNotEmpty() || it.trim().startsWith("[") }?.let {
                 p.edit().putString("ff_json", it).putLong("ff_at", now.toEpochMilli()).apply()
                 return parse(it)
@@ -91,9 +93,13 @@ object NewsAlerts {
 
     data class Note(val id: Int, val title: String, val text: String)
 
-    /** The next moment worth an extra check: 6 min after the coming release (once per release). */
+    /** The next moment worth an extra check: 3, 6, 10, 15, 20, 30 and 40 min after a release whose «what happened» is not
+     *  sent yet (owner 2026-12-15: the actual value can reach the calendar some minutes late). */
+    private val CHECKS = listOf(3, 6, 10, 15, 20, 30, 40).map { it * 60L }
     fun nextWake(p: SharedPreferences, now: Instant = Instant.now()): Long? =
-        p.getString("ff_json", null)?.let(::parse).orEmpty().map { it.time.epochSecond + 6 * 60 }
+        p.getString("ff_json", null)?.let(::parse).orEmpty()
+            .filter { !p.getBoolean("nw_post_${it.time.epochSecond}_${it.kind}", false) }
+            .flatMap { e -> CHECKS.map { e.time.epochSecond + it } }
             .filter { it > now.epochSecond && it - now.epochSecond < 26 * 3600 }.minOrNull()
 
     /** [priceAt] (asset, epoch sec) = the price just before the release, when the phone slept through it. */
@@ -129,7 +135,8 @@ object NewsAlerts {
                 sb.append('\n').append(ctx.getString(R.string.nw_crypto_note))   // last line, after the cases
                 out += Note(("nwpre$key").hashCode(), ctx.getString(R.string.nw_pre_title, name, day, hm.format(e.time)), sb.toString())
             }
-            if (-dt in (5 * 60)..(3 * 3600) && !p.getBoolean("nw_post_$key", false)) {
+            // 2026-12-15: from 3 min after the release; while the actual value is not in, wait for it up to 40 min
+            if (-dt in (3 * 60)..(3 * 3600) && !p.getBoolean("nw_post_$key", false) && (e.actual != null || -dt >= 40 * 60)) {
                 val before = prices.keys.mapNotNull { a ->
                     (p.getFloat("nw_px_${key}_$a", -1f).takeIf { it > 0 }?.toDouble()
                         ?: try { priceAt(a, e.time.epochSecond) } catch (x: Exception) { null })?.let { a to it } }
