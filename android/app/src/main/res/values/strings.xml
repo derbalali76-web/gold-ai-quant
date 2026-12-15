@@ -1718,4 +1718,5 @@ It usually bounces %2$d%% — your call</string>
     <string name="ot_tab_stop">🛑 Exited (%1$d)</string>
     <string name="ot_none_stop" formatted="false">No trade exited at its exit level.</string>
     <string name="ot_exited_at" formatted="false">Exited at</string>
+    <string name="vw_tomorrow_at">tomorrow %1$s</string>
 </resources>

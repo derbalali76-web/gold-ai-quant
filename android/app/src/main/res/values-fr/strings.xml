@@ -1607,4 +1607,5 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="ot_tab_stop">🛑 Sortis (%1$d)</string>
     <string name="ot_none_stop" formatted="false">Aucun trade sorti à son niveau de sortie.</string>
     <string name="ot_exited_at" formatted="false">Sorti à</string>
+    <string name="vw_tomorrow_at">demain %1$s</string>
 </resources>

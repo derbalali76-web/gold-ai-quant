@@ -1607,4 +1607,5 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="ot_tab_stop">🛑 Salidas (%1$d)</string>
     <string name="ot_none_stop" formatted="false">Ninguna operación salió en su nivel de salida.</string>
     <string name="ot_exited_at" formatted="false">Salió a</string>
+    <string name="vw_tomorrow_at">mañana %1$s</string>
 </resources>

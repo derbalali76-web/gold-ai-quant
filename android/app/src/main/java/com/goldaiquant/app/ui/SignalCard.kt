@@ -309,7 +309,9 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
     val past = event != null && !event.time.isAfter(nowT)
     val calm = event?.let { ltr(hmF.format(it.time.plusSeconds(3600))) } ?: ""
     if (event != null) {
-        val t = hmF.format(event.time)
+        // owner 2026-12-15: tomorrow's 14:30 read as today's — a day that is not today says «غداً»
+        val evDay = event.time.atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+        val t = if (evDay != java.time.LocalDate.now()) stringResource(R.string.vw_tomorrow_at, hmF.format(event.time)) else hmF.format(event.time)
         val eb = RoundedCornerShape(14.dp)
         Column(Modifier.fillMaxWidth().background(Color(0xFF2A230F), eb).border(1.dp, WaitGold, eb).padding(horizontal = 12.dp, vertical = 9.dp)) {
             Text(stringResource(if (past) R.string.vw_event_past else R.string.vw_event, ltr(t)), color = WaitGold, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)

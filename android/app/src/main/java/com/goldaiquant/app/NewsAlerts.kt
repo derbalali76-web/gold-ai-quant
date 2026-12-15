@@ -125,7 +125,7 @@ object NewsAlerts {
 
     /** The next moment worth an extra check: 3, 6, 10, 15, 20, 30 and 40 min after a release whose «what happened» is not
      *  sent yet (owner 2026-12-15: the actual value can reach the calendar some minutes late). */
-    private val CHECKS = listOf(3, 6, 10, 15, 20, 30, 40).map { it * 60L }
+    private val CHECKS = listOf(3, 6).map { it * 60L }
     fun nextWake(p: SharedPreferences, now: Instant = Instant.now()): Long? =
         p.getString("ff_json", null)?.let(::parse).orEmpty()
             .filter { !p.getBoolean("nw_post_${it.time.epochSecond}_${it.kind}", false) }
@@ -166,7 +166,9 @@ object NewsAlerts {
                 out += Note(("nwpre$key").hashCode(), ctx.getString(R.string.nw_pre_title, name, day, hm.format(e.time)), sb.toString())
             }
             // 2026-12-15: from 3 min after the release; while the actual value is not in, wait for it up to 40 min
-            if (-dt in (3 * 60)..(3 * 3600) && !p.getBoolean("nw_post_$key", false) && (e.actual != null || -dt >= 40 * 60)) {
+            // 2026-12-15: the free ForexFactory feed carries no actual values at all — waiting for one only delayed the
+            // notice to +40 min; it goes out from 3 min after the release with what the price did
+            if (-dt in (3 * 60)..(3 * 3600) && !p.getBoolean("nw_post_$key", false)) {
                 val before = prices.keys.mapNotNull { a ->
                     (p.getFloat("nw_px_${key}_$a", -1f).takeIf { it > 0 }?.toDouble()
                         ?: try { priceAt(a, e.time.epochSecond) } catch (x: Exception) { null })?.let { a to it } }
