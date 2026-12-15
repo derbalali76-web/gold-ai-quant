@@ -40,12 +40,12 @@ def test_no_new_trades_outside_live(tmp_path):
     assert r["total"]["n"] == 0
 
 
-def test_pause_while_hurt(tmp_path):
+def test_no_pause_while_hurt(tmp_path):   # 0.4.2: the pause was dropped (owner)
     bars = [bar(0, 3700, 3701, 3699, 3700), bar(1, 3700, 3700, 3683, 3684), bar(2, 3684, 3686, 3682, 3684),
             bar(3, 3684, 3690, 3683, 3685), bar(4, 3685, 3690, 3684, 3686)]
     r = _run(tmp_path, "XAU", bars, [(0, {"kind": "BUY_NOW", "buy_at": 3700.0, "supports": [3650.0], "atr_h1": 8}),
                                      (2, {"kind": "BUY_NOW", "buy_at": 3640.0, "supports": [3600.0], "atr_h1": 8})])
-    assert r["total"]["n"] == 1      # the 3640 idea came while the 3700 trade closed at −16 $: no new trade
+    assert r["total"]["n"] == 2      # a second trade opens although the 3700 one is losing
 
 
 def test_recalc_once_from_since(tmp_path):

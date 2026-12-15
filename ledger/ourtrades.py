@@ -8,6 +8,8 @@ one of its open trades closed an hour at −0.65 % (gold −15 $) or worse; new 
 the test left positive). 0.4.1 (owner 2026-12-15, before the app was given to anyone: «كيف أسجل صفقات بقاعدة لا يعمل
 بها التطبيق»): the whole record since 2026-12-09 recomputed once under 0.4 from the ideas recorded at the time — every
 trade, winners as well as the stuck ones, follows the one rule; new files (_02), the state starts with recalc = false.
+0.4.2 (owner 2026-12-15 «اتفقنا أن تعطي صفقات مهما كانت صفقة عالقة»): exits-0.1 variant A (it passed the bar too): the
+pause is dropped; the record since 2026-12-09 is recomputed once more under A.
 «صفقاتنا» our-trades-0.1 (owner 2026-12-09 «نعم» to the mockup s2): one trade every time the app said «اشترِ عند X».
 
 Owner: «اريده ان يسجل عندما يقول التطبيق اشتر من السعر كذا اذا ارتد بنسبة 0.65 يبيع ويسجل صفقة ناجحة واذا رأى التطبيق
@@ -39,7 +41,7 @@ from typing import Optional
 
 from ideas import BARS, FEE, FILE as IDEAS, _append, _load, _ts
 
-VERSION = "our-trades-0.4.1"   # 0.2 (2026-12-10): a fall back under the sell level INSIDE an hour sells at that level
+VERSION = "our-trades-0.4.2"   # 0.2 (2026-12-10): a fall back under the sell level INSIDE an hour sells at that level
 ASSETS = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
 FILE = Path("studies") / "our_trades_02.jsonl"      # 0.4.1: a fresh start (owner 2026-12-15, before any release)
 STATE = Path("studies") / "our_trades_02_state.json"
@@ -105,7 +107,7 @@ def _hurt(a: str, tr: dict, c: float) -> bool:
 def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now: datetime,
          kinds: tuple = ("WAIT_DIP", "BUY_NOW"), v04: bool = True) -> None:
     t = _ts(bar[0]); o, h, lo, c = float(bar[1]), float(bar[2]), float(bar[3]), float(bar[4])
-    blocked = v04 and (a not in LIVE or any(x["asset"] == a and x.get("hurt") for x in st["open"]))
+    blocked = v04 and a not in LIVE      # 0.4.2 (owner 2026-12-15): no pause while one is losing — capital is split
     # 0.3: «اشترِ الآن» — the idea was said before this hour began, so this whole hour already counts for its exits
     i = _active(ideas, t)
     if i and not blocked and i["kind"] == "BUY_NOW" and "BUY_NOW" in kinds and str(i.get("rule") or "").startswith("VIEW") \
@@ -157,7 +159,7 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
         tr["hurt"] = _hurt(a, tr, c)
         keep.append(tr)
     st["open"] = keep
-    blocked = v04 and (a not in LIVE or any(x["asset"] == a and x.get("hurt") for x in st["open"]))
+    blocked = v04 and a not in LIVE      # 0.4.2 (owner 2026-12-15): no pause while one is losing — capital is split
     if i and not blocked and i["kind"] == "WAIT_DIP" and "WAIT_DIP" in kinds and str(i.get("rule") or "").startswith("VIEW") and i["buy_at"] is not None \
             and i["seq"] not in st["used"] and lo <= float(i["buy_at"]):
         e = min(float(i["buy_at"]), o)

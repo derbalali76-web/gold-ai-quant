@@ -822,7 +822,6 @@ private fun CoordBar(cp: com.goldaiquant.app.Coord.Plan, asset: String, onClick:
     val quickBuy = cp.short && (cp.act == CAct.BUY_AT || cp.act == CAct.BUY_NOW)   // owner 2026-12-14: as «ماذا أفعل؟»
     val (txt, col) = when {
         quickBuy && asset !in com.goldaiquant.app.OurTrades.LIVE -> stringResource(R.string.ex_watch) to H2Gold
-        quickBuy && com.goldaiquant.app.OurTrades.hurt(asset) -> stringResource(R.string.ex_paused) to H2Gold
         else -> when (cp.act) {
         CAct.BUY_AT -> stringResource(R.string.co_buy_at, f(cp.buy)) to H2Gold
         CAct.BUY_NOW -> stringResource(if (cp.short) R.string.co_buy_now_short else R.string.co_buy_now) to H2Green
