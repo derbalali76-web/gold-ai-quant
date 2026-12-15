@@ -11,7 +11,7 @@ AR = _m("ar", ROOT / "research" / "account_rules" / "run.py")
 AR.SYM.update({"XRP": "XRPUSDT", "BNB": "BNBUSDT", "DOGE": "DOGEUSDT"})
 sys.path.insert(0, str(ROOT / "ledger"))
 OT = _m("ourtrades", ROOT / "research" / "exits" / "ourtrades_ref.py")
-VARS = {"BASE": (0, 0, 0), "A": (1, 0, 0), "B": (0, 1, 0), "C": (0, 0, 1), "A+B": (1, 1, 0), "A+C": (1, 0, 1)}
+VARS = {"BASE": (0, 0, 0, 0), "A": (1, 0, 0, 0), "T24": (0, 0, 0, 24), "T48": (0, 0, 0, 48), "A+T48": (1, 0, 0, 48)}
 
 
 def plans(a, P):
@@ -38,7 +38,7 @@ def plans(a, P):
 
 
 def sim(a, bars, pl, v):
-    stop_on, cap, pause = v
+    stop_on, cap, pause, tmax = v
     tgt = lambda e: OT.target(a, e)  # noqa: E731
     bad = (lambda e, c: c <= e - 15.0) if a == "XAU" else (lambda e, c: c <= e * (1 - 0.0065))
     op, done, eq, peak_eq, dd = [], [], [], None, 0.0
@@ -52,7 +52,7 @@ def sim(a, bars, pl, v):
             if pause and any(x["hurt"] for x in op): return False
             return not any(abs(x["e"] - e) < tgt(x["e"]) - x["e"] for x in op)
         if cur and not used and cur["kind"] == "NOW" and t - cur["t"] < pd.Timedelta("1h") and can(cur["buy"]):
-            op.append({"e": cur["buy"], "stop": cur["stop"], "pk": None, "hurt": False}); used = True
+            op.append({"e": cur["buy"], "stop": cur["stop"], "pk": None, "hurt": False, "n": 0}); used = True
         keep = []
         for x in op:
             if x["pk"] is not None and lo <= OT.trail(a, x["pk"], x["e"]):
@@ -63,12 +63,15 @@ def sim(a, bars, pl, v):
             elif h >= tgt(x["e"]): x["pk"] = h
             if x["pk"] is not None and c <= OT.trail(a, x["pk"], x["e"]):
                 done.append(OT._pct(a, x["e"], OT.trail(a, x["pk"], x["e"]))); continue
+            x["n"] += 1                       # hours of an open market (gold: no weekend bars)
+            if tmax and x["pk"] is None and x["n"] >= tmax:
+                done.append(OT._pct(a, x["e"], c)); continue
             x["hurt"] = bad(x["e"], c); keep.append(x)
         op = keep
         if cur and not used and cur["kind"] == "DIP" and t - cur["t"] < pd.Timedelta("4h") and lo <= cur["buy"]:
             e = min(cur["buy"], o)
             if can(e):
-                op.append({"e": e, "stop": cur["stop"], "pk": None, "hurt": False})
+                op.append({"e": e, "stop": cur["stop"], "pk": None, "hurt": False, "n": 0})
             used = True
         net = sum(done) + sum(OT._pct(a, x["e"], c) for x in op)
         eq.append(net); peak_eq = net if peak_eq is None else max(peak_eq, net); dd = max(dd, peak_eq - net)
