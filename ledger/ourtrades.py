@@ -5,7 +5,8 @@
 where the forecast failed — «اشترِ الآن» at the nearest support under it, «اشترِ عند S» at the next support under S
 (none: one ATR h1 under) — sold at min(exit, open) the first hour whose low touches it; no new trade in an asset while
 one of its open trades closed an hour at −0.65 % (gold −15 $) or worse; new trades only in gold and ETH (the only two
-the test left positive). Trades opened before 0.4 keep their rule (no exit), shown as they are.
+the test left positive). 0.4.1 (owner 2026-12-15, before the app was given to anyone): the record restarts empty
+under 0.4 — every trade of 0.1 to 0.4 (wins and open alike) was removed with its files, not only the losing ones.
 «صفقاتنا» our-trades-0.1 (owner 2026-12-09 «نعم» to the mockup s2): one trade every time the app said «اشترِ عند X».
 
 Owner: «اريده ان يسجل عندما يقول التطبيق اشتر من السعر كذا اذا ارتد بنسبة 0.65 يبيع ويسجل صفقة ناجحة واذا رأى التطبيق
@@ -37,10 +38,10 @@ from typing import Optional
 
 from ideas import BARS, FEE, FILE as IDEAS, _append, _load, _ts
 
-VERSION = "our-trades-0.4"   # 0.2 (2026-12-10): a fall back under the sell level INSIDE an hour sells at that level
+VERSION = "our-trades-0.4.1"   # 0.2 (2026-12-10): a fall back under the sell level INSIDE an hour sells at that level
 ASSETS = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
-FILE = Path("studies") / "our_trades_01.jsonl"
-STATE = Path("studies") / "our_trades_01_state.json"
+FILE = Path("studies") / "our_trades_02.jsonl"      # 0.4.1: a fresh start (owner 2026-12-15, before any release)
+STATE = Path("studies") / "our_trades_02_state.json"
 OUT = Path("studies") / "our_trades_v2.json"
 
 
