@@ -303,7 +303,10 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
     val box = RoundedCornerShape(18.dp)
     // owner 2026-12-10 «الخبر انتهى والتطبيق لا يزال يعرض خبر مهم»: after the release the card says it is out
     val hmF = java.time.format.DateTimeFormatter.ofPattern("HH:mm").withZone(java.time.ZoneId.systemDefault())
-    val past = event != null && !event.time.isAfter(java.time.Instant.now())
+    // 2026-12-15: a clock that ticks, so a card left open across the release turns to «صدر»
+    val nowT by androidx.compose.runtime.produceState(java.time.Instant.now()) {
+        while (true) { kotlinx.coroutines.delay(20_000); value = java.time.Instant.now() } }
+    val past = event != null && !event.time.isAfter(nowT)
     val calm = event?.let { ltr(hmF.format(it.time.plusSeconds(3600))) } ?: ""
     if (event != null) {
         val t = hmF.format(event.time)
@@ -360,11 +363,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             Text(stringResource(R.string.ex_watch_sub), color = TextDim, fontSize = 13.sp, textAlign = TextAlign.Center, lineHeight = 20.sp)
             return@Column
         }
-        if (horizon == "HOURS" && !hold && com.goldaiquant.app.OurTrades.hurt(asset)) {
-            Text(stringResource(R.string.ex_paused), color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-            Text(stringResource(R.string.ex_paused_sub), color = TextMain, fontSize = 13.5.sp, textAlign = TextAlign.Center, lineHeight = 20.sp)
-            return@Column
-        }
+        // owner 2026-12-15: no pause while a trade is losing — a trader splits his capital across several trades
         // owner 2026-12-09: the live price already reached the level, passed the other one, or is too near the level
         // (HOURS gap 15 USD gold / 0.65 %; WEEK / MONTH half of their range) — the recorded forecast is old: say so
         val gap = if (asset == "XAU") 15.0 else lv * 0.0065
