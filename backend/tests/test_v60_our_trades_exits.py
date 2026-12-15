@@ -46,3 +46,14 @@ def test_pause_while_hurt(tmp_path):
     r = _run(tmp_path, "XAU", bars, [(0, {"kind": "BUY_NOW", "buy_at": 3700.0, "supports": [3650.0], "atr_h1": 8}),
                                      (2, {"kind": "BUY_NOW", "buy_at": 3640.0, "supports": [3600.0], "atr_h1": 8})])
     assert r["total"]["n"] == 1      # the 3640 idea came while the 3700 trade closed at −16 $: no new trade
+
+
+def test_recalc_once_from_since(tmp_path):
+    bars = [bar(0, 3700, 3701, 3699, 3700), bar(1, 3700, 3702, 3690, 3692), bar(2, 3692, 3693, 3670, 3672), bar(3, 3672, 3675, 3665, 3670)]
+    _run(tmp_path, "XAU", bars, [(0, {"kind": "BUY_NOW", "buy_at": 3700.0, "supports": [3680.0], "atr_h1": 8})])
+    (tmp_path / O.FILE).unlink()
+    (tmp_path / O.STATE).write_text(json.dumps({"seq": 0, "open": [], "used": [], "last_bar": {}, "since": iso(T0),
+                                                "buy_now_from": iso(T0), "buy_now_v": "0.3.1", "recalc": False}))
+    r = O.apply(str(tmp_path), now=T0 + timedelta(hours=6))
+    assert r["total"]["stopped"] == 1 and r["recalculated"]
+    assert O.apply(str(tmp_path), now=T0 + timedelta(hours=6))["total"]["n"] == 1
