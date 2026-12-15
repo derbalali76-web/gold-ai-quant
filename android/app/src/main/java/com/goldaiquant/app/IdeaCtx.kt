@@ -25,7 +25,8 @@ object IdeaCtx {
     fun btcTrend(p: SharedPreferences, horizon: String): String? =
         btc(p)?.takeIf { !it.isDemo }?.let { HorizonModel.card(it, horizon).trend?.direction }
 
-    fun calendar(p: SharedPreferences): CalendarInfo? = p.getString("cal_json", null)?.let(MarketParser::calendar)
+    fun calendar(p: SharedPreferences): CalendarInfo? =
+        NewsAlerts.mergeInto(p.getString("cal_json", null)?.let(MarketParser::calendar), p)
 
     /** Funding / open interest per asset from the server (/derivs), or null. */
     fun derivs(p: SharedPreferences, asset: String): Derivs? = p.getString("derivs_json", null)?.let { Derivs.parse(it, asset) }

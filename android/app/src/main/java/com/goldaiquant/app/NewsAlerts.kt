@@ -83,6 +83,32 @@ object NewsAlerts {
         return cached
     }
 
+    /** owner 2026-12-15 (calendar «آخر تحديث» a day old: GitHub runs the 2-hourly collect a few times a day): the phone's own
+     *  ForexFactory copy (USD, High = ★★★, Medium = ★★) added to the server's calendar, events at a minute the server already
+     *  has skipped; «آخر تحديث» = the newer of the two. */
+    fun mergeInto(info: CalendarInfo?, p: SharedPreferences): CalendarInfo? {
+        val raw = p.getString("ff_json", null) ?: return info
+        val at = p.getLong("ff_at", 0L).takeIf { it > 0 }?.let { Instant.ofEpochMilli(it) } ?: return info
+        val ff = try {
+            val a = JSONArray(raw)
+            (0 until a.length()).mapNotNull { i ->
+                val o = a.getJSONObject(i)
+                val imp = when (o.optString("impact")) { "High" -> 3; "Medium" -> 2; else -> 0 }
+                if (o.optString("country") != "USD" || imp == 0) null
+                else try { CalEvent(OffsetDateTime.parse(o.getString("date")).toInstant(), "US " + o.optString("title"), imp) }
+                     catch (e: Exception) { null }
+            }
+        } catch (e: Exception) { return info }
+        val have = info?.events.orEmpty().map { it.time.epochSecond / 60 }.toSet()
+        val ev = (info?.events.orEmpty() + ff.filter { it.time.epochSecond / 60 !in have }).sortedBy { it.time }
+        val up = listOfNotNull(info?.updatedAt, at).maxOrNull()
+        val st = if (info?.state == null || info.state == "STALE" || info.state == "NOT_CONFIGURED") "CONNECTED" else info.state
+        return CalendarInfo(st, up, ev)
+    }
+
+    /** Refreshes the phone's copy when old (network: call off the main thread). */
+    fun refresh(p: SharedPreferences) { events(p) }
+
     fun num(v: String?): Double? = v?.replace(",", "")?.replace("%", "")?.replace("<", "")?.trim()?.let { t ->
         val m = when { t.endsWith("K", true) -> 1e3; t.endsWith("M", true) -> 1e6; t.endsWith("B", true) -> 1e9; else -> 1.0 }
         t.trimEnd('K', 'k', 'M', 'm', 'B', 'b').toDoubleOrNull()?.times(m)

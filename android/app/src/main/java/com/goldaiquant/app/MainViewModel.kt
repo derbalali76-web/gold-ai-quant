@@ -302,7 +302,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun loadCalendar() {
         val s = _state.value
         viewModelScope.launch {
-            val c = MarketClient(s.serverUrl, s.token).calendar() ?: return@launch
+            try { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { NewsAlerts.refresh(prefs) } } catch (e: Exception) { }
+            val c = NewsAlerts.mergeInto(MarketClient(s.serverUrl, s.token).calendar(), prefs) ?: return@launch
             _state.update { it.copy(calendar = c) }
             refreshCtx()
         }
