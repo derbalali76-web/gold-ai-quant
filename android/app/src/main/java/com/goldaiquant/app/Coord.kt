@@ -44,7 +44,7 @@ object Coord {
             val entry = hl
             val longT = weekTarget?.takeIf { up && it > entry }
             val sell = longT ?: nearTarget(asset, entry)
-            val atLevel = p <= entry + gap * 0.25          // the price is already at the buy level
+            val atLevel = p <= entry + gap * 0.1           // the price is already at the buy level (touching, 2026-12-15)
             if (!hold) Plan(if (atLevel && ceil == null) Act.BUY_NOW else Act.BUY_AT, longT == null, trend, entry, sell, longT != null,
                 h.invalid, h.reach, h.bounce, true, ceil)
             else if (up) Plan(Act.HOLD, false, trend, entry, sell, longT != null, h.invalid, h.reach, h.bounce, true)
@@ -53,7 +53,7 @@ object Coord {
             val longT = weekTarget?.takeIf { up && it > hl }
             val sell = longT ?: hl
             if (!hold && (ceil != null || sell - p < gap)) return none.copy(ceiling = ceil ?: sell)   // too near the top
-            if (hold && p >= sell - gap * 0.25) return Plan(Act.SELL_NOW, false, trend, null, null, false, null, h.reach, null, false)
+            if (hold && p >= sell - gap * 0.1) return Plan(Act.SELL_NOW, false, trend, null, null, false, null, h.reach, null, false)
             Plan(if (hold) Act.HOLD else Act.BUY_NOW, longT == null, trend, if (hold) null else p, sell,
                 longT != null, h.other, h.reach, null, false)
         }

@@ -372,7 +372,9 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         val ot = pl.other
         // 2026-12-10 (owner «يحدث التوقع لماذا»): the price AT the level is the moment the card is about, not an old
         // forecast — say so; only a price past the OTHER level makes the forecast old
-        val atLevel = price != null && (if (down) price <= lv + gap else price >= lv - gap)
+        // owner 2026-12-15 («السعر في 3700 وهي تقول عند مستوى الشراء 3687»): «at the level» = touching it (a tenth of the
+        // step: gold 1.5 USD, else 0.065 %), not the whole 15 USD band
+        val atLevel = price != null && (if (down) price <= lv + gap * 0.1 else price >= lv - gap * 0.1)
         val stale = price != null && ot != null && (if (down) price >= ot else price <= ot)
         if (atLevel && !stale) {
             val (t, sub) = when {
