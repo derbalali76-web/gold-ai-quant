@@ -1608,4 +1608,5 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="ot_none_stop" formatted="false">Nenhuma operação saiu no nível de saída.</string>
     <string name="ot_exited_at" formatted="false">Saiu a</string>
     <string name="vw_tomorrow_at">amanhã %1$s</string>
+    <string name="h2_no_target">sem alvo claro depois</string>
 </resources>
