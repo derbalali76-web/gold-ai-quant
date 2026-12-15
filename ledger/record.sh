@@ -31,6 +31,11 @@ for attempt in 1 2 3 4; do
   [ -f advice_units.py ] && { python3 advice_units.py . || true; }
   # the daily market state (2026-12-08, the app's method: buy only while the daily market is up)
   [ -f market.py ] && { python3 market.py fetch . || true; }
+  # 2026-12-15 (owner: the calendar a day old): the ForexFactory week, kept here hourly for the app when its own fetch fails
+  if curl -sf -m 20 -A "Mozilla/5.0 (AIQuant ledger)" https://nfs.faireconomy.media/ff_calendar_thisweek.json -o /tmp/ff.json \
+     && python3 -c "import json,sys; a=json.load(open('/tmp/ff.json')); sys.exit(0 if isinstance(a,list) and a else 1)"; then
+    cp /tmp/ff.json studies/calendar_ff.json
+  else echo "calendar: ForexFactory fetch failed (kept the previous copy)"; fi
   # beginner-ideas-0.1 (pre-registered): every «ماذا أفعل؟» idea and what happened after it
   [ -f ideas.py ] && { python3 ideas.py "$IN" . || true; }
   # lean-targets-0.1 (pre-registered 2026-11-26): does «صعود / هبوط نحو X» come true, and how fast?

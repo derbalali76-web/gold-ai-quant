@@ -60,9 +60,13 @@ object NewsAlerts {
         }
     } catch (e: Exception) { emptyList() }
 
-    private fun fetch(): String? = try {
-        val c = (URI(FF).toURL().openConnection() as HttpURLConnection).apply {
-            connectTimeout = 10_000; readTimeout = 20_000; setRequestProperty("User-Agent", "AIQuant/1.0")
+    /** 2026-12-15: the public ledger keeps an hourly copy, used when ForexFactory refuses the phone (rate limit / block). */
+    private const val FF_COPY = "https://raw.githubusercontent.com/derbalali76-web/ai-quant-ledger/main/studies/calendar_ff.json"
+    private fun fetch(): String? = fetchUrl(FF)?.takeIf { it.trim().startsWith("[") } ?: fetchUrl(FF_COPY)?.takeIf { it.trim().startsWith("[") }
+
+    private fun fetchUrl(u: String): String? = try {
+        val c = (URI(u).toURL().openConnection() as HttpURLConnection).apply {
+            connectTimeout = 10_000; readTimeout = 20_000; setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) AIQuant/1.0")
         }
         try { if (c.responseCode == 200) c.inputStream.bufferedReader().use { it.readText() } else null } finally { c.disconnect() }
     } catch (e: Exception) { null }
