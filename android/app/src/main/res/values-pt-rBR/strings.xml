@@ -1620,4 +1620,9 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="ep_first" formatted="false">O que vier primeiro. Assim a operação nunca fica presa.</string>
     <string name="rec_rng_lbl_24h">faixas certas (diária)</string>
     <string name="td_day_only">A operação dá certo em %1$d%% em um dia</string>
+    <string name="vw_broken_down">⚠️ O preço caiu abaixo de %1$s</string>
+    <string name="vw_broken_up">⚠️ O preço subiu acima de %1$s</string>
+    <string name="vw_broken_down_sub">A previsão chegou ao nível, mas o preço não repicou ali. Não compre agora — próximo nível %1$s: espere por ele ou a volta acima.</string>
+    <string name="vw_broken_up_sub">A previsão chegou ao nível e o preço o passou. Próxima resistência %1$s.</string>
+    <string name="vw_broken_none" formatted="false">A previsão chegou ao nível e o preço o passou. Espere a atualização.</string>
 </resources>

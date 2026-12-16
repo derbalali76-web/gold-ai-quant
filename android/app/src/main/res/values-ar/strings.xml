@@ -1730,4 +1730,9 @@
     <string name="ep_first" formatted="false">أيهما يحدث أولاً. هكذا لا تعلق الصفقة.</string>
     <string name="rec_rng_lbl_24h">نطاقات صحيحة (نطاق يومي)</string>
     <string name="td_day_only">الصفقة ناجحة بنسبة %1$d%% خلال يوم</string>
+    <string name="vw_broken_down">⚠️ السعر نزل تحت المستوى %1$s</string>
+    <string name="vw_broken_up">⚠️ السعر صعد فوق المستوى %1$s</string>
+    <string name="vw_broken_down_sub">وصل التوقع إلى المستوى، لكن السعر لم يرتد منه. لا تشترِ الآن — المستوى التالي %1$s: انتظر الوصول إليه أو عودة السعر فوق المستوى.</string>
+    <string name="vw_broken_up_sub">وصل التوقع إلى المستوى وتجاوزه السعر. المقاومة التالية %1$s.</string>
+    <string name="vw_broken_none" formatted="false">وصل التوقع إلى المستوى وتجاوزه السعر. انتظر تحديث التوقع.</string>
 </resources>

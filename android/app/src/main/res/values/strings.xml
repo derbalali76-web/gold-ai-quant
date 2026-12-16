@@ -1731,4 +1731,9 @@ It usually bounces %2$d%% — your call</string>
     <string name="ep_first" formatted="false">Whichever comes first. So the trade never gets stuck.</string>
     <string name="rec_rng_lbl_24h">correct ranges (daily range)</string>
     <string name="td_day_only">The trade succeeds %1$d%% of the time within a day</string>
+    <string name="vw_broken_down">⚠️ The price fell below %1$s</string>
+    <string name="vw_broken_up">⚠️ The price rose above %1$s</string>
+    <string name="vw_broken_down_sub">The forecast reached the level but the price did not turn there. Do not buy now — next level %1$s: wait for it or for the price back above.</string>
+    <string name="vw_broken_up_sub">The forecast reached the level and the price went past it. Next resistance %1$s.</string>
+    <string name="vw_broken_none" formatted="false">The forecast reached the level and the price went past it. Wait for the forecast to update.</string>
 </resources>
