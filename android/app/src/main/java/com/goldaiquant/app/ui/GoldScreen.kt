@@ -2213,7 +2213,7 @@ private fun RecordPage(rows: List<BriefRow>, ranges: List<RangeRow>, onMore: () 
             }
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(stringResource(R.string.rec_q), color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
-                Text(stringResource(if (tab == "24h") R.string.rec_sub else R.string.rec_rng_sub), color = TextDim, fontSize = 13.sp, textAlign = TextAlign.Center)
+                Text(stringResource(R.string.rec_rng_sub), color = TextDim, fontSize = 13.sp, textAlign = TextAlign.Center)
             }
             Row(Modifier.fillMaxWidth().background(Color(0xFF16161B), RoundedCornerShape(14.dp)).padding(4.dp)) {
                 listOf("4h" to R.string.rec_t_hours, "24h" to R.string.rec_t_day, "1w" to R.string.rec_t_week).forEach { (k, l) ->
@@ -2230,7 +2230,8 @@ private fun RecordPage(rows: List<BriefRow>, ranges: List<RangeRow>, onMore: () 
                     asset = it.ifEmpty { null }; showAll = false
                 }
             }
-            if (tab == "24h") {
+            // owner 2026-12-16: the day shows its range like the hours and the week (no direction-only list)
+            if (false) {
                 // summary: settled correct of settled, and the accuracy gauge (grey until enough settled calls)
                 Row(Modifier.fillMaxWidth().background(Color(0xFF0F0E0B), RoundedCornerShape(20.dp))
                     .border(1.dp, Color(0xFF6B5A22), RoundedCornerShape(20.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -2316,7 +2317,7 @@ private fun RangeRecord(shown: List<RangeRow>, tab: String, showAll: Boolean, on
         .border(1.dp, Color(0xFF6B5A22), RoundedCornerShape(20.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(stringResource(R.string.rec_of, ltr(sm.correct.toString()), ltr(sm.settled.toString())), color = WaitGold, fontSize = 34.sp, fontWeight = FontWeight.Black)
-            Text(stringResource(if (tab == "1w") R.string.rec_rng_lbl_1w else R.string.rec_rng_lbl_4h), color = TextMain, fontSize = 15.sp,
+            Text(stringResource(when (tab) { "1w" -> R.string.rec_rng_lbl_1w; "24h" -> R.string.rec_rng_lbl_24h; else -> R.string.rec_rng_lbl_4h }), color = TextMain, fontSize = 15.sp,
                 fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         }
         Box(Modifier.width(1.dp).height(80.dp).background(Track))

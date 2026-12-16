@@ -576,7 +576,7 @@
     <string name="rec_rng_x_below">We expected the price to close inside the range at the end of the period, but it closed below it, so the range counts as wrong.</string>
     <string name="rec_rng_x_wait">The result is settled when the range\'s period ends.</string>
     <string name="rec_rng_x_nodata">The closing price could not be fetched, so this range is neutral and not counted.</string>
-    <string name="rec_title">Results record</string>
+    <string name="rec_title">Forecasts</string>
     <string name="rec_q">Were our calls right?</string>
     <string name="rec_sub">Results of past price-direction calls</string>
     <string name="rec_p_today">Today</string>
@@ -1729,4 +1729,5 @@ It usually bounces %2$d%% — your call</string>
     <string name="ep_sub" formatted="false">Exit at market — 24 hours from the buy</string>
     <string name="ep_sub_gold" formatted="false">Exit at market — 24 trading hours from the buy (weekends do not count)</string>
     <string name="ep_first" formatted="false">Whichever comes first. So the trade never gets stuck.</string>
+    <string name="rec_rng_lbl_24h">correct ranges (daily range)</string>
 </resources>

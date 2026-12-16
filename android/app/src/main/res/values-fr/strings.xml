@@ -575,7 +575,7 @@
     <string name="rec_rng_x_below">Nous prévoyions une clôture dans la fourchette, mais le prix a clôturé en dessous : la fourchette est fausse.</string>
     <string name="rec_rng_x_wait">Le résultat est tranché à la fin de la période de la fourchette.</string>
     <string name="rec_rng_x_nodata">La clôture n\'a pas pu être récupérée : fourchette neutre, non comptée.</string>
-    <string name="rec_title">Registre des résultats</string>
+    <string name="rec_title">Prévisions</string>
     <string name="rec_q">Nos prévisions étaient-elles justes ?</string>
     <string name="rec_sub">Résultats des prévisions de direction passées</string>
     <string name="rec_p_today">Aujourd\'hui</string>
@@ -1618,4 +1618,5 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="ep_sub" formatted="false">Sortez au marché — 24 h après l’achat</string>
     <string name="ep_sub_gold" formatted="false">Sortez au marché — 24 h de cotation après l’achat (le week-end ne compte pas)</string>
     <string name="ep_first" formatted="false">Le premier des deux. Ainsi le trade ne reste jamais bloqué.</string>
+    <string name="rec_rng_lbl_24h">fourchettes justes (quotidienne)</string>
 </resources>

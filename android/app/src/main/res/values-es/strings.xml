@@ -575,7 +575,7 @@
     <string name="rec_rng_x_below">Esperábamos un cierre dentro del rango, pero cerró por debajo: el rango es fallo.</string>
     <string name="rec_rng_x_wait">El resultado se resuelve al terminar el periodo del rango.</string>
     <string name="rec_rng_x_nodata">No se pudo obtener el cierre: rango neutral, no cuenta.</string>
-    <string name="rec_title">Registro de resultados</string>
+    <string name="rec_title">Previsiones</string>
     <string name="rec_q">¿Acertaron nuestras previsiones?</string>
     <string name="rec_sub">Resultados de previsiones de dirección pasadas</string>
     <string name="rec_p_today">Hoy</string>
@@ -1618,4 +1618,5 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="ep_sub" formatted="false">Sal a mercado — 24 horas desde la compra</string>
     <string name="ep_sub_gold" formatted="false">Sal a mercado — 24 horas de mercado desde la compra (el fin de semana no cuenta)</string>
     <string name="ep_first" formatted="false">Lo que ocurra primero. Así la operación nunca queda atascada.</string>
+    <string name="rec_rng_lbl_24h">rangos acertados (diario)</string>
 </resources>
