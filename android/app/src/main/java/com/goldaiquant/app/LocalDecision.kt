@@ -163,7 +163,10 @@ object LocalDecision {
     fun goldLive(): Double? {
         val ref = lastSpot()
         swissquote()?.takeIf { ref == null || kotlin.math.abs(it / ref - 1) < 0.02 }?.let { sq ->
-            if (System.currentTimeMillis() - basisAt > 60_000) perp()?.let { basis = sq - it; basisAt = System.currentTimeMillis() }
+            if (System.currentTimeMillis() - basisAt > 60_000) {          // the gap, measured aside — never delays the price
+                basisAt = System.currentTimeMillis()
+                kotlin.concurrent.thread { perp()?.let { basis = sq - it } }
+            }
             return sq
         }
         val f = perp() ?: return null

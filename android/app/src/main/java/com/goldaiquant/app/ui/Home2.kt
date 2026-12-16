@@ -248,7 +248,7 @@ private fun CandleChart(c: Candles?, modifier: Modifier) {
 
 @Composable
 internal fun H2PriceCard(d: Decision?, s: UiState, modifier: Modifier, onChart: () -> Unit) {
-    val tick = s.live[s.asset]?.takeIf { System.currentTimeMillis() - it.at < 15_000 && d?.marketClosed != true }
+    val tick = s.live[s.asset]?.takeIf { System.currentTimeMillis() - it.at < 120_000 && d?.marketClosed != true }
     val price = shownPx(s, d)
     GlowCard(modifier, onClick = onChart) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -337,7 +337,7 @@ internal data class H2View(val c: HorizonCard, val v: HorizonScenarios.View, val
 /** The price the price card shows (owner 2026-12-13: «إذا كسر 3733 ينزل إلى 3731» while the card said 3729.84): a live
  *  tick only while fresh and the market open, else the decision's quote — the scenarios use the same one. */
 internal fun shownPx(s: UiState, d: Decision?): Double? =
-    s.live[s.asset]?.takeIf { System.currentTimeMillis() - it.at < 15_000 && d?.marketClosed != true }?.price ?: d?.quote
+    s.live[s.asset]?.takeIf { System.currentTimeMillis() - it.at < 120_000 && d?.marketClosed != true }?.price ?: d?.quote
 
 internal fun h2View(c0: HorizonCard, s: UiState, d: Decision): H2View {
     val px = shownPx(s, d)
