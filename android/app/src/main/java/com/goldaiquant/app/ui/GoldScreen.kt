@@ -2743,7 +2743,10 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
                 listOfNotNull(wk, hr).firstOrNull { it.view && it.level != null && it.forecast != null && pl.forecast != null &&
                     it.forecast != pl.forecast && (if (pl.forecast == "UP") it.level!! < (price ?: it.level!!) else it.level!! > (price ?: it.level!!)) }
             }
-            if (small != null && pl.level != null && pl.forecast != null && price != null && ((pl.forecast == "UP") || hold)) {
+            // owner 2026-12-16 («تناقض خطير»: «هابط نحو 3659.52» with the price at 3640): only while the bigger frame's level is
+            // still ahead of the price; once reached or passed, the frame's own card (with its «broken» state) speaks
+            val ahead = pl.level != null && price != null && (if (pl.forecast == "UP") pl.level!! > price else pl.level!! < price)
+            if (small != null && ahead && pl.level != null && pl.forecast != null && price != null && ((pl.forecast == "UP") || hold)) {
                 BetterEntryCard(pl, small, s.asset, hold, price, SimpleAdvice.trendCodeOf(c.trend?.direction))
                 return@DialogFrame
             }
