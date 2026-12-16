@@ -8,3 +8,9 @@ Variants: BASE (no exit, the live our-sells-0.1), T24 (bought back at the close 
 target), T24+P2 / P3 / P4 (bought back at max(sold × (1 + P %), open) the first hour whose high is P % above the sale).
 Adopt the variant with the highest total net only if its total net > BASE's and its total max drawdown < BASE's;
 otherwise BASE stays and the report says so.
+
+## Result (CI run 49723779495, 2026-12-16)
+Totals (net %, max drawdown): BASE +3159 / 1532; T24 +720 / 199; +P2 +354 / 113; +P3 +539 / 90; +P4 +604 / 106.
+No exit variant beats BASE's net, so by the bar BASE STAYS (our-sells-0.1, no exit). The exits cut the drawdown 8–17×
+but give back most of the gain: sales above resistance usually come back down if one waits. The risk stays: BASE's
+worst run was −1532 % (summed per trade) before it recovered.
