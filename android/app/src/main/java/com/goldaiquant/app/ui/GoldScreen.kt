@@ -2201,16 +2201,7 @@ private fun RecordPage(rows: List<BriefRow>, ranges: List<RangeRow>, onMore: () 
                 Box(circle.clickable(role = Role.Button, onClickLabel = stringResource(R.string.close), onClick = onClose),
                     contentAlignment = Alignment.Center) { Text("→", color = WaitGold, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
             }
-            // 2026-12-08 (owner): the trades live in ONE place («ماذا لو اتبعت تطبيقنا»); here only a door to it
-            Row(Modifier.fillMaxWidth().background(Color(0xFF0A0907), RoundedCornerShape(18.dp))
-                .border(1.5.dp, Gold, RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onTrades)
-                .padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("💵 " + stringResource(R.string.pf_part_trades), color = TextMain, fontSize = 16.sp, fontWeight = FontWeight.Black)
-                    Text(stringResource(R.string.rec_trades_sub), color = TextDim, fontSize = 12.sp)
-                }
-                Text(stringResource(R.string.rec_trades_go), color = WaitGold, fontSize = 15.sp, fontWeight = FontWeight.Black)
-            }
+            // 2026-12-16 (owner): no «صفقاتنا» door here — it has its own tile on the home screen
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(stringResource(R.string.rec_q), color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
                 Text(stringResource(R.string.rec_rng_sub), color = TextDim, fontSize = 13.sp, textAlign = TextAlign.Center)
