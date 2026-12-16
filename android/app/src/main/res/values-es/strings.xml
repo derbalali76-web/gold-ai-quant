@@ -1619,4 +1619,5 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="ep_sub_gold" formatted="false">Sal a mercado — 24 horas de mercado desde la compra (el fin de semana no cuenta)</string>
     <string name="ep_first" formatted="false">Lo que ocurra primero. Así la operación nunca queda atascada.</string>
     <string name="rec_rng_lbl_24h">rangos acertados (diario)</string>
+    <string name="td_day_only">La operación acierta un %1$d%% en un día</string>
 </resources>

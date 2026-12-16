@@ -1730,4 +1730,5 @@ It usually bounces %2$d%% — your call</string>
     <string name="ep_sub_gold" formatted="false">Exit at market — 24 trading hours from the buy (weekends do not count)</string>
     <string name="ep_first" formatted="false">Whichever comes first. So the trade never gets stuck.</string>
     <string name="rec_rng_lbl_24h">correct ranges (daily range)</string>
+    <string name="td_day_only">The trade succeeds %1$d%% of the time within a day</string>
 </resources>
