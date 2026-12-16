@@ -126,6 +126,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // 2026-12-10: news alerts are on by default, so the background check runs even with signal alerts off
         if (prefs.getBoolean("news_notify", true)) SignalWorker.schedule(getApplication(), true)
         LocalDecision.load(prefs, getApplication())
+        // owner 2026-12-16 («السعر اللحظي يتأخر للحظة عند الدخول»): the last live price of each asset, from the last session
+        // (under 2 min old), is on screen before the first new tick arrives
+        try {
+            val saved = Assets.ALL.mapNotNull { a -> prefs.getString("live_$a", null)?.split(',')?.takeIf { it.size == 2 }
+                ?.let { (p, t) -> a to LiveTick(p.toDouble(), t.toLong()) } }.toMap()
+            if (saved.isNotEmpty()) _state.update { it.copy(live = saved + it.live) }
+        } catch (e: Exception) { }
         // 2026-12-07: a user who never picked an asset starts on BTC unless he already added his own gold key
         // (gold needs it): no «add your key» strip as the very first screen
         val first = if (prefs.getString("td_key", null).isNullOrBlank()) "BTC" else "XAU"
@@ -315,6 +322,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val a = _state.value.asset
         val p = MarketClient.livePrice(a) ?: return
         _state.update { it.copy(live = it.live + (a to LiveTick(p, System.currentTimeMillis()))) }
+        prefs.edit().putString("live_$a", "$p,${System.currentTimeMillis()}").apply()   // 2026-12-16: shown at once next start
         // automatic test buys: sell at once while the app is open (owner 2026-11-27: «لحظياً»)
         try {
             val closed = Journal.closeReached(prefs, a, p)
