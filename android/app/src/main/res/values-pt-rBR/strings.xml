@@ -1619,4 +1619,5 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="ep_sub_gold" formatted="false">Saia a mercado — 24 horas de pregão após a compra (fim de semana não conta)</string>
     <string name="ep_first" formatted="false">O que vier primeiro. Assim a operação nunca fica presa.</string>
     <string name="rec_rng_lbl_24h">faixas certas (diária)</string>
+    <string name="td_day_only">A operação dá certo em %1$d%% em um dia</string>
 </resources>

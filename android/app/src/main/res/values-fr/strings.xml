@@ -1619,4 +1619,5 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="ep_sub_gold" formatted="false">Sortez au marché — 24 h de cotation après l’achat (le week-end ne compte pas)</string>
     <string name="ep_first" formatted="false">Le premier des deux. Ainsi le trade ne reste jamais bloqué.</string>
     <string name="rec_rng_lbl_24h">fourchettes justes (quotidienne)</string>
+    <string name="td_day_only">Le trade réussit à %1$d %% en un jour</string>
 </resources>
