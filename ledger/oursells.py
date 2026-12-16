@@ -5,6 +5,11 @@ a sale is recorded at X; it is bought back after the price falls T under the sal
 0.4 % (gold 8 USD) above the lowest low since, never above the target. No stop: when the price keeps rising the trade
 stays open, its result now = the sale against the last close (what the rise cost). Mirror of ourtrades.py (our-trades-0.2,
 in-hour rule included). Starts at its first run (no backfill).
+
+0.2 (owner 2026-12-16 «طبّق حتى تكون القاعدة واحدة», against exits-0.4 which kept BASE on net — the owner chose the
+calmer rule): a sale not bought back at its target is bought back at max(sale × 1.03, open) the first hour whose high
+is 3 % above it, or at the close after 24 open-market hours (gold: no weekend bars); one open sale per price; the
+record since its start (2026-12-11) recomputed once under 0.2 (new files _02, state recalc = false).
 """
 from __future__ import annotations
 
@@ -15,10 +20,12 @@ from typing import Optional
 
 from ideas import BARS, FEE, FILE as IDEAS, _append, _load, _ts
 
-VERSION = "our-sells-0.1"
+VERSION = "our-sells-0.2"
+TMAX = 24
+PCT = 3.0
 ASSETS = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
-FILE = Path("studies") / "our_sells_01.jsonl"
-STATE = Path("studies") / "our_sells_01_state.json"
+FILE = Path("studies") / "our_sells_02.jsonl"
+STATE = Path("studies") / "our_sells_02_state.json"
 OUT = Path("studies") / "our_sells_v1.json"
 
 
@@ -83,11 +90,18 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
             tr["trough"] = lo
         if tr["trough"] is not None and c >= trail(a, tr["trough"], tr["entry"]):   # back up inside the hour
             _close(repo, lines, a, tr, trail(a, tr["trough"], tr["entry"]), bar, now); continue
+        if tr["trough"] is None and h >= tr["entry"] * (1 + PCT / 100):            # 0.2: +3 %, bought back
+            _stop(repo, lines, a, tr, max(tr["entry"] * (1 + PCT / 100), o), bar, now, "pct"); continue
+        tr["n"] = tr.get("n", 0) + 1
+        if tr["trough"] is None and tr["n"] >= TMAX:                              # 0.2: 24 open-market hours
+            _stop(repo, lines, a, tr, c, bar, now, "time"); continue
         keep.append(tr)
     st["open"] = keep
     i = _active(ideas, t)
     if i and i["kind"] == "HOLD_SELL_ABOVE" and str(i.get("rule") or "").startswith("VIEW") and i["sell_at"] is not None \
-            and i["seq"] not in st["used"] and h >= float(i["sell_at"]):
+            and i["seq"] not in st["used"] and h >= float(i["sell_at"]) \
+            and not any(x["asset"] == a and abs(x["entry"] - max(float(i["sell_at"]), o)) < x["entry"] - target(a, x["entry"])
+                        for x in st["open"]):
         e = max(float(i["sell_at"]), o)
         st["seq"] += 1
         tr = {"id": st["seq"], "asset": a, "idea": i["seq"], "entry": round(e, 6), "opened": bar[0], "bar": bar[0],
@@ -98,8 +112,16 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
         st["open"].append(tr)
 
 
+def _stop(repo, lines, a, tr, px, bar, now, why):
+    _append(repo / FILE, lines, "STOP", {"asset": a, "id": tr["id"], "idea": tr["idea"], "entry": tr["entry"],
+                                         "opened": tr["opened"], "exit": round(px, 6), "closed": bar[0], "why": why,
+                                         "pnl_pct": round(_pct(a, tr["entry"], px), 4), "strength": tr.get("strength"),
+                                         "version": VERSION}, now)
+
+
 def stats(lines: list, st: dict, last: dict, now: datetime) -> dict:
     wins = [e["data"] for e in lines if e["kind"] == "WIN"]
+    stops = [e["data"] for e in lines if e["kind"] == "STOP"]
     opens = []
     for tr in st["open"]:
         c = last.get(tr["asset"])
@@ -110,15 +132,18 @@ def stats(lines: list, st: dict, last: dict, now: datetime) -> dict:
                       "peak": tr.get("trough"),
                       "sell_if": round(trail(tr["asset"], tr["trough"], tr["entry"]), 6) if tr.get("trough") else None})
 
-    def summ(ws, os_):
-        n = len(ws) + len(os_)
-        real = sum(w["pnl_pct"] for w in ws)
+    def summ(ws, os_, ss=()):
+        ss = list(ss)
+        n = len(ws) + len(os_) + len(ss)
+        real = sum(w["pnl_pct"] for w in ws) + sum(x["pnl_pct"] for x in ss)
         float_ = sum(x["now_pct"] or 0.0 for x in os_)
-        return {"n": n, "wins": len(ws), "open": len(os_), "win_rate": round(len(ws) / n, 3) if n else None,
+        return {"n": n, "wins": len(ws), "open": len(os_), "stopped": len(ss), "win_rate": round(len(ws) / n, 3) if n else None,
                 "realized_pct": round(real, 3), "open_now_pct": round(float_, 3), "net_pct": round(real + float_, 3)}
-    return {"version": VERSION, "since": st.get("since"), "total": summ(wins, opens),
-            "by_asset": {a: summ([w for w in wins if w["asset"] == a], [x for x in opens if x["asset"] == a]) for a in ASSETS},
-            "wins": list(reversed(wins[-300:])), "open": sorted(opens, key=lambda x: x["opened"]), "built_at": _iso(now)}
+    return {"version": VERSION, "since": st.get("since"), "total": summ(wins, opens, stops),
+            "by_asset": {a: summ([w for w in wins if w["asset"] == a], [x for x in opens if x["asset"] == a],
+                                 [x for x in stops if x["asset"] == a]) for a in ASSETS},
+            "wins": list(reversed(wins[-300:])), "open": sorted(opens, key=lambda x: x["opened"]),
+            "stops": list(reversed(stops[-300:])), "built_at": _iso(now)}
 
 
 def apply(repo: str = ".", now: Optional[datetime] = None) -> dict:
@@ -130,6 +155,14 @@ def apply(repo: str = ".", now: Optional[datetime] = None) -> dict:
     st = json.loads(sp.read_text()) if sp.exists() else {"seq": 0, "open": [], "used": [], "last_bar": {}, "since": _iso(now)}
     ideas = _ideas(rp)
     last = {}
+    if st.get("recalc") is False:          # 0.2: once — the whole record again from «since»
+        for a in ASSETS:
+            f = rp / BARS[a]
+            for b in (json.loads(f.read_text()) if f.exists() else []):
+                if b[0] >= st["since"] and _ts(b[0]) + timedelta(hours=1) <= now:
+                    step(rp, lines, st, a, b, ideas[a], now)
+                    st["last_bar"][a] = b[0]
+        st["recalc"] = True
     for a in ASSETS:
         f = rp / BARS[a]
         bars = json.loads(f.read_text()) if f.exists() else []
