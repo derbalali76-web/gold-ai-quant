@@ -115,3 +115,5 @@ import pytest  # noqa: E402
 @pytest.fixture(autouse=True)
 def _all_live(monkeypatch):     # these 0.1 / 0.2 cases run on SOL; 0.4 limits NEW trades to O.LIVE
     monkeypatch.setattr(OT, "LIVE", tuple(OT.ASSETS))
+    monkeypatch.setattr(OT, "PCT", 1e9)      # these cases are the no-stop rule of 0.1 / 0.2
+    monkeypatch.setattr(OT, "TMAX", 10 ** 9)
