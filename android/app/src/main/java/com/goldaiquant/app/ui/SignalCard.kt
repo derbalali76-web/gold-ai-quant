@@ -488,7 +488,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
                 modifier = Modifier.background(Color(0xFF2A230F), RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 4.dp))
         }
         if (hold && down) Text(stringResource(R.string.vw_sell_now_better), color = TextMain, fontSize = 15.sp, textAlign = TextAlign.Center)
-        if (horizon == "HOURS" && !hold) TimeExitBox(asset)   // 0.5 (owner): the clock — 24 hours of an open market
+        if (horizon == "HOURS" && !hold) (if (down) lv else price)?.let { e -> ExitPlanBox(asset, e, !down) }   // owner mockup «نعم» 2026-12-16
         val phone = if (pl.reach == null) reachChance(asset, lv, price) else null
         val reach = gradeReach(pl) ?: phone
         Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -515,6 +515,53 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
 internal fun exitLevel(asset: String, down: Boolean, lv: Double, other: Double?): Double? =
     if (!down) other
     else com.goldaiquant.app.LocalView.decision(asset)?.levels?.supports?.map { it.price }?.filter { it < lv * (1 - 1e-6) }?.maxOrNull()
+
+/** 24 open-market hours from [from]: gold skips its weekend (Fri 22:00 – Sun 22:00 UTC). */
+internal fun deadline(asset: String, from: java.time.Instant): java.time.Instant {
+    if (asset != "XAU") return from.plusSeconds(24 * 3600)
+    var t = from; var left = 24 * 60L
+    while (left > 0) {
+        val z = t.atZone(java.time.ZoneOffset.UTC)
+        val closed = (z.dayOfWeek == java.time.DayOfWeek.FRIDAY && z.hour >= 22) || z.dayOfWeek == java.time.DayOfWeek.SATURDAY ||
+            (z.dayOfWeek == java.time.DayOfWeek.SUNDAY && z.hour < 22)
+        if (!closed) left -= 1
+        t = t.plusSeconds(60)
+    }
+    return t
+}
+
+/** owner 2026-12-16 (mockup «نعم»): the exits with their numbers — sell at the target, out at −3 %, or at the deadline. */
+@Composable
+internal fun ExitPlanBox(asset: String, entry: Double, buyNow: Boolean) {
+    val rb = RoundedCornerShape(10.dp)
+    val tgt = if (asset == "XAU") entry + 15.0 else entry * 1.0065
+    val stop = entry * 0.97
+    val fmt = { v: Double -> ltr(Assets.fmtLike(v, entry)) }
+    Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f).background(Color(0xFF13241A), rb).border(1.dp, Color(0xFF2E6B42), rb).padding(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.ep_target), color = Color(0xFF9FD8B0), fontSize = 12.sp)
+            Text(fmt(tgt), color = Color(0xFF6FE09A), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+            Text(ltr(if (asset == "XAU") "+15$" else "+0.65%"), color = Color(0xFF9FD8B0), fontSize = 11.sp)
+        }
+        Column(Modifier.weight(1f).background(Color(0xFF2A1616), rb).border(1.dp, Color(0xFF7A3030), rb).padding(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.ex_exit_at), color = Color(0xFFF5B5B5), fontSize = 12.sp)
+            Text(fmt(stop), color = Color(0xFFFF8A8A), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+            Text(ltr("−3%"), color = Color(0xFFF5B5B5), fontSize = 11.sp)
+        }
+    }
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp).background(Color(0xFF1B1B1B), rb).padding(9.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        val dl = if (buyNow) java.time.format.DateTimeFormatter.ofPattern("EEEE HH:mm", java.util.Locale.getDefault())
+            .withZone(java.time.ZoneId.systemDefault()).format(deadline(asset, java.time.Instant.now())) else null
+        Text(if (dl != null) stringResource(R.string.ep_until, dl) else stringResource(R.string.ep_within), color = WaitGold,
+            fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+        Text(stringResource(if (asset == "XAU") R.string.ep_sub_gold else R.string.ep_sub), color = TextDim, fontSize = 12.sp,
+            textAlign = TextAlign.Center)
+    }
+    Text(stringResource(R.string.ep_first), color = TextDim, fontSize = 11.5.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
+}
 
 @Composable
 internal fun TimeExitBox(asset: String) {

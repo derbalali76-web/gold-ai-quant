@@ -1612,4 +1612,10 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="ex_time" formatted="false">⏱ Sal a mercado si baja un 3 % o no llega al objetivo en 24 horas</string>
     <string name="ex_time_gold" formatted="false">⏱ Sal a mercado si baja un 3 % o no llega al objetivo en 24 horas de mercado (el fin de semana no cuenta)</string>
     <string name="ex_time_sub" formatted="false">Así ninguna operación queda atascada. Regla probada en dos años.</string>
+    <string name="ep_target" formatted="false">Vende en (objetivo)</string>
+    <string name="ep_until">⏱ Y si no llega al objetivo antes del %1$s</string>
+    <string name="ep_within" formatted="false">⏱ Y si no llega al objetivo 24 h después de comprar</string>
+    <string name="ep_sub" formatted="false">Sal a mercado — 24 horas desde la compra</string>
+    <string name="ep_sub_gold" formatted="false">Sal a mercado — 24 horas de mercado desde la compra (el fin de semana no cuenta)</string>
+    <string name="ep_first" formatted="false">Lo que ocurra primero. Así la operación nunca queda atascada.</string>
 </resources>

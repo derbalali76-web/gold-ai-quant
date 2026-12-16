@@ -1612,4 +1612,10 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="ex_time" formatted="false">⏱ Sortez au marché s’il baisse de 3 % ou n’atteint pas la cible en 24 h</string>
     <string name="ex_time_gold" formatted="false">⏱ Sortez au marché s’il baisse de 3 % ou n’atteint pas la cible en 24 h de cotation (le week-end ne compte pas)</string>
     <string name="ex_time_sub" formatted="false">Ainsi aucun trade ne reste bloqué. Règle testée sur deux ans.</string>
+    <string name="ep_target" formatted="false">Vendre à (cible)</string>
+    <string name="ep_until">⏱ Et si la cible n’est pas atteinte avant %1$s</string>
+    <string name="ep_within" formatted="false">⏱ Et si la cible n’est pas atteinte 24 h après l’achat</string>
+    <string name="ep_sub" formatted="false">Sortez au marché — 24 h après l’achat</string>
+    <string name="ep_sub_gold" formatted="false">Sortez au marché — 24 h de cotation après l’achat (le week-end ne compte pas)</string>
+    <string name="ep_first" formatted="false">Le premier des deux. Ainsi le trade ne reste jamais bloqué.</string>
 </resources>
