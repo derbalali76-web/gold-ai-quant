@@ -14,6 +14,8 @@ pause is dropped; the record since 2026-12-09 is recomputed once more under A.
 research/exits exits-0.2 pre-registered, T24 chosen over T48 by total net): every asset again, no level exit — a trade
 that has not reached its target after TMAX hours of an open market (one count per hourly bar; gold has none at the
 weekend) is closed at that hour's close, whatever the price; the record since 2026-12-09 recomputed once under 0.5.
+0.5.1 (owner 2026-12-16 «نعم», exits-0.3 pre-registered, P = 3 % the only one past the bar): before the 24 h, a trade is
+also closed the first hour whose low is 3 % under its entry, at min(entry × 0.97, open); recomputed since 2026-12-09.
 «صفقاتنا» our-trades-0.1 (owner 2026-12-09 «نعم» to the mockup s2): one trade every time the app said «اشترِ عند X».
 
 Owner: «اريده ان يسجل عندما يقول التطبيق اشتر من السعر كذا اذا ارتد بنسبة 0.65 يبيع ويسجل صفقة ناجحة واذا رأى التطبيق
@@ -45,7 +47,7 @@ from typing import Optional
 
 from ideas import BARS, FEE, FILE as IDEAS, _append, _load, _ts
 
-VERSION = "our-trades-0.5"   # 0.2 (2026-12-10): a fall back under the sell level INSIDE an hour sells at that level
+VERSION = "our-trades-0.5.1"   # 0.2 (2026-12-10): a fall back under the sell level INSIDE an hour sells at that level
 ASSETS = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
 FILE = Path("studies") / "our_trades_02.jsonl"      # 0.4.1: a fresh start (owner 2026-12-15, before any release)
 STATE = Path("studies") / "our_trades_02_state.json"
@@ -95,6 +97,7 @@ def _active(ideas: list, t: datetime) -> Optional[dict]:
 
 LIVE = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")   # 0.5: every asset again (owner)
 TMAX = 24                  # 0.5: open-market hours before a trade that has not reached its target is closed
+PCT = 3.0                  # 0.5.1: % under the entry that closes it before then
 
 
 def _exit(i: dict, e: float) -> Optional[float]:
@@ -160,6 +163,13 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
                                                 "pnl_pct": round(_pct(a, tr["entry"], px), 4),
                                                 "waited": px > target(a, tr["entry"]), "strength": tr.get("strength"),
                                                 "kind": tr.get("kind", "WAIT_DIP"), "version": VERSION}, now)
+            continue
+        if "n" in tr and tr["peak"] is None and lo <= tr["entry"] * (1 - PCT / 100):   # 0.5.1: −3 %
+            px = min(tr["entry"] * (1 - PCT / 100), o)
+            _append(repo / FILE, lines, "STOP", {"asset": a, "id": tr["id"], "idea": tr["idea"], "entry": tr["entry"],
+                                                 "opened": tr["opened"], "exit": round(px, 6), "closed": bar[0], "why": "pct",
+                                                 "pnl_pct": round(_pct(a, tr["entry"], px), 4), "strength": tr.get("strength"),
+                                                 "kind": tr.get("kind", "WAIT_DIP"), "version": VERSION}, now)
             continue
         if "n" in tr:                            # 0.5: one open-market hour more
             tr["n"] += 1

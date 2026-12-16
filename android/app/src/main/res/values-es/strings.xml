@@ -1609,7 +1609,7 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="ot_exited_at" formatted="false">Salió a</string>
     <string name="vw_tomorrow_at">mañana %1$s</string>
     <string name="h2_no_target">sin objetivo claro después</string>
-    <string name="ex_time" formatted="false">⏱ Si no llega al objetivo en 24 horas, sal a mercado</string>
-    <string name="ex_time_gold" formatted="false">⏱ Si no llega al objetivo en 24 horas de mercado, sal a mercado (el fin de semana no cuenta)</string>
+    <string name="ex_time" formatted="false">⏱ Sal a mercado si baja un 3 % o no llega al objetivo en 24 horas</string>
+    <string name="ex_time_gold" formatted="false">⏱ Sal a mercado si baja un 3 % o no llega al objetivo en 24 horas de mercado (el fin de semana no cuenta)</string>
     <string name="ex_time_sub" formatted="false">Así ninguna operación queda atascada. Regla probada en dos años.</string>
 </resources>
