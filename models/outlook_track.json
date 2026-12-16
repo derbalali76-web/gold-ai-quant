@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-16T05:56:41.459544+00:00",
+ "generated_at": "2026-12-16T17:11:08.797241+00:00",
  "horizons": {
   "WEEK": {
    "resolved": 0,
@@ -19,9 +19,9 @@
    "hits": 3,
    "hit_rate": 1.0,
    "pending": 21,
-   "avg_win_pct": 4.584,
+   "avg_win_pct": 4.485,
    "avg_loss_pct": null,
-   "expectancy_pct": 4.584,
+   "expectancy_pct": 4.485,
    "max_drawdown_pct": 0.0,
    "resolved_validated": 0,
    "hit_rate_validated": null,
@@ -38,8 +38,8 @@
    "tilt": -1,
    "validated": false,
    "close": 3864.44,
-   "exit_close": 3715.01,
-   "return": -0.03943,
+   "exit_close": 3705.83,
+   "return": -0.03989,
    "hit": true
   },
   {
@@ -51,8 +51,8 @@
    "tilt": -1,
    "validated": false,
    "close": 3875.68,
-   "exit_close": 3663.79,
-   "return": -0.05622,
+   "exit_close": 3665.04,
+   "return": -0.05718,
    "hit": true
   },
   {
@@ -64,8 +64,8 @@
    "tilt": -1,
    "validated": false,
    "close": 3883.66,
-   "exit_close": 3721.05,
-   "return": -0.04277,
+   "exit_close": 3730.74,
+   "return": -0.03839,
    "hit": true
   }
  ]
