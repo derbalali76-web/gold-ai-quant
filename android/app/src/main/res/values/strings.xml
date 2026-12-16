@@ -1723,4 +1723,10 @@ It usually bounces %2$d%% — your call</string>
     <string name="ex_time" formatted="false">⏱ Exit at market if it falls 3 % or misses the target within 24 hours</string>
     <string name="ex_time_gold" formatted="false">⏱ Exit at market if it falls 3 % or misses the target within 24 trading hours (weekends do not count)</string>
     <string name="ex_time_sub" formatted="false">So no trade stays stuck. A rule tested over two years.</string>
+    <string name="ep_target" formatted="false">Sell at (target)</string>
+    <string name="ep_until">⏱ And if the target is not reached by %1$s</string>
+    <string name="ep_within" formatted="false">⏱ And if the target is not reached within 24 h of buying</string>
+    <string name="ep_sub" formatted="false">Exit at market — 24 hours from the buy</string>
+    <string name="ep_sub_gold" formatted="false">Exit at market — 24 trading hours from the buy (weekends do not count)</string>
+    <string name="ep_first" formatted="false">Whichever comes first. So the trade never gets stuck.</string>
 </resources>

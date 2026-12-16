@@ -1722,4 +1722,10 @@
     <string name="ex_time" formatted="false">⏱ اخرج بسعر السوق إن نزل 3% أو لم يصل الهدف خلال 24 ساعة</string>
     <string name="ex_time_gold" formatted="false">⏱ اخرج بسعر السوق إن نزل 3% أو لم يصل الهدف خلال 24 ساعة تداول (العطلة لا تُحسب)</string>
     <string name="ex_time_sub" formatted="false">هكذا لا تبقى الصفقة عالقة. قاعدة مختبرة على سنتين.</string>
+    <string name="ep_target" formatted="false">بِع عند (الهدف)</string>
+    <string name="ep_until">⏱ وإن لم يصل الهدف حتى %1$s</string>
+    <string name="ep_within" formatted="false">⏱ وإن لم يصل الهدف خلال 24 ساعة من الشراء</string>
+    <string name="ep_sub" formatted="false">اخرج بسعر السوق — 24 ساعة من لحظة الشراء</string>
+    <string name="ep_sub_gold" formatted="false">اخرج بسعر السوق — 24 ساعة تداول من لحظة الشراء (العطلة لا تُحسب)</string>
+    <string name="ep_first" formatted="false">أيهما يحدث أولاً. هكذا لا تعلق الصفقة.</string>
 </resources>
