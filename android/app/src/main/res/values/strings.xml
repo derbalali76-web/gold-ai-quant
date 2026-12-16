@@ -1736,4 +1736,8 @@ It usually bounces %2$d%% — your call</string>
     <string name="vw_broken_down_sub">The forecast reached the level but the price did not turn there. Do not buy now — next level %1$s: wait for it or for the price back above.</string>
     <string name="vw_broken_up_sub">The forecast reached the level and the price went past it. Next resistance %1$s.</string>
     <string name="vw_broken_none" formatted="false">The forecast reached the level and the price went past it. Wait for the forecast to update.</string>
+    <string name="vw_event_fc_stands" formatted="false">The forecast still stands — the wait is only for the news.</string>
+    <string name="nw_dir_up" formatted="false">↑ up after the news</string>
+    <string name="nw_dir_down" formatted="false">↓ down after the news</string>
+    <string name="nw_dir_flat" formatted="false">↔ no clear way yet</string>
 </resources>

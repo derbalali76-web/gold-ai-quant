@@ -1625,4 +1625,8 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="vw_broken_down_sub">La previsión llegó al nivel, pero el precio no rebotó ahí. No compres ahora — siguiente nivel %1$s: espéralo o la vuelta por encima.</string>
     <string name="vw_broken_up_sub">La previsión llegó al nivel y el precio lo superó. Siguiente resistencia %1$s.</string>
     <string name="vw_broken_none" formatted="false">La previsión llegó al nivel y el precio lo superó. Espera la actualización.</string>
+    <string name="vw_event_fc_stands" formatted="false">La previsión sigue en pie — la espera es solo por la noticia.</string>
+    <string name="nw_dir_up" formatted="false">↑ sube tras la noticia</string>
+    <string name="nw_dir_down" formatted="false">↓ baja tras la noticia</string>
+    <string name="nw_dir_flat" formatted="false">↔ sin dirección clara aún</string>
 </resources>

@@ -200,7 +200,10 @@ object NewsAlerts {
                             val d = now0 - b0
                             (if (d >= 0) "+" else "−") + String.format(java.util.Locale.US, "%.2f", kotlin.math.abs(d)) + "$ ($pcs)"
                         } else pcs
-                        sb.append(ctx.getString(Assets.nameRes(a))).append(": ⁦").append(line).append("⁩\n")
+                        // owner 2026-12-16: say where it went — up, down or no clear way (gold 0.15 %, coins 0.4 %)
+                        val th = if (a == "XAU") 0.15 else 0.4
+                        val dir = ctx.getString(when { pc >= th -> R.string.nw_dir_up; pc <= -th -> R.string.nw_dir_down; else -> R.string.nw_dir_flat })
+                        sb.append(ctx.getString(Assets.nameRes(a))).append(": ⁦").append(line).append("⁩ ").append(dir).append("\n")
                     }
                 }
                 sb.append(ctx.getString(R.string.nw_footer))

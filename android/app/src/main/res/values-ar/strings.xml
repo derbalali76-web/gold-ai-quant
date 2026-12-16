@@ -1735,4 +1735,8 @@
     <string name="vw_broken_down_sub">وصل التوقع إلى المستوى، لكن السعر لم يرتد منه. لا تشترِ الآن — المستوى التالي %1$s: انتظر الوصول إليه أو عودة السعر فوق المستوى.</string>
     <string name="vw_broken_up_sub">وصل التوقع إلى المستوى وتجاوزه السعر. المقاومة التالية %1$s.</string>
     <string name="vw_broken_none" formatted="false">وصل التوقع إلى المستوى وتجاوزه السعر. انتظر تحديث التوقع.</string>
+    <string name="vw_event_fc_stands" formatted="false">التوقع يبقى قائماً — الانتظار بسبب الخبر فقط.</string>
+    <string name="nw_dir_up" formatted="false">↑ صاعد بعد الخبر</string>
+    <string name="nw_dir_down" formatted="false">↓ هابط بعد الخبر</string>
+    <string name="nw_dir_flat" formatted="false">↔ بلا اتجاه واضح بعد</string>
 </resources>
