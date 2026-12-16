@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-16T00:36:23.324338+00:00",
+ "generated_at": "2026-12-16T15:32:20.669588+00:00",
  "series": {
   "Dukascopy:XAUUSD:M15": {
    "history": {
@@ -8,7 +8,7 @@
      {
       "code": "freshness",
       "status": "FAIL",
-      "value": "98"
+      "value": "62"
      },
      {
       "code": "coverage",
@@ -46,9 +46,9 @@
       "value": "0.019%/0.47%"
      }
     ],
-    "bars": 257025,
+    "bars": 257117,
     "first": "2016-01-03 23:00:00+00:00",
-    "last": "2026-12-14 23:45:00+00:00"
+    "last": "2026-12-15 23:45:00+00:00"
    },
    "last_7_days": {
     "status": "FAIL",
@@ -56,7 +56,7 @@
      {
       "code": "freshness",
       "status": "FAIL",
-      "value": "98"
+      "value": "62"
      },
      {
       "code": "coverage",
@@ -80,8 +80,8 @@
      },
      {
       "code": "outliers",
-      "status": "WARN",
-      "value": "2"
+      "status": "OK",
+      "value": "0"
      },
      {
       "code": "flat",
@@ -91,12 +91,12 @@
      {
       "code": "cross_source",
       "status": "OK",
-      "value": "0.022%/0.29%"
+      "value": "0.024%/0.29%"
      }
     ],
-    "bars": 365,
+    "bars": 397,
     "first": "2016-01-03 23:00:00+00:00",
-    "last": "2026-12-14 23:45:00+00:00"
+    "last": "2026-12-15 23:45:00+00:00"
    }
   },
   "Dukascopy:XAUUSD:H1": {
@@ -106,7 +106,7 @@
      {
       "code": "freshness",
       "status": "FAIL",
-      "value": "24"
+      "value": "15"
      },
      {
       "code": "coverage",
@@ -144,9 +144,9 @@
       "value": "0.018%/0.46%"
      }
     ],
-    "bars": 64319,
+    "bars": 64342,
     "first": "2016-01-03 23:00:00+00:00",
-    "last": "2026-12-14 23:00:00+00:00"
+    "last": "2026-12-15 23:00:00+00:00"
    },
    "last_7_days": {
     "status": "FAIL",
@@ -154,12 +154,12 @@
      {
       "code": "freshness",
       "status": "FAIL",
-      "value": "24"
+      "value": "15"
      },
      {
       "code": "coverage",
       "status": "OK",
-      "value": "98.9%"
+      "value": "99.0%"
      },
      {
       "code": "gaps",
@@ -189,12 +189,12 @@
      {
       "code": "cross_source",
       "status": "OK",
-      "value": "0.023%/0.23%"
+      "value": "0.025%/0.23%"
      }
     ],
-    "bars": 91,
+    "bars": 99,
     "first": "2016-01-03 23:00:00+00:00",
-    "last": "2026-12-14 23:00:00+00:00"
+    "last": "2026-12-15 23:00:00+00:00"
    }
   },
   "Dukascopy:XAGUSD:M15": {
@@ -204,7 +204,7 @@
      {
       "code": "freshness",
       "status": "FAIL",
-      "value": "98"
+      "value": "62"
      },
      {
       "code": "coverage",
@@ -237,9 +237,9 @@
       "value": "2"
      }
     ],
-    "bars": 71270,
+    "bars": 71362,
     "first": "2023-11-21 00:00:00+00:00",
-    "last": "2026-12-14 23:45:00+00:00"
+    "last": "2026-12-15 23:45:00+00:00"
    },
    "last_7_days": {
     "status": "FAIL",
@@ -247,7 +247,7 @@
      {
       "code": "freshness",
       "status": "FAIL",
-      "value": "98"
+      "value": "62"
      },
      {
       "code": "coverage",
@@ -271,8 +271,8 @@
      },
      {
       "code": "outliers",
-      "status": "WARN",
-      "value": "3"
+      "status": "OK",
+      "value": "0"
      },
      {
       "code": "flat",
@@ -280,9 +280,9 @@
       "value": "0"
      }
     ],
-    "bars": 365,
+    "bars": 397,
     "first": "2023-11-21 00:00:00+00:00",
-    "last": "2026-12-14 23:45:00+00:00"
+    "last": "2026-12-15 23:45:00+00:00"
    }
   },
   "Dukascopy:XAGUSD:H1": {
@@ -292,7 +292,7 @@
      {
       "code": "freshness",
       "status": "FAIL",
-      "value": "24"
+      "value": "15"
      },
      {
       "code": "coverage",
@@ -325,9 +325,9 @@
       "value": "0"
      }
     ],
-    "bars": 17830,
+    "bars": 17853,
     "first": "2023-11-21 00:00:00+00:00",
-    "last": "2026-12-14 23:00:00+00:00"
+    "last": "2026-12-15 23:00:00+00:00"
    },
    "last_7_days": {
     "status": "FAIL",
@@ -335,977 +335,7 @@
      {
       "code": "freshness",
       "status": "FAIL",
-      "value": "24"
-     },
-     {
-      "code": "coverage",
-      "status": "OK",
-      "value": "98.9%"
-     },
-     {
-      "code": "gaps",
-      "status": "OK",
-      "value": "1.0h"
-     },
-     {
-      "code": "ohlc",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "weekend",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "outliers",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "flat",
-      "status": "OK",
-      "value": "0"
-     }
-    ],
-    "bars": 91,
-    "first": "2023-11-21 00:00:00+00:00",
-    "last": "2026-12-14 23:00:00+00:00"
-   }
-  },
-  "Dukascopy:EURUSD:M15": {
-   "history": {
-    "status": "FAIL",
-    "checks": [
-     {
-      "code": "freshness",
-      "status": "FAIL",
-      "value": "98"
-     },
-     {
-      "code": "coverage",
-      "status": "OK",
-      "value": "97.9%"
-     },
-     {
-      "code": "gaps",
-      "status": "FAIL",
-      "value": "23.0h"
-     },
-     {
-      "code": "ohlc",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "weekend",
-      "status": "WARN",
-      "value": "612"
-     },
-     {
-      "code": "outliers",
-      "status": "WARN",
-      "value": "36"
-     },
-     {
-      "code": "flat",
-      "status": "OK",
-      "value": "1"
-     }
-    ],
-    "bars": 74222,
-    "first": "2023-12-05 00:00:00+00:00",
-    "last": "2026-12-14 23:45:00+00:00"
-   },
-   "last_7_days": {
-    "status": "FAIL",
-    "checks": [
-     {
-      "code": "freshness",
-      "status": "FAIL",
-      "value": "98"
-     },
-     {
-      "code": "coverage",
-      "status": "OK",
-      "value": "99.7%"
-     },
-     {
-      "code": "gaps",
-      "status": "OK",
-      "value": "0.2h"
-     },
-     {
-      "code": "ohlc",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "weekend",
-      "status": "WARN",
-      "value": "4"
-     },
-     {
-      "code": "outliers",
-      "status": "FAIL",
-      "value": "2"
-     },
-     {
-      "code": "flat",
-      "status": "OK",
-      "value": "0"
-     }
-    ],
-    "bars": 381,
-    "first": "2023-12-05 00:00:00+00:00",
-    "last": "2026-12-14 23:45:00+00:00"
-   }
-  },
-  "Dukascopy:EURUSD:H1": {
-   "history": {
-    "status": "FAIL",
-    "checks": [
-     {
-      "code": "freshness",
-      "status": "FAIL",
-      "value": "24"
-     },
-     {
-      "code": "coverage",
-      "status": "OK",
-      "value": "97.9%"
-     },
-     {
-      "code": "gaps",
-      "status": "FAIL",
-      "value": "23.0h"
-     },
-     {
-      "code": "ohlc",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "weekend",
-      "status": "WARN",
-      "value": "153"
-     },
-     {
-      "code": "outliers",
-      "status": "WARN",
-      "value": "8"
-     },
-     {
-      "code": "flat",
-      "status": "OK",
-      "value": "0"
-     }
-    ],
-    "bars": 18558,
-    "first": "2023-12-05 00:00:00+00:00",
-    "last": "2026-12-14 23:00:00+00:00"
-   },
-   "last_7_days": {
-    "status": "FAIL",
-    "checks": [
-     {
-      "code": "freshness",
-      "status": "FAIL",
-      "value": "24"
-     },
-     {
-      "code": "coverage",
-      "status": "OK",
-      "value": "98.9%"
-     },
-     {
-      "code": "gaps",
-      "status": "OK",
-      "value": "1.0h"
-     },
-     {
-      "code": "ohlc",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "weekend",
-      "status": "WARN",
-      "value": "1"
-     },
-     {
-      "code": "outliers",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "flat",
-      "status": "OK",
-      "value": "0"
-     }
-    ],
-    "bars": 95,
-    "first": "2023-12-05 00:00:00+00:00",
-    "last": "2026-12-14 23:00:00+00:00"
-   }
-  },
-  "Dukascopy:USDJPY:M15": {
-   "history": {
-    "status": "FAIL",
-    "checks": [
-     {
-      "code": "freshness",
-      "status": "FAIL",
-      "value": "98"
-     },
-     {
-      "code": "coverage",
-      "status": "OK",
-      "value": "97.9%"
-     },
-     {
-      "code": "gaps",
-      "status": "FAIL",
-      "value": "23.0h"
-     },
-     {
-      "code": "ohlc",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "weekend",
-      "status": "WARN",
-      "value": "366"
-     },
-     {
-      "code": "outliers",
-      "status": "WARN",
-      "value": "22"
-     },
-     {
-      "code": "flat",
-      "status": "OK",
-      "value": "0"
-     }
-    ],
-    "bars": 43705,
-    "first": "2025-03-04 00:00:00+00:00",
-    "last": "2026-12-14 23:45:00+00:00"
-   },
-   "last_7_days": {
-    "status": "FAIL",
-    "checks": [
-     {
-      "code": "freshness",
-      "status": "FAIL",
-      "value": "98"
-     },
-     {
-      "code": "coverage",
-      "status": "OK",
-      "value": "99.7%"
-     },
-     {
-      "code": "gaps",
-      "status": "OK",
-      "value": "0.2h"
-     },
-     {
-      "code": "ohlc",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "weekend",
-      "status": "WARN",
-      "value": "4"
-     },
-     {
-      "code": "outliers",
-      "status": "WARN",
-      "value": "1"
-     },
-     {
-      "code": "flat",
-      "status": "OK",
-      "value": "0"
-     }
-    ],
-    "bars": 381,
-    "first": "2025-03-04 00:00:00+00:00",
-    "last": "2026-12-14 23:45:00+00:00"
-   }
-  },
-  "Dukascopy:USDJPY:H1": {
-   "history": {
-    "status": "FAIL",
-    "checks": [
-     {
-      "code": "freshness",
-      "status": "FAIL",
-      "value": "24"
-     },
-     {
-      "code": "coverage",
-      "status": "OK",
-      "value": "97.9%"
-     },
-     {
-      "code": "gaps",
-      "status": "FAIL",
-      "value": "23.0h"
-     },
-     {
-      "code": "ohlc",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "weekend",
-      "status": "WARN",
-      "value": "92"
-     },
-     {
-      "code": "outliers",
-      "status": "WARN",
-      "value": "8"
-     },
-     {
-      "code": "flat",
-      "status": "OK",
-      "value": "0"
-     }
-    ],
-    "bars": 10927,
-    "first": "2025-03-04 00:00:00+00:00",
-    "last": "2026-12-14 23:00:00+00:00"
-   },
-   "last_7_days": {
-    "status": "FAIL",
-    "checks": [
-     {
-      "code": "freshness",
-      "status": "FAIL",
-      "value": "24"
-     },
-     {
-      "code": "coverage",
-      "status": "OK",
-      "value": "98.9%"
-     },
-     {
-      "code": "gaps",
-      "status": "OK",
-      "value": "1.0h"
-     },
-     {
-      "code": "ohlc",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "weekend",
-      "status": "WARN",
-      "value": "1"
-     },
-     {
-      "code": "outliers",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "flat",
-      "status": "OK",
-      "value": "0"
-     }
-    ],
-    "bars": 95,
-    "first": "2025-03-04 00:00:00+00:00",
-    "last": "2026-12-14 23:00:00+00:00"
-   }
-  },
-  "Dukascopy:DOLLARIDXUSD:M15": {
-   "history": {
-    "status": "FAIL",
-    "checks": [
-     {
-      "code": "freshness",
-      "status": "FAIL",
-      "value": "106"
-     },
-     {
-      "code": "coverage",
-      "status": "WARN",
-      "value": "89.1%"
-     },
-     {
-      "code": "gaps",
-      "status": "FAIL",
-      "value": "28.8h"
-     },
-     {
-      "code": "ohlc",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "weekend",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "outliers",
-      "status": "WARN",
-      "value": "54"
-     },
-     {
-      "code": "flat",
-      "status": "OK",
-      "value": "1"
-     }
-    ],
-    "bars": 169956,
-    "first": "2019-01-02 01:00:00+00:00",
-    "last": "2026-12-14 21:45:00+00:00"
-   },
-   "last_7_days": {
-    "status": "FAIL",
-    "checks": [
-     {
-      "code": "freshness",
-      "status": "FAIL",
-      "value": "106"
-     },
-     {
-      "code": "coverage",
-      "status": "WARN",
-      "value": "92.8%"
-     },
-     {
-      "code": "gaps",
-      "status": "OK",
-      "value": "2.0h"
-     },
-     {
-      "code": "ohlc",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "weekend",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "outliers",
-      "status": "FAIL",
-      "value": "2"
-     },
-     {
-      "code": "flat",
-      "status": "OK",
-      "value": "0"
-     }
-    ],
-    "bars": 336,
-    "first": "2019-01-02 01:00:00+00:00",
-    "last": "2026-12-14 21:45:00+00:00"
-   }
-  },
-  "Dukascopy:DOLLARIDXUSD:H1": {
-   "history": {
-    "status": "FAIL",
-    "checks": [
-     {
-      "code": "freshness",
-      "status": "FAIL",
-      "value": "26"
-     },
-     {
-      "code": "coverage",
-      "status": "WARN",
-      "value": "89.2%"
-     },
-     {
-      "code": "gaps",
-      "status": "FAIL",
-      "value": "28.0h"
-     },
-     {
-      "code": "ohlc",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "weekend",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "outliers",
-      "status": "WARN",
-      "value": "11"
-     },
-     {
-      "code": "flat",
-      "status": "OK",
-      "value": "0"
-     }
-    ],
-    "bars": 42525,
-    "first": "2019-01-02 01:00:00+00:00",
-    "last": "2026-12-14 21:00:00+00:00"
-   },
-   "last_7_days": {
-    "status": "FAIL",
-    "checks": [
-     {
-      "code": "freshness",
-      "status": "FAIL",
-      "value": "26"
-     },
-     {
-      "code": "coverage",
-      "status": "WARN",
-      "value": "92.3%"
-     },
-     {
-      "code": "gaps",
-      "status": "OK",
-      "value": "2.0h"
-     },
-     {
-      "code": "ohlc",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "weekend",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "outliers",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "flat",
-      "status": "OK",
-      "value": "0"
-     }
-    ],
-    "bars": 84,
-    "first": "2019-01-02 01:00:00+00:00",
-    "last": "2026-12-14 21:00:00+00:00"
-   }
-  },
-  "Dukascopy:USA500IDXUSD:M15": {
-   "history": {
-    "status": "FAIL",
-    "checks": [
-     {
-      "code": "freshness",
-      "status": "FAIL",
-      "value": "98"
-     },
-     {
-      "code": "coverage",
-      "status": "WARN",
-      "value": "94.6%"
-     },
-     {
-      "code": "gaps",
-      "status": "FAIL",
-      "value": "26.8h"
-     },
-     {
-      "code": "ohlc",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "weekend",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "outliers",
-      "status": "WARN",
-      "value": "58"
-     },
-     {
-      "code": "flat",
-      "status": "OK",
-      "value": "1"
-     }
-    ],
-    "bars": 180528,
-    "first": "2019-01-01 23:00:00+00:00",
-    "last": "2026-12-14 23:45:00+00:00"
-   },
-   "last_7_days": {
-    "status": "FAIL",
-    "checks": [
-     {
-      "code": "freshness",
-      "status": "FAIL",
-      "value": "98"
-     },
-     {
-      "code": "coverage",
-      "status": "WARN",
-      "value": "96.4%"
-     },
-     {
-      "code": "gaps",
-      "status": "OK",
-      "value": "0.8h"
-     },
-     {
-      "code": "ohlc",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "weekend",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "outliers",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "flat",
-      "status": "OK",
-      "value": "0"
-     }
-    ],
-    "bars": 353,
-    "first": "2019-01-01 23:00:00+00:00",
-    "last": "2026-12-14 23:45:00+00:00"
-   }
-  },
-  "Dukascopy:USA500IDXUSD:H1": {
-   "history": {
-    "status": "FAIL",
-    "checks": [
-     {
-      "code": "freshness",
-      "status": "FAIL",
-      "value": "24"
-     },
-     {
-      "code": "coverage",
-      "status": "OK",
-      "value": "97.8%"
-     },
-     {
-      "code": "gaps",
-      "status": "FAIL",
-      "value": "26.0h"
-     },
-     {
-      "code": "ohlc",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "weekend",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "outliers",
-      "status": "WARN",
-      "value": "16"
-     },
-     {
-      "code": "flat",
-      "status": "OK",
-      "value": "1"
-     }
-    ],
-    "bars": 46648,
-    "first": "2019-01-01 23:00:00+00:00",
-    "last": "2026-12-14 23:00:00+00:00"
-   },
-   "last_7_days": {
-    "status": "FAIL",
-    "checks": [
-     {
-      "code": "freshness",
-      "status": "FAIL",
-      "value": "24"
-     },
-     {
-      "code": "coverage",
-      "status": "OK",
-      "value": "98.9%"
-     },
-     {
-      "code": "gaps",
-      "status": "OK",
-      "value": "1.0h"
-     },
-     {
-      "code": "ohlc",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "weekend",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "outliers",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "flat",
-      "status": "OK",
-      "value": "0"
-     }
-    ],
-    "bars": 91,
-    "first": "2019-01-01 23:00:00+00:00",
-    "last": "2026-12-14 23:00:00+00:00"
-   }
-  },
-  "Dukascopy:USTBONDTRUSD:M15": {
-   "history": {
-    "status": "FAIL",
-    "checks": [
-     {
-      "code": "freshness",
-      "status": "FAIL",
-      "value": "98"
-     },
-     {
-      "code": "coverage",
-      "status": "WARN",
-      "value": "95.1%"
-     },
-     {
-      "code": "gaps",
-      "status": "FAIL",
-      "value": "234.0h"
-     },
-     {
-      "code": "ohlc",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "weekend",
-      "status": "WARN",
-      "value": "76"
-     },
-     {
-      "code": "outliers",
-      "status": "WARN",
-      "value": "60"
-     },
-     {
-      "code": "flat",
-      "status": "OK",
-      "value": "2"
-     }
-    ],
-    "bars": 180662,
-    "first": "2019-01-21 00:00:00+00:00",
-    "last": "2026-12-14 23:45:00+00:00"
-   },
-   "last_7_days": {
-    "status": "FAIL",
-    "checks": [
-     {
-      "code": "freshness",
-      "status": "FAIL",
-      "value": "98"
-     },
-     {
-      "code": "coverage",
-      "status": "OK",
-      "value": "99.5%"
-     },
-     {
-      "code": "gaps",
-      "status": "OK",
-      "value": "0.2h"
-     },
-     {
-      "code": "ohlc",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "weekend",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "outliers",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "flat",
-      "status": "OK",
-      "value": "0"
-     }
-    ],
-    "bars": 364,
-    "first": "2019-01-21 00:00:00+00:00",
-    "last": "2026-12-14 23:45:00+00:00"
-   }
-  },
-  "Dukascopy:USTBONDTRUSD:H1": {
-   "history": {
-    "status": "FAIL",
-    "checks": [
-     {
-      "code": "freshness",
-      "status": "FAIL",
-      "value": "24"
-     },
-     {
-      "code": "coverage",
-      "status": "WARN",
-      "value": "96.2%"
-     },
-     {
-      "code": "gaps",
-      "status": "FAIL",
-      "value": "234.0h"
-     },
-     {
-      "code": "ohlc",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "weekend",
-      "status": "WARN",
-      "value": "51"
-     },
-     {
-      "code": "outliers",
-      "status": "WARN",
-      "value": "4"
-     },
-     {
-      "code": "flat",
-      "status": "OK",
-      "value": "0"
-     }
-    ],
-    "bars": 45735,
-    "first": "2019-01-21 00:00:00+00:00",
-    "last": "2026-12-14 23:00:00+00:00"
-   },
-   "last_7_days": {
-    "status": "FAIL",
-    "checks": [
-     {
-      "code": "freshness",
-      "status": "FAIL",
-      "value": "24"
-     },
-     {
-      "code": "coverage",
-      "status": "OK",
-      "value": "98.9%"
-     },
-     {
-      "code": "gaps",
-      "status": "OK",
-      "value": "1.0h"
-     },
-     {
-      "code": "ohlc",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "weekend",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "outliers",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "flat",
-      "status": "OK",
-      "value": "0"
-     }
-    ],
-    "bars": 91,
-    "first": "2019-01-21 00:00:00+00:00",
-    "last": "2026-12-14 23:00:00+00:00"
-   }
-  },
-  "TwelveData:XAU/USD:M15": {
-   "last_7_days": {
-    "status": "FAIL",
-    "checks": [
-     {
-      "code": "freshness",
-      "status": "FAIL",
-      "value": "53"
-     },
-     {
-      "code": "coverage",
-      "status": "OK",
-      "value": "99.8%"
-     },
-     {
-      "code": "gaps",
-      "status": "OK",
-      "value": "0.2h"
-     },
-     {
-      "code": "ohlc",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "weekend",
-      "status": "OK",
-      "value": "0"
-     },
-     {
-      "code": "outliers",
-      "status": "WARN",
-      "value": "2"
-     },
-     {
-      "code": "flat",
-      "status": "OK",
-      "value": "0"
-     }
-    ],
-    "bars": 422,
-    "first": "2026-09-22 14:45:00+00:00",
-    "last": "2026-12-15 11:00:00+00:00"
-   }
-  },
-  "TwelveData:XAU/USD:H1": {
-   "last_7_days": {
-    "status": "FAIL",
-    "checks": [
-     {
-      "code": "freshness",
-      "status": "FAIL",
-      "value": "13"
+      "value": "15"
      },
      {
       "code": "coverage",
@@ -1338,9 +368,979 @@
       "value": "0"
      }
     ],
-    "bars": 105,
+    "bars": 99,
+    "first": "2023-11-21 00:00:00+00:00",
+    "last": "2026-12-15 23:00:00+00:00"
+   }
+  },
+  "Dukascopy:EURUSD:M15": {
+   "history": {
+    "status": "FAIL",
+    "checks": [
+     {
+      "code": "freshness",
+      "status": "FAIL",
+      "value": "62"
+     },
+     {
+      "code": "coverage",
+      "status": "OK",
+      "value": "97.9%"
+     },
+     {
+      "code": "gaps",
+      "status": "FAIL",
+      "value": "23.0h"
+     },
+     {
+      "code": "ohlc",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "weekend",
+      "status": "WARN",
+      "value": "612"
+     },
+     {
+      "code": "outliers",
+      "status": "WARN",
+      "value": "36"
+     },
+     {
+      "code": "flat",
+      "status": "OK",
+      "value": "1"
+     }
+    ],
+    "bars": 74318,
+    "first": "2023-12-05 00:00:00+00:00",
+    "last": "2026-12-15 23:45:00+00:00"
+   },
+   "last_7_days": {
+    "status": "FAIL",
+    "checks": [
+     {
+      "code": "freshness",
+      "status": "FAIL",
+      "value": "62"
+     },
+     {
+      "code": "coverage",
+      "status": "OK",
+      "value": "99.7%"
+     },
+     {
+      "code": "gaps",
+      "status": "OK",
+      "value": "0.2h"
+     },
+     {
+      "code": "ohlc",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "weekend",
+      "status": "WARN",
+      "value": "4"
+     },
+     {
+      "code": "outliers",
+      "status": "WARN",
+      "value": "1"
+     },
+     {
+      "code": "flat",
+      "status": "OK",
+      "value": "0"
+     }
+    ],
+    "bars": 417,
+    "first": "2023-12-05 00:00:00+00:00",
+    "last": "2026-12-15 23:45:00+00:00"
+   }
+  },
+  "Dukascopy:EURUSD:H1": {
+   "history": {
+    "status": "FAIL",
+    "checks": [
+     {
+      "code": "freshness",
+      "status": "FAIL",
+      "value": "15"
+     },
+     {
+      "code": "coverage",
+      "status": "OK",
+      "value": "97.9%"
+     },
+     {
+      "code": "gaps",
+      "status": "FAIL",
+      "value": "23.0h"
+     },
+     {
+      "code": "ohlc",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "weekend",
+      "status": "WARN",
+      "value": "153"
+     },
+     {
+      "code": "outliers",
+      "status": "WARN",
+      "value": "8"
+     },
+     {
+      "code": "flat",
+      "status": "OK",
+      "value": "0"
+     }
+    ],
+    "bars": 18582,
+    "first": "2023-12-05 00:00:00+00:00",
+    "last": "2026-12-15 23:00:00+00:00"
+   },
+   "last_7_days": {
+    "status": "FAIL",
+    "checks": [
+     {
+      "code": "freshness",
+      "status": "FAIL",
+      "value": "15"
+     },
+     {
+      "code": "coverage",
+      "status": "OK",
+      "value": "99.0%"
+     },
+     {
+      "code": "gaps",
+      "status": "OK",
+      "value": "1.0h"
+     },
+     {
+      "code": "ohlc",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "weekend",
+      "status": "WARN",
+      "value": "1"
+     },
+     {
+      "code": "outliers",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "flat",
+      "status": "OK",
+      "value": "0"
+     }
+    ],
+    "bars": 104,
+    "first": "2023-12-05 00:00:00+00:00",
+    "last": "2026-12-15 23:00:00+00:00"
+   }
+  },
+  "Dukascopy:USDJPY:M15": {
+   "history": {
+    "status": "FAIL",
+    "checks": [
+     {
+      "code": "freshness",
+      "status": "FAIL",
+      "value": "62"
+     },
+     {
+      "code": "coverage",
+      "status": "OK",
+      "value": "97.9%"
+     },
+     {
+      "code": "gaps",
+      "status": "FAIL",
+      "value": "23.0h"
+     },
+     {
+      "code": "ohlc",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "weekend",
+      "status": "WARN",
+      "value": "414"
+     },
+     {
+      "code": "outliers",
+      "status": "WARN",
+      "value": "23"
+     },
+     {
+      "code": "flat",
+      "status": "OK",
+      "value": "0"
+     }
+    ],
+    "bars": 49976,
+    "first": "2024-12-02 00:00:00+00:00",
+    "last": "2026-12-15 23:45:00+00:00"
+   },
+   "last_7_days": {
+    "status": "FAIL",
+    "checks": [
+     {
+      "code": "freshness",
+      "status": "FAIL",
+      "value": "62"
+     },
+     {
+      "code": "coverage",
+      "status": "OK",
+      "value": "99.7%"
+     },
+     {
+      "code": "gaps",
+      "status": "OK",
+      "value": "0.2h"
+     },
+     {
+      "code": "ohlc",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "weekend",
+      "status": "WARN",
+      "value": "4"
+     },
+     {
+      "code": "outliers",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "flat",
+      "status": "OK",
+      "value": "0"
+     }
+    ],
+    "bars": 417,
+    "first": "2024-12-02 00:00:00+00:00",
+    "last": "2026-12-15 23:45:00+00:00"
+   }
+  },
+  "Dukascopy:USDJPY:H1": {
+   "history": {
+    "status": "FAIL",
+    "checks": [
+     {
+      "code": "freshness",
+      "status": "FAIL",
+      "value": "15"
+     },
+     {
+      "code": "coverage",
+      "status": "OK",
+      "value": "97.9%"
+     },
+     {
+      "code": "gaps",
+      "status": "FAIL",
+      "value": "23.0h"
+     },
+     {
+      "code": "ohlc",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "weekend",
+      "status": "WARN",
+      "value": "104"
+     },
+     {
+      "code": "outliers",
+      "status": "WARN",
+      "value": "8"
+     },
+     {
+      "code": "flat",
+      "status": "OK",
+      "value": "0"
+     }
+    ],
+    "bars": 12495,
+    "first": "2024-12-02 00:00:00+00:00",
+    "last": "2026-12-15 23:00:00+00:00"
+   },
+   "last_7_days": {
+    "status": "FAIL",
+    "checks": [
+     {
+      "code": "freshness",
+      "status": "FAIL",
+      "value": "15"
+     },
+     {
+      "code": "coverage",
+      "status": "OK",
+      "value": "99.0%"
+     },
+     {
+      "code": "gaps",
+      "status": "OK",
+      "value": "1.0h"
+     },
+     {
+      "code": "ohlc",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "weekend",
+      "status": "WARN",
+      "value": "1"
+     },
+     {
+      "code": "outliers",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "flat",
+      "status": "OK",
+      "value": "0"
+     }
+    ],
+    "bars": 104,
+    "first": "2024-12-02 00:00:00+00:00",
+    "last": "2026-12-15 23:00:00+00:00"
+   }
+  },
+  "Dukascopy:DOLLARIDXUSD:M15": {
+   "history": {
+    "status": "FAIL",
+    "checks": [
+     {
+      "code": "freshness",
+      "status": "FAIL",
+      "value": "70"
+     },
+     {
+      "code": "coverage",
+      "status": "WARN",
+      "value": "89.1%"
+     },
+     {
+      "code": "gaps",
+      "status": "FAIL",
+      "value": "28.8h"
+     },
+     {
+      "code": "ohlc",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "weekend",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "outliers",
+      "status": "WARN",
+      "value": "54"
+     },
+     {
+      "code": "flat",
+      "status": "OK",
+      "value": "1"
+     }
+    ],
+    "bars": 170040,
+    "first": "2019-01-02 01:00:00+00:00",
+    "last": "2026-12-15 21:45:00+00:00"
+   },
+   "last_7_days": {
+    "status": "FAIL",
+    "checks": [
+     {
+      "code": "freshness",
+      "status": "FAIL",
+      "value": "70"
+     },
+     {
+      "code": "coverage",
+      "status": "WARN",
+      "value": "91.6%"
+     },
+     {
+      "code": "gaps",
+      "status": "OK",
+      "value": "2.0h"
+     },
+     {
+      "code": "ohlc",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "weekend",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "outliers",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "flat",
+      "status": "OK",
+      "value": "0"
+     }
+    ],
+    "bars": 361,
+    "first": "2019-01-02 01:00:00+00:00",
+    "last": "2026-12-15 21:45:00+00:00"
+   }
+  },
+  "Dukascopy:DOLLARIDXUSD:H1": {
+   "history": {
+    "status": "FAIL",
+    "checks": [
+     {
+      "code": "freshness",
+      "status": "FAIL",
+      "value": "17"
+     },
+     {
+      "code": "coverage",
+      "status": "WARN",
+      "value": "89.2%"
+     },
+     {
+      "code": "gaps",
+      "status": "FAIL",
+      "value": "28.0h"
+     },
+     {
+      "code": "ohlc",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "weekend",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "outliers",
+      "status": "WARN",
+      "value": "11"
+     },
+     {
+      "code": "flat",
+      "status": "OK",
+      "value": "0"
+     }
+    ],
+    "bars": 42546,
+    "first": "2019-01-02 01:00:00+00:00",
+    "last": "2026-12-15 21:00:00+00:00"
+   },
+   "last_7_days": {
+    "status": "FAIL",
+    "checks": [
+     {
+      "code": "freshness",
+      "status": "FAIL",
+      "value": "17"
+     },
+     {
+      "code": "coverage",
+      "status": "WARN",
+      "value": "90.9%"
+     },
+     {
+      "code": "gaps",
+      "status": "OK",
+      "value": "2.0h"
+     },
+     {
+      "code": "ohlc",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "weekend",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "outliers",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "flat",
+      "status": "OK",
+      "value": "0"
+     }
+    ],
+    "bars": 90,
+    "first": "2019-01-02 01:00:00+00:00",
+    "last": "2026-12-15 21:00:00+00:00"
+   }
+  },
+  "Dukascopy:USA500IDXUSD:M15": {
+   "history": {
+    "status": "FAIL",
+    "checks": [
+     {
+      "code": "freshness",
+      "status": "FAIL",
+      "value": "62"
+     },
+     {
+      "code": "coverage",
+      "status": "WARN",
+      "value": "94.6%"
+     },
+     {
+      "code": "gaps",
+      "status": "FAIL",
+      "value": "26.8h"
+     },
+     {
+      "code": "ohlc",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "weekend",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "outliers",
+      "status": "WARN",
+      "value": "58"
+     },
+     {
+      "code": "flat",
+      "status": "OK",
+      "value": "1"
+     }
+    ],
+    "bars": 180617,
+    "first": "2019-01-01 23:00:00+00:00",
+    "last": "2026-12-15 23:45:00+00:00"
+   },
+   "last_7_days": {
+    "status": "FAIL",
+    "checks": [
+     {
+      "code": "freshness",
+      "status": "FAIL",
+      "value": "62"
+     },
+     {
+      "code": "coverage",
+      "status": "WARN",
+      "value": "96.0%"
+     },
+     {
+      "code": "gaps",
+      "status": "OK",
+      "value": "0.8h"
+     },
+     {
+      "code": "ohlc",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "weekend",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "outliers",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "flat",
+      "status": "OK",
+      "value": "0"
+     }
+    ],
+    "bars": 382,
+    "first": "2019-01-01 23:00:00+00:00",
+    "last": "2026-12-15 23:45:00+00:00"
+   }
+  },
+  "Dukascopy:USA500IDXUSD:H1": {
+   "history": {
+    "status": "FAIL",
+    "checks": [
+     {
+      "code": "freshness",
+      "status": "FAIL",
+      "value": "15"
+     },
+     {
+      "code": "coverage",
+      "status": "OK",
+      "value": "97.8%"
+     },
+     {
+      "code": "gaps",
+      "status": "FAIL",
+      "value": "26.0h"
+     },
+     {
+      "code": "ohlc",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "weekend",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "outliers",
+      "status": "WARN",
+      "value": "16"
+     },
+     {
+      "code": "flat",
+      "status": "OK",
+      "value": "1"
+     }
+    ],
+    "bars": 46671,
+    "first": "2019-01-01 23:00:00+00:00",
+    "last": "2026-12-15 23:00:00+00:00"
+   },
+   "last_7_days": {
+    "status": "FAIL",
+    "checks": [
+     {
+      "code": "freshness",
+      "status": "FAIL",
+      "value": "15"
+     },
+     {
+      "code": "coverage",
+      "status": "OK",
+      "value": "99.0%"
+     },
+     {
+      "code": "gaps",
+      "status": "OK",
+      "value": "1.0h"
+     },
+     {
+      "code": "ohlc",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "weekend",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "outliers",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "flat",
+      "status": "OK",
+      "value": "0"
+     }
+    ],
+    "bars": 99,
+    "first": "2019-01-01 23:00:00+00:00",
+    "last": "2026-12-15 23:00:00+00:00"
+   }
+  },
+  "Dukascopy:USTBONDTRUSD:M15": {
+   "history": {
+    "status": "FAIL",
+    "checks": [
+     {
+      "code": "freshness",
+      "status": "FAIL",
+      "value": "62"
+     },
+     {
+      "code": "coverage",
+      "status": "WARN",
+      "value": "95.1%"
+     },
+     {
+      "code": "gaps",
+      "status": "FAIL",
+      "value": "234.0h"
+     },
+     {
+      "code": "ohlc",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "weekend",
+      "status": "WARN",
+      "value": "76"
+     },
+     {
+      "code": "outliers",
+      "status": "WARN",
+      "value": "60"
+     },
+     {
+      "code": "flat",
+      "status": "OK",
+      "value": "2"
+     }
+    ],
+    "bars": 180754,
+    "first": "2019-01-21 00:00:00+00:00",
+    "last": "2026-12-15 23:45:00+00:00"
+   },
+   "last_7_days": {
+    "status": "FAIL",
+    "checks": [
+     {
+      "code": "freshness",
+      "status": "FAIL",
+      "value": "62"
+     },
+     {
+      "code": "coverage",
+      "status": "OK",
+      "value": "99.7%"
+     },
+     {
+      "code": "gaps",
+      "status": "OK",
+      "value": "0.2h"
+     },
+     {
+      "code": "ohlc",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "weekend",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "outliers",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "flat",
+      "status": "OK",
+      "value": "0"
+     }
+    ],
+    "bars": 397,
+    "first": "2019-01-21 00:00:00+00:00",
+    "last": "2026-12-15 23:45:00+00:00"
+   }
+  },
+  "Dukascopy:USTBONDTRUSD:H1": {
+   "history": {
+    "status": "FAIL",
+    "checks": [
+     {
+      "code": "freshness",
+      "status": "FAIL",
+      "value": "15"
+     },
+     {
+      "code": "coverage",
+      "status": "WARN",
+      "value": "96.2%"
+     },
+     {
+      "code": "gaps",
+      "status": "FAIL",
+      "value": "234.0h"
+     },
+     {
+      "code": "ohlc",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "weekend",
+      "status": "WARN",
+      "value": "51"
+     },
+     {
+      "code": "outliers",
+      "status": "WARN",
+      "value": "4"
+     },
+     {
+      "code": "flat",
+      "status": "OK",
+      "value": "0"
+     }
+    ],
+    "bars": 45758,
+    "first": "2019-01-21 00:00:00+00:00",
+    "last": "2026-12-15 23:00:00+00:00"
+   },
+   "last_7_days": {
+    "status": "FAIL",
+    "checks": [
+     {
+      "code": "freshness",
+      "status": "FAIL",
+      "value": "15"
+     },
+     {
+      "code": "coverage",
+      "status": "OK",
+      "value": "99.0%"
+     },
+     {
+      "code": "gaps",
+      "status": "OK",
+      "value": "1.0h"
+     },
+     {
+      "code": "ohlc",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "weekend",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "outliers",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "flat",
+      "status": "OK",
+      "value": "0"
+     }
+    ],
+    "bars": 99,
+    "first": "2019-01-21 00:00:00+00:00",
+    "last": "2026-12-15 23:00:00+00:00"
+   }
+  },
+  "TwelveData:XAU/USD:M15": {
+   "last_7_days": {
+    "status": "FAIL",
+    "checks": [
+     {
+      "code": "freshness",
+      "status": "FAIL",
+      "value": "39"
+     },
+     {
+      "code": "coverage",
+      "status": "OK",
+      "value": "99.8%"
+     },
+     {
+      "code": "gaps",
+      "status": "OK",
+      "value": "0.2h"
+     },
+     {
+      "code": "ohlc",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "weekend",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "outliers",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "flat",
+      "status": "OK",
+      "value": "0"
+     }
+    ],
+    "bars": 436,
+    "first": "2026-09-22 14:45:00+00:00",
+    "last": "2026-12-16 05:30:00+00:00"
+   }
+  },
+  "TwelveData:XAU/USD:H1": {
+   "last_7_days": {
+    "status": "FAIL",
+    "checks": [
+     {
+      "code": "freshness",
+      "status": "FAIL",
+      "value": "10"
+     },
+     {
+      "code": "coverage",
+      "status": "OK",
+      "value": "99.0%"
+     },
+     {
+      "code": "gaps",
+      "status": "OK",
+      "value": "1.0h"
+     },
+     {
+      "code": "ohlc",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "weekend",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "outliers",
+      "status": "OK",
+      "value": "0"
+     },
+     {
+      "code": "flat",
+      "status": "OK",
+      "value": "0"
+     }
+    ],
+    "bars": 108,
     "first": "2026-04-19 22:00:00+00:00",
-    "last": "2026-12-15 10:00:00+00:00"
+    "last": "2026-12-16 04:00:00+00:00"
    }
   }
  }
