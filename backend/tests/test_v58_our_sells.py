@@ -53,3 +53,22 @@ def test_the_price_keeps_rising_stays_open(tmp_path):
     out = OS.apply(str(tmp_path), T0 + timedelta(hours=3))
     o = out["open"][0]
     assert out["total"]["wins"] == 0 and o["now_pct"] < 0 and abs(o["target"] - 99.35) < 1e-9
+
+
+def test_v02_buys_back_at_plus_3pct(tmp_path):
+    import json as _j
+    from datetime import datetime as _d, timedelta as _td, timezone as _tz
+    import ideas as _I
+    import oursells as _S
+    T0 = _d(2026, 12, 15, tzinfo=_tz.utc)
+    iso = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")  # noqa: E731
+    (tmp_path / "studies").mkdir()
+    _I._append(tmp_path / _I.FILE, [], "IDEA", {"asset": "SOL", "horizon": "HOURS", "mode": "holder", "kind": "HOLD_SELL_ABOVE",
+               "rule": "VIEW-1.1", "sell_at": 60.0, "expires": iso(T0 + _td(hours=30)), "strength": "STRONG"}, T0 + _td(minutes=1))
+    bars = [[iso(T0 + _td(hours=h)), 59.5, 59.8, 59.4, 59.6] for h in range(6)]
+    bars[1] = [bars[1][0], 59.6, 60.2, 59.6, 60.1]
+    bars[2] = [bars[2][0], 60.1, 62.0, 60.0, 61.9]
+    (tmp_path / _I.BARS["SOL"]).write_text(_j.dumps(bars))
+    (tmp_path / _S.STATE).write_text(_j.dumps({"seq": 0, "open": [], "used": [], "last_bar": {}, "since": iso(T0), "recalc": False}))
+    r = _S.apply(str(tmp_path), now=T0 + _td(hours=8))
+    assert r["total"]["stopped"] == 1 and r["stops"][0]["exit"] == round(60.0 * 1.03, 6) and r["stops"][0]["pnl_pct"] < 0
