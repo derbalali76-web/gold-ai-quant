@@ -1620,4 +1620,9 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="ep_first" formatted="false">Le premier des deux. Ainsi le trade ne reste jamais bloqué.</string>
     <string name="rec_rng_lbl_24h">fourchettes justes (quotidienne)</string>
     <string name="td_day_only">Le trade réussit à %1$d %% en un jour</string>
+    <string name="vw_broken_down">⚠️ Le prix est passé sous %1$s</string>
+    <string name="vw_broken_up">⚠️ Le prix est passé au-dessus de %1$s</string>
+    <string name="vw_broken_down_sub">La prévision a atteint le niveau, mais le prix n’y a pas rebondi. N’achetez pas maintenant — niveau suivant %1$s : attendez-le ou un retour au-dessus.</string>
+    <string name="vw_broken_up_sub">La prévision a atteint le niveau et le prix l’a dépassé. Résistance suivante %1$s.</string>
+    <string name="vw_broken_none" formatted="false">La prévision a atteint le niveau et le prix l’a dépassé. Attendez la mise à jour.</string>
 </resources>

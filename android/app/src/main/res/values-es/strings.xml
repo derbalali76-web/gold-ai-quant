@@ -1620,4 +1620,9 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="ep_first" formatted="false">Lo que ocurra primero. Así la operación nunca queda atascada.</string>
     <string name="rec_rng_lbl_24h">rangos acertados (diario)</string>
     <string name="td_day_only">La operación acierta un %1$d%% en un día</string>
+    <string name="vw_broken_down">⚠️ El precio cayó bajo %1$s</string>
+    <string name="vw_broken_up">⚠️ El precio subió sobre %1$s</string>
+    <string name="vw_broken_down_sub">La previsión llegó al nivel, pero el precio no rebotó ahí. No compres ahora — siguiente nivel %1$s: espéralo o la vuelta por encima.</string>
+    <string name="vw_broken_up_sub">La previsión llegó al nivel y el precio lo superó. Siguiente resistencia %1$s.</string>
+    <string name="vw_broken_none" formatted="false">La previsión llegó al nivel y el precio lo superó. Espera la actualización.</string>
 </resources>

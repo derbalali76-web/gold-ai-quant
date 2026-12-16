@@ -374,8 +374,23 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         // forecast — say so; only a price past the OTHER level makes the forecast old
         // owner 2026-12-15 («السعر في 3700 وهي تقول عند مستوى الشراء 3687»): «at the level» = touching it (a tenth of the
         // step: gold 1.5 USD, else 0.065 %), not the whole 15 USD band
-        val atLevel = price != null && (if (down) price <= lv + gap * 0.1 else price >= lv - gap * 0.1)
+        // owner 2026-12-16 («تناقض؟» at 3651 under a 3659.52 buy level): «at» is a touch on either side; well past the level
+        // it is «broken» — the forecast reached it, the price did not turn there: say so with the next live level
+        val tol = gap * 0.1
+        val atLevel = price != null && kotlin.math.abs(price - lv) <= tol
+        val broken = price != null && (if (down) price < lv - tol else price > lv + tol)
         val stale = price != null && ot != null && (if (down) price >= ot else price <= ot)
+        if (broken && !stale && price != null) {
+            val lvls = com.goldaiquant.app.LocalView.decision(asset)?.levels
+            val next = if (down) lvls?.supports?.map { it.price }?.filter { it < price }?.maxOrNull()
+                       else lvls?.resistances?.map { it.price }?.filter { it > price }?.minOrNull()
+            Text(stringResource(if (down) R.string.vw_broken_down else R.string.vw_broken_up, f(lv)), color = WaitGold,
+                fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+            Text(if (next != null) stringResource(if (down) R.string.vw_broken_down_sub else R.string.vw_broken_up_sub, f(next))
+                 else stringResource(R.string.vw_broken_none), color = TextMain, fontSize = 14.sp, textAlign = TextAlign.Center, lineHeight = 21.sp)
+            Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
+            return@Column
+        }
         if (atLevel && !stale) {
             val (t, sub) = when {
                 !hold && down -> stringResource(R.string.vw_at_buy) to stringResource(R.string.vw_at_buy_sub)
