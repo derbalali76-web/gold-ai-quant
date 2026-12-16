@@ -426,6 +426,10 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             Text(if (past) stringResource(if (hold) R.string.vw_event_after_hold else R.string.vw_event_after_cash, calm)
                 else stringResource(if (hold) R.string.sa_l_event_hold else R.string.sa_l_event_cash), color = TextMain, fontSize = 14.sp,
                 textAlign = TextAlign.Center, lineHeight = 21.sp)
+            // owner 2026-12-16 («توقع قوي لكن أسفله انتظر؟»): the forecast still stands — the wait is only the news
+            Text(stringResource(if (down) R.string.ex_fc_down else R.string.ex_fc_up, f(lv)), color = if (down) OppRed else OppGreen,
+                fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
+            Text(stringResource(R.string.vw_event_fc_stands), color = TextDim, fontSize = 12.5.sp, textAlign = TextAlign.Center)
             return@Column
         }
         // audit 2026-12-10: «اشترِ الآن» with no support under the price (lows) is not offered — wait
