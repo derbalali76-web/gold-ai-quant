@@ -575,7 +575,7 @@
     <string name="rec_rng_x_below">Esperávamos fechamento dentro da faixa, mas fechou abaixo: a faixa está errada.</string>
     <string name="rec_rng_x_wait">O resultado é definido ao fim do período da faixa.</string>
     <string name="rec_rng_x_nodata">Não foi possível obter o fechamento: faixa neutra, não conta.</string>
-    <string name="rec_title">Registro de resultados</string>
+    <string name="rec_title">Previsões</string>
     <string name="rec_q">Nossas previsões acertaram?</string>
     <string name="rec_sub">Resultados das previsões de direção anteriores</string>
     <string name="rec_p_today">Hoje</string>
@@ -1618,4 +1618,5 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="ep_sub" formatted="false">Saia a mercado — 24 horas após a compra</string>
     <string name="ep_sub_gold" formatted="false">Saia a mercado — 24 horas de pregão após a compra (fim de semana não conta)</string>
     <string name="ep_first" formatted="false">O que vier primeiro. Assim a operação nunca fica presa.</string>
+    <string name="rec_rng_lbl_24h">faixas certas (diária)</string>
 </resources>

@@ -575,7 +575,7 @@
     <string name="rec_rng_x_below">توقعنا أن يغلق السعر داخل النطاق في نهاية المدة، لكنه أغلق تحته، فاعتُبر النطاق خطأ.</string>
     <string name="rec_rng_x_wait">النتيجة تُحسم عند انتهاء مدة النطاق.</string>
     <string name="rec_rng_x_nodata">تعذّر جلب سعر الإغلاق، فاعتُبر النطاق محايداً ولا يُحسب.</string>
-    <string name="rec_title">سجل النتائج</string>
+    <string name="rec_title">التوقعات</string>
     <string name="rec_q">هل كانت توقعاتنا صحيحة؟</string>
     <string name="rec_sub">نتائج توقعات اتجاه السعر السابقة</string>
     <string name="rec_p_today">اليوم</string>
@@ -1728,4 +1728,5 @@
     <string name="ep_sub" formatted="false">اخرج بسعر السوق — 24 ساعة من لحظة الشراء</string>
     <string name="ep_sub_gold" formatted="false">اخرج بسعر السوق — 24 ساعة تداول من لحظة الشراء (العطلة لا تُحسب)</string>
     <string name="ep_first" formatted="false">أيهما يحدث أولاً. هكذا لا تعلق الصفقة.</string>
+    <string name="rec_rng_lbl_24h">نطاقات صحيحة (نطاق يومي)</string>
 </resources>
