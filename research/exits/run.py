@@ -11,7 +11,8 @@ AR = _m("ar", ROOT / "research" / "account_rules" / "run.py")
 AR.SYM.update({"XRP": "XRPUSDT", "BNB": "BNBUSDT", "DOGE": "DOGEUSDT"})
 sys.path.insert(0, str(ROOT / "ledger"))
 OT = _m("ourtrades", ROOT / "research" / "exits" / "ourtrades_ref.py")
-VARS = {"BASE": (0, 0, 0, 0), "A": (1, 0, 0, 0), "T24": (0, 0, 0, 24), "T48": (0, 0, 0, 48), "A+T48": (1, 0, 0, 48)}
+VARS = {"BASE": (0, 0, 0, 0, 0), "T24": (0, 0, 0, 24, 0), "T24+P1": (0, 0, 0, 24, 1.0), "T24+P1.5": (0, 0, 0, 24, 1.5),
+        "T24+P2": (0, 0, 0, 24, 2.0), "T24+P3": (0, 0, 0, 24, 3.0)}
 
 
 def plans(a, P):
@@ -38,7 +39,7 @@ def plans(a, P):
 
 
 def sim(a, bars, pl, v):
-    stop_on, cap, pause, tmax = v
+    stop_on, cap, pause, tmax, pct = v
     tgt = lambda e: OT.target(a, e)  # noqa: E731
     bad = (lambda e, c: c <= e - 15.0) if a == "XAU" else (lambda e, c: c <= e * (1 - 0.0065))
     op, done, eq, peak_eq, dd = [], [], [], None, 0.0
@@ -57,6 +58,8 @@ def sim(a, bars, pl, v):
         for x in op:
             if x["pk"] is not None and lo <= OT.trail(a, x["pk"], x["e"]):
                 done.append(OT._pct(a, x["e"], min(OT.trail(a, x["pk"], x["e"]), o))); continue
+            if pct and x["pk"] is None and lo <= x["e"] * (1 - pct / 100):      # exits-0.3: a % drawdown
+                done.append(OT._pct(a, x["e"], min(x["e"] * (1 - pct / 100), o))); continue
             if stop_on and x["pk"] is None and lo <= x["stop"]:
                 done.append(OT._pct(a, x["e"], min(x["stop"], o))); continue
             if x["pk"] is not None: x["pk"] = max(x["pk"], h)
