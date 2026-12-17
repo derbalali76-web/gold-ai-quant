@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-17T00:04:04.310519+00:00",
+ "generated_at": "2026-12-17T05:43:45.016690+00:00",
  "horizons": {
   "WEEK": {
    "resolved": 0,
@@ -15,13 +15,13 @@
    "note_ar": "سجل أمامي حي: لا يُعتد بالنسبة قبل 30 نتيجة على الأقل"
   },
   "MONTH": {
-   "resolved": 3,
-   "hits": 3,
+   "resolved": 4,
+   "hits": 4,
    "hit_rate": 1.0,
    "pending": 21,
-   "avg_win_pct": 4.485,
+   "avg_win_pct": 4.723,
    "avg_loss_pct": null,
-   "expectancy_pct": 4.485,
+   "expectancy_pct": 4.723,
    "max_drawdown_pct": 0.0,
    "resolved_validated": 0,
    "hit_rate_validated": null,
@@ -29,6 +29,19 @@
   }
  },
  "recent": [
+  {
+   "bar": "2026-11-17T00:00:00+00:00",
+   "recorded_at": "2026-11-18T07:20:57.875986+00:00",
+   "horizon": "MONTH",
+   "version": "outlook-1.0",
+   "action": "WAIT",
+   "tilt": -1,
+   "validated": false,
+   "close": 3846.8,
+   "exit_close": 3645.39,
+   "return": -0.05465,
+   "hit": true
+  },
   {
    "bar": "2026-11-16T00:00:00+00:00",
    "recorded_at": "2026-11-17T04:33:37.458800+00:00",
