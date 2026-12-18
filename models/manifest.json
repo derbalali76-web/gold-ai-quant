@@ -1,7 +1,7 @@
 {
- "trained_at": "2026-12-17T11:08:49.742360+00:00",
+ "trained_at": "2026-12-18T10:43:04.311578+00:00",
  "dataset": "LIVE HISTORY (Dukascopy)",
- "trained_until": "2026-12-17T00:00:00+00:00",
+ "trained_until": "2026-12-18T00:00:00+00:00",
  "qualified": false,
  "reason": "المعايرة غير كافية (فجوة منحنى الموثوقية كبيرة)",
  "n_oos": 95796
