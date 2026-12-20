@@ -344,7 +344,8 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             return@Column
         }
         // grades-0.1 (owner mockup «نعم», simple words, a percentage, no «why»)
-        if (pl.grade != null && pl.gradePct != null) {
+        // owner 2026-12-20 (mockup «نعم»): the cash buy-at-support card shows ONE figure («نسبة النجاح») — no grade box
+        if (pl.grade != null && pl.gradePct != null && !(!hold && pl.forecast == "DOWN")) {
             val a = pl.grade == "A"
             val gc = if (a) Color(0xFF4ADE80) else Color(0xFFB06060)
             val gs = RoundedCornerShape(14.dp)
@@ -388,6 +389,19 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
                 fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
             Text(if (next != null) stringResource(if (down) R.string.vw_broken_down_sub else R.string.vw_broken_up_sub, f(next))
                  else stringResource(R.string.vw_broken_none), color = TextMain, fontSize = 14.sp, textAlign = TextAlign.Center, lineHeight = 21.sp)
+            Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
+            return@Column
+        }
+        // owner 2026-12-20 (mockup «نعم», «هذه لخبطة»): the cash buyer at the level (touching it, or the forecast recorded as
+        // reached) — the forecast came true, a warning when the month forecast still falls, ONE success figure, the exits
+        if (!hold && down && !stale && (atLevel || (pl.finished == "TARGET" && !broken))) {
+            Text(stringResource(R.string.vw_hit_frame, horizonName(horizon)), color = WaitGold, fontSize = 13.sp, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.vw_at_buy), color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+            Text(f(lv), color = OppGreen, fontSize = 36.sp, fontWeight = FontWeight.Black)
+            if (horizon != "MONTH") BigDownWarning(asset, hold, price)
+            SuccessBox(com.goldaiquant.app.TradeDuration.of(pl.strength).d1,
+                stringResource(R.string.vw_success_after, ltr(Assets.fmtLike(sellTarget(asset, lv), lv))))
+            ExitPlanBox(asset, lv, false)
             Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
             return@Column
         }
@@ -502,7 +516,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         }
         sub?.let { Text(it, color = TextMain, fontSize = 15.sp) }
         Text(f(lv), color = if (hold && down) OppRed else OppGreen, fontSize = 40.sp, fontWeight = FontWeight.Black)
-        strengthText(pl.strength)?.let { t ->   // 1.2: the level's strength (●●● strong · ●●○ medium · ●○○ weak)
+        if (hold || !down) strengthText(pl.strength)?.let { t ->   // 1.2: the level's strength (●●● strong · ●●○ medium · ●○○ weak)
             Text(t, color = WaitGold, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.background(Color(0xFF2A230F), RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 4.dp))
         }
@@ -510,12 +524,15 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         if (horizon == "HOURS" && !hold) (if (down) lv else price)?.let { e -> ExitPlanBox(asset, e, !down) }   // owner mockup «نعم» 2026-12-16
         val phone = if (pl.reach == null) reachChance(asset, lv, price) else null
         val reach = gradeReach(pl) ?: phone
-        Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // owner 2026-12-20 (mockup «نعم»): «نسبة النجاح» = reaching the level × then rising to the sell target within a day
+        if (!hold && down) {
+            reach?.let { r -> SuccessBox(Math.round(r * com.goldaiquant.app.TradeDuration.of(pl.strength).d1).toInt(),
+                stringResource(R.string.vw_success_before, f(lv), ltr(Assets.fmtLike(sellTarget(asset, lv), lv)))) }
+        } else Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Chance(stringResource(R.string.vw_reach), reach?.let { "${Math.round(it * 100)}%" } ?: "—", Color.White)
             // audit 2026-12-10: the bounce at the TARGET means nothing to a buyer — only the holder (who sells there) sees it
             if (hold || down) Chance(stringResource(R.string.vw_bounce), pl.bounce?.let { "${Math.round(it)}%" } ?: "—", OppGreen)
         }
-        if (!hold && down) DurationBox(pl.strength)   // owner 2026-12-10: how long a buy at a support usually takes
         // 2026-12-11 (owner mockup): the level that ends the forecast, and how far it is
         ot?.let { o -> pctTo(o)?.let { pc ->
             val rb = RoundedCornerShape(10.dp)
@@ -609,6 +626,33 @@ internal fun ExitBox(asset: String, x: Double, entry: Double?) {
  *  «it reaches the nearer level first» — the tested grade share (A: the other level ≥ 2× farther), not the overall table. */
 internal fun gradeReach(pl: com.goldaiquant.app.LedgerPlans.Plan): Double? =
     if (pl.grade == "A" && pl.gradePct != null) pl.gradePct.toDouble() / 100.0 else pl.reach
+
+internal fun sellTarget(asset: String, entry: Double): Double = if (asset == "XAU") entry + 15.0 else entry * 1.0065
+
+@Composable
+internal fun SuccessBox(pct: Int, sub: String) {
+    val box = RoundedCornerShape(14.dp)
+    Column(Modifier.fillMaxWidth().padding(top = 10.dp).background(Color(0xFF13241A), box).border(1.dp, Color(0xFF2E6B42), box)
+        .padding(horizontal = 10.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(stringResource(R.string.vw_success, pct), color = OppGreen, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+        Text(sub, color = TextDim, fontSize = 12.sp, textAlign = TextAlign.Center)
+    }
+}
+
+/** owner 2026-12-20 (mockup «نعم»): a buy at a support while the MONTH forecast still falls is against the bigger trend. */
+@Composable
+internal fun BigDownWarning(asset: String, hold: Boolean, price: Double?) {
+    val m = com.goldaiquant.app.LedgerPlans.current(asset, hold, System.currentTimeMillis(), price, "MONTH")
+        ?.takeIf { it.view && it.forecast == "DOWN" && it.level != null && it.finished != "TARGET" } ?: return
+    if (price != null && m.level!! >= price) return
+    val rb = RoundedCornerShape(14.dp)
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp).background(Color(0xFF2A1414), rb).border(1.5.dp, Color(0xFFB3413F), rb)
+        .padding(horizontal = 10.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(stringResource(R.string.vw_big_down), color = Color(0xFFFF8A8A), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.vw_big_down_sub, ltr(Assets.fmtLike(m.level!!, m.level!!))), color = Color(0xFFE8C9C9),
+            fontSize = 13.sp, textAlign = TextAlign.Center, lineHeight = 20.sp)
+    }
+}
 
 /** «⏱ متى تنجح الصفقة؟» — the tested share of buys at a support that reached the profit within 6 h … 30 d. */
 @Composable

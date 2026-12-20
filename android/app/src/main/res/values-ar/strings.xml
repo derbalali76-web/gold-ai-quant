@@ -1743,4 +1743,10 @@
     <string name="ot_total" formatted="false">صفقة</string>
     <string name="h2_hit_down" formatted="false">✓ تحقّق الهبوط إلى</string>
     <string name="h2_hit_up" formatted="false">✓ تحقّق الصعود إلى</string>
+    <string name="vw_hit_frame">✓ تحقّق توقع %1$s: نزل السعر إلى المستوى</string>
+    <string name="vw_big_down">⚠️ الاتجاه الأكبر نازل</string>
+    <string name="vw_big_down_sub">توقع الشهر: هبوط نحو %1$s\nالشراء هنا عكس الاتجاه، وقد يكمل السعر نزوله.</string>
+    <string name="vw_success">نسبة النجاح %1$d%%</string>
+    <string name="vw_success_after">يصعد إلى %1$s بعد الشراء</string>
+    <string name="vw_success_before">يصل إلى %1$s ثم يصعد إلى %2$s</string>
 </resources>

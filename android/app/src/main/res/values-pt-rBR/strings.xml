@@ -1633,4 +1633,10 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="ot_total" formatted="false">operações</string>
     <string name="h2_hit_down" formatted="false">✓ Queda atingida</string>
     <string name="h2_hit_up" formatted="false">✓ Alta atingida</string>
+    <string name="vw_hit_frame">✓ A previsão %1$s se cumpriu: o preço chegou ao nível</string>
+    <string name="vw_big_down">⚠️ A tendência maior é de baixa</string>
+    <string name="vw_big_down_sub">Previsão do mês: queda rumo a %1$s\nComprar aqui é contra a tendência; o preço pode continuar caindo.</string>
+    <string name="vw_success">Taxa de sucesso %1$d%%</string>
+    <string name="vw_success_after">Sobe a %1$s após a compra</string>
+    <string name="vw_success_before">Chega a %1$s e depois sobe a %2$s</string>
 </resources>
