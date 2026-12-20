@@ -2721,7 +2721,7 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
                             .padding(vertical = 6.dp))
                 }
             }
-            val tc = when (trendCode) { "UP" -> OppGreen; "DOWN" -> OppRed; else -> WaitGold }
+            val tc = when (trendCode) { "UP" -> Color(0xFF2ECC71); "DOWN" -> Color(0xFFFF6B6B); else -> WaitGold }
             Text(stringResource(when (trendCode) { "UP" -> R.string.vw_trend_up; "DOWN" -> R.string.vw_trend_down; else -> R.string.vw_trend_side }),
                 color = tc, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 1,
                 modifier = Modifier.weight(1f).background(tc.copy(alpha = 0.12f), RoundedCornerShape(9.dp))
