@@ -12,7 +12,20 @@
           "package_name": "com.goldaiquant.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "605245533936-924bokh2ccm75aqn5lsqibflhpqqlihu.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.goldaiquant.app",
+            "certificate_hash": "a0e5abc3cc1bed02ae869f35c57cc948866f0747"
+          }
+        },
+        {
+          "client_id": "605245533936-qo04pasc53cug1h0gri22h7ia7t2afbb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAIx-0Mssl1E3iCnueUwhp-Gh7J7I58KGE"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "605245533936-qo04pasc53cug1h0gri22h7ia7t2afbb.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

@@ -1,5 +1,7 @@
 package com.goldaiquant.app.ui
 
+import androidx.compose.runtime.collectAsState
+import kotlinx.coroutines.launch
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -34,6 +36,7 @@ import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Tune
@@ -117,6 +120,29 @@ internal fun SettingsScreen(s: UiState, lang: Lang, onLanguage: (Lang) -> Unit, 
                     }
                 }
                 else -> {
+                    // owner 2026-12-20: the account — state, manage the subscription in Google Play, sign out, delete
+                    Section(Icons.Outlined.AccountCircle, stringResource(R.string.acc_section)) {
+                        val accSt by com.goldaiquant.app.Account.status.collectAsState()
+                        val scope = androidx.compose.runtime.rememberCoroutineScope()
+                        var askDelete by remember { mutableStateOf(false) }
+                        val stateTxt = when (accSt?.state) {
+                            "trial" -> stringResource(R.string.acc_state_trial, accSt?.trialDaysLeft ?: 0)
+                            "subscribed" -> stringResource(R.string.acc_state_sub, accSt?.subExpires?.take(10) ?: "")
+                            else -> stringResource(R.string.acc_state_expired)
+                        }
+                        RowItem(null, com.goldaiquant.app.Account.email() ?: "—", stateTxt)
+                        RowItem(null, stringResource(R.string.acc_manage), null) {
+                            try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                                android.net.Uri.parse("https://play.google.com/store/account/subscriptions?package=com.goldaiquant.app"))) } catch (_: Exception) {}
+                        }
+                        RowItem(null, stringResource(R.string.acc_signout), null) {
+                            com.goldaiquant.app.Account.signOut(ctx); (ctx as? android.app.Activity)?.recreate()
+                        }
+                        RowItem(null, stringResource(R.string.acc_delete), if (askDelete) stringResource(R.string.acc_delete_confirm) else null) {
+                            if (!askDelete) askDelete = true
+                            else scope.launch { if (com.goldaiquant.app.Account.deleteAccount(ctx)) (ctx as? android.app.Activity)?.recreate() }
+                        }
+                    }
                     Section(Icons.Outlined.Notifications, stringResource(R.string.st_notifications)) {
                         RowItem(null, stringResource(R.string.st_notify_title), stringResource(R.string.st_notify_sub), trailing = {
                             GoldSwitch(s.notify) { on ->

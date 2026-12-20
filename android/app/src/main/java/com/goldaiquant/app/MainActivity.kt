@@ -46,10 +46,12 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(
                     LocalLayoutDirection provides if (lang.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
                 ) {
-                    GoldScreen(vm, lang) { chosen ->
-                        if (chosen != lang) {
-                            LanguageStore.save(this, chosen)
-                            recreate() // reload resources and layout direction in the new language
+                    com.goldaiquant.app.ui.AccountGate {   // owner 2026-12-20: Google sign-in, trial, subscription
+                        GoldScreen(vm, lang) { chosen ->
+                            if (chosen != lang) {
+                                LanguageStore.save(this, chosen)
+                                recreate() // reload resources and layout direction in the new language
+                            }
                         }
                     }
                 }

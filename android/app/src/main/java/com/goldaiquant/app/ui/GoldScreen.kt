@@ -30,6 +30,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.draw.blur
+import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -302,6 +304,7 @@ private sealed interface Sheet {
     data object PositionSheet : Sheet
     data object WhatSheet : Sheet
     data class ScenarioSheetOf(val up: Boolean) : Sheet
+    data object Paywall : Sheet
     data object CostSheet : Sheet
     data object FollowSheet : Sheet
     data object BestBuy : Sheet
@@ -349,6 +352,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             // home v2 (owner design 2026-11-26): one screen, no scrolling; the levels card opens all levels
             H2Header(s, onSettings = { sheet = Sheet.Settings }, onCalendar = { onCalendar(); sheet = Sheet.CalendarSheet })
             H2PositionAndAsset(s, onPosition, onAsset = { sheet = Sheet.AssetSheet })
+            TrialBar { sheet = Sheet.Paywall }   // owner 2026-12-20: the free trial's days, a tap opens the plans
             if (s.position == "HOLD") H2CostRow(s, shownPrice(s, d)) { sheet = Sheet.CostSheet }
             H2PriceCard(d, s, Modifier.fillMaxWidth()) { onBars(s.asset, "H1"); sheet = Sheet.ChartSheet }
             if (d?.isDemo == true) Text(stringResource(R.string.demo_banner),
@@ -360,19 +364,28 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             val jp0 = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)
             if (d != null && card != null) {
                 H2Tabs(selected, onHorizon)   // owner 2026-12-11: the three frames side by side again
-                H2AskButton {
-                    haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
-                    sheet = Sheet.WhatSheet
-                }
-                val x = h2View(card, s, d)
-                // 2026-12-10 (owner «احذف هذه النافذة نهائيا»): no «التحليل الكامل» — a tap opens «ماذا أفعل؟»
-                H2TrendBar(x, s.asset, s.live[s.asset]?.price ?: d.quote, s.position == "HOLD") { sheet = Sheet.WhatSheet }
-                val fcNow = com.goldaiquant.app.LedgerPlans.current(s.asset, s.position == "HOLD", System.currentTimeMillis(),
-                    s.live[s.asset]?.price ?: d.quote, card.horizon)?.takeIf { it.view && it.level != null }?.forecast
-                H2ScenarioPair(x, forecast = fcNow) { up -> sheet = Sheet.ScenarioSheetOf(up) }
-                H2LevelsCard(x, s, Modifier.fillMaxWidth().weight(1f).heightIn(min = 96.dp)) {
-                    if (s.candles["${s.asset}/H1"] == null) onBars(s.asset, "H1")
-                    sheet = Sheet.LevelsAll
+                // owner 2026-12-20 (mockup «نعم»): after the trial without a subscription this part is locked
+                val accSt by com.goldaiquant.app.Account.status.collectAsState()
+                val locked = accSt.let { !com.goldaiquant.app.Account.entitled(LocalContext.current) }
+                Box(Modifier.fillMaxWidth().weight(1f)) {
+                    Column(Modifier.fillMaxSize().then(if (locked) Modifier.blur(8.dp) else Modifier),
+                        verticalArrangement = Arrangement.spacedBy(gap)) {
+                        H2AskButton {
+                            haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                            sheet = Sheet.WhatSheet
+                        }
+                        val x = h2View(card, s, d)
+                        // 2026-12-10 (owner «احذف هذه النافذة نهائيا»): no «التحليل الكامل» — a tap opens «ماذا أفعل؟»
+                        H2TrendBar(x, s.asset, s.live[s.asset]?.price ?: d.quote, s.position == "HOLD") { sheet = Sheet.WhatSheet }
+                        val fcNow = com.goldaiquant.app.LedgerPlans.current(s.asset, s.position == "HOLD", System.currentTimeMillis(),
+                            s.live[s.asset]?.price ?: d.quote, card.horizon)?.takeIf { it.view && it.level != null }?.forecast
+                        H2ScenarioPair(x, forecast = fcNow) { up -> sheet = Sheet.ScenarioSheetOf(up) }
+                        H2LevelsCard(x, s, Modifier.fillMaxWidth().weight(1f).heightIn(min = 96.dp)) {
+                            if (s.candles["${s.asset}/H1"] == null) onBars(s.asset, "H1")
+                            sheet = Sheet.LevelsAll
+                        }
+                    }
+                    if (locked) LockOverlay { sheet = Sheet.Paywall }
                 }
                 val st = s.unified?.assets?.get(s.asset)
                 val radar = when {
@@ -427,6 +440,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
         Sheet.WhatSheet -> if (d != null && card != null) WhatDialog(d, card, s, onPosition,
             onAll = { sheet = Sheet.SignalsSheet }) { sheet = null }
         Sheet.SignalsSheet -> AllSignalsPage { sheet = Sheet.WhatSheet }
+        Sheet.Paywall -> PaywallDialog { sheet = null }
         is Sheet.ScenarioSheetOf -> if (d != null && card != null) {
             val tf = if (card.horizon == "HOURS") "H1" else "D1"
             ScenarioSheet(s.asset, sh.up, h2View(card, s, d), s.candles["${s.asset}/$tf"], s.live[s.asset]?.price ?: d.quote,
