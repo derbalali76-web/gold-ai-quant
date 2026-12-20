@@ -1639,4 +1639,13 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="vw_success">Taux de réussite %1$d %%</string>
     <string name="vw_success_after">Monte à %1$s après l’achat</string>
     <string name="vw_success_before">Atteint %1$s, puis monte à %2$s</string>
+    <string name="vw_t_cash" formatted="false">Liquidités</string>
+    <string name="vw_t_hold" formatted="false">Détenteur</string>
+    <string name="vw_c_success" formatted="false">Réussite</string>
+    <string name="vw_c_sell" formatted="false">Vendre à</string>
+    <string name="vw_c_exit" formatted="false">Sortie à −5 %</string>
+    <string name="vw_c_rebuy" formatted="false">Racheter à</string>
+    <string name="vw_foot48" formatted="false">⏱ Ou au marché après 48 h · à vous de décider</string>
+    <string name="vw_foot48_gold" formatted="false">⏱ Ou au marché après 48 h de cotation · à vous de décider</string>
+    <string name="vw_big_down_one">⚠️ Tendance de fond baissière : le mois vise %1$s</string>
 </resources>

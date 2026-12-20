@@ -1749,4 +1749,13 @@
     <string name="vw_success">نسبة النجاح %1$d%%</string>
     <string name="vw_success_after">يصعد إلى %1$s بعد الشراء</string>
     <string name="vw_success_before">يصل إلى %1$s ثم يصعد إلى %2$s</string>
+    <string name="vw_t_cash" formatted="false">سيولة</string>
+    <string name="vw_t_hold" formatted="false">أصل</string>
+    <string name="vw_c_success" formatted="false">نسبة النجاح</string>
+    <string name="vw_c_sell" formatted="false">بِع عند</string>
+    <string name="vw_c_exit" formatted="false">اخرج عند −5%</string>
+    <string name="vw_c_rebuy" formatted="false">أعد الشراء عند</string>
+    <string name="vw_foot48" formatted="false">⏱ أو بسعر السوق بعد 48 ساعة · القرار لك</string>
+    <string name="vw_foot48_gold" formatted="false">⏱ أو بسعر السوق بعد 48 ساعة تداول · القرار لك</string>
+    <string name="vw_big_down_one">⚠️ الاتجاه الأكبر نازل: توقع الشهر هبوط نحو %1$s</string>
 </resources>
