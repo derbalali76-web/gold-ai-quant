@@ -2706,19 +2706,26 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
         if (other != null) Text("‹  " + stringResource(R.string.co_back_frame), color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.clickable(role = Role.Button) { other = null }.padding(vertical = 4.dp))
         val fc2 = when (shown) { "WEEK" -> Color(0xFF5DADE2); "MONTH" -> Color(0xFFBB8FCE); else -> Color(0xFFF2C94C) }
-        Text("⏱ " + stringResource(R.string.sa_frame, scHorizon(shown)), color = Color(0xFF111111), fontSize = 17.sp,
-            fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().background(if (other != null) fc2 else fc, RoundedCornerShape(12.dp)).padding(vertical = 8.dp))
-        // owner 2026-12-10 (suggestion 5): one frame at a time — no note comparing it with the other frames here
-        Row(Modifier.fillMaxWidth().background(Color(0xFF161618), RoundedCornerShape(14.dp))
-            .border(1.dp, CardEdge, RoundedCornerShape(14.dp)).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            listOf(false to R.string.sa_cash, true to R.string.sa_hold).forEach { (h, label) ->
-                val on = h == hold
-                Text(stringResource(label), color = if (on) Color.Black else TextMain, fontSize = 15.sp, fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center, modifier = Modifier.weight(1f).background(if (on) Gold else Color.Transparent,
-                        RoundedCornerShape(10.dp)).clickable(role = Role.Button) { onPosition(if (h) "HOLD" else "CASH") }
-                        .padding(vertical = 11.dp))
+        // owner 2026-12-20 (mockup «نعم», «بطاقة لا تمرر»): frame · cash/holder · trend in ONE row
+        val trendCode = SimpleAdvice.trendCodeOf((if (other != null) HorizonModel.card(d, shown) else c)?.trend?.direction)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("⏱ " + horizonName(shown), color = Color(0xFF111111), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.weight(1f)
+                    .background(if (other != null) fc2 else fc, RoundedCornerShape(9.dp)).padding(vertical = 7.dp))
+            Row(Modifier.weight(1.2f).background(Color(0xFF0F0F11), RoundedCornerShape(9.dp)).padding(2.dp)) {
+                listOf(false to R.string.vw_t_cash, true to R.string.vw_t_hold).forEach { (h, label) ->
+                    val on = h == hold
+                    Text(stringResource(label), color = if (on) Color.Black else TextMain, fontSize = 12.5.sp, fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.weight(1f).background(if (on) Gold else Color.Transparent,
+                            RoundedCornerShape(7.dp)).clickable(role = Role.Button) { onPosition(if (h) "HOLD" else "CASH") }
+                            .padding(vertical = 6.dp))
+                }
             }
+            val tc = when (trendCode) { "UP" -> Color(0xFF2ECC71); "DOWN" -> Color(0xFFFF6B6B); else -> WaitGold }
+            Text(stringResource(when (trendCode) { "UP" -> R.string.vw_trend_up; "DOWN" -> R.string.vw_trend_down; else -> R.string.vw_trend_side }),
+                color = tc, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 1,
+                modifier = Modifier.weight(1f).background(tc.copy(alpha = 0.12f), RoundedCornerShape(9.dp))
+                    .border(1.dp, tc.copy(alpha = 0.7f), RoundedCornerShape(9.dp)).padding(vertical = 6.dp))
         }
         // 2026-12-09 (owner «طبق»): one forecast per asset, very simple — the same level for cash and holder
         if (other != null && com.goldaiquant.app.LedgerPlans.current(s.asset, hold, System.currentTimeMillis(), price, other!!)?.view != true) {
@@ -2750,8 +2757,8 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
                 BetterEntryCard(pl, small, s.asset, hold, price, SimpleAdvice.trendCodeOf(c.trend?.direction))
                 return@DialogFrame
             }
-            ViewCard(pl, s.asset, hold, price, nextEv, evNow,
-                trend = SimpleAdvice.trendCodeOf((if (other != null) HorizonModel.card(d, shown) else c)?.trend?.direction), horizon = shown)
+            ViewCard(pl, s.asset, hold, price, nextEv, evNow, trend = trendCode, horizon = shown, showTrend = false)
+            FrameLinks(shown) { other = if (it == c.horizon) null else it }
 
             if (pl.local) Text(stringResource(R.string.vw_local), color = Color(0xFF9A9A9A), fontSize = 12.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = 17.sp,
