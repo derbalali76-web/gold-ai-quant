@@ -46,3 +46,11 @@ def test_editing_an_old_chain_line_breaks_it(tmp_path):
     ls[0] = ls[0].replace('"lines":1', '"lines":9')
     p.write_text("\n".join(ls) + "\n")
     assert not C.verify(tmp_path)["ok"]
+
+
+def test_published_lists_keep_every_asset():
+    import ourtrades as O
+    rows = [{"asset": "XAU", "i": i} for i in range(5)] + [{"asset": "SOL", "i": i} for i in range(400)]
+    out = O._last(rows)
+    assert sum(1 for r in out if r["asset"] == "XAU") == 5 and sum(1 for r in out if r["asset"] == "SOL") == 300
+    assert out[0] == {"asset": "SOL", "i": 399}

@@ -1715,7 +1715,7 @@ It usually bounces %2$d%% — your call</string>
     <string name="ex_paused_sub" formatted="false">An earlier trade in this asset is losing and has not recovered. «Buy» comes back when it recovers or exits.</string>
     <string name="ex_exit_at" formatted="false">Exit if it falls to</string>
     <string name="ex_exit_sub" formatted="false">There the forecast failed: exit with a small loss, do not wait</string>
-    <string name="ot_tab_stop">🛑 Exited (%1$d)</string>
+    <string name="ot_tab_stop">🛑 Lost (%1$d)</string>
     <string name="ot_none_stop" formatted="false">No trade exited at its exit level.</string>
     <string name="ot_exited_at" formatted="false">Exited at</string>
     <string name="vw_tomorrow_at">tomorrow %1$s</string>
@@ -1740,4 +1740,6 @@ It usually bounces %2$d%% — your call</string>
     <string name="nw_dir_up" formatted="false">↑ up after the news</string>
     <string name="nw_dir_down" formatted="false">↓ down after the news</string>
     <string name="nw_dir_flat" formatted="false">↔ no clear way yet</string>
+    <string name="ot_lost" formatted="false">Lost</string>
+    <string name="ot_total" formatted="false">trades</string>
 </resources>
