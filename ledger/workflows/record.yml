@@ -44,6 +44,18 @@ jobs:
       - name: trade engine inputs (BTC bars + funding; failure never blocks the range record)
         continue-on-error: true
         run: python3 te_live.py fetch "$RUNNER_TEMP/in" .
+      # 2026-12-20 (owner: without the Render server): the server's own code, run here; Render only answers for an
+      # asset this step could not produce (the next step skips every snap_*.json already present)
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: local snapshots (the server's code, no server; failure never blocks the record)
+        continue-on-error: true
+        timeout-minutes: 8
+        env: { TWELVEDATA_API_KEY: "${{ secrets.TWELVEDATA_API_KEY }}" }
+        run: |
+          git clone -q --depth 1 https://github.com/derbalali76-web/gold-ai-quant "$RUNNER_TEMP/gq"
+          pip install -q -r "$RUNNER_TEMP/gq/backend/requirements.txt"
+          python3 "$RUNNER_TEMP/gq/tools/local_snapshot.py" "$RUNNER_TEMP/in"
       - name: server snapshots (gold, daily analysis, backup computation; at most 8 minutes in total)
         env:
           URL: ${{ vars.SNAPSHOT_URL || 'https://gold-ai-quant.onrender.com/public/snapshot' }}
