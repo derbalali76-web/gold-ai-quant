@@ -1805,4 +1805,12 @@ It usually bounces %2$d%% — your call</string>
     <string name="acc_signout">Sign out</string>
     <string name="acc_delete">Delete my account</string>
     <string name="acc_delete_confirm">Your e-mail, trial date and subscription status are deleted; the subscription is not cancelled (cancel it in Google Play). Tap again to confirm.</string>
+    <string name="ref_have_code">🎁 Have a friend’s code? An extra free week</string>
+    <string name="ref_title">🎁 Invite a friend</string>
+    <string name="ref_sub">Your friend gets an extra week, and you get a free week when they subscribe.</string>
+    <string name="ref_share_text">Try AI QUANT for gold and crypto analysis: 30 days free, plus a week with my code %1$s\nhttps://play.google.com/store/apps/details?id=com.goldaiquant.app</string>
+    <string name="ref_share">Share</string>
+    <string name="ref_signed">Signed up with your code</string>
+    <string name="ref_weeks">Weeks earned</string>
+    <string name="pw_trial_result">During your trial: %1$d of %2$d trades won in our public record</string>
 </resources>

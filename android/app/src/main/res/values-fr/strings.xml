@@ -1694,4 +1694,12 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="acc_signout">Se déconnecter</string>
     <string name="acc_delete">Supprimer mon compte</string>
     <string name="acc_delete_confirm">Votre e-mail, la date d’essai et l’état de l’abonnement sont supprimés ; l’abonnement n’est pas annulé (annulez-le dans Google Play). Touchez encore pour confirmer.</string>
+    <string name="ref_have_code">🎁 Un code d’ami ? Une semaine gratuite en plus</string>
+    <string name="ref_title">🎁 Invitez un ami</string>
+    <string name="ref_sub">Votre ami gagne une semaine de plus, et vous une semaine gratuite quand il s’abonne.</string>
+    <string name="ref_share_text">Essayez AI QUANT pour analyser l’or et les cryptos : 30 jours gratuits, plus une semaine avec mon code %1$s\nhttps://play.google.com/store/apps/details?id=com.goldaiquant.app</string>
+    <string name="ref_share">Partager</string>
+    <string name="ref_signed">Inscrits avec votre code</string>
+    <string name="ref_weeks">Semaines gagnées</string>
+    <string name="pw_trial_result">Pendant votre essai : %1$d trades gagnants sur %2$d dans notre historique public</string>
 </resources>

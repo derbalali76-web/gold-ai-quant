@@ -1694,4 +1694,12 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="acc_signout">Cerrar sesión</string>
     <string name="acc_delete">Eliminar mi cuenta</string>
     <string name="acc_delete_confirm">Se eliminan tu e-mail, la fecha de prueba y el estado de suscripción; la suscripción no se cancela (cancélala en Google Play). Toca otra vez para confirmar.</string>
+    <string name="ref_have_code">🎁 ¿Tienes un código de un amigo? Una semana gratis extra</string>
+    <string name="ref_title">🎁 Invita a un amigo</string>
+    <string name="ref_sub">Tu amigo recibe una semana extra, y tú una semana gratis cuando se suscriba.</string>
+    <string name="ref_share_text">Prueba AI QUANT para analizar oro y cripto: 30 días gratis, más una semana con mi código %1$s\nhttps://play.google.com/store/apps/details?id=com.goldaiquant.app</string>
+    <string name="ref_share">Compartir</string>
+    <string name="ref_signed">Registrados con tu código</string>
+    <string name="ref_weeks">Semanas ganadas</string>
+    <string name="pw_trial_result">Durante tu prueba: %1$d de %2$d operaciones ganadas en nuestro historial público</string>
 </resources>

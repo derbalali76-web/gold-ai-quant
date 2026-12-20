@@ -1804,4 +1804,12 @@
     <string name="acc_signout">تسجيل الخروج</string>
     <string name="acc_delete">حذف حسابي</string>
     <string name="acc_delete_confirm">يُحذف بريدك وتاريخ تجربتك وحالة اشتراكك، ولا يُلغى الاشتراك تلقائيا (ألغه من Google Play). اضغط مرة ثانية للتأكيد.</string>
+    <string name="ref_have_code">🎁 لديك رمز من صديق؟ أسبوع إضافي مجانا</string>
+    <string name="ref_title">🎁 ادعُ صديقا</string>
+    <string name="ref_sub">صديقك يحصل على أسبوع إضافي، وأنت تحصل على أسبوع مجاني حين يشترك.</string>
+    <string name="ref_share_text">جرّب AI QUANT لتحليل الذهب والعملات: 30 يوما مجانا، وأسبوع إضافي برمزي %1$s\nhttps://play.google.com/store/apps/details?id=com.goldaiquant.app</string>
+    <string name="ref_share">مشاركة</string>
+    <string name="ref_signed">سجّلوا برمزك</string>
+    <string name="ref_weeks">أسابيع ربحتها</string>
+    <string name="pw_trial_result">خلال تجربتك: نجحت %1$d صفقة من %2$d في سجلنا العام</string>
 </resources>

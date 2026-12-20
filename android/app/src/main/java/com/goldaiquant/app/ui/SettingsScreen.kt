@@ -131,6 +131,7 @@ internal fun SettingsScreen(s: UiState, lang: Lang, onLanguage: (Lang) -> Unit, 
                             else -> stringResource(R.string.acc_state_expired)
                         }
                         RowItem(null, com.goldaiquant.app.Account.email() ?: "—", stateTxt)
+                        ReferralCard()
                         RowItem(null, stringResource(R.string.acc_manage), null) {
                             try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
                                 android.net.Uri.parse("https://play.google.com/store/account/subscriptions?package=com.goldaiquant.app"))) } catch (_: Exception) {}
