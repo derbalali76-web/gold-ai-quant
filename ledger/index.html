@@ -43,9 +43,11 @@
 
   <section class="card">
     <h2 id="tr-title">صفقاتنا</h2>
-    <div class="g2" id="trades"><div class="box s">…</div></div>
-    <p id="net" style="font-size:13.5px;color:#ccc;margin:10px 0 0;line-height:1.8"></p>
-    <p class="s" style="margin:6px 0 0">صفقة عند كل «اشترِ عند X» يقولها التطبيق، بلا وقف خسارة. المعلّقة تُحسب بسعرها الآن.</p>
+    <div class="k" style="margin-bottom:6px">صفقات الشراء</div>
+    <div class="g3" id="trades"><div class="box s">…</div></div>
+    <div class="k" style="margin:10px 0 6px">صفقات البيع</div>
+    <div class="g3" id="sells"><div class="box s">…</div></div>
+    <p class="s" style="margin:10px 0 0">القاعدة ثابتة منذ بداية هذا السجل: الربح عند +0.65% (الذهب +15$)، والخروج عند −5% أو بعد 48 ساعة سوق. البيع عكسها تماما.</p>
   </section>
 
   <section class="card">
@@ -89,14 +91,16 @@ async function get(f) { const r = await fetch(f, { cache:"no-store" }); if (!r.o
       " · " + FR[r.horizon][0] + " · " + fc(r) + ' <span class="s">ينتهي ' + day(r.ends) + "</span></div>").join("") : "لا شيء الآن.";
     el("upd").textContent = "آخر تحديث: " + new Date(d.at).toLocaleString("ar-DZ-u-nu-latn");
   } catch (e) { el("frames").innerHTML = '<div class="box s">تعذّر تحميل النتائج الآن.</div>'; }
+  const boxes = (x) => '<div class="box"><div class="big up">' + x.wins + '</div>ناجحة</div>' +
+    '<div class="box"><div class="big down">' + x.stopped + '</div>خاسرة</div>' +
+    '<div class="box"><div class="big wait">' + x.open + '</div>معلّقة</div>';
   try {
-    const t = await get("studies/our_trades_v2.json"); const x = t.total;
+    const t = await get("studies/our_trades_v2.json");
     el("tr-title").textContent = "صفقاتنا منذ " + day(t.since);
-    el("trades").innerHTML = '<div class="box" style="background:#0f2416"><div class="big up">' + x.wins + '</div>رابحة</div>' +
-      '<div class="box" style="background:#2a1f0a"><div class="big wait">' + x.open + "</div>معلّقة</div>";
-    el("net").innerHTML = "الربح المحقق " + pct(x.realized_pct) + " · المعلقة الآن " + pct(x.open_now_pct) +
-      "<br>الصافي لو بيعت كلها الآن: " + pct(x.net_pct);
+    el("trades").innerHTML = boxes(t.total);
   } catch (e) { el("trades").innerHTML = '<div class="box s">تعذّر تحميل الصفقات الآن.</div>'; }
+  try { el("sells").innerHTML = boxes((await get("studies/our_sells_v1.json")).total); }
+  catch (e) { el("sells").innerHTML = '<div class="box s">تعذّر تحميل الصفقات الآن.</div>'; }
 })();
 </script>
 </body>
