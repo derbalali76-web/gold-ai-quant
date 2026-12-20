@@ -42,9 +42,8 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         working-directory: ${{ github.workspace }}
         run: |
-          FILES="android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/release/app-release-unsigned.apk"
-          [ -f android/app/build/outputs/bundle/release/app-release.aab ] && FILES="$FILES android/app/build/outputs/bundle/release/app-release.aab"
-          ls -la $FILES || FILES="$(ls android/app/build/outputs/apk/*/*.apk)"
+          FILES="$(ls android/app/build/outputs/apk/*/*.apk) $(ls android/app/build/outputs/bundle/release/*.aab 2>/dev/null)"
+          ls -la $FILES
           gh release view latest-apk >/dev/null 2>&1 || gh release create latest-apk --title "Latest APK" --notes "Latest build" --target "$GITHUB_SHA"
           gh release edit latest-apk --draft=false --latest --notes "Built from ${GITHUB_SHA::7}"
           gh release upload latest-apk $FILES --clobber
