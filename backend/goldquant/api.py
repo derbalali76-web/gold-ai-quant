@@ -834,6 +834,15 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
             raise HTTPException(502, "purchase check unavailable, try again")
         return accounts.status(who["uid"], who["email"], str(body.get("android_id", ""))[:64]).as_dict()
 
+    @app.post("/account/referral")
+    def account_referral(body: dict = Body(...)):
+        who = _who(body)
+        if not ACC.rate_ok("rf:" + who["uid"], 5):
+            raise HTTPException(429, "too many requests")
+        accounts.status(who["uid"], who["email"], str(body.get("android_id", ""))[:64])   # the account exists first
+        r = accounts.apply_referral(who["uid"], str(body.get("code", ""))[:12])
+        return dict(accounts.status(who["uid"], who["email"], str(body.get("android_id", ""))[:64]).as_dict(), referral=r)
+
     @app.post("/account/delete")
     def account_delete(body: dict = Body(...)):
         who = _who(body)

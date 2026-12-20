@@ -69,3 +69,32 @@ def test_delete_keeps_device_so_no_new_trial():
     assert st.get("aq_users", "u1") is None
     c.t = T0 + timedelta(days=31)
     assert acc.status("u1", "a@x.com", "dev1").state == "expired"   # same phone: still the old trial
+
+
+def test_referral_week_for_invited_and_for_inviter_when_paid():
+    c = Clock(); acc = A.Accounts(A.MemoryStore(), "s", c)
+    code = acc.status("inviter", "a@x.com", "devA").ref_code
+    assert code.startswith("AQ-") and len(code) == 7
+    acc.status("friend", "b@x.com", "devB")
+    assert acc.apply_referral("friend", "aq-" + code[3:].lower()) == "ok"
+    assert acc.apply_referral("friend", code) == "already"
+    assert acc.apply_referral("inviter", code) == "own"
+    c.t = T0 + timedelta(days=33)                       # 30 + 7: the friend is still in his trial
+    assert acc.status("friend", "b@x.com", "devB").state == "trial"
+    assert acc.status("inviter", "a@x.com", "devA").state == "expired"
+    later = (T0 + timedelta(days=400)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    acc.record_purchase("friend", "t", check=lambda t: {"active": True, "expiry": later, "plan": "yearly"})
+    s = acc.status("inviter", "a@x.com", "devA")        # inviter's week starts counting from the trial end
+    assert s.ref_paid == 1 and s.ref_signed == 1
+    c.t = T0 + timedelta(days=36)
+    assert acc.status("inviter", "a@x.com", "devA").state == "trial"
+    acc.record_purchase("friend", "t", check=lambda t: {"active": True, "expiry": later, "plan": "yearly"})
+    assert acc.status("inviter", "a@x.com", "devA").ref_paid == 1   # rewarded once
+
+
+def test_referral_refused_on_reused_device():
+    c = Clock(); acc = A.Accounts(A.MemoryStore(), "s", c)
+    code = acc.status("inviter", "a@x.com", "devA").ref_code
+    acc.status("first", "f@x.com", "devB")
+    acc.status("second", "s@x.com", "devB")             # a second account on the same phone
+    assert acc.apply_referral("second", code) == "not_eligible"

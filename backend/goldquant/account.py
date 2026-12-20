@@ -23,6 +23,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 TRIAL_DAYS = 30
+REF_DAYS = 7                                  # owner 2026-12-20: a week for the invited (on sign-up) and for the inviter (when the invited pays)
 PACKAGE = "com.goldaiquant.app"
 PRODUCT = "aiquant_pro"                      # one subscription, three base plans: monthly, quarterly, yearly
 PLANS = {"monthly": 9.99, "quarterly": 24.99, "yearly": 79.99}   # USD, shown as Google Play returns them
@@ -175,13 +176,18 @@ class Status:
     sub_expires: Optional[str]
     plan: Optional[str]
     now: Optional[datetime] = None
+    ref_code: Optional[str] = None
+    ref_signed: int = 0
+    ref_paid: int = 0
+    referred: bool = False
 
     def as_dict(self) -> dict:
         days = None
         if self.state == "trial" and self.trial_ends:
             days = max(0, -int(-(_parse(self.trial_ends) - (self.now or _now())).total_seconds() // 86400))
         return {"state": self.state, "trial_ends": self.trial_ends, "trial_days_left": days,
-                "sub_expires": self.sub_expires, "plan": self.plan, "plans": PLANS, "product": PRODUCT}
+                "sub_expires": self.sub_expires, "plan": self.plan, "plans": PLANS, "product": PRODUCT,
+                "ref_code": self.ref_code, "ref_signed": self.ref_signed, "ref_paid": self.ref_paid, "referred": self.referred}
 
 
 class Accounts:
@@ -189,6 +195,25 @@ class Accounts:
         self.store = store or default_store()
         self.salt = salt or os.environ.get("GOLDQUANT_DEVICE_SALT", "aq-device")
         self.clock = clock
+
+    def ref_code(self, uid: str) -> str:
+        """The account's own invitation code: AQ- + 4 letters from its id (no 0/O/1/I/L), kept in aq_refcodes."""
+        abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+        h = int(hashlib.sha256((self.salt + "|ref|" + uid).encode()).hexdigest(), 16)
+        for k in range(8):
+            code = "AQ-" + "".join(abc[(h >> (5 * (i + 4 * k))) % len(abc)] for i in range(4))
+            owner = (self.store.get("aq_refcodes", code) or {}).get("uid")
+            if owner in (None, uid):
+                if owner is None:
+                    self.store.put("aq_refcodes", code, {"uid": uid})
+                return code
+        return "AQ-" + uid[:6].upper()
+
+    def _bonus(self, u: dict) -> int:
+        try:
+            return int(u.get("bonus_days") or 0)
+        except ValueError:
+            return 0
 
     def status(self, uid: str, email: str, android_id: str) -> Status:
         now = self.clock()
@@ -198,16 +223,47 @@ class Accounts:
         if not u.get("trial_start"):
             # a device that already gave a trial passes on ITS start: a second account there starts no new trial
             start = (dev or {}).get("trial_start") or _iso(now)
-            u = {"email": email, "trial_start": start, "first_device": dk, "created": _iso(now),
-                 "sub_expires": u.get("sub_expires", ""), "plan": u.get("plan", ""), "purchase_token": u.get("purchase_token", "")}
+            u = dict(u, email=email, trial_start=start, first_device=dk, created=_iso(now),
+                     new_device="1" if not dev else "0")
             self.store.put("aq_users", uid, u)
         if dk and not dev:
             self.store.put("aq_devices", dk, {"trial_start": u["trial_start"], "first_uid": uid})
+        if not u.get("ref_code"):
+            u["ref_code"] = self.ref_code(uid)
+            self.store.put("aq_users", uid, u)
+        bonus = timedelta(days=self._bonus(u))
+        ref = dict(ref_code=u["ref_code"], ref_signed=int(u.get("ref_signed") or 0), ref_paid=int(u.get("ref_paid") or 0),
+                   referred=bool(u.get("referred_by")))
         exp = _parse(u.get("sub_expires"))
         if exp and exp > now:
-            return Status("subscribed", None, u["sub_expires"], u.get("plan") or None, now)
-        ends = _parse(u["trial_start"]) + timedelta(days=TRIAL_DAYS)
-        return Status("trial" if ends > now else "expired", _iso(ends), u.get("sub_expires") or None, None, now)
+            return Status("subscribed", None, u["sub_expires"], u.get("plan") or None, now, **ref)
+        # the trial (30 days) and every referral week; a subscriber's weeks come after the paid period
+        ends = max(_parse(u["trial_start"]) + timedelta(days=TRIAL_DAYS), exp or datetime.min.replace(tzinfo=timezone.utc)) + bonus
+        return Status("trial" if ends > now else "expired", _iso(ends), u.get("sub_expires") or None, None, now, **ref)
+
+    def apply_referral(self, uid: str, code: str) -> str:
+        """The invited enters a friend's code once: «ok» adds a week to the trial. Refused: no such code, own code,
+        already used, an account that is not the first on its phone (a re-used device), or a trial already over."""
+        u = self.store.get("aq_users", uid) or {}
+        if not u.get("trial_start"):
+            return "sign_in_first"
+        if u.get("referred_by"):
+            return "already"
+        owner = (self.store.get("aq_refcodes", code.strip().upper()) or {}).get("uid")
+        if not owner:
+            return "unknown"
+        if owner == uid:
+            return "own"
+        if u.get("new_device") != "1" or u.get("sub_expires"):
+            return "not_eligible"
+        if _parse(u["trial_start"]) + timedelta(days=TRIAL_DAYS) <= self.clock():
+            return "not_eligible"
+        u.update(referred_by=owner, bonus_days=str(self._bonus(u) + REF_DAYS))
+        self.store.put("aq_users", uid, u)
+        o = self.store.get("aq_users", owner) or {}
+        o["ref_signed"] = str(int(o.get("ref_signed") or 0) + 1)
+        self.store.put("aq_users", owner, o)
+        return "ok"
 
     def delete(self, uid: str) -> None:
         """«حذف حسابي»: the account (e-mail, trial date, subscription) goes; the device fingerprint stays, without e-mail."""
@@ -218,6 +274,13 @@ class Accounts:
         u = self.store.get("aq_users", uid) or {}
         if r["active"]:
             u.update(sub_expires=r["expiry"], plan=r.get("plan") or "", purchase_token=purchase_token)
+            owner = u.get("referred_by")
+            if owner and u.get("ref_rewarded") != "1":          # the inviter's week, once, when the invited pays
+                o = self.store.get("aq_users", owner) or {}
+                if o:
+                    o.update(bonus_days=str(self._bonus(o) + REF_DAYS), ref_paid=str(int(o.get("ref_paid") or 0) + 1))
+                    self.store.put("aq_users", owner, o)
+                u["ref_rewarded"] = "1"
             self.store.put("aq_users", uid, u)
         return r
 
