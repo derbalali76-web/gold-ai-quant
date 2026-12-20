@@ -2,27 +2,27 @@
  "WEEK": {
   "horizon": "WEEK",
   "version": "planner-daily-1.0.0",
-  "period": "2011-07-14 → 2026-12-07",
-  "decision_days": 4015,
-  "direction_accuracy": 0.5415,
-  "direction_baseline": 0.5367,
+  "period": "2011-07-14 → 2026-12-14",
+  "decision_days": 4020,
+  "direction_accuracy": 0.541,
+  "direction_baseline": 0.5363,
   "trades": 763,
   "not_filled": 69,
   "tp_first_rate": 0.2149,
   "timeout_rate": 0.4915,
-  "avg_win_pct": 1.666,
+  "avg_win_pct": 1.667,
   "avg_loss_pct": -1.484,
   "expectancy_pct": 0.18,
   "expectancy_ci95": [
    0.052,
-   0.307
+   0.308
   ],
   "expectancy_halves": [
    -0.03,
    0.39
   ],
-  "holdout_expectancy_pct": 0.482,
-  "holdout_trades": 189,
+  "holdout_expectancy_pct": 0.478,
+  "holdout_trades": 188,
   "max_drawdown_pct": 50.443,
   "profit_factor": 1.257,
   "median_days_to_target": 3.0,
@@ -38,11 +38,11 @@
    "L_LIMIT_1.0_1.0": 34
   },
   "baseline_plan": "L_MARKET_2.5_1.5",
-  "baseline_expectancy_pct": 0.117,
-  "baseline_trades": 770,
+  "baseline_expectancy_pct": 0.121,
+  "baseline_trades": 769,
   "edge_over_baseline_ci95": [
-   -0.13,
-   0.254
+   -0.14,
+   0.258
   ],
   "qualified": false,
   "probabilities_calibrated": false,
@@ -74,32 +74,32 @@
  "MONTH": {
   "horizon": "MONTH",
   "version": "planner-daily-1.0.0",
-  "period": "2011-07-14 → 2026-11-13",
-  "decision_days": 3999,
-  "direction_accuracy": 0.5166,
-  "direction_baseline": 0.5249,
-  "trades": 241,
+  "period": "2011-07-14 → 2026-11-20",
+  "decision_days": 4004,
+  "direction_accuracy": 0.5162,
+  "direction_baseline": 0.5245,
+  "trades": 242,
   "not_filled": 7,
-  "tp_first_rate": 0.2324,
-  "timeout_rate": 0.4232,
+  "tp_first_rate": 0.2314,
+  "timeout_rate": 0.4215,
   "avg_win_pct": 3.919,
-  "avg_loss_pct": -2.963,
-  "expectancy_pct": 0.578,
+  "avg_loss_pct": -2.987,
+  "expectancy_pct": 0.552,
   "expectancy_ci95": [
-   0.066,
-   1.065
+   0.054,
+   1.034
   ],
   "expectancy_halves": [
-   0.156,
-   0.996
+   0.135,
+   0.968
   ],
-  "holdout_expectancy_pct": 1.301,
+  "holdout_expectancy_pct": 1.169,
   "holdout_trades": 63,
   "max_drawdown_pct": 30.58,
-  "profit_factor": 1.402,
+  "profit_factor": 1.379,
   "median_days_to_target": 13.0,
-  "brier_tp": 0.187,
-  "brier_climatology": 0.1851,
+  "brier_tp": 0.1862,
+  "brier_climatology": 0.1844,
   "reliability_gap": 0.3062,
   "plans_used": {
    "L_MARKET_5.0_3.0": 122,
@@ -110,11 +110,11 @@
    "S_MARKET_5.0_3.0": 7
   },
   "baseline_plan": "L_MARKET_5.0_3.0",
-  "baseline_expectancy_pct": 0.521,
-  "baseline_trades": 230,
+  "baseline_expectancy_pct": 0.522,
+  "baseline_trades": 231,
   "edge_over_baseline_ci95": [
-   -0.682,
-   0.817
+   -0.695,
+   0.78
   ],
   "qualified": false,
   "probabilities_calibrated": false,
@@ -146,35 +146,35 @@
  "HOURS": {
   "horizon": "HOURS",
   "version": "planner-daily-1.0.0",
-  "period": "2016-07-07 → 2026-12-11",
-  "decision_days": 53239,
-  "direction_accuracy": 0.5104,
-  "direction_baseline": 0.5159,
-  "trades": 338,
+  "period": "2016-07-07 → 2026-12-18",
+  "decision_days": 53338,
+  "direction_accuracy": 0.5101,
+  "direction_baseline": 0.5158,
+  "trades": 339,
   "not_filled": 36,
-  "tp_first_rate": 0.3609,
-  "timeout_rate": 0.2278,
-  "avg_win_pct": 0.753,
+  "tp_first_rate": 0.3628,
+  "timeout_rate": 0.2271,
+  "avg_win_pct": 0.754,
   "avg_loss_pct": -0.679,
-  "expectancy_pct": 0.012,
+  "expectancy_pct": 0.014,
   "expectancy_ci95": [
-   -0.079,
-   0.104
+   -0.076,
+   0.111
   ],
   "expectancy_halves": [
    -0.044,
-   0.068
+   0.072
   ],
-  "holdout_expectancy_pct": 0.069,
-  "holdout_trades": 140,
+  "holdout_expectancy_pct": 0.075,
+  "holdout_trades": 141,
   "max_drawdown_pct": 9.617,
-  "profit_factor": 1.033,
+  "profit_factor": 1.041,
   "median_days_to_target": 3.0,
-  "brier_tp": 0.2289,
-  "brier_climatology": 0.2254,
+  "brier_tp": 0.2294,
+  "brier_climatology": 0.2265,
   "reliability_gap": 0.2317,
   "plans_used": {
-   "S_MARKET_2.0_1.5": 118,
+   "S_MARKET_2.0_1.5": 119,
    "S_MARKET_1.0_1.0": 71,
    "L_MARKET_2.0_1.5": 48,
    "L_MARKET_1.0_1.0": 34,
@@ -182,11 +182,11 @@
    "S_MARKET_1.5_1.0": 13
   },
   "baseline_plan": "S_MARKET_2.0_1.5",
-  "baseline_expectancy_pct": -0.036,
-  "baseline_trades": 8629,
+  "baseline_expectancy_pct": -0.035,
+  "baseline_trades": 8645,
   "edge_over_baseline_ci95": [
-   -0.046,
-   0.141
+   -0.042,
+   0.142
   ],
   "qualified": false,
   "probabilities_calibrated": false,

@@ -3,87 +3,87 @@
   "LONDON_BREAKOUT": {
    "signals": 630,
    "development_raw": {
-    "accepted": 536,
+    "accepted": 533,
     "coverage": 1.0,
-    "win_rate": 0.4571,
+    "win_rate": 0.4559,
     "win_rate_ci95": [
-     0.4154,
-     0.4994
+     0.4141,
+     0.4984
     ],
-    "tp_rate": 0.3731,
-    "ev_per_trade": -0.5701,
+    "tp_rate": 0.3734,
+    "ev_per_trade": -0.5721,
     "ev_ci95": [
-     -1.1806,
-     0.0593
+     -1.2204,
+     0.0943
     ],
-    "total_pnl": -305.57
+    "total_pnl": -304.95
    },
    "development_model_gated_oos": {
-    "accepted": 12,
-    "coverage": 0.0224,
-    "win_rate": 0.5833,
+    "accepted": 11,
+    "coverage": 0.0206,
+    "win_rate": 0.5455,
     "win_rate_ci95": [
-     0.3195,
-     0.8067
+     0.2801,
+     0.7873
     ],
-    "tp_rate": 0.25,
-    "ev_per_trade": -0.5927,
+    "tp_rate": 0.1818,
+    "ev_per_trade": -2.0708,
     "ev_ci95": null,
-    "total_pnl": -7.11
+    "total_pnl": -22.78
    }
   },
   "SWEEP_RECLAIM": {
-   "signals": 9874,
+   "signals": 9883,
    "development_raw": {
-    "accepted": 7945,
+    "accepted": 7939,
     "coverage": 1.0,
-    "win_rate": 0.4812,
+    "win_rate": 0.481,
     "win_rate_ci95": [
-     0.4702,
-     0.4922
+     0.4701,
+     0.492
     ],
-    "tp_rate": 0.3786,
-    "ev_per_trade": -0.5797,
+    "tp_rate": 0.3781,
+    "ev_per_trade": -0.5948,
     "ev_ci95": [
-     -0.8128,
-     -0.3351
+     -0.837,
+     -0.3368
     ],
-    "total_pnl": -4605.67
+    "total_pnl": -4722.49
    },
    "development_model_gated_oos": {
-    "accepted": 24,
-    "coverage": 0.003,
-    "win_rate": 0.4167,
+    "accepted": 28,
+    "coverage": 0.0035,
+    "win_rate": 0.3571,
     "win_rate_ci95": [
-     0.2447,
-     0.6117
+     0.2071,
+     0.5417
     ],
-    "tp_rate": 0.2083,
-    "ev_per_trade": -5.2007,
+    "tp_rate": 0.1786,
+    "ev_per_trade": -6.4987,
     "ev_ci95": [
-     -13.1837,
-     2.7467
+     -13.7396,
+     1.3184
     ],
-    "total_pnl": -124.82
+    "total_pnl": -181.96
    }
   },
   "NY_OPEN_DRIVE": {
-   "signals": 781,
+   "signals": 783,
    "development_raw": {
-    "accepted": 641,
+    "accepted": 644,
     "coverage": 1.0,
-    "win_rate": 0.4852,
+    "win_rate": 0.4845,
     "win_rate_ci95": [
-     0.4467,
-     0.5238
+     0.4461,
+     0.523
     ],
-    "tp_rate": 0.4774,
-    "ev_per_trade": -0.526,
+    "tp_rate": 0.4752,
+    "ev_per_trade": -0.6627,
     "ev_ci95": [
-     -1.1928,
-     0.0909
+     -1.507,
+     0.1136
     ],
-    "total_pnl": -337.17
+    "total_pnl": -426.81
    },
    "development_model_gated_oos": {
     "accepted": 9,

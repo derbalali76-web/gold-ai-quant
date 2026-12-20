@@ -41,8 +41,8 @@
    "horizon_days": 7,
    "version": "pooled-1",
    "qualified": false,
-   "period": "2012-01-02 -> 2026-12-04",
-   "days": 3893,
+   "period": "2012-01-02 -> 2026-12-11",
+   "days": 3898,
    "trades": 743,
    "long_share": 0.98,
    "trade_equivalents": 75.8,
@@ -56,10 +56,10 @@
     -0.0358,
     0.0244
    ],
-   "always_long_all_days_pct": 0.0888,
+   "always_long_all_days_pct": 0.0863,
    "edge_vs_long_all_days_ci": [
-    -0.1557,
-    0.6761
+    -0.1149,
+    0.6561
    ],
    "win_rate": 0.5639,
    "halves_pct": [
@@ -70,9 +70,9 @@
    "holdout_avg_pct": 1.2822,
    "max_drawdown_pct": 17.51,
    "total_net_nonoverlap_pct": 27.53,
-   "single_asset_avg_pct": 0.0932,
-   "brier": 0.24871,
-   "brier_base": 0.25019,
+   "single_asset_avg_pct": 0.091,
+   "brier": 0.24873,
+   "brier_base": 0.25023,
    "checks": {
     "at least 50 trade-equivalents": true,
     "average net CI above zero": true,
@@ -92,8 +92,8 @@
    "horizon_days": 7,
    "version": "pooled-1",
    "qualified": false,
-   "period": "2012-01-02 -> 2026-12-04",
-   "days": 3893,
+   "period": "2012-01-02 -> 2026-12-11",
+   "days": 3898,
    "trades": 1341,
    "long_share": 0.778,
    "trade_equivalents": 136.8,
@@ -107,10 +107,10 @@
     -0.3695,
     0.2282
    ],
-   "always_long_all_days_pct": 0.0888,
+   "always_long_all_days_pct": 0.0863,
    "edge_vs_long_all_days_ci": [
-    -0.3988,
-    0.2807
+    -0.3892,
+    0.2856
    ],
    "win_rate": 0.5019,
    "halves_pct": [
@@ -121,9 +121,9 @@
    "holdout_avg_pct": 0.7545,
    "max_drawdown_pct": 30.2,
    "total_net_nonoverlap_pct": 18.89,
-   "single_asset_avg_pct": 0.0932,
-   "brier": 0.25247,
-   "brier_base": 0.25019,
+   "single_asset_avg_pct": 0.091,
+   "brier": 0.25249,
+   "brier_base": 0.25023,
    "checks": {
     "at least 50 trade-equivalents": true,
     "average net CI above zero": false,
@@ -143,8 +143,8 @@
    "horizon_days": 7,
    "version": "pooled-1",
    "qualified": false,
-   "period": "2018-09-10 -> 2026-12-04",
-   "days": 3008,
+   "period": "2018-09-10 -> 2026-12-11",
+   "days": 3015,
    "trades": 318,
    "long_share": 1.0,
    "trade_equivalents": 45.4,
@@ -155,10 +155,10 @@
    ],
    "always_long_avg_pct": 0.3471,
    "edge_vs_long_ci": null,
-   "always_long_all_days_pct": 0.6138,
+   "always_long_all_days_pct": 0.6064,
    "edge_vs_long_all_days_ci": [
-    -3.4474,
-    3.1731
+    -3.6375,
+    2.8234
    ],
    "win_rate": 0.4434,
    "halves_pct": [
@@ -170,8 +170,8 @@
    "max_drawdown_pct": 27.88,
    "total_net_nonoverlap_pct": 35.57,
    "single_asset_avg_pct": -0.0603,
-   "brier": 0.25135,
-   "brier_base": 0.25234,
+   "brier": 0.25131,
+   "brier_base": 0.25237,
    "checks": {
     "at least 50 trade-equivalents": false,
     "average net CI above zero": false,
@@ -191,35 +191,35 @@
    "horizon_days": 7,
    "version": "pooled-1",
    "qualified": false,
-   "period": "2018-09-10 -> 2026-12-04",
-   "days": 3008,
-   "trades": 677,
+   "period": "2018-09-10 -> 2026-12-11",
+   "days": 3015,
+   "trades": 678,
    "long_share": 1.0,
-   "trade_equivalents": 96.7,
-   "avg_net_pct": 0.3459,
+   "trade_equivalents": 96.9,
+   "avg_net_pct": 0.3607,
    "avg_net_ci": [
-    -1.5298,
-    2.1886
+    -1.4754,
+    2.2711
    ],
-   "always_long_avg_pct": 0.3459,
+   "always_long_avg_pct": 0.3607,
    "edge_vs_long_ci": null,
-   "always_long_all_days_pct": 0.6138,
+   "always_long_all_days_pct": 0.6064,
    "edge_vs_long_all_days_ci": [
-    -2.4536,
-    1.8378
+    -2.4595,
+    1.8315
    ],
-   "win_rate": 0.4668,
+   "win_rate": 0.4676,
    "halves_pct": [
-    0.8188,
-    -0.1255
+    0.8199,
+    -0.0985
    ],
-   "holdout_trades": 92,
-   "holdout_avg_pct": -1.8557,
+   "holdout_trades": 93,
+   "holdout_avg_pct": -1.7246,
    "max_drawdown_pct": 111.12,
    "total_net_nonoverlap_pct": -65.74,
    "single_asset_avg_pct": -0.0603,
-   "brier": 0.25663,
-   "brier_base": 0.25234,
+   "brier": 0.25652,
+   "brier_base": 0.25237,
    "checks": {
     "at least 50 trade-equivalents": true,
     "average net CI above zero": false,
@@ -239,8 +239,8 @@
    "horizon_days": 7,
    "version": "pooled-1",
    "qualified": false,
-   "period": "2018-09-10 -> 2026-12-04",
-   "days": 3008,
+   "period": "2018-09-10 -> 2026-12-11",
+   "days": 3015,
    "trades": 409,
    "long_share": 1.0,
    "trade_equivalents": 58.4,
@@ -251,10 +251,10 @@
    ],
    "always_long_avg_pct": 4.1871,
    "edge_vs_long_ci": null,
-   "always_long_all_days_pct": 0.8727,
+   "always_long_all_days_pct": 0.8698,
    "edge_vs_long_all_days_ci": [
-    -0.4634,
-    7.0683
+    -0.4359,
+    7.3543
    ],
    "win_rate": 0.6015,
    "halves_pct": [
@@ -265,8 +265,8 @@
    "holdout_avg_pct": 7.8991,
    "max_drawdown_pct": 65.61,
    "total_net_nonoverlap_pct": 242.18,
-   "single_asset_avg_pct": 1.0102,
-   "brier": 0.24814,
+   "single_asset_avg_pct": 1.0125,
+   "brier": 0.24813,
    "brier_base": 0.25302,
    "checks": {
     "at least 50 trade-equivalents": true,
@@ -287,46 +287,46 @@
    "horizon_days": 7,
    "version": "pooled-1",
    "qualified": false,
-   "period": "2018-09-10 -> 2026-12-04",
-   "days": 3008,
-   "trades": 380,
+   "period": "2018-09-10 -> 2026-12-11",
+   "days": 3015,
+   "trades": 381,
    "long_share": 1.0,
-   "trade_equivalents": 54.3,
-   "avg_net_pct": 0.9203,
+   "trade_equivalents": 54.4,
+   "avg_net_pct": 0.9427,
    "avg_net_ci": [
-    -1.769,
-    4.4127
+    -1.6518,
+    4.4351
    ],
-   "always_long_avg_pct": 0.9203,
+   "always_long_avg_pct": 0.9427,
    "edge_vs_long_ci": null,
-   "always_long_all_days_pct": 0.8727,
+   "always_long_all_days_pct": 0.8698,
    "edge_vs_long_all_days_ci": [
-    -2.8624,
-    3.6641
+    -3.191,
+    3.88
    ],
-   "win_rate": 0.4816,
+   "win_rate": 0.4829,
    "halves_pct": [
     1.1206,
-    0.72
+    0.7657
    ],
-   "holdout_trades": 45,
-   "holdout_avg_pct": -0.1836,
+   "holdout_trades": 46,
+   "holdout_avg_pct": 0.0258,
    "max_drawdown_pct": 62.92,
    "total_net_nonoverlap_pct": 46.81,
-   "single_asset_avg_pct": 1.0102,
-   "brier": 0.25357,
+   "single_asset_avg_pct": 1.0125,
+   "brier": 0.25351,
    "brier_base": 0.25302,
    "checks": {
     "at least 50 trade-equivalents": true,
     "average net CI above zero": false,
     "both halves positive": true,
-    "final holdout positive": false,
+    "final holdout positive": true,
     "beats always-long on the same days (CI)": true,
     "beats always-long on every day (CI)": false,
     "beats single-asset model": false,
     "calibrated (Brier < base rate)": false
    },
-   "reason": "failed: average net CI above zero; final holdout positive; beats always-long on every day (CI); beats single-asset model; calibrated (Brier < base rate)",
+   "reason": "failed: average net CI above zero; beats always-long on every day (CI); beats single-asset model; calibrated (Brier < base rate)",
    "horizon": "WEEK"
   },
   {
@@ -335,8 +335,8 @@
    "horizon_days": 7,
    "version": "pooled-1",
    "qualified": false,
-   "period": "2021-05-11 -> 2026-12-04",
-   "days": 2034,
+   "period": "2021-05-11 -> 2026-12-11",
+   "days": 2041,
    "trades": 451,
    "long_share": 1.0,
    "trade_equivalents": 64.4,
@@ -347,10 +347,10 @@
    ],
    "always_long_avg_pct": 2.8245,
    "edge_vs_long_ci": null,
-   "always_long_all_days_pct": 0.8684,
+   "always_long_all_days_pct": 0.8476,
    "edge_vs_long_all_days_ci": [
-    -3.6676,
-    7.6826
+    -2.7497,
+    7.4682
    ],
    "win_rate": 0.4945,
    "halves_pct": [
@@ -363,7 +363,7 @@
    "total_net_nonoverlap_pct": 212.63,
    "single_asset_avg_pct": -0.6842,
    "brier": 0.25342,
-   "brier_base": 0.25501,
+   "brier_base": 0.25497,
    "checks": {
     "at least 50 trade-equivalents": true,
     "average net CI above zero": false,
@@ -383,8 +383,8 @@
    "horizon_days": 7,
    "version": "pooled-1",
    "qualified": false,
-   "period": "2021-05-11 -> 2026-12-04",
-   "days": 2034,
+   "period": "2021-05-11 -> 2026-12-11",
+   "days": 2041,
    "trades": 335,
    "long_share": 1.0,
    "trade_equivalents": 47.9,
@@ -395,10 +395,10 @@
    ],
    "always_long_avg_pct": 1.4871,
    "edge_vs_long_ci": null,
-   "always_long_all_days_pct": 0.8684,
+   "always_long_all_days_pct": 0.8476,
    "edge_vs_long_all_days_ci": [
-    -5.16,
-    8.1506
+    -5.2473,
+    8.3517
    ],
    "win_rate": 0.4149,
    "halves_pct": [
@@ -410,8 +410,8 @@
    "max_drawdown_pct": 108.17,
    "total_net_nonoverlap_pct": -1.01,
    "single_asset_avg_pct": -0.6842,
-   "brier": 0.25515,
-   "brier_base": 0.25501,
+   "brier": 0.25504,
+   "brier_base": 0.25497,
    "checks": {
     "at least 50 trade-equivalents": false,
     "average net CI above zero": false,
@@ -431,38 +431,38 @@
    "horizon_days": 30,
    "version": "pooled-1",
    "qualified": false,
-   "period": "2012-01-02 -> 2026-11-11",
-   "days": 3876,
+   "period": "2012-01-02 -> 2026-11-18",
+   "days": 3881,
    "trades": 1578,
    "long_share": 0.971,
    "trade_equivalents": 37.6,
-   "avg_net_pct": 0.0358,
+   "avg_net_pct": 0.0364,
    "avg_net_ci": [
     -1.0407,
     1.2443
    ],
-   "always_long_avg_pct": 0.0487,
+   "always_long_avg_pct": 0.0493,
    "edge_vs_long_ci": [
     -0.3151,
     0.3122
    ],
-   "always_long_all_days_pct": 0.5034,
+   "always_long_all_days_pct": 0.4981,
    "edge_vs_long_all_days_ci": [
-    -1.7934,
-    0.9936
+    -1.7707,
+    0.9653
    ],
    "win_rate": 0.4658,
    "halves_pct": [
     -1.4078,
-    1.4794
+    1.4806
    ],
-   "holdout_trades": 395,
-   "holdout_avg_pct": 2.8164,
+   "holdout_trades": 391,
+   "holdout_avg_pct": 2.8406,
    "max_drawdown_pct": 64.85,
    "total_net_nonoverlap_pct": -2.33,
-   "single_asset_avg_pct": 0.4048,
-   "brier": 0.25563,
-   "brier_base": 0.25658,
+   "single_asset_avg_pct": 0.3967,
+   "brier": 0.25564,
+   "brier_base": 0.25665,
    "checks": {
     "at least 50 trade-equivalents": false,
     "average net CI above zero": false,
@@ -482,38 +482,38 @@
    "horizon_days": 30,
    "version": "pooled-1",
    "qualified": false,
-   "period": "2012-01-02 -> 2026-11-11",
-   "days": 3876,
+   "period": "2012-01-02 -> 2026-11-18",
+   "days": 3881,
    "trades": 2337,
    "long_share": 0.825,
    "trade_equivalents": 55.6,
-   "avg_net_pct": 0.0889,
+   "avg_net_pct": 0.0884,
    "avg_net_ci": [
-    -0.8618,
+    -0.8619,
     0.931
    ],
-   "always_long_avg_pct": 0.6382,
+   "always_long_avg_pct": 0.6387,
    "edge_vs_long_ci": [
     -1.2716,
     -0.0123
    ],
-   "always_long_all_days_pct": 0.5034,
+   "always_long_all_days_pct": 0.4981,
    "edge_vs_long_all_days_ci": [
-    -1.6305,
-    0.7881
+    -1.6525,
+    0.7051
    ],
    "win_rate": 0.4848,
    "halves_pct": [
     -0.3966,
-    0.5739
+    0.5729
    ],
    "holdout_trades": 369,
-   "holdout_avg_pct": 1.3215,
+   "holdout_avg_pct": 1.3183,
    "max_drawdown_pct": 39.06,
    "total_net_nonoverlap_pct": 30.71,
-   "single_asset_avg_pct": 0.4048,
-   "brier": 0.26503,
-   "brier_base": 0.25658,
+   "single_asset_avg_pct": 0.3967,
+   "brier": 0.26505,
+   "brier_base": 0.25665,
    "checks": {
     "at least 50 trade-equivalents": true,
     "average net CI above zero": false,
@@ -533,8 +533,8 @@
    "horizon_days": 30,
    "version": "pooled-1",
    "qualified": false,
-   "period": "2018-09-10 -> 2026-11-11",
-   "days": 2985,
+   "period": "2018-09-10 -> 2026-11-18",
+   "days": 2992,
    "trades": 826,
    "long_share": 1.0,
    "trade_equivalents": 27.5,
@@ -545,10 +545,10 @@
    ],
    "always_long_avg_pct": 5.7849,
    "edge_vs_long_ci": null,
-   "always_long_all_days_pct": 3.8387,
+   "always_long_all_days_pct": 3.7573,
    "edge_vs_long_all_days_ci": [
-    -9.2205,
-    14.7975
+    -9.0556,
+    15.1667
    ],
    "win_rate": 0.5061,
    "halves_pct": [
@@ -560,8 +560,8 @@
    "max_drawdown_pct": 90.93,
    "total_net_nonoverlap_pct": 247.96,
    "single_asset_avg_pct": 0.0586,
-   "brier": 0.2531,
-   "brier_base": 0.27872,
+   "brier": 0.253,
+   "brier_base": 0.27878,
    "checks": {
     "at least 50 trade-equivalents": false,
     "average net CI above zero": false,
@@ -581,8 +581,8 @@
    "horizon_days": 30,
    "version": "pooled-1",
    "qualified": false,
-   "period": "2018-09-10 -> 2026-11-11",
-   "days": 2985,
+   "period": "2018-09-10 -> 2026-11-18",
+   "days": 2992,
    "trades": 830,
    "long_share": 1.0,
    "trade_equivalents": 27.7,
@@ -593,23 +593,23 @@
    ],
    "always_long_avg_pct": 0.1278,
    "edge_vs_long_ci": null,
-   "always_long_all_days_pct": 3.8387,
+   "always_long_all_days_pct": 3.7573,
    "edge_vs_long_all_days_ci": [
-    -13.5051,
-    7.9677
+    -13.0197,
+    8.107
    ],
    "win_rate": 0.4422,
    "halves_pct": [
     -0.2953,
     0.5509
    ],
-   "holdout_trades": 99,
-   "holdout_avg_pct": 4.3476,
+   "holdout_trades": 94,
+   "holdout_avg_pct": 4.0489,
    "max_drawdown_pct": 136.81,
    "total_net_nonoverlap_pct": -88.51,
    "single_asset_avg_pct": 0.0586,
-   "brier": 0.26662,
-   "brier_base": 0.27872,
+   "brier": 0.26649,
+   "brier_base": 0.27878,
    "checks": {
     "at least 50 trade-equivalents": false,
     "average net CI above zero": false,
@@ -629,8 +629,8 @@
    "horizon_days": 30,
    "version": "pooled-1",
    "qualified": false,
-   "period": "2018-09-10 -> 2026-11-11",
-   "days": 2985,
+   "period": "2018-09-10 -> 2026-11-18",
+   "days": 2992,
    "trades": 1129,
    "long_share": 1.0,
    "trade_equivalents": 37.6,
@@ -641,10 +641,10 @@
    ],
    "always_long_avg_pct": 9.4127,
    "edge_vs_long_ci": null,
-   "always_long_all_days_pct": 4.9762,
+   "always_long_all_days_pct": 4.9108,
    "edge_vs_long_all_days_ci": [
-    -8.2248,
-    18.1112
+    -8.3253,
+    18.0799
    ],
    "win_rate": 0.5748,
    "halves_pct": [
@@ -656,8 +656,8 @@
    "max_drawdown_pct": 54.67,
    "total_net_nonoverlap_pct": 353.03,
    "single_asset_avg_pct": 5.0159,
-   "brier": 0.24813,
-   "brier_base": 0.27207,
+   "brier": 0.24807,
+   "brier_base": 0.27211,
    "checks": {
     "at least 50 trade-equivalents": false,
     "average net CI above zero": false,
@@ -677,8 +677,8 @@
    "horizon_days": 30,
    "version": "pooled-1",
    "qualified": false,
-   "period": "2018-09-10 -> 2026-11-11",
-   "days": 2985,
+   "period": "2018-09-10 -> 2026-11-18",
+   "days": 2992,
    "trades": 1143,
    "long_share": 1.0,
    "trade_equivalents": 38.1,
@@ -689,10 +689,10 @@
    ],
    "always_long_avg_pct": 6.384,
    "edge_vs_long_ci": null,
-   "always_long_all_days_pct": 4.9762,
+   "always_long_all_days_pct": 4.9108,
    "edge_vs_long_all_days_ci": [
-    -10.0202,
-    14.0123
+    -9.702,
+    13.9927
    ],
    "win_rate": 0.5293,
    "halves_pct": [
@@ -704,8 +704,8 @@
    "max_drawdown_pct": 77.71,
    "total_net_nonoverlap_pct": 273.34,
    "single_asset_avg_pct": 5.0159,
-   "brier": 0.25604,
-   "brier_base": 0.27207,
+   "brier": 0.2559,
+   "brier_base": 0.27211,
    "checks": {
     "at least 50 trade-equivalents": false,
     "average net CI above zero": false,
@@ -725,8 +725,8 @@
    "horizon_days": 30,
    "version": "pooled-1",
    "qualified": false,
-   "period": "2021-05-11 -> 2026-11-11",
-   "days": 2011,
+   "period": "2021-05-11 -> 2026-11-18",
+   "days": 2018,
    "trades": 1373,
    "long_share": 1.0,
    "trade_equivalents": 45.8,
@@ -737,23 +737,23 @@
    ],
    "always_long_avg_pct": 9.6909,
    "edge_vs_long_ci": null,
-   "always_long_all_days_pct": 6.8344,
+   "always_long_all_days_pct": 6.7242,
    "edge_vs_long_all_days_ci": [
-    -17.878,
-    24.7925
+    -17.5176,
+    25.2053
    ],
    "win_rate": 0.4807,
    "halves_pct": [
     11.4453,
     7.9389
    ],
-   "holdout_trades": 146,
-   "holdout_avg_pct": -5.5718,
+   "holdout_trades": 141,
+   "holdout_avg_pct": -4.7001,
    "max_drawdown_pct": 187.69,
    "total_net_nonoverlap_pct": 599.64,
    "single_asset_avg_pct": -2.6357,
    "brier": 0.25992,
-   "brier_base": 0.26696,
+   "brier_base": 0.26687,
    "checks": {
     "at least 50 trade-equivalents": false,
     "average net CI above zero": false,
@@ -773,8 +773,8 @@
    "horizon_days": 30,
    "version": "pooled-1",
    "qualified": false,
-   "period": "2021-05-11 -> 2026-11-11",
-   "days": 2011,
+   "period": "2021-05-11 -> 2026-11-18",
+   "days": 2018,
    "trades": 1058,
    "long_share": 1.0,
    "trade_equivalents": 35.3,
@@ -785,23 +785,23 @@
    ],
    "always_long_avg_pct": 8.6114,
    "edge_vs_long_ci": null,
-   "always_long_all_days_pct": 6.8344,
+   "always_long_all_days_pct": 6.7242,
    "edge_vs_long_all_days_ci": [
-    -20.5702,
-    29.2906
+    -21.0013,
+    28.3821
    ],
    "win_rate": 0.4707,
    "halves_pct": [
     9.1104,
     8.1124
    ],
-   "holdout_trades": 86,
-   "holdout_avg_pct": -10.4103,
+   "holdout_trades": 82,
+   "holdout_avg_pct": -9.4747,
    "max_drawdown_pct": 193.96,
    "total_net_nonoverlap_pct": 469.74,
    "single_asset_avg_pct": -2.6357,
-   "brier": 0.26186,
-   "brier_base": 0.26696,
+   "brier": 0.26153,
+   "brier_base": 0.26687,
    "checks": {
     "at least 50 trade-equivalents": false,
     "average net CI above zero": false,
@@ -817,8 +817,8 @@
   }
  ],
  "panel_rows": {
-  "WEEK": 63893,
-  "MONTH": 63893
+  "WEEK": 63951,
+  "MONTH": 63951
  },
- "updated_at": "2026-12-13T19:32:33.199069+00:00"
+ "updated_at": "2026-12-20T10:30:33.959532+00:00"
 }
