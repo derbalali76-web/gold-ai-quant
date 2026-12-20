@@ -29,6 +29,16 @@ STATE = Path("studies") / "our_sells_02_state.json"
 OUT = Path("studies") / "our_sells_v1.json"
 
 
+
+def _last(rows: list, k: int = 300) -> list:
+    """Newest first, at most k PER ASSET (2026-12-20: one cap of 300 for all assets hid every gold win)."""
+    out, seen = [], {}
+    for r in reversed(rows):
+        a = r.get("asset")
+        if seen.get(a, 0) < k:
+            seen[a] = seen.get(a, 0) + 1; out.append(r)
+    return out
+
 def target(a: str, e: float) -> float:
     return e - 15.0 if a == "XAU" else e * (1 - 0.0065)
 
@@ -142,8 +152,8 @@ def stats(lines: list, st: dict, last: dict, now: datetime) -> dict:
     return {"version": VERSION, "since": st.get("since"), "total": summ(wins, opens, stops),
             "by_asset": {a: summ([w for w in wins if w["asset"] == a], [x for x in opens if x["asset"] == a],
                                  [x for x in stops if x["asset"] == a]) for a in ASSETS},
-            "wins": list(reversed(wins[-300:])), "open": sorted(opens, key=lambda x: x["opened"]),
-            "stops": list(reversed(stops[-300:])), "built_at": _iso(now)}
+            "wins": _last(wins), "open": sorted(opens, key=lambda x: x["opened"]),
+            "stops": _last(stops), "built_at": _iso(now)}
 
 
 def apply(repo: str = ".", now: Optional[datetime] = None) -> dict:

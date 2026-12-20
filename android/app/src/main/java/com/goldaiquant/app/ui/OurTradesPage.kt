@@ -1,5 +1,9 @@
 package com.goldaiquant.app.ui
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -36,8 +40,6 @@ private val Up = Color(0xFF2ECC71)
 private val Dn = Color(0xFFFF6B6B)
 private val Card3 = Color(0xFF161618)
 
-private fun pc(v: Double) = ltr((if (v > 0) "+" else if (v < 0) "−" else "") +
-    String.format(java.util.Locale.US, "%.2f", kotlin.math.abs(v)) + "%")
 private fun px(v: Double) = ltr(Assets.fmt(v, group = true))
 private fun at(iso: String) = try {
     java.time.format.DateTimeFormatter.ofPattern("dd/MM HH:mm").withZone(java.time.ZoneId.systemDefault())
@@ -119,14 +121,15 @@ internal fun OurTradesPage(startAsset: String, onClose: () -> Unit) {
         }
         Text(stringResource(R.string.ot_sub) + " " + stringResource(R.string.ot_hourly), color = TextDim, fontSize = 12.5.sp)
         val sm = s.byAsset[asset] ?: OurTrades.Sum(0, 0, 0, null, 0.0, 0.0, 0.0)
+        // owner 2026-12-20: counts only — a circle of won / lost / open, no percentages on this page
+        Donut(sm.wins, sm.stopped, sm.open)
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Box4("${sm.wins}", stringResource(R.string.ot_won), Up, Modifier.weight(1f))
+            Box4("${sm.stopped}", stringResource(R.string.ot_lost), Dn, Modifier.weight(1f))
             Box4("${sm.open}", stringResource(R.string.ot_open), WaitGold, Modifier.weight(1f))
-            Box4(if (sm.n > 0) pc(sm.net) else "—", stringResource(R.string.ot_net_now), if (sm.net < 0) Dn else Up, Modifier.weight(1f))
         }
-        if (sm.n > 0) Text(stringResource(R.string.ot_net_line, pc(sm.realized), pc(sm.openNow)) +
-            (if (sm.net < 0 && sm.wins > 0) " — " + stringResource(R.string.ot_net_warn) else ""),
-            color = TextDim, fontSize = 12.5.sp, lineHeight = 19.sp)
+        if (sm.n > 0) Text(stringResource(R.string.ot_net_warn), color = TextDim, fontSize = 12.sp,
+            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         val wins = s.wins.filter { it.asset == asset }
         val open = s.open.filter { it.asset == asset }
         val stops = s.stops.filter { it.asset == asset }
@@ -145,7 +148,7 @@ internal fun OurTradesPage(startAsset: String, onClose: () -> Unit) {
             if (wins.isEmpty()) Empty(stringResource(R.string.ot_none_won))
             wins.forEach { w ->
                 val hrs = hoursBetween(w.opened, w.closed)
-                TradeCard(Color(0xFF111A13), Color(0xFF2E6B42), px(w.entry), pc(w.pct), if (w.pct < 0) Dn else Up,
+                TradeCard(Color(0xFF111A13), Color(0xFF2E6B42), px(w.entry), stringResource(R.string.ot_won), Up,
                     stringResource(if (side == 1) R.string.os_bought_back else R.string.ot_sold_at), px(w.exit), stringResource(R.string.ot_dur), dur(hrs),
                     stringResource(if (side == 1) R.string.os_when else R.string.ot_when, ltr(at(w.opened)), ltr(at(w.closed))) +
                         (if (w.waited) " · " + stringResource(if (side == 1) R.string.os_waited else R.string.ot_waited) else "") +
@@ -155,7 +158,7 @@ internal fun OurTradesPage(startAsset: String, onClose: () -> Unit) {
         } else if (tab == 2) {
             if (stops.isEmpty()) Empty(stringResource(R.string.ot_none_stop))
             stops.forEach { w ->
-                TradeCard(Color(0xFF1E1212), Color(0xFF7A3030), px(w.entry), pc(w.pct), Dn, stringResource(if (side == 1) R.string.os_bought_back else R.string.ot_exited_at), px(w.exit),
+                TradeCard(Color(0xFF1E1212), Color(0xFF7A3030), px(w.entry), stringResource(R.string.ot_lost), Dn, stringResource(if (side == 1) R.string.os_bought_back else R.string.ot_exited_at), px(w.exit),
                     stringResource(R.string.ot_dur), dur(hoursBetween(w.opened, w.closed)),
                     stringResource(if (side == 1) R.string.os_when else R.string.ot_when, ltr(at(w.opened)), ltr(at(w.closed))), null,
                     if (side == 1) stringResource(R.string.os_sold_at) else null, head(w.opened, if (side == 1) null else w.kind))
@@ -166,8 +169,8 @@ internal fun OurTradesPage(startAsset: String, onClose: () -> Unit) {
                 val hrs = o.days * 24
                 val extra = if (o.sellIf != null) stringResource(R.string.ot_trailing, px(o.target), px(o.sellIf))
                     else com.goldaiquant.app.TradeDuration.doneBy(o.strength, hrs)?.let { stringResource(R.string.td_open_compare, it) }
-                TradeCard(Color(0xFF1D170A), Color(0xFF6B5A22), px(o.entry), o.nowPct?.let { pc(it) } ?: "—",
-                    if ((o.nowPct ?: 0.0) < 0) Dn else Up, stringResource(if (side == 1) R.string.os_now_rebuy else R.string.ot_now_target),
+                TradeCard(Color(0xFF1D170A), Color(0xFF6B5A22), px(o.entry), stringResource(R.string.ot_open),
+                    WaitGold, stringResource(if (side == 1) R.string.os_now_rebuy else R.string.ot_now_target),
                     (o.now?.let { px(it) } ?: "—") + " · " + px(o.target), stringResource(R.string.ot_since), dur(hrs),
                     stringResource(if (side == 1) R.string.os_sold_when else R.string.ot_bought_at, ltr(at(o.opened))) +
                         (strengthText(o.strength)?.let { " · $it" } ?: ""), if (side == 1) null else extra,
@@ -212,6 +215,33 @@ private fun TradeCard(bg: Color, edge: Color, buy: String, pct: String, pctColor
         }
         Text(foot, color = TextDim, fontSize = 11.5.sp, lineHeight = 17.sp)
         extra?.let { Text(it, color = TextDim, fontSize = 12.sp, lineHeight = 18.sp) }
+    }
+}
+
+@Composable
+private fun Donut(won: Int, lost: Int, open: Int) {
+    val total = won + lost + open
+    Box(Modifier.fillMaxWidth().padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(180.dp)) {
+            val w = 22.dp.toPx()
+            val st = Stroke(width = w)
+            val inset = w / 2
+            val arcSize = androidx.compose.ui.geometry.Size(size.width - w, size.height - w)
+            val tl = androidx.compose.ui.geometry.Offset(inset, inset)
+            drawArc(Color(0xFF26231F), 0f, 360f, false, tl, arcSize, style = st)
+            if (total > 0) {
+                var start = -90f
+                listOf(won to Up, lost to Dn, open to WaitGold).forEach { (n, c) ->
+                    val sweep = 360f * n / total
+                    if (sweep > 0f) drawArc(c, start, sweep, false, tl, arcSize, style = st)
+                    start += sweep
+                }
+            }
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(ltr("$total"), color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Black)
+            Text(stringResource(R.string.ot_total), color = TextDim, fontSize = 13.sp)
+        }
     }
 }
 

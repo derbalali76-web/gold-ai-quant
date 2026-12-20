@@ -1604,7 +1604,7 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="ex_paused_sub" formatted="false">Uma operação anterior neste ativo está perdendo e não se recuperou. «Comprar» volta quando ela se recuperar ou sair.</string>
     <string name="ex_exit_at" formatted="false">Saia se cair para</string>
     <string name="ex_exit_sub" formatted="false">Ali a previsão falhou: saia com uma perda pequena, não espere</string>
-    <string name="ot_tab_stop">🛑 Saídas (%1$d)</string>
+    <string name="ot_tab_stop">🛑 Perdidas (%1$d)</string>
     <string name="ot_none_stop" formatted="false">Nenhuma operação saiu no nível de saída.</string>
     <string name="ot_exited_at" formatted="false">Saiu a</string>
     <string name="vw_tomorrow_at">amanhã %1$s</string>
@@ -1629,4 +1629,6 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="nw_dir_up" formatted="false">↑ subindo após a notícia</string>
     <string name="nw_dir_down" formatted="false">↓ caindo após a notícia</string>
     <string name="nw_dir_flat" formatted="false">↔ sem direção clara ainda</string>
+    <string name="ot_lost" formatted="false">Perdidas</string>
+    <string name="ot_total" formatted="false">operações</string>
 </resources>

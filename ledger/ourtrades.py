@@ -57,6 +57,16 @@ STATE = Path("studies") / "our_trades_02_state.json"
 OUT = Path("studies") / "our_trades_v2.json"
 
 
+
+def _last(rows: list, k: int = 300) -> list:
+    """Newest first, at most k PER ASSET (2026-12-20: one cap of 300 for all assets hid every gold win)."""
+    out, seen = [], {}
+    for r in reversed(rows):
+        a = r.get("asset")
+        if seen.get(a, 0) < k:
+            seen[a] = seen.get(a, 0) + 1; out.append(r)
+    return out
+
 def target(a: str, e: float) -> float:
     return e + 15.0 if a == "XAU" else e * 1.0065
 
@@ -274,8 +284,8 @@ def stats(lines: list, st: dict, last: dict, now: datetime) -> dict:
     return {"version": VERSION, "since": st.get("since"), "recalculated": VERSION if st.get("recalc") else None, "total": summ(wins, opens, stops), "live": list(LIVE),
             "by_asset": {a: summ([w for w in wins if w["asset"] == a], [x for x in opens if x["asset"] == a],
                                  [x for x in stops if x["asset"] == a]) for a in ASSETS},
-            "wins": list(reversed(wins[-300:])), "open": sorted(opens, key=lambda x: x["opened"]),
-            "stops": list(reversed(stops[-300:])),
+            "wins": _last(wins), "open": sorted(opens, key=lambda x: x["opened"]),
+            "stops": _last(stops),
             "built_at": _iso(now)}
 
 
