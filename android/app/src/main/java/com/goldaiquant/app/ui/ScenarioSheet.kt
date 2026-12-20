@@ -83,11 +83,11 @@ internal object BreakRates {
         T["$asset|${if (up) "RES" else "SUP"}|$label"]?.let { Math.round(it).toInt() }
 }
 
-/** The level's strength label, from the phone engine (STRONG / MEDIUM / WEAK) or the server (قوي / متوسط / ضعيف). */
+/** The level's strength label, from the phone engine (STRONG / MEDIUM / WEAK) or the server (its Arabic labels). */
 internal fun levelLabel(l: Level): String? = when {
-    l.labelAr.contains("STRONG") || l.labelAr.contains("قوي") -> "STRONG"
-    l.labelAr.contains("MEDIUM") || l.labelAr.contains("متوسط") -> "MEDIUM"
-    l.labelAr.contains("WEAK") || l.labelAr.contains("ضعيف") -> "WEAK"
+    l.labelAr.contains("STRONG") || l.labelAr.contains("\u0642\u0648\u064a") -> "STRONG"
+    l.labelAr.contains("MEDIUM") || l.labelAr.contains("\u0645\u062a\u0648\u0633\u0637") -> "MEDIUM"
+    l.labelAr.contains("WEAK") || l.labelAr.contains("\u0636\u0639\u064a\u0641") -> "WEAK"
     else -> null
 }
 

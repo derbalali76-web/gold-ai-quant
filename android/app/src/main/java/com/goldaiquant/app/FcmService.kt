@@ -25,6 +25,7 @@ class FcmService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(m: RemoteMessage) {
+        if (!Account.entitled(applicationContext)) return   // owner 2026-12-20: notifications are for subscribers
         val d = m.data
         // an hour closed across a level: re-check the opportunity idea now (owner 2026-11-25: replaces the old
         // «scenario triggered» text, which could contradict the screen)
