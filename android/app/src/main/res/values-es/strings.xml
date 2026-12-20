@@ -1631,4 +1631,6 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="nw_dir_flat" formatted="false">↔ sin dirección clara aún</string>
     <string name="ot_lost" formatted="false">Perdidas</string>
     <string name="ot_total" formatted="false">operaciones</string>
+    <string name="h2_hit_down" formatted="false">✓ Bajada alcanzada</string>
+    <string name="h2_hit_up" formatted="false">✓ Subida alcanzada</string>
 </resources>

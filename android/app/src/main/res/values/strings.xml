@@ -1742,4 +1742,6 @@ It usually bounces %2$d%% — your call</string>
     <string name="nw_dir_flat" formatted="false">↔ no clear way yet</string>
     <string name="ot_lost" formatted="false">Lost</string>
     <string name="ot_total" formatted="false">trades</string>
+    <string name="h2_hit_down" formatted="false">✓ Down reached</string>
+    <string name="h2_hit_up" formatted="false">✓ Up reached</string>
 </resources>
