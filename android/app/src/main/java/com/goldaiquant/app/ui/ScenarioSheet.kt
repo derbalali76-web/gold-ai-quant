@@ -34,11 +34,68 @@ private val SUp = Color(0xFF3FBF6E)
 private val SDn = Color(0xFFE24B4A)
 private val SGold = Color(0xFFE8BE4A)
 
+/** levels-break-0.1 (research/levels_break, pre-registered, 2026-12-20): the measured share of approaches that broke
+ *  through and held beyond the level within 12 hours, by asset × side × strength label; only the cells that passed the
+ *  out-of-sample check (40 of 42) — the others read «غير مختبرة». */
+internal object BreakRates {
+    private val T = mapOf(
+        "XAU|RES|STRONG" to 46.9,
+        "XAU|RES|MEDIUM" to 46.4,
+        "XAU|RES|WEAK" to 49.0,
+        "XAU|SUP|STRONG" to 44.5,
+        "XAU|SUP|MEDIUM" to 45.5,
+        "XAU|SUP|WEAK" to 43.1,
+        "BTC|RES|STRONG" to 46.9,
+        "BTC|RES|MEDIUM" to 45.6,
+        "BTC|RES|WEAK" to 45.0,
+        "BTC|SUP|STRONG" to 43.4,
+        "BTC|SUP|MEDIUM" to 44.7,
+        "BTC|SUP|WEAK" to 43.1,
+        "ETH|RES|STRONG" to 46.2,
+        "ETH|RES|MEDIUM" to 47.0,
+        "ETH|RES|WEAK" to 46.3,
+        "ETH|SUP|STRONG" to 44.1,
+        "ETH|SUP|MEDIUM" to 44.6,
+        "SOL|RES|STRONG" to 44.3,
+        "SOL|RES|MEDIUM" to 45.1,
+        "SOL|RES|WEAK" to 46.5,
+        "SOL|SUP|STRONG" to 45.1,
+        "SOL|SUP|MEDIUM" to 45.4,
+        "SOL|SUP|WEAK" to 43.9,
+        "XRP|RES|STRONG" to 44.3,
+        "XRP|RES|MEDIUM" to 45.0,
+        "XRP|RES|WEAK" to 45.0,
+        "XRP|SUP|STRONG" to 46.6,
+        "XRP|SUP|MEDIUM" to 45.3,
+        "XRP|SUP|WEAK" to 41.6,
+        "BNB|RES|STRONG" to 45.7,
+        "BNB|RES|MEDIUM" to 45.4,
+        "BNB|RES|WEAK" to 46.7,
+        "BNB|SUP|STRONG" to 45.8,
+        "BNB|SUP|MEDIUM" to 44.8,
+        "BNB|SUP|WEAK" to 42.9,
+        "DOGE|RES|STRONG" to 42.5,
+        "DOGE|RES|MEDIUM" to 43.2,
+        "DOGE|SUP|STRONG" to 46.3,
+        "DOGE|SUP|MEDIUM" to 44.1,
+        "DOGE|SUP|WEAK" to 44.0)
+    fun of(asset: String, up: Boolean, label: String): Int? =
+        T["$asset|${if (up) "RES" else "SUP"}|$label"]?.let { Math.round(it).toInt() }
+}
+
+/** The level's strength label, from the phone engine (STRONG / MEDIUM / WEAK) or the server (قوي / متوسط / ضعيف). */
+internal fun levelLabel(l: Level): String? = when {
+    l.labelAr.contains("STRONG") || l.labelAr.contains("قوي") -> "STRONG"
+    l.labelAr.contains("MEDIUM") || l.labelAr.contains("متوسط") -> "MEDIUM"
+    l.labelAr.contains("WEAK") || l.labelAr.contains("ضعيف") -> "WEAK"
+    else -> null
+}
+
 /** owner 2026-12-20 (mockup «نعم»): a tap on a scenario card — the frame's candles with the level to break, the target,
  *  the price and the other side's level; the level's strength and its breakout chance (only when the level model is
  *  validated and calibrated: 1 − its hold probability; otherwise «غير مختبرة» — never an invented figure); one sentence. */
 @Composable
-internal fun ScenarioSheet(up: Boolean, x: H2View, candles: Candles?, price: Double?, onBars: (String) -> Unit, onClose: () -> Unit) {
+internal fun ScenarioSheet(asset: String, up: Boolean, x: H2View, candles: Candles?, price: Double?, onBars: (String) -> Unit, onClose: () -> Unit) {
     val tf = if (x.c.horizon == "HOURS") "H1" else "D1"
     LaunchedEffect(tf) { if (candles == null) onBars(tf) }
     val side = if (up) x.v.up else x.v.down
@@ -51,13 +108,14 @@ internal fun ScenarioSheet(up: Boolean, x: H2View, candles: Candles?, price: Dou
             ?.takeIf { kotlin.math.abs(it.price - side.trigger) <= maxOf(it.zoneHigh - it.zoneLow, side.trigger * 0.002) }
         val n = if (x.c.horizon == "HOURS") 60 else if (x.c.horizon == "WEEK") 30 else 90
         ScenarioChart(candles, n, side.trigger, side.target, price, other?.trigger, up, Modifier.fillMaxWidth().height(200.dp))
-        val strengthTxt = when {
-            lv == null -> "—"
-            (lv.strength ?: 0) >= 70 || lv.tests >= 5 -> "●●● " + stringResource(R.string.sc3_strong)
-            (lv.strength ?: 0) >= 40 || lv.tests >= 3 -> "●●○ " + stringResource(R.string.sc3_medium)
-            else -> "●○○ " + stringResource(R.string.sc3_weak)
+        val label = lv?.let { levelLabel(it) }
+        val strengthTxt = when (label) {
+            "STRONG" -> "●●● " + stringResource(R.string.sc3_strong)
+            "MEDIUM" -> "●●○ " + stringResource(R.string.sc3_medium)
+            "WEAK" -> "●○○ " + stringResource(R.string.sc3_weak)
+            else -> "—"
         }
-        val brk = lv?.holdProbability?.let { Math.round((1 - it) * 100).toInt() }
+        val brk = label?.let { BreakRates.of(asset, up, it) }
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             val rb = RoundedCornerShape(10.dp)
             Column(Modifier.weight(1f).background(Color(0xFF0B0B0D), rb).padding(vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
