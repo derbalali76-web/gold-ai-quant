@@ -1618,7 +1618,7 @@ private fun TrustDialog(t: Trust?, position: String = "CASH", onClose: () -> Uni
             ScenarioSection(t, position)
             Body(ltr("SHA-256 " + t.head.take(16) + "…"), TextDim, 10.sp)
         }
-        TextButton(onClick = { uri.openUri(TrustLedger.REPO_URL) }) {
+        TextButton(onClick = { uri.openUri(TrustLedger.SITE_URL) }) {
             Text(stringResource(R.string.trust_verify), color = Gold, fontWeight = FontWeight.Bold)
         }
     }
@@ -1712,7 +1712,7 @@ private fun HowDialog(onClose: () -> Unit) {
         listOf(R.string.how_1, R.string.how_2, R.string.how_3, R.string.how_4, R.string.how_5, R.string.how_6).forEach {
             Body("• " + stringResource(it), TextMain, 12.sp)
         }
-        TextButton(onClick = { uri.openUri(TrustLedger.REPO_URL) }) {
+        TextButton(onClick = { uri.openUri(TrustLedger.SITE_URL) }) {
             Text(stringResource(R.string.trust_verify), color = Gold, fontWeight = FontWeight.Bold)
         }
         Body(stringResource(R.string.how_disclaimer), TextDim, 11.sp)
@@ -2309,7 +2309,7 @@ private fun RecordPage(rows: List<BriefRow>, ranges: List<RangeRow>, onMore: () 
                             line(stringResource(R.string.rec_base_up), sm.baselineUp)
                         }
                         Text(stringResource(R.string.rec_verify), color = WaitGold, fontSize = 12.sp,
-                            modifier = Modifier.clickable(role = Role.Button) { uri.openUri(TrustLedger.REPO_URL) })
+                            modifier = Modifier.clickable(role = Role.Button) { uri.openUri(TrustLedger.SITE_URL) })
                         Text(stringResource(R.string.rec_more), color = TextDim, fontSize = 12.sp,
                             modifier = Modifier.clickable(role = Role.Button, onClick = onMore))
                     }

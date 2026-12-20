@@ -7,6 +7,8 @@ plugins {
 }
 
 android {
+    // Play splits language resources by device locale; the in-app language picker needs all of them.
+    bundle { language { enableSplit = false } }
     namespace = "com.goldaiquant.app"
     compileSdk = 35
 
