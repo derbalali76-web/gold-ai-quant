@@ -52,6 +52,8 @@ for attempt in 1 2 3 4; do
   [ -f ourtrades.py ] && { python3 ourtrades.py . || true; }
   # «صفقاتنا — بيع ثم إعادة شراء» (our-sells-0.1, 2026-12-11)
   [ -f oursells.py ] && { python3 oursells.py . || true; }
+  # studies-chain-0.1 (2026-12-20): the trade records join the hash chain (studies/chain.jsonl)
+  [ -f studies_chain.py ] && { python3 studies_chain.py update . || true; }
   # the public results page (results-page-0.1, 2026-12-10): per-frame forecast results, latest and running ones
   [ -f results.py ] && { python3 results.py . || true; }
   python3 monitor.py --issuer "$IN/issuer.txt" "$IN"/snap_XAU.json "$IN"/snap_BTC.json "$IN"/snap_ETH.json \
@@ -62,6 +64,11 @@ for attempt in 1 2 3 4; do
     printf '%s  ledger.jsonl head at %s (lines: %s)\n' \
       "$(tail -n1 ledger.jsonl | python3 -c 'import json,sys;print(json.loads(sys.stdin.read())["hash"])')" \
       "$(date -u +%FT%TZ)" "$(wc -l < ledger.jsonl)" > "anchors/$d.txt"
+    if [ -s studies/chain.jsonl ]; then
+      printf '%s  studies/chain.jsonl head (lines: %s)\n' \
+        "$(tail -n1 studies/chain.jsonl | python3 -c 'import json,sys;print(json.loads(sys.stdin.read())["hash"])')" \
+        "$(wc -l < studies/chain.jsonl)" >> "anchors/$d.txt"
+    fi
   fi
   if [ "$ots_ready" = 0 ]; then pip install -q opentimestamps-client >/dev/null 2>&1 && ots_ready=1; fi
   if [ "$ots_ready" = 1 ]; then

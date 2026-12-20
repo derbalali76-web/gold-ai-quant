@@ -15,6 +15,11 @@ gold (XAU/USD) and crypto (BTC, ETH, SOL — each with its own record in `stats.
   [OpenTimestamps](https://opentimestamps.org) (anchored in the Bitcoin blockchain, outside GitHub). A rewritten
   history would no longer match an anchor that already exists. Check an anchor: `pip install opentimestamps-client`
   then `ots verify anchors/YYYY-MM-DD.txt.ots` (proofs become verifiable a few hours after stamping).
+- **Trade records (since 2026-12-20, studies-chain-0.1):** the «صفقاتنا» event files in `studies/` (buy side
+  `our_trades_02.jsonl`, sell side `our_sells_02.jsonl`, and the other `studies/*.jsonl` event files) are chained in
+  `studies/chain.jsonl`: each hourly line holds the line count and SHA-256 of every file plus the hash of the previous
+  chain line. Files are append-only; if one is ever rewritten, the next chain line says so in `rewritten` — it cannot
+  be done silently. The daily anchor carries this chain's head too. Check: `python3 studies_chain.py verify .`
 - Since 2026-11-15 (rule 2) a snapshot is recorded only if it is at most 20 minutes old (was 2 hours): the recorded
   price must be one that could still be traded at recording time. Older lines keep the rule they were written under.
 
