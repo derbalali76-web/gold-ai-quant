@@ -11,8 +11,8 @@ AR = _m("ar", ROOT / "research" / "account_rules" / "run.py")
 AR.SYM.update({"XRP": "XRPUSDT", "BNB": "BNBUSDT", "DOGE": "DOGEUSDT"})
 sys.path.insert(0, str(ROOT / "ledger"))
 OT = _m("ourtrades", ROOT / "research" / "exits" / "ourtrades_ref.py")
-VARS = {"BASE": (0, 0, 0, 0, 0), "T24": (0, 0, 0, 24, 0), "T24+P1": (0, 0, 0, 24, 1.0), "T24+P1.5": (0, 0, 0, 24, 1.5),
-        "T24+P2": (0, 0, 0, 24, 2.0), "T24+P3": (0, 0, 0, 24, 3.0)}
+VARS = {"BASE": (0, 0, 0, 0, 0), "T24+P3": (0, 0, 0, 24, 3.0), "T48+P5": (0, 0, 0, 48, 5.0), "T48+P3": (0, 0, 0, 48, 3.0),
+        "T24+P5": (0, 0, 0, 24, 5.0)}
 
 
 def plans(a, P):
