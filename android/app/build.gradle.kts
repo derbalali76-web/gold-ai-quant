@@ -24,6 +24,17 @@ android {
     // One fixed signing key for every build (CI runners would otherwise each generate a new debug key, and
     // Android refuses to update an app signed with a different key). Debug/test key only — not for the Play Store.
     signingConfigs {
+        // 2026-12-20 (owner, Google Play): the private upload key, only when the CI secrets are there (-Pupload=true);
+        // the sideload APK keeps the debug key so it still updates over the installed app
+        create("upload") {
+            val ks = System.getenv("ANDROID_KEYSTORE_FILE")
+            if (ks != null) {
+                storeFile = file(ks)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
         getByName("debug") {
             storeFile = file("ci-debug.jks")
             storePassword = "android"
@@ -38,7 +49,8 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Signed with the debug key so the CI artifact is installable; use your own keystore for distribution.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (project.findProperty("upload") == "true") signingConfigs.getByName("upload")
+                            else signingConfigs.getByName("debug")
         }
     }
     compileOptions {

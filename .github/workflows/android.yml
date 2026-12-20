@@ -23,6 +23,18 @@ jobs:
         run: ./gradlew --no-daemon testDebugUnitTest
       - name: Build debug + release APK
         run: ./gradlew --no-daemon assembleDebug assembleRelease
+      - name: Google Play bundle (AAB) signed with the private upload key (only when the secrets are set)
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KS_B64" ]; then echo "no upload key secrets: no AAB"; exit 0; fi
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/upload.jks" ./gradlew --no-daemon bundleRelease -Pupload=true
+          rm -f "$RUNNER_TEMP/upload.jks"
+          ls -la app/build/outputs/bundle/release/
       - name: APK sizes
         run: ls -la app/build/outputs/apk/*/*.apk
       - name: Publish APK as release "Latest APK" (artifact storage quota is full)
@@ -31,6 +43,7 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: |
           FILES="android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          [ -f android/app/build/outputs/bundle/release/app-release.aab ] && FILES="$FILES android/app/build/outputs/bundle/release/app-release.aab"
           ls -la $FILES || FILES="$(ls android/app/build/outputs/apk/*/*.apk)"
           gh release view latest-apk >/dev/null 2>&1 || gh release create latest-apk --title "Latest APK" --notes "Latest build" --target "$GITHUB_SHA"
           gh release edit latest-apk --draft=false --latest --notes "Built from ${GITHUB_SHA::7}"
