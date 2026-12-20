@@ -16,6 +16,8 @@ that has not reached its target after TMAX hours of an open market (one count pe
 weekend) is closed at that hour's close, whatever the price; the record since 2026-12-09 recomputed once under 0.5.
 0.5.1 (owner 2026-12-16 «نعم», exits-0.3 pre-registered, P = 3 % the only one past the bar): before the 24 h, a trade is
 also closed the first hour whose low is 3 % under its entry, at min(entry × 0.97, open); recomputed since 2026-12-09.
+0.5.2 (owner 2026-12-20 «48 ساعة و5%»): TMAX 48 open-market hours, PCT 5 %; the record since 2026-12-09 recomputed.
+0.5.3 (2026-12-20, exits-0.6): PCT 3 % with TMAX 48 — the grid rule with the least drawdown (505 vs 661 for 48h+5%); record recomputed.
 «صفقاتنا» our-trades-0.1 (owner 2026-12-09 «نعم» to the mockup s2): one trade every time the app said «اشترِ عند X».
 
 Owner: «اريده ان يسجل عندما يقول التطبيق اشتر من السعر كذا اذا ارتد بنسبة 0.65 يبيع ويسجل صفقة ناجحة واذا رأى التطبيق
@@ -47,7 +49,7 @@ from typing import Optional
 
 from ideas import BARS, FEE, FILE as IDEAS, _append, _load, _ts
 
-VERSION = "our-trades-0.5.1"   # 0.2 (2026-12-10): a fall back under the sell level INSIDE an hour sells at that level
+VERSION = "our-trades-0.5.3"   # 0.2 (2026-12-10): a fall back under the sell level INSIDE an hour sells at that level
 ASSETS = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
 FILE = Path("studies") / "our_trades_02.jsonl"      # 0.4.1: a fresh start (owner 2026-12-15, before any release)
 STATE = Path("studies") / "our_trades_02_state.json"
@@ -96,8 +98,8 @@ def _active(ideas: list, t: datetime) -> Optional[dict]:
 
 
 LIVE = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")   # 0.5: every asset again (owner)
-TMAX = 24                  # 0.5: open-market hours before a trade that has not reached its target is closed
-PCT = 3.0                  # 0.5.1: % under the entry that closes it before then
+TMAX = 48                  # 0.5.2 (owner 2026-12-20): 48 (was 24); 0.5: open-market hours before a trade that has not reached its target is closed
+PCT = 3.0                  # 0.5.3 (owner 2026-12-20 «افعل كل ما يلزم», exits-0.6 least-loss rule): 3 % (0.5.2 was 5)
 
 
 def _exit(i: dict, e: float) -> Optional[float]:

@@ -537,8 +537,8 @@ internal fun exitLevel(asset: String, down: Boolean, lv: Double, other: Double?)
 
 /** 24 open-market hours from [from]: gold skips its weekend (Fri 22:00 – Sun 22:00 UTC). */
 internal fun deadline(asset: String, from: java.time.Instant): java.time.Instant {
-    if (asset != "XAU") return from.plusSeconds(24 * 3600)
-    var t = from; var left = 24 * 60L
+    if (asset != "XAU") return from.plusSeconds(48 * 3600)
+    var t = from; var left = 48 * 60L
     while (left > 0) {
         val z = t.atZone(java.time.ZoneOffset.UTC)
         val closed = (z.dayOfWeek == java.time.DayOfWeek.FRIDAY && z.hour >= 22) || z.dayOfWeek == java.time.DayOfWeek.SATURDAY ||

@@ -20,8 +20,8 @@ from typing import Optional
 
 from ideas import BARS, FEE, FILE as IDEAS, _append, _load, _ts
 
-VERSION = "our-sells-0.2"
-TMAX = 24
+VERSION = "our-sells-0.3.1"
+TMAX = 48     # 0.3 (owner 2026-12-20): 48 h and 5 %, one rule for both sides
 PCT = 3.0
 ASSETS = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
 FILE = Path("studies") / "our_sells_02.jsonl"
