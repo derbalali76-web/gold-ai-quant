@@ -23,9 +23,9 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "studies-chain-0.1"
+VERSION = "studies-chain-1.0"   # record-1.0 (2026-12-20): a new chain for the locked record
 GENESIS = "0" * 64
-FILES = ("our_trades_02.jsonl", "our_sells_02.jsonl", "forecasts.jsonl", "beginner_ideas.jsonl",
+FILES = ("our_trades_03.jsonl", "our_sells_03.jsonl", "forecasts.jsonl", "beginner_ideas.jsonl",
          "advice_units.jsonl", "lean_targets.jsonl", "portfolio_02.jsonl")
 
 

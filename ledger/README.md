@@ -15,11 +15,16 @@ gold (XAU/USD) and crypto (BTC, ETH, SOL — each with its own record in `stats.
   [OpenTimestamps](https://opentimestamps.org) (anchored in the Bitcoin blockchain, outside GitHub). A rewritten
   history would no longer match an anchor that already exists. Check an anchor: `pip install opentimestamps-client`
   then `ots verify anchors/YYYY-MM-DD.txt.ots` (proofs become verifiable a few hours after stamping).
-- **Trade records (since 2026-12-20, studies-chain-0.1):** the «صفقاتنا» event files in `studies/` (buy side
-  `our_trades_02.jsonl`, sell side `our_sells_02.jsonl`, and the other `studies/*.jsonl` event files) are chained in
-  `studies/chain.jsonl`: each hourly line holds the line count and SHA-256 of every file plus the hash of the previous
-  chain line. Files are append-only; if one is ever rewritten, the next chain line says so in `rewritten` — it cannot
-  be done silently. The daily anchor carries this chain's head too. Check: `python3 studies_chain.py verify .`
+- **Trade records — record 1.0 (locked 2026-12-20):** «صفقاتنا» follows ONE rule: buy when the app said «اشترِ»
+  (now, or at the support it named), sell at +0.65 % (gold +15 USD); otherwise out at market at −5 % or after 48 hours of
+  an open market. The sell side mirrors it (sell, buy back at −0.65 % / gold −15 USD, or at +5 % / after 48 hours).
+  The events are in `studies/our_trades_03.jsonl` and `studies/our_sells_03.jsonl`. Trades opened from 2026-12-09 (sells
+  2026-12-11) to 2026-12-20 were computed under this rule from the ideas the app recorded at the time; from 2026-12-20 on
+  they are recorded live, hour by hour. The rule is locked (tests/test_v62_record_lock.py); a different rule would be a
+  new record version with new files, never an edit of this one.
+  `studies/chain.jsonl` chains these files hour by hour (line count + SHA-256 of each file + the previous line's hash);
+  a rewrite of an old line would be declared in `rewritten`, and the daily anchor carries the chain's head.
+  Check: `python3 studies_chain.py verify .`
 - Since 2026-11-15 (rule 2) a snapshot is recorded only if it is at most 20 minutes old (was 2 hours): the recorded
   price must be one that could still be traded at recording time. Older lines keep the rule they were written under.
 
