@@ -429,7 +429,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
         Sheet.SignalsSheet -> AllSignalsPage { sheet = Sheet.WhatSheet }
         is Sheet.ScenarioSheetOf -> if (d != null && card != null) {
             val tf = if (card.horizon == "HOURS") "H1" else "D1"
-            ScenarioSheet(sh.up, h2View(card, s, d), s.candles["${s.asset}/$tf"], s.live[s.asset]?.price ?: d.quote,
+            ScenarioSheet(s.asset, sh.up, h2View(card, s, d), s.candles["${s.asset}/$tf"], s.live[s.asset]?.price ?: d.quote,
                 onBars = { onBars(s.asset, it) }) { sheet = null }
         }
         Sheet.RadarSheet -> RadarSheet(s.unified?.assets?.get(s.asset), onPaper = { sheet = Sheet.TradeSheet }) { sheet = null }
