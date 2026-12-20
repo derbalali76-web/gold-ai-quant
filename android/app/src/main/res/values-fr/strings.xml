@@ -1631,4 +1631,6 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="nw_dir_flat" formatted="false">↔ pas de direction claire</string>
     <string name="ot_lost" formatted="false">Perdants</string>
     <string name="ot_total" formatted="false">trades</string>
+    <string name="h2_hit_down" formatted="false">✓ Baisse atteinte</string>
+    <string name="h2_hit_up" formatted="false">✓ Hausse atteinte</string>
 </resources>

@@ -360,7 +360,7 @@ internal fun H2TrendBar(x: H2View, asset: String? = null, price: Double? = null,
     val pl0 = asset?.let { com.goldaiquant.app.LedgerPlans.current(it, false, System.currentTimeMillis(), price, x.c.horizon) }
         ?.takeIf { it.view }
     val pl = pl0?.takeIf { it.forecast != null && it.level != null }
-    if (pl != null) { ForecastBar(pl, x.c.horizon, onClick); return }
+    if (pl != null) { ForecastBar(pl, x.c.horizon, price, onClick); return }
     // audit 2026-12-10: the recorded forecast says «no level near» — the strip says the same (not the old scenario)
     if (pl0 != null) { NoForecastBar(x.c.horizon, !pl0.local && asset != null && com.goldaiquant.app.LedgerPlans.paused(asset), onClick); return }
     val (word, color, up) = when (x.v.likely) {
@@ -406,10 +406,32 @@ private fun NoForecastBar(horizon: String, paused: Boolean, onClick: () -> Unit)
     }
 }
 
+@Composable
+private fun ForecastHitBar(up: Boolean, level: Double, horizon: String, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    Row(Modifier.fillMaxWidth().clip(shape).background(H2Gold.copy(alpha = 0.10f)).border(1.dp, H2Gold.copy(alpha = 0.7f), shape)
+        .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.h2_forecast) + " (" + horizonName(horizon) + "):", color = Color.White, fontFamily = Cairo,
+            fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 16.sp, maxLines = 1)
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(if (up) R.string.h2_hit_up else R.string.h2_hit_down), color = H2Gold, fontFamily = Cairo,
+            fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, lineHeight = 16.sp, maxLines = 1)
+        Spacer(Modifier.width(4.dp))
+        Text(ltr(level.p2()), color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.Black, fontSize = 16.sp,
+            lineHeight = 18.sp, maxLines = 1)
+    }
+}
+
 /** The forecast strip: «التوقّع (شهر): ⬆ صعود نحو X · صحّ 63 من 100» — the same level as «ماذا أفعل؟». */
 @Composable
-private fun ForecastBar(pl: com.goldaiquant.app.LedgerPlans.Plan, horizon: String, onClick: () -> Unit) {
+private fun ForecastBar(pl: com.goldaiquant.app.LedgerPlans.Plan, horizon: String, price: Double?, onClick: () -> Unit) {
     val up = pl.forecast == "UP"
+    // owner 2026-12-20 («التوقع والسعر متناقضان»: «هبوط نحو 3658.15» with the price at 3656): a forecast whose level was
+    // reached (recorded TARGET, or the live price at / past it) says so — «✓ تحقّق» — instead of «نحو» an already passed level
+    val lv = pl.level!!
+    val hit = pl.finished == "TARGET" || (price != null && (if (up) price >= lv else price <= lv))
+    if (hit) { ForecastHitBar(up, lv, horizon, onClick); return }
     val color = if (up) H2Green else H2Red
     val acc = when (horizon) { "WEEK" -> 62; "MONTH" -> 63; else -> 57 }   // research/trend_vs_near, all periods
     val shape = RoundedCornerShape(14.dp)

@@ -1741,4 +1741,6 @@
     <string name="nw_dir_flat" formatted="false">↔ بلا اتجاه واضح بعد</string>
     <string name="ot_lost" formatted="false">خاسرة</string>
     <string name="ot_total" formatted="false">صفقة</string>
+    <string name="h2_hit_down" formatted="false">✓ تحقّق الهبوط إلى</string>
+    <string name="h2_hit_up" formatted="false">✓ تحقّق الصعود إلى</string>
 </resources>

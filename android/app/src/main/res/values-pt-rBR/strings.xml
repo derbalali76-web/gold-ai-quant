@@ -1631,4 +1631,6 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="nw_dir_flat" formatted="false">↔ sem direção clara ainda</string>
     <string name="ot_lost" formatted="false">Perdidas</string>
     <string name="ot_total" formatted="false">operações</string>
+    <string name="h2_hit_down" formatted="false">✓ Queda atingida</string>
+    <string name="h2_hit_up" formatted="false">✓ Alta atingida</string>
 </resources>
