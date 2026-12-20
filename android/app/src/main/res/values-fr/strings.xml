@@ -1609,14 +1609,14 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="ot_exited_at" formatted="false">Sorti à</string>
     <string name="vw_tomorrow_at">demain %1$s</string>
     <string name="h2_no_target">pas de cible claire après</string>
-    <string name="ex_time" formatted="false">⏱ Sortez au marché s’il baisse de 3 % ou n’atteint pas la cible en 24 h</string>
-    <string name="ex_time_gold" formatted="false">⏱ Sortez au marché s’il baisse de 3 % ou n’atteint pas la cible en 24 h de cotation (le week-end ne compte pas)</string>
+    <string name="ex_time" formatted="false">⏱ Sortez au marché s’il baisse de 5 % ou n’atteint pas la cible en 48 h</string>
+    <string name="ex_time_gold" formatted="false">⏱ Sortez au marché s’il baisse de 5 % ou n’atteint pas la cible en 48 h de cotation (le week-end ne compte pas)</string>
     <string name="ex_time_sub" formatted="false">Ainsi aucun trade ne reste bloqué. Règle testée sur deux ans.</string>
     <string name="ep_target" formatted="false">Vendre à (cible)</string>
     <string name="ep_until">⏱ Et si la cible n’est pas atteinte avant %1$s</string>
-    <string name="ep_within" formatted="false">⏱ Et si la cible n’est pas atteinte 24 h après l’achat</string>
-    <string name="ep_sub" formatted="false">Sortez au marché — 24 h après l’achat</string>
-    <string name="ep_sub_gold" formatted="false">Sortez au marché — 24 h de cotation après l’achat (le week-end ne compte pas)</string>
+    <string name="ep_within" formatted="false">⏱ Et si la cible n’est pas atteinte 48 h après l’achat</string>
+    <string name="ep_sub" formatted="false">Sortez au marché — 48 h après l’achat</string>
+    <string name="ep_sub_gold" formatted="false">Sortez au marché — 48 h de cotation après l’achat (le week-end ne compte pas)</string>
     <string name="ep_first" formatted="false">Le premier des deux. Ainsi le trade ne reste jamais bloqué.</string>
     <string name="rec_rng_lbl_24h">fourchettes justes (quotidienne)</string>
     <string name="td_day_only">Le trade réussit à %1$d %% en un jour</string>

@@ -63,6 +63,6 @@ def test_recalc_once_from_since(tmp_path, monkeypatch):
 
 
 def test_pct_stop_before_the_clock(tmp_path):      # 0.5.1: −3 % closes it before 24 h
-    bars = [bar(0, 3700, 3701, 3699, 3700), bar(1, 3700, 3702, 3690, 3692), bar(2, 3692, 3693, 3580, 3590)]
+    bars = [bar(0, 3700, 3701, 3699, 3700), bar(1, 3700, 3702, 3690, 3692), bar(2, 3692, 3693, 3500, 3510)]   # > −5 %
     r = _run(tmp_path, "XAU", bars, [(0, {"kind": "BUY_NOW", "buy_at": 3700.0, "supports": [3680.0], "atr_h1": 8})])
-    assert r["total"]["stopped"] == 1 and r["stops"][0]["exit"] == round(3700 * 0.97, 6)
+    assert r["total"]["stopped"] == 1 and r["stops"][0]["exit"] == round(3700 * (1 - O.PCT / 100), 6)

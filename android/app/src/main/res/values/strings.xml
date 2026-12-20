@@ -1720,14 +1720,14 @@ It usually bounces %2$d%% — your call</string>
     <string name="ot_exited_at" formatted="false">Exited at</string>
     <string name="vw_tomorrow_at">tomorrow %1$s</string>
     <string name="h2_no_target">no clear target past it</string>
-    <string name="ex_time" formatted="false">⏱ Exit at market if it falls 3 % or misses the target within 24 hours</string>
-    <string name="ex_time_gold" formatted="false">⏱ Exit at market if it falls 3 % or misses the target within 24 trading hours (weekends do not count)</string>
+    <string name="ex_time" formatted="false">⏱ Exit at market if it falls 5 % or misses the target within 48 hours</string>
+    <string name="ex_time_gold" formatted="false">⏱ Exit at market if it falls 5 % or misses the target within 48 trading hours (weekends do not count)</string>
     <string name="ex_time_sub" formatted="false">So no trade stays stuck. A rule tested over two years.</string>
     <string name="ep_target" formatted="false">Sell at (target)</string>
     <string name="ep_until">⏱ And if the target is not reached by %1$s</string>
-    <string name="ep_within" formatted="false">⏱ And if the target is not reached within 24 h of buying</string>
-    <string name="ep_sub" formatted="false">Exit at market — 24 hours from the buy</string>
-    <string name="ep_sub_gold" formatted="false">Exit at market — 24 trading hours from the buy (weekends do not count)</string>
+    <string name="ep_within" formatted="false">⏱ And if the target is not reached within 48 h of buying</string>
+    <string name="ep_sub" formatted="false">Exit at market — 48 hours from the buy</string>
+    <string name="ep_sub_gold" formatted="false">Exit at market — 48 trading hours from the buy (weekends do not count)</string>
     <string name="ep_first" formatted="false">Whichever comes first. So the trade never gets stuck.</string>
     <string name="rec_rng_lbl_24h">correct ranges (daily range)</string>
     <string name="td_day_only">The trade succeeds %1$d%% of the time within a day</string>
