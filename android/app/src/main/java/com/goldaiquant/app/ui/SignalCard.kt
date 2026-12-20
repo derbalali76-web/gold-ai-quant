@@ -554,7 +554,7 @@ internal fun deadline(asset: String, from: java.time.Instant): java.time.Instant
 internal fun ExitPlanBox(asset: String, entry: Double, buyNow: Boolean) {
     val rb = RoundedCornerShape(10.dp)
     val tgt = if (asset == "XAU") entry + 15.0 else entry * 1.0065
-    val stop = entry * 0.95
+    val stop = entry * 0.97
     val fmt = { v: Double -> ltr(Assets.fmtLike(v, entry)) }
     Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(Modifier.weight(1f).background(Color(0xFF13241A), rb).border(1.dp, Color(0xFF2E6B42), rb).padding(8.dp),
@@ -567,7 +567,7 @@ internal fun ExitPlanBox(asset: String, entry: Double, buyNow: Boolean) {
             horizontalAlignment = Alignment.CenterHorizontally) {
             Text(stringResource(R.string.ex_exit_at), color = Color(0xFFF5B5B5), fontSize = 12.sp)
             Text(fmt(stop), color = Color(0xFFFF8A8A), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-            Text(ltr("−5%"), color = Color(0xFFF5B5B5), fontSize = 11.sp)
+            Text(ltr("−3%"), color = Color(0xFFF5B5B5), fontSize = 11.sp)
         }
     }
     Column(Modifier.fillMaxWidth().padding(top = 8.dp).background(Color(0xFF1B1B1B), rb).padding(9.dp),

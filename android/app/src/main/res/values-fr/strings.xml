@@ -1355,7 +1355,7 @@
     <string name="ot_open_days">Ouvert depuis %1$d jours</string>
     <string name="ot_open_hours">Ouvert depuis %1$d h</string>
     <string name="ot_wins_at">Gagne à %1$s · prix actuel %2$s</string>
-    <string name="ot_rules" formatted="false">Achète quand l’app dit « Acheter maintenant » (au prix de ce moment) ou au support indiqué. Après +0,65 % (or +15 $) il attend tant que le prix monte, puis vend — jamais sous cette cible. Sans stop : un trade sans rebond reste ouvert, compté à son résultat actuel.</string>
+    <string name="ot_rules" formatted="false">Achète quand l’app dit « Acheter maintenant » (au prix de ce moment) ou au support indiqué. Après +0,65 % (or +15 $) il attend tant que le prix monte, puis vend — jamais sous cette cible. Un trade qui n’atteint pas l’objectif est clôturé au marché à −3 % ou après 48 h de marché ouvert.</string>
     <string name="ot_strong" formatted="false">niveau fort</string>
     <string name="ot_medium" formatted="false">niveau moyen</string>
     <string name="ot_weak" formatted="false">niveau faible</string>
@@ -1593,7 +1593,7 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="os_sold_when">Vendu %1$s</string>
     <string name="os_waited">a attendu — la baisse a continué</string>
     <string name="os_now_rebuy">Prix actuel · rachat à</string>
-    <string name="os_rules" formatted="false">Vend au niveau donné par l’app au détenteur. Après −0,65 % (or −15 $) il attend tant que le prix baisse, puis rachète — jamais au-dessus de cette cible. Sans stop : une vente suivie d’une hausse reste ouverte, comptée avec ce que la hausse coûte.</string>
+    <string name="os_rules" formatted="false">Vend au niveau donné par l’app au détenteur. Après −0,65 % (or −15 $) il attend tant que le prix baisse, puis rachète — jamais au-dessus de cette cible. Une vente suivie d’une hausse est rachetée à +3 % ou après 48 h de marché ouvert.</string>
     <string name="ot_kind_now">Acheter maintenant</string>
     <string name="ot_kind_dip">Acheter au support</string>
     <string name="ex_watch" formatted="false">À suivre seulement</string>
@@ -1609,8 +1609,8 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="ot_exited_at" formatted="false">Sorti à</string>
     <string name="vw_tomorrow_at">demain %1$s</string>
     <string name="h2_no_target">pas de cible claire après</string>
-    <string name="ex_time" formatted="false">⏱ Sortez au marché s’il baisse de 5 % ou n’atteint pas la cible en 48 h</string>
-    <string name="ex_time_gold" formatted="false">⏱ Sortez au marché s’il baisse de 5 % ou n’atteint pas la cible en 48 h de cotation (le week-end ne compte pas)</string>
+    <string name="ex_time" formatted="false">⏱ Sortez au marché s’il baisse de 3 % ou n’atteint pas la cible en 48 h</string>
+    <string name="ex_time_gold" formatted="false">⏱ Sortez au marché s’il baisse de 3 % ou n’atteint pas la cible en 48 h de cotation (le week-end ne compte pas)</string>
     <string name="ex_time_sub" formatted="false">Ainsi aucun trade ne reste bloqué. Règle testée sur deux ans.</string>
     <string name="ep_target" formatted="false">Vendre à (cible)</string>
     <string name="ep_until">⏱ Et si la cible n’est pas atteinte avant %1$s</string>

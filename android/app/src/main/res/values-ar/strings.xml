@@ -1465,7 +1465,7 @@
     <string name="ot_open_days">معلقة منذ %1$d يوم</string>
     <string name="ot_open_hours">معلقة منذ %1$d ساعة</string>
     <string name="ot_wins_at">تنجح عند %1$s · السعر الآن %2$s</string>
-    <string name="ot_rules" formatted="false">يشتري حين يقول التطبيق «اشترِ الآن» بسعر تلك اللحظة، أو عند الدعم الذي يحدده. بعد +0.65% (الذهب +15$) ينتظر ما دام السعر صاعداً ثم يبيع، ولا يبيع أبداً تحت هذا الهدف. بلا وقف خسارة: الصفقة التي لم ترتد تبقى معلقة وتُحسب بنتيجتها الحالية.</string>
+    <string name="ot_rules" formatted="false">يشتري حين يقول التطبيق «اشترِ الآن» بسعر تلك اللحظة، أو عند الدعم الذي يحدده. بعد +0.65% (الذهب +15$) ينتظر ما دام السعر صاعداً ثم يبيع، ولا يبيع أبداً تحت هذا الهدف. الصفقة التي لم تصل هدفها تُغلق بسعر السوق عند نزول 3% أو بعد 48 ساعة من السوق المفتوح.</string>
     <string name="ot_strong" formatted="false">مستوى قوي</string>
     <string name="ot_medium" formatted="false">مستوى متوسط</string>
     <string name="ot_weak" formatted="false">مستوى ضعيف</string>
@@ -1703,7 +1703,7 @@
     <string name="os_sold_when">باع %1$s</string>
     <string name="os_waited">انتظر لأن النزول استمر</string>
     <string name="os_now_rebuy">السعر الآن · إعادة الشراء</string>
-    <string name="os_rules" formatted="false">يبيع عند المستوى الذي حدده التطبيق لمن يملك الأصل. بعد نزول 0.65% (الذهب 15$) ينتظر ما دام السعر نازلاً ثم يعيد الشراء، ولا يعيد الشراء أبداً فوق هذا الهدف. بلا وقف خسارة: البيع الذي صعد السعر بعده يبقى معلقاً ويُحسب بما كلّفه الصعود الآن.</string>
+    <string name="os_rules" formatted="false">يبيع عند المستوى الذي حدده التطبيق لمن يملك الأصل. بعد نزول 0.65% (الذهب 15$) ينتظر ما دام السعر نازلاً ثم يعيد الشراء، ولا يعيد الشراء أبداً فوق هذا الهدف. البيع الذي صعد السعر بعده يُعاد شراؤه عند صعود 3% أو بعد 48 ساعة من السوق المفتوح.</string>
     <string name="ot_kind_now">اشترِ الآن</string>
     <string name="ot_kind_dip">اشترِ عند الدعم</string>
     <string name="ex_watch" formatted="false">للمتابعة فقط</string>
@@ -1719,8 +1719,8 @@
     <string name="ot_exited_at" formatted="false">خرج عند</string>
     <string name="vw_tomorrow_at">غداً %1$s</string>
     <string name="h2_no_target">لا هدف واضح بعده</string>
-    <string name="ex_time" formatted="false">⏱ اخرج بسعر السوق إن نزل 5% أو لم يصل الهدف خلال 48 ساعة</string>
-    <string name="ex_time_gold" formatted="false">⏱ اخرج بسعر السوق إن نزل 5% أو لم يصل الهدف خلال 48 ساعة تداول (العطلة لا تُحسب)</string>
+    <string name="ex_time" formatted="false">⏱ اخرج بسعر السوق إن نزل 3% أو لم يصل الهدف خلال 48 ساعة</string>
+    <string name="ex_time_gold" formatted="false">⏱ اخرج بسعر السوق إن نزل 3% أو لم يصل الهدف خلال 48 ساعة تداول (العطلة لا تُحسب)</string>
     <string name="ex_time_sub" formatted="false">هكذا لا تبقى الصفقة عالقة. قاعدة مختبرة على سنتين.</string>
     <string name="ep_target" formatted="false">بِع عند (الهدف)</string>
     <string name="ep_until">⏱ وإن لم يصل الهدف حتى %1$s</string>
