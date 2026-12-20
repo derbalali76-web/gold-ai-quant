@@ -1,0 +1,62 @@
+"""Accounts (owner 2026-12-20): 30-day trial per account AND per device; subscriptions decide over the trial."""
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from goldquant import account as A  # noqa: E402
+
+T0 = datetime(2026, 12, 21, tzinfo=timezone.utc)
+
+
+class Clock:
+    def __init__(self): self.t = T0
+    def __call__(self): return self.t
+
+
+def test_trial_runs_30_days_then_expires():
+    c = Clock(); acc = A.Accounts(A.MemoryStore(), "s", c)
+    s = acc.status("u1", "a@x.com", "dev1")
+    assert s.state == "trial" and s.as_dict()["trial_days_left"] == 30
+    c.t = T0 + timedelta(days=29, hours=23)
+    assert acc.status("u1", "a@x.com", "dev1").state == "trial"
+    c.t = T0 + timedelta(days=30, minutes=1)
+    assert acc.status("u1", "a@x.com", "dev1").state == "expired"
+
+
+def test_second_account_on_same_device_gets_no_new_trial():
+    c = Clock(); acc = A.Accounts(A.MemoryStore(), "s", c)
+    acc.status("u1", "a@x.com", "dev1")
+    c.t = T0 + timedelta(days=31)
+    s2 = acc.status("u2", "b@x.com", "dev1")       # a fresh e-mail on the same phone
+    assert s2.state == "expired"
+    assert acc.status("u3", "c@x.com", "dev2").state == "trial"   # another phone: its own trial
+
+
+def test_purchase_makes_subscribed_and_only_when_active():
+    c = Clock(); acc = A.Accounts(A.MemoryStore(), "s", c)
+    acc.status("u1", "a@x.com", "dev1")
+    later = (T0 + timedelta(days=365)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    acc.record_purchase("u1", "bad", check=lambda t: {"active": False, "expiry": None, "plan": None})
+    c.t = T0 + timedelta(days=40)
+    assert acc.status("u1", "a@x.com", "dev1").state == "expired"
+    acc.record_purchase("u1", "tok", check=lambda t: {"active": True, "expiry": later, "plan": "yearly"})
+    s = acc.status("u1", "a@x.com", "dev1")
+    assert s.state == "subscribed" and s.plan == "yearly"
+
+
+def test_device_kept_hashed():
+    st = A.MemoryStore(); A.Accounts(st, "salt", Clock()).status("u1", "a@x.com", "ANDROID-ID-123")
+    keys = [k for (col, k) in st.d if col == "aq_devices"]
+    assert keys and "ANDROID-ID-123" not in keys[0] and len(keys[0]) == 40
+
+
+def test_endpoints_check_the_token(monkeypatch):
+    from fastapi.testclient import TestClient
+    from goldquant.api import create_app
+    c = TestClient(create_app(":memory:"))
+    monkeypatch.setattr(A, "verify_id_token", lambda t, p: (_ for _ in ()).throw(ValueError("bad")))
+    assert c.post("/account/status", json={"id_token": "x", "android_id": "d"}).status_code == 401
+    monkeypatch.setattr(A, "verify_id_token", lambda t, p: {"uid": "u9", "email": "z@x.com"})
+    r = c.post("/account/status", json={"id_token": "ok", "android_id": "d"}).json()
+    assert r["state"] == "trial" and r["trial_days_left"] == 30 and r["plans"]["yearly"] == 79.99
