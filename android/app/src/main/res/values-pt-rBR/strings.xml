@@ -1648,4 +1648,18 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="vw_foot48" formatted="false">⏱ Ou a mercado após 48 horas · você decide</string>
     <string name="vw_foot48_gold" formatted="false">⏱ Ou a mercado após 48 horas de pregão · você decide</string>
     <string name="vw_big_down_one">⚠️ Tendência maior de baixa: o mês aponta %1$s</string>
+    <string name="sc3_strong">forte</string>
+    <string name="sc3_medium">média</string>
+    <string name="sc3_weak">fraca</string>
+    <string name="sc3_res_strength">Força da resistência</string>
+    <string name="sc3_sup_strength">Força do suporte</string>
+    <string name="sc3_break_up">Taxa de rompimento</string>
+    <string name="sc3_break_down">Taxa de rompimento</string>
+    <string name="sc3_untested">não testado</string>
+    <string name="sc3_close_hour">um fechamento horário</string>
+    <string name="sc3_close_day">um fechamento diário</string>
+    <string name="sc3_text_up">Se o preço romper %1$s e se mantiver acima até %2$s, a tendência vira de alta e o próximo alvo é %3$s.</string>
+    <string name="sc3_text_down">Se o preço romper %1$s e se mantiver abaixo até %2$s, a tendência vira de baixa e o próximo alvo é %3$s.</string>
+    <string name="sc3_text_up_nt">Se o preço romper %1$s e se mantiver acima até %2$s, a tendência vira de alta. Ainda sem nível claro acima.</string>
+    <string name="sc3_text_down_nt">Se o preço romper %1$s e se mantiver abaixo até %2$s, a tendência vira de baixa. Ainda sem nível claro abaixo.</string>
 </resources>

@@ -1648,4 +1648,18 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="vw_foot48" formatted="false">⏱ Ou au marché après 48 h · à vous de décider</string>
     <string name="vw_foot48_gold" formatted="false">⏱ Ou au marché après 48 h de cotation · à vous de décider</string>
     <string name="vw_big_down_one">⚠️ Tendance de fond baissière : le mois vise %1$s</string>
+    <string name="sc3_strong">forte</string>
+    <string name="sc3_medium">moyenne</string>
+    <string name="sc3_weak">faible</string>
+    <string name="sc3_res_strength">Force de la résistance</string>
+    <string name="sc3_sup_strength">Force du support</string>
+    <string name="sc3_break_up">Taux de cassure</string>
+    <string name="sc3_break_down">Taux de cassure</string>
+    <string name="sc3_untested">non testé</string>
+    <string name="sc3_close_hour">une clôture horaire</string>
+    <string name="sc3_close_day">une clôture journalière</string>
+    <string name="sc3_text_up">Si le prix casse %1$s et tient au-dessus jusqu’à %2$s, la tendance devient haussière et la cible suivante est %3$s.</string>
+    <string name="sc3_text_down">Si le prix casse %1$s et tient en dessous jusqu’à %2$s, la tendance devient baissière et la cible suivante est %3$s.</string>
+    <string name="sc3_text_up_nt">Si le prix casse %1$s et tient au-dessus jusqu’à %2$s, la tendance devient haussière. Pas de niveau clair au-delà.</string>
+    <string name="sc3_text_down_nt">Si le prix casse %1$s et tient en dessous jusqu’à %2$s, la tendance devient baissière. Pas de niveau clair en dessous.</string>
 </resources>

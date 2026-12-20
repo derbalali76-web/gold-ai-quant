@@ -1758,4 +1758,18 @@
     <string name="vw_foot48" formatted="false">⏱ أو بسعر السوق بعد 48 ساعة · القرار لك</string>
     <string name="vw_foot48_gold" formatted="false">⏱ أو بسعر السوق بعد 48 ساعة تداول · القرار لك</string>
     <string name="vw_big_down_one">⚠️ الاتجاه الأكبر نازل: توقع الشهر هبوط نحو %1$s</string>
+    <string name="sc3_strong">قوية</string>
+    <string name="sc3_medium">متوسطة</string>
+    <string name="sc3_weak">ضعيفة</string>
+    <string name="sc3_res_strength">قوة المقاومة</string>
+    <string name="sc3_sup_strength">قوة الدعم</string>
+    <string name="sc3_break_up">نسبة الاختراق</string>
+    <string name="sc3_break_down">نسبة الكسر</string>
+    <string name="sc3_untested">غير مختبرة</string>
+    <string name="sc3_close_hour">إغلاق شمعة الساعة</string>
+    <string name="sc3_close_day">إغلاق شمعة اليوم</string>
+    <string name="sc3_text_up">إذا اخترق السعر %1$s وثبت فوقها حتى %2$s، يصبح الاتجاه صاعدا، والهدف التالي %3$s.</string>
+    <string name="sc3_text_down">إذا كسر السعر %1$s وثبت تحتها حتى %2$s، يصبح الاتجاه هابطا، والهدف التالي %3$s.</string>
+    <string name="sc3_text_up_nt">إذا اخترق السعر %1$s وثبت فوقها حتى %2$s، يصبح الاتجاه صاعدا. لا مستوى واضح بعدها بعد.</string>
+    <string name="sc3_text_down_nt">إذا كسر السعر %1$s وثبت تحتها حتى %2$s، يصبح الاتجاه هابطا. لا مستوى واضح بعدها بعد.</string>
 </resources>

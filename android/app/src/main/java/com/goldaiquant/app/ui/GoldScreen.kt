@@ -301,6 +301,7 @@ private sealed interface Sheet {
     data object RangeSheet : Sheet
     data object PositionSheet : Sheet
     data object WhatSheet : Sheet
+    data class ScenarioSheetOf(val up: Boolean) : Sheet
     data object CostSheet : Sheet
     data object FollowSheet : Sheet
     data object BestBuy : Sheet
@@ -366,7 +367,9 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                 val x = h2View(card, s, d)
                 // 2026-12-10 (owner «احذف هذه النافذة نهائيا»): no «التحليل الكامل» — a tap opens «ماذا أفعل؟»
                 H2TrendBar(x, s.asset, s.live[s.asset]?.price ?: d.quote, s.position == "HOLD") { sheet = Sheet.WhatSheet }
-                H2ScenarioPair(x) { sheet = Sheet.WhatSheet }
+                val fcNow = com.goldaiquant.app.LedgerPlans.current(s.asset, s.position == "HOLD", System.currentTimeMillis(),
+                    s.live[s.asset]?.price ?: d.quote, card.horizon)?.takeIf { it.view && it.level != null }?.forecast
+                H2ScenarioPair(x, forecast = fcNow) { up -> sheet = Sheet.ScenarioSheetOf(up) }
                 H2LevelsCard(x, s, Modifier.fillMaxWidth().weight(1f).heightIn(min = 96.dp)) {
                     if (s.candles["${s.asset}/H1"] == null) onBars(s.asset, "H1")
                     sheet = Sheet.LevelsAll
@@ -424,6 +427,11 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
         Sheet.WhatSheet -> if (d != null && card != null) WhatDialog(d, card, s, onPosition,
             onAll = { sheet = Sheet.SignalsSheet }) { sheet = null }
         Sheet.SignalsSheet -> AllSignalsPage { sheet = Sheet.WhatSheet }
+        is Sheet.ScenarioSheetOf -> if (d != null && card != null) {
+            val tf = if (card.horizon == "HOURS") "H1" else "D1"
+            ScenarioSheet(sh.up, h2View(card, s, d), s.candles["${s.asset}/$tf"], s.live[s.asset]?.price ?: d.quote,
+                onBars = { onBars(s.asset, it) }) { sheet = null }
+        }
         Sheet.RadarSheet -> RadarSheet(s.unified?.assets?.get(s.asset), onPaper = { sheet = Sheet.TradeSheet }) { sheet = null }
         Sheet.TradeSheet -> TradeSheet(s.te, s.teNotify, onTeNotify, onCalc = { _ ->
             s.te?.active?.let { o -> sheet = Sheet.TradeCalc(o.limit, o.stop, o.target) } }) { sheet = null }
