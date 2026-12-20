@@ -58,7 +58,7 @@ def test_recalc_once_from_since(tmp_path, monkeypatch):
     (tmp_path / O.STATE).write_text(json.dumps({"seq": 0, "open": [], "used": [], "last_bar": {}, "since": iso(T0),
                                                 "buy_now_from": iso(T0), "buy_now_v": "0.3.1", "recalc": False}))
     r = O.apply(str(tmp_path), now=T0 + timedelta(hours=6))
-    assert r["total"]["stopped"] == 1 and r["recalculated"]
+    assert r["total"]["stopped"] == 1 and json.loads((tmp_path / O.STATE).read_text())["recalc"] is True
     assert O.apply(str(tmp_path), now=T0 + timedelta(hours=6))["total"]["n"] == 1
 
 

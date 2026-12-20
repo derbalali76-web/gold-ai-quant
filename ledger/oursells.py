@@ -20,12 +20,14 @@ from typing import Optional
 
 from ideas import BARS, FEE, FILE as IDEAS, _append, _load, _ts
 
-VERSION = "our-sells-0.3.2"
+VERSION = "our-sells-1.0"
+# record-1.0 (owner 2026-12-20 «سجل جديد ... نثبته ونقفل عليه»): the rule, locked — tests/test_v62_record_lock.py fails on any change
+RULE = {"record": "1.0", "locked": "2026-12-20", "target": "−0.65 % (gold −15 USD)", "exit_pct": 5, "exit_side": "rise", "exit_hours": 48}
 TMAX = 48     # 0.3 (owner 2026-12-20): 48 h and 5 %, one rule for both sides
 PCT = 5.0
 ASSETS = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
-FILE = Path("studies") / "our_sells_02.jsonl"
-STATE = Path("studies") / "our_sells_02_state.json"
+FILE = Path("studies") / "our_sells_03.jsonl"    # record-1.0 (owner 2026-12-20): one locked rule, a clean record
+STATE = Path("studies") / "our_sells_03_state.json"
 OUT = Path("studies") / "our_sells_v1.json"
 
 
@@ -149,7 +151,7 @@ def stats(lines: list, st: dict, last: dict, now: datetime) -> dict:
         float_ = sum(x["now_pct"] or 0.0 for x in os_)
         return {"n": n, "wins": len(ws), "open": len(os_), "stopped": len(ss), "win_rate": round(len(ws) / n, 3) if n else None,
                 "realized_pct": round(real, 3), "open_now_pct": round(float_, 3), "net_pct": round(real + float_, 3)}
-    return {"version": VERSION, "since": st.get("since"), "total": summ(wins, opens, stops),
+    return {"version": VERSION, "rule": RULE, "since": st.get("since"), "total": summ(wins, opens, stops),
             "by_asset": {a: summ([w for w in wins if w["asset"] == a], [x for x in opens if x["asset"] == a],
                                  [x for x in stops if x["asset"] == a]) for a in ASSETS},
             "wins": _last(wins), "open": sorted(opens, key=lambda x: x["opened"]),
