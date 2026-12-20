@@ -2,7 +2,7 @@ name: research-hysteresis
 on:
   push:
     branches: [research/account-rules]
-    paths: ["research/exits/PREREG6.md", "research/exits/PREREG5.md", "research/exits/PREREG4.md", "research/exits/PREREG3.md", "research/exits/PREREG2.md", "research/exits/PREREG.md", ".github/workflows/research-hysteresis.yml"]
+    paths: ["research/exits/PREREG7.md", "research/exits/PREREG6.md", "research/exits/PREREG5.md", "research/exits/PREREG4.md", "research/exits/PREREG3.md", "research/exits/PREREG2.md", "research/exits/PREREG.md", ".github/workflows/research-hysteresis.yml"]
 permissions:
   contents: read
 jobs:
@@ -15,6 +15,6 @@ jobs:
         with: { python-version: "3.11" }
       - run: pip install -q -r backend/requirements.txt
       - run: python3 research/hysteresis/fetch.py
-      - run: python3 research/exits/run6.py   # exits-0.6 (PREREG6, owner 2026-12-20)
+      - run: python3 research/exits/run7.py   # entry-0.1 (PREREG7, owner 2026-12-20)
       - uses: actions/upload-artifact@v4
-        with: { name: hysteresis, path: "research/exits/report6.json" }
+        with: { name: hysteresis, path: "research/exits/report7.json" }
