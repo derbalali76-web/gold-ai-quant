@@ -132,45 +132,29 @@ object LocalDecision {
         return out.values.filter { from == null || it.t >= from }.takeLast(KEEP)
     }
 
-    /** Gold, live. 2026-12-16 (owner: «السعر اللحظي من العقود الآجلة والبيانات من Twelve Data… عندما يقول انتظر دعماً
-     *  فالفوري يصله والعقود لا»): first Swissquote's public spot quote (XAU/USD bid/ask → mid, no key) — the same kind of
-     *  price as the Twelve Data bars the levels come from; if it fails or looks wrong, Binance's XAUUSDT perpetual
-     *  corrected by the spot−futures gap (last measured against Swissquote, else against the latest spot bar). */
+    /** Gold, live. 2026-12-20 (owner, before the store: no unofficial feed): Binance's XAUUSDT perpetual, corrected by the
+     *  spot−futures gap measured on the SAME 15-minute candle — the latest Twelve Data spot close (the bars the levels
+     *  come from) against the perpetual's close of that candle. The gap is kept until a newer spot candle arrives. */
     @Volatile private var basis: Double? = null
-    @Volatile private var basisAt = 0L
+    @Volatile private var basisBar = 0L
 
     private fun perp(): Double? = try {
         JSONObject(get("https://fapi.binance.com/fapi/v1/ticker/price?symbol=XAUUSDT", 8_000)).getString("price").toDouble()
             .takeIf { it > 0 }
     } catch (e: Exception) { null }
 
-    private fun swissquote(): Double? = try {
-        val a = org.json.JSONArray(get("https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/XAU/USD", 6_000))
-        val prices = a.getJSONObject(0).getJSONArray("spreadProfilePrices")
-        val pick = (0 until prices.length()).map { prices.getJSONObject(it) }
-            .let { l -> l.firstOrNull { it.optString("spreadProfile") == "prime" } ?: l.firstOrNull() }
-        val bid = pick?.optDouble("bid", Double.NaN) ?: Double.NaN
-        val ask = pick?.optDouble("ask", Double.NaN) ?: Double.NaN
-        ((bid + ask) / 2).takeIf { !it.isNaN() && it > 0 && ask >= bid }
+    /** The perpetual's close of the 15-minute candle that opened at [t] (seconds). */
+    private fun perpClose(t: Long): Double? = try {
+        val a = org.json.JSONArray(get("https://fapi.binance.com/fapi/v1/klines?symbol=XAUUSDT&interval=15m&startTime=${t * 1000}&limit=1", 8_000))
+        a.getJSONArray(0).takeIf { it.getLong(0) == t * 1000 }?.getString(4)?.toDouble()?.takeIf { it > 0 }
     } catch (e: Exception) { null }
 
-    /** The latest spot close on the phone (Twelve Data M15), when under 30 min old. */
-    private fun lastSpot(): Double? {
-        val b = readCache("XAU_15min").lastOrNull() ?: return null
-        return b.c.takeIf { System.currentTimeMillis() / 1000 - (b.t + 900) < 1800 }
-    }
-
     fun goldLive(): Double? {
-        val ref = lastSpot()
-        swissquote()?.takeIf { ref == null || kotlin.math.abs(it / ref - 1) < 0.02 }?.let { sq ->
-            if (System.currentTimeMillis() - basisAt > 60_000) {          // the gap, measured aside — never delays the price
-                basisAt = System.currentTimeMillis()
-                kotlin.concurrent.thread { perp()?.let { basis = sq - it } }
-            }
-            return sq
-        }
         val f = perp() ?: return null
-        if (System.currentTimeMillis() - basisAt > 15 * 60_000) ref?.let { basis = it - f; basisAt = System.currentTimeMillis() }
+        val b = readCache("XAU_15min").lastOrNull()
+        if (b != null && b.t != basisBar && System.currentTimeMillis() / 1000 - (b.t + 900) < 6 * 3600) {
+            perpClose(b.t)?.let { pc -> (b.c - pc).takeIf { kotlin.math.abs(it / b.c) < 0.02 }?.let { basis = it; basisBar = b.t } }
+        }
         return f + (basis ?: 0.0)
     }
 
