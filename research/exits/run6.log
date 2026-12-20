@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "/home/claude/rsch/research/exits/run6.py", line 23, in <module>
+    P = AR.prep(a); pl = plans(a, P)
+  File "/home/claude/rsch/research/account_rules/run.py", line 61, in prep
+    b = load(asset)
+  File "/home/claude/rsch/research/account_rules/run.py", line 56, in load
+    h4 = _rs(h1, "4h")
+  File "/home/claude/rsch/research/account_rules/run.py", line 41, in _rs
+    return df[["open", "high", "low", "close"]].resample(rule, label="left", closed="left").agg(AGG).dropna()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/pandas/core/generic.py", line 9411, in resample
+    return get_resampler(
+        cast("Series | DataFrame", self),
+    ...<8 lines>...
+        group_keys=group_keys,
+    )
+  File "/usr/local/lib/python3.13/site-packages/pandas/core/resample.py", line 2335, in get_resampler
+    return tg._get_resampler(obj)
+           ~~~~~~~~~~~~~~~~~^^^^^
+  File "/usr/local/lib/python3.13/site-packages/pandas/core/resample.py", line 2541, in _get_resampler
+    raise TypeError(
+    ...<3 lines>...
+    )
+TypeError: Only valid with DatetimeIndex, TimedeltaIndex or PeriodIndex, but got an instance of 'RangeIndex'
