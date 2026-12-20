@@ -798,6 +798,57 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
                                 "source": e.source})
         return {"state": cs_["state"], "updated_at": cs_["updated_at"], "events": evs[:40]}
 
+    # ---- accounts (owner 2026-12-20): Google sign-in, 30-day trial per account and device, Play subscriptions
+    from . import account as ACC
+    accounts = ACC.Accounts()
+    fb_project = os.environ.get("GOLDQUANT_FIREBASE_PROJECT", "ai-quant-4334e")
+
+    def _who(body: dict) -> dict:
+        try:
+            return ACC.verify_id_token(str(body.get("id_token", "")), fb_project)
+        except Exception:  # noqa: BLE001 — any failure is the same answer
+            raise HTTPException(401, "sign in again")
+
+    @app.post("/account/status")
+    def account_status(body: dict = Body(...)):
+        who = _who(body)
+        if not ACC.rate_ok("st:" + who["uid"]):
+            raise HTTPException(429, "too many requests")
+        if os.environ.get("GOLDQUANT_INTEGRITY", "") == "enforce":
+            try:
+                ok, why = ACC.integrity_ok(str(body.get("integrity_token", "")), str(body.get("nonce", "")))
+            except Exception:  # noqa: BLE001
+                ok, why = False, "unavailable"
+            if not ok:
+                raise HTTPException(403, f"integrity: {why}")
+        return accounts.status(who["uid"], who["email"], str(body.get("android_id", ""))[:64]).as_dict()
+
+    @app.post("/account/purchase")
+    def account_purchase(body: dict = Body(...)):
+        who = _who(body)
+        if not ACC.rate_ok("pu:" + who["uid"], 10):
+            raise HTTPException(429, "too many requests")
+        try:
+            accounts.record_purchase(who["uid"], str(body.get("purchase_token", ""))[:500])
+        except Exception:  # noqa: BLE001
+            raise HTTPException(502, "purchase check unavailable, try again")
+        return accounts.status(who["uid"], who["email"], str(body.get("android_id", ""))[:64]).as_dict()
+
+    @app.post("/account/referral")
+    def account_referral(body: dict = Body(...)):
+        who = _who(body)
+        if not ACC.rate_ok("rf:" + who["uid"], 5):
+            raise HTTPException(429, "too many requests")
+        accounts.status(who["uid"], who["email"], str(body.get("android_id", ""))[:64])   # the account exists first
+        r = accounts.apply_referral(who["uid"], str(body.get("code", ""))[:12])
+        return dict(accounts.status(who["uid"], who["email"], str(body.get("android_id", ""))[:64]).as_dict(), referral=r)
+
+    @app.post("/account/delete")
+    def account_delete(body: dict = Body(...)):
+        who = _who(body)
+        accounts.delete(who["uid"])
+        return {"ok": True}
+
     @app.post("/push/register", dependencies=[Depends(auth)])
     def push_register(body: dict = Body(...)):
         """Phone registers its anonymous FCM token, followed assets and one-tap alerts (no personal data)."""
