@@ -15,3 +15,10 @@ Selection (FIRST half only), same order as PREREG6:
 Verification (SECOND half): the pick must have net > 0 AND net > ALL. Otherwise: "no filter passes", ALL stays.
 Also required for adoption: at least 300 trades in the second half (a filter that barely trades proves nothing).
 The owner decides; this file is committed before the run and is not edited afterwards except to append the result.
+
+## Result (CI run 50626446390, 2026-12-20)
+Selected on the first half by the pre-registered order: DIP (drawdown 80, win 78.2 %, net +54).
+Second half: DIP net -124 → verification FAILS. Verdict: no filter passes; ALL stays.
+Observation, NOT a pass (seen after the results, so it cannot be adopted on this run): D50 (buy only when the last daily
+close is above its 50-day average) is the only filter with a positive net in BOTH halves (+18, +38; full +54, drawdown
+200 vs 504 for ALL, win 80.4 %). It needs its own forward test, recorded from now on, before anyone relies on it.
