@@ -115,15 +115,6 @@ internal fun SettingsScreen(s: UiState, lang: Lang, onLanguage: (Lang) -> Unit, 
                         RowItem(null, stringResource(R.string.set_crash), stringResource(R.string.set_crash_note),
                             trailing = { GoldSwitch(on) { v -> on = v; com.goldaiquant.app.CrashReports.set(ctx, v) } })
                     }
-                    Section(Icons.Outlined.Lock, stringResource(R.string.st_security)) {
-                        val act = ctx as? android.app.Activity
-                        var allow by remember { mutableStateOf(act?.let { com.goldaiquant.app.Protection.screenshotsAllowed(it) } ?: true) }
-                        RowItem(null, stringResource(R.string.set_allow_shots), stringResource(R.string.set_allow_shots_note),
-                            trailing = { GoldSwitch(allow) { on ->
-                                allow = on
-                                act?.let { com.goldaiquant.app.Protection.setScreenshotsAllowed(it, on); onClose(); it.recreate() }
-                            } })
-                    }
                 }
                 else -> {
                     Section(Icons.Outlined.Notifications, stringResource(R.string.st_notifications)) {

@@ -1701,7 +1701,6 @@ private fun HowDialog(onClose: () -> Unit) {
             Text(stringResource(R.string.trust_verify), color = Gold, fontWeight = FontWeight.Bold)
         }
         Body(stringResource(R.string.how_disclaimer), TextDim, 11.sp)
-        LocalWatermark.current?.let { Body(stringResource(R.string.protect_note, it), TextDim, 11.sp) }
     }
 }
 

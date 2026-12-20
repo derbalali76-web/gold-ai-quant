@@ -33,8 +33,9 @@ object Protection {
 
     /** 2026-12-02 (owner: «اجعل التطبيق يقبل لقطة شاشة»): screenshots are allowed by default in every build; the
      *  settings switch can turn the protection back on. */
-    fun screenshotsAllowed(ctx: Context): Boolean =
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ALLOW, true)
+    // 2026-12-20 (owner: «اجعل التطبيق لا يسمح بلقطة شاشة أبدا»): never allowed — no switch, any stored choice ignored
+    @Suppress("UNUSED_PARAMETER")
+    fun screenshotsAllowed(ctx: Context): Boolean = false
 
     fun setScreenshotsAllowed(ctx: Context, allow: Boolean) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ALLOW, allow).apply()
