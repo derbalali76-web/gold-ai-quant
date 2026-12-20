@@ -462,14 +462,17 @@ private fun ForecastBar(pl: com.goldaiquant.app.LedgerPlans.Plan, horizon: Strin
 }
 
 @Composable
-internal fun H2ScenarioPair(x: H2View, modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
-    val lk = if (x.tested) x.v.likely else HorizonScenarios.Likely.NONE
+internal fun H2ScenarioPair(x: H2View, modifier: Modifier = Modifier, forecast: String? = null, onOpen: (Boolean) -> Unit = {}) {
+    // owner 2026-12-20 («عندما تكون الخطة نزولا … بطاقة الصعود تزداد توهجا … وهذا عكس»): the card that glows is the one the
+    // shown forecast points to (the same as the strip and «ماذا أفعل؟»); the separate scenario estimate only without one
+    val lk = when (forecast) { "UP" -> HorizonScenarios.Likely.UP; "DOWN" -> HorizonScenarios.Likely.DOWN
+        else -> if (x.tested) x.v.likely else HorizonScenarios.Likely.NONE }
     val badge = stringResource(if (x.tested) R.string.h2_badge_likely else R.string.h2_badge_trend)
     Row(modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         H2Scenario(true, x.v.up, faint = lk == HorizonScenarios.Likely.DOWN,
-            null, Modifier.weight(1f).fillMaxHeight(), onClick)
+            null, Modifier.weight(1f).fillMaxHeight()) { onOpen(true) }
         H2Scenario(false, x.v.down, faint = lk == HorizonScenarios.Likely.UP,
-            null, Modifier.weight(1f).fillMaxHeight(), onClick)
+            null, Modifier.weight(1f).fillMaxHeight()) { onOpen(false) }
     }
 }
 

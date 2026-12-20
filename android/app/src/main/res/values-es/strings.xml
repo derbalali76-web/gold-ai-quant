@@ -1648,4 +1648,18 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="vw_foot48" formatted="false">⏱ O a mercado tras 48 horas · tú decides</string>
     <string name="vw_foot48_gold" formatted="false">⏱ O a mercado tras 48 horas de mercado · tú decides</string>
     <string name="vw_big_down_one">⚠️ Tendencia mayor bajista: el mes apunta a %1$s</string>
+    <string name="sc3_strong">fuerte</string>
+    <string name="sc3_medium">media</string>
+    <string name="sc3_weak">débil</string>
+    <string name="sc3_res_strength">Fuerza de la resistencia</string>
+    <string name="sc3_sup_strength">Fuerza del soporte</string>
+    <string name="sc3_break_up">Tasa de ruptura</string>
+    <string name="sc3_break_down">Tasa de ruptura</string>
+    <string name="sc3_untested">sin probar</string>
+    <string name="sc3_close_hour">un cierre horario</string>
+    <string name="sc3_close_day">un cierre diario</string>
+    <string name="sc3_text_up">Si el precio rompe %1$s y se mantiene encima hasta %2$s, la tendencia pasa a alcista y el siguiente objetivo es %3$s.</string>
+    <string name="sc3_text_down">Si el precio rompe %1$s y se mantiene debajo hasta %2$s, la tendencia pasa a bajista y el siguiente objetivo es %3$s.</string>
+    <string name="sc3_text_up_nt">Si el precio rompe %1$s y se mantiene encima hasta %2$s, la tendencia pasa a alcista. Aún no hay un nivel claro encima.</string>
+    <string name="sc3_text_down_nt">Si el precio rompe %1$s y se mantiene debajo hasta %2$s, la tendencia pasa a bajista. Aún no hay un nivel claro debajo.</string>
 </resources>

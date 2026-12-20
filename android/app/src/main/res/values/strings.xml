@@ -1759,4 +1759,18 @@ It usually bounces %2$d%% — your call</string>
     <string name="vw_foot48" formatted="false">⏱ Or at market after 48 hours · your call</string>
     <string name="vw_foot48_gold" formatted="false">⏱ Or at market after 48 trading hours · your call</string>
     <string name="vw_big_down_one">⚠️ Bigger trend down: month forecast falls toward %1$s</string>
+    <string name="sc3_strong">strong</string>
+    <string name="sc3_medium">medium</string>
+    <string name="sc3_weak">weak</string>
+    <string name="sc3_res_strength">Resistance strength</string>
+    <string name="sc3_sup_strength">Support strength</string>
+    <string name="sc3_break_up">Breakout rate</string>
+    <string name="sc3_break_down">Breakdown rate</string>
+    <string name="sc3_untested">not tested</string>
+    <string name="sc3_close_hour">an hourly close</string>
+    <string name="sc3_close_day">a daily close</string>
+    <string name="sc3_text_up">If the price breaks above %1$s and holds there until %2$s, the trend turns up and the next target is %3$s.</string>
+    <string name="sc3_text_down">If the price breaks below %1$s and holds there until %2$s, the trend turns down and the next target is %3$s.</string>
+    <string name="sc3_text_up_nt">If the price breaks above %1$s and holds there until %2$s, the trend turns up. No clear level above it yet.</string>
+    <string name="sc3_text_down_nt">If the price breaks below %1$s and holds there until %2$s, the trend turns down. No clear level below it yet.</string>
 </resources>
