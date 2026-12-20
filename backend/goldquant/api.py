@@ -834,6 +834,12 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
             raise HTTPException(502, "purchase check unavailable, try again")
         return accounts.status(who["uid"], who["email"], str(body.get("android_id", ""))[:64]).as_dict()
 
+    @app.post("/account/delete")
+    def account_delete(body: dict = Body(...)):
+        who = _who(body)
+        accounts.delete(who["uid"])
+        return {"ok": True}
+
     @app.post("/push/register", dependencies=[Depends(auth)])
     def push_register(body: dict = Body(...)):
         """Phone registers its anonymous FCM token, followed assets and one-tap alerts (no personal data)."""

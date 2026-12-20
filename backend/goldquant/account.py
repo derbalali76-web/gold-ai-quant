@@ -62,6 +62,10 @@ class MemoryStore:
         with self.lock:
             self.d[(col, key)] = dict(value)
 
+    def delete(self, col: str, key: str) -> None:
+        with self.lock:
+            self.d.pop((col, key), None)
+
 
 class FirestoreStore:
     """Firestore REST with a service account (scope datastore). Documents hold string fields only."""
@@ -91,6 +95,12 @@ class FirestoreStore:
         body = {"fields": {k: {"stringValue": "" if v is None else str(v)} for k, v in value.items()}}
         r = requests.patch(f"{self.base}/{col}/{key}", headers=self._h(), json=body, timeout=10)
         r.raise_for_status()
+
+    def delete(self, col: str, key: str) -> None:
+        import requests
+        r = requests.delete(f"{self.base}/{col}/{key}", headers=self._h(), timeout=10)
+        if r.status_code not in (200, 404):
+            r.raise_for_status()
 
 
 def sa_info() -> Optional[dict]:
@@ -198,6 +208,10 @@ class Accounts:
             return Status("subscribed", None, u["sub_expires"], u.get("plan") or None, now)
         ends = _parse(u["trial_start"]) + timedelta(days=TRIAL_DAYS)
         return Status("trial" if ends > now else "expired", _iso(ends), u.get("sub_expires") or None, None, now)
+
+    def delete(self, uid: str) -> None:
+        """«حذف حسابي»: the account (e-mail, trial date, subscription) goes; the device fingerprint stays, without e-mail."""
+        self.store.delete("aq_users", uid)
 
     def record_purchase(self, uid: str, purchase_token: str, check=play_subscription) -> dict:
         r = check(purchase_token)

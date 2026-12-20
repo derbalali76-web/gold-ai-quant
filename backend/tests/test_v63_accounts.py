@@ -60,3 +60,12 @@ def test_endpoints_check_the_token(monkeypatch):
     monkeypatch.setattr(A, "verify_id_token", lambda t, p: {"uid": "u9", "email": "z@x.com"})
     r = c.post("/account/status", json={"id_token": "ok", "android_id": "d"}).json()
     assert r["state"] == "trial" and r["trial_days_left"] == 30 and r["plans"]["yearly"] == 79.99
+
+
+def test_delete_keeps_device_so_no_new_trial():
+    c = Clock(); st = A.MemoryStore(); acc = A.Accounts(st, "s", c)
+    acc.status("u1", "a@x.com", "dev1")
+    acc.delete("u1")
+    assert st.get("aq_users", "u1") is None
+    c.t = T0 + timedelta(days=31)
+    assert acc.status("u1", "a@x.com", "dev1").state == "expired"   # same phone: still the old trial
