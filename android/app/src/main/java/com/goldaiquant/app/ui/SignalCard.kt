@@ -282,11 +282,11 @@ private fun DoneCard(asset: String, o: Portfolio.Opp) {
 @Composable
 internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price: Double?,
                       event: com.goldaiquant.app.CalEvent? = null, eventNow: Boolean = false, trend: String? = null,
-                      horizon: String = "HOURS") {
+                      horizon: String = "HOURS", showTrend: Boolean = true) {
     val lv = pl.level
     // owner 2026-12-11 (mockup «نعم»): the frame's trend is shown above the card, so the nearest level is never read as a
     // claim about the direction — and a forecast against the trend says so
-    if (trend != null && lv != null && pl.forecast != null) {
+    if (showTrend && trend != null && lv != null && pl.forecast != null) {
         val tUp = trend == "UP"; val tDn = trend == "DOWN"
         val agree = (tUp && pl.forecast == "UP") || (tDn && pl.forecast == "DOWN")
         val tb = RoundedCornerShape(12.dp)
@@ -321,7 +321,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             Text(if (past) stringResource(R.string.vw_event_sub_past, calm) else stringResource(R.string.vw_event_sub), color = TextDim, fontSize = 12.5.sp, lineHeight = 18.sp)
         }
     }
-    Column(Modifier.fillMaxWidth().background(Card2, box).border(1.dp, CardEdge, box).padding(vertical = 20.dp, horizontal = 14.dp),
+    Column(Modifier.fillMaxWidth().background(Card2, box).border(1.dp, CardEdge, box).padding(vertical = 10.dp, horizontal = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (lv == null || pl.forecast == null) {
             if (!pl.local && com.goldaiquant.app.LedgerPlans.paused(asset)) {
@@ -395,14 +395,15 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         // owner 2026-12-20 (mockup «نعم», «هذه لخبطة»): the cash buyer at the level (touching it, or the forecast recorded as
         // reached) — the forecast came true, a warning when the month forecast still falls, ONE success figure, the exits
         if (!hold && down && !stale && (atLevel || (pl.finished == "TARGET" && !broken))) {
-            Text(stringResource(R.string.vw_hit_frame, horizonName(horizon)), color = WaitGold, fontSize = 13.sp, textAlign = TextAlign.Center)
-            Text(stringResource(R.string.vw_at_buy), color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-            Text(f(lv), color = OppGreen, fontSize = 36.sp, fontWeight = FontWeight.Black)
+            Text(stringResource(R.string.vw_hit_frame, horizonName(horizon)), color = WaitGold, fontSize = 12.sp, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.vw_at_buy), color = WaitGold, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+            Text(f(lv), color = OppGreen, fontSize = 30.sp, fontWeight = FontWeight.Black)
             if (horizon != "MONTH") BigDownWarning(asset, hold, price)
-            SuccessBox(com.goldaiquant.app.TradeDuration.of(pl.strength).d1,
-                stringResource(R.string.vw_success_after, ltr(Assets.fmtLike(sellTarget(asset, lv), lv))))
-            ExitPlanBox(asset, lv, false)
-            Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
+            NumRow(com.goldaiquant.app.TradeDuration.of(pl.strength).d1, listOf(
+                stringResource(R.string.vw_c_sell) to Pair(ltr(Assets.fmtLike(sellTarget(asset, lv), lv)), Color(0xFF9FD8B0)),
+                stringResource(R.string.vw_c_exit) to Pair(ltr(Assets.fmtLike(lv * 0.95, lv)), Color(0xFFF5B5B5))))
+            Text(stringResource(if (asset == "XAU") R.string.vw_foot48_gold else R.string.vw_foot48), color = TextDim, fontSize = 11.5.sp,
+                textAlign = TextAlign.Center)
             return@Column
         }
         if (atLevel && !stale) {
@@ -498,8 +499,8 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             down -> stringResource(R.string.vw_down) to OppRed
             else -> stringResource(R.string.vw_keep) to OppGreen
         }
-        Text(title, color = col, fontSize = if (!hold && against && !down) 19.sp else 24.sp, fontWeight = FontWeight.ExtraBold,
-            textAlign = TextAlign.Center, lineHeight = 26.sp)
+        Text(title, color = col, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold,
+            textAlign = TextAlign.Center, lineHeight = 22.sp)
         if (!hold && against && !down) ot?.let { Text(stringResource(R.string.vw_calm_buy, f(it)), color = TextDim, fontSize = 13.sp) }
         val pctTo = { x: Double -> price?.let { p -> ltr((if (x >= p) "+" else "−") +
             String.format(java.util.Locale.US, "%.1f", kotlin.math.abs(x / p - 1) * 100) + "%") } }
@@ -514,35 +515,36 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             down -> null
             else -> stringResource(R.string.vw_sell_at)
         }
-        sub?.let { Text(it, color = TextMain, fontSize = 15.sp) }
-        Text(f(lv), color = if (hold && down) OppRed else OppGreen, fontSize = 40.sp, fontWeight = FontWeight.Black)
-        if (hold || !down) strengthText(pl.strength)?.let { t ->   // 1.2: the level's strength (●●● strong · ●●○ medium · ●○○ weak)
-            Text(t, color = WaitGold, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.background(Color(0xFF2A230F), RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 4.dp))
-        }
-        if (hold && down) Text(stringResource(R.string.vw_sell_now_better), color = TextMain, fontSize = 15.sp, textAlign = TextAlign.Center)
-        if (horizon == "HOURS" && !hold) (if (down) lv else price)?.let { e -> ExitPlanBox(asset, e, !down) }   // owner mockup «نعم» 2026-12-16
+        sub?.let { Text(it, color = TextMain, fontSize = 14.sp) }
+        Text(f(lv), color = if (hold && down) OppRed else OppGreen, fontSize = 30.sp, fontWeight = FontWeight.Black)
+        if (hold && down) Text(stringResource(R.string.vw_sell_now_better), color = TextMain, fontSize = 14.sp, textAlign = TextAlign.Center)
+        // owner 2026-12-20 (mockup «نعم», no scrolling): one row — «نسبة النجاح» and the prices that matter for this choice
         val phone = if (pl.reach == null) reachChance(asset, lv, price) else null
         val reach = gradeReach(pl) ?: phone
-        // owner 2026-12-20 (mockup «نعم»): «نسبة النجاح» = reaching the level × then rising to the sell target within a day
-        if (!hold && down) {
-            reach?.let { r -> SuccessBox(Math.round(r * com.goldaiquant.app.TradeDuration.of(pl.strength).d1).toInt(),
-                stringResource(R.string.vw_success_before, f(lv), ltr(Assets.fmtLike(sellTarget(asset, lv), lv)))) }
-        } else Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Chance(stringResource(R.string.vw_reach), reach?.let { "${Math.round(it * 100)}%" } ?: "—", Color.White)
-            // audit 2026-12-10: the bounce at the TARGET means nothing to a buyer — only the holder (who sells there) sees it
-            if (hold || down) Chance(stringResource(R.string.vw_bounce), pl.bounce?.let { "${Math.round(it)}%" } ?: "—", OppGreen)
+        val d1 = com.goldaiquant.app.TradeDuration.of(pl.strength).d1
+        val fmtP = { v: Double -> ltr(Assets.fmtLike(v, lv)) }
+        when {
+            !hold && down -> NumRow(reach?.let { Math.round(it * d1).toInt() }, listOf(
+                stringResource(R.string.vw_c_sell) to Pair(fmtP(sellTarget(asset, lv)), Color(0xFF9FD8B0)),
+                stringResource(R.string.vw_c_exit) to Pair(fmtP(lv * 0.95), Color(0xFFF5B5B5))))
+            !hold -> NumRow(reach?.let { Math.round(it * 100).toInt() }, listOfNotNull(price?.let {
+                stringResource(R.string.vw_c_exit) to Pair(ltr(Assets.fmtLike(it * 0.95, it)), Color(0xFFF5B5B5)) }))
+            down -> NumRow(reach?.let { Math.round(it * 100).toInt() }, listOf(
+                stringResource(R.string.vw_c_rebuy) to Pair(fmtP(lv), Color(0xFF9FD8B0))))
+            else -> NumRow(reach?.let { Math.round(it * 100).toInt() }, listOf(
+                stringResource(R.string.vw_c_sell) to Pair(fmtP(lv), Color(0xFF9FD8B0))))
         }
         // 2026-12-11 (owner mockup): the level that ends the forecast, and how far it is
         ot?.let { o -> pctTo(o)?.let { pc ->
             val rb = RoundedCornerShape(10.dp)
             Text(stringResource(if (down) R.string.vw_risk_up else R.string.vw_risk_down, f(o), pc), color = Color(0xFFF5B5B5),
-                fontSize = 12.5.sp, lineHeight = 18.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-                    .background(Color(0xFF2A1616), rb).border(1.dp, Color(0xFF7A3030), rb).padding(horizontal = 9.dp, vertical = 7.dp))
+                fontSize = 12.sp, lineHeight = 17.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+                    .background(Color(0xFF2A1616), rb).border(1.dp, Color(0xFF7A3030), rb).padding(horizontal = 8.dp, vertical = 5.dp))
         } }
         if (against) Text(stringResource(R.string.vw_not_dir), color = TextDim, fontSize = 11.5.sp, textAlign = TextAlign.Center,
             lineHeight = 17.sp, modifier = Modifier.padding(top = 4.dp))
-        Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
+        Text(stringResource(if (!hold) (if (asset == "XAU") R.string.vw_foot48_gold else R.string.vw_foot48) else R.string.vw_decide),
+            color = TextDim, fontSize = 11.5.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
     }
 }
 
@@ -645,12 +647,31 @@ internal fun BigDownWarning(asset: String, hold: Boolean, price: Double?) {
     val m = com.goldaiquant.app.LedgerPlans.current(asset, hold, System.currentTimeMillis(), price, "MONTH")
         ?.takeIf { it.view && it.forecast == "DOWN" && it.level != null && it.finished != "TARGET" } ?: return
     if (price != null && m.level!! >= price) return
-    val rb = RoundedCornerShape(14.dp)
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp).background(Color(0xFF2A1414), rb).border(1.5.dp, Color(0xFFB3413F), rb)
-        .padding(horizontal = 10.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(stringResource(R.string.vw_big_down), color = Color(0xFFFF8A8A), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-        Text(stringResource(R.string.vw_big_down_sub, ltr(Assets.fmtLike(m.level!!, m.level!!))), color = Color(0xFFE8C9C9),
-            fontSize = 13.sp, textAlign = TextAlign.Center, lineHeight = 20.sp)
+    val rb = RoundedCornerShape(10.dp)
+    Text(stringResource(R.string.vw_big_down_one, ltr(Assets.fmtLike(m.level!!, m.level!!))), color = Color(0xFFFFB0B0), fontSize = 12.sp,
+        lineHeight = 17.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+            .background(Color(0xFF2A1414), rb).border(1.dp, Color(0xFFB3413F), rb).padding(horizontal = 8.dp, vertical = 6.dp))
+}
+
+/** owner 2026-12-20 (mockup «نعم»): «نسبة النجاح» first, then the prices — one row, no scrolling. */
+@Composable
+internal fun NumRow(success: Int?, cells: List<Pair<String, Pair<String, Color>>>) {
+    val rb = RoundedCornerShape(10.dp)
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        success?.let {
+            Column(Modifier.weight(1f).background(Color(0xFF13241A), rb).border(1.dp, Color(0xFF2E6B42), rb).padding(vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(stringResource(R.string.vw_c_success), color = TextDim, fontSize = 11.sp, maxLines = 1)
+                Text(ltr("$it%"), color = OppGreen, fontSize = 17.sp, fontWeight = FontWeight.Black)
+            }
+        }
+        cells.forEach { (l, vc) ->
+            Column(Modifier.weight(1f).background(Color(0xFF0B0B0D), rb).padding(vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(l, color = TextDim, fontSize = 11.sp, maxLines = 1)
+                Text(vc.first, color = vc.second, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+            }
+        }
     }
 }
 
@@ -777,6 +798,20 @@ internal fun CoordLine(cp: com.goldaiquant.app.Coord.Plan, asset: String) {
     Text("🧭 " + stringResource(R.string.cl_with_frames) + " " + kind + " — " + act, color = TextMain, fontSize = 13.sp, lineHeight = 19.sp,
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp).background(Color(0xFF101A24), shape).border(1.dp, Color(0xFF5DADE2), shape)
             .padding(horizontal = 10.dp, vertical = 8.dp))
+}
+
+/** owner 2026-12-20 (mockup «نعم»): the other frames as one small line of links under the card. */
+@Composable
+internal fun FrameLinks(shown: String, onOpen: (String) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+        listOf("HOURS" to R.string.co_fr_hours, "WEEK" to R.string.co_fr_week, "MONTH" to R.string.co_fr_month).filter { it.first != shown }
+            .forEachIndexed { k, (fr, r) ->
+                if (k > 0) Text(" · ", color = TextDim, fontSize = 13.sp)
+                Text(stringResource(r), color = Color(0xFFBBBBBB), fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clickable(role = Role.Button) { onOpen(fr) }.padding(vertical = 6.dp, horizontal = 2.dp))
+            }
+        Text(" ›", color = TextDim, fontSize = 13.sp)
+    }
 }
 
 /** The two other frames, short; a tap opens that frame's card. */

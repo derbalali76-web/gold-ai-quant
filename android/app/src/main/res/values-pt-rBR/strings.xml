@@ -1639,4 +1639,13 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="vw_success">Taxa de sucesso %1$d%%</string>
     <string name="vw_success_after">Sobe a %1$s após a compra</string>
     <string name="vw_success_before">Chega a %1$s e depois sobe a %2$s</string>
+    <string name="vw_t_cash" formatted="false">Caixa</string>
+    <string name="vw_t_hold" formatted="false">Detentor</string>
+    <string name="vw_c_success" formatted="false">Sucesso</string>
+    <string name="vw_c_sell" formatted="false">Vender em</string>
+    <string name="vw_c_exit" formatted="false">Sair em −5%</string>
+    <string name="vw_c_rebuy" formatted="false">Recomprar em</string>
+    <string name="vw_foot48" formatted="false">⏱ Ou a mercado após 48 horas · você decide</string>
+    <string name="vw_foot48_gold" formatted="false">⏱ Ou a mercado após 48 horas de pregão · você decide</string>
+    <string name="vw_big_down_one">⚠️ Tendência maior de baixa: o mês aponta %1$s</string>
 </resources>

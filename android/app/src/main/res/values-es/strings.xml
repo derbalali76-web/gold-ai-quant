@@ -1639,4 +1639,13 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="vw_success">Tasa de éxito %1$d %%</string>
     <string name="vw_success_after">Sube a %1$s tras la compra</string>
     <string name="vw_success_before">Llega a %1$s y luego sube a %2$s</string>
+    <string name="vw_t_cash" formatted="false">Liquidez</string>
+    <string name="vw_t_hold" formatted="false">Tenedor</string>
+    <string name="vw_c_success" formatted="false">Éxito</string>
+    <string name="vw_c_sell" formatted="false">Vender en</string>
+    <string name="vw_c_exit" formatted="false">Salir a −5 %</string>
+    <string name="vw_c_rebuy" formatted="false">Recomprar en</string>
+    <string name="vw_foot48" formatted="false">⏱ O a mercado tras 48 horas · tú decides</string>
+    <string name="vw_foot48_gold" formatted="false">⏱ O a mercado tras 48 horas de mercado · tú decides</string>
+    <string name="vw_big_down_one">⚠️ Tendencia mayor bajista: el mes apunta a %1$s</string>
 </resources>

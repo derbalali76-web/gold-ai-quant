@@ -1750,4 +1750,13 @@ It usually bounces %2$d%% — your call</string>
     <string name="vw_success">Success rate %1$d%%</string>
     <string name="vw_success_after">Rises to %1$s after the buy</string>
     <string name="vw_success_before">Reaches %1$s, then rises to %2$s</string>
+    <string name="vw_t_cash" formatted="false">Cash</string>
+    <string name="vw_t_hold" formatted="false">Holder</string>
+    <string name="vw_c_success" formatted="false">Success</string>
+    <string name="vw_c_sell" formatted="false">Sell at</string>
+    <string name="vw_c_exit" formatted="false">Out at −5%</string>
+    <string name="vw_c_rebuy" formatted="false">Rebuy at</string>
+    <string name="vw_foot48" formatted="false">⏱ Or at market after 48 hours · your call</string>
+    <string name="vw_foot48_gold" formatted="false">⏱ Or at market after 48 trading hours · your call</string>
+    <string name="vw_big_down_one">⚠️ Bigger trend down: month forecast falls toward %1$s</string>
 </resources>
