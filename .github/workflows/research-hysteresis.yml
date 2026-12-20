@@ -17,4 +17,4 @@ jobs:
       - run: python3 research/hysteresis/fetch.py
       - run: python3 research/exits/run6.py   # exits-0.6 (PREREG6, owner 2026-12-20)
       - uses: actions/upload-artifact@v4
-        with: { name: hysteresis, path: "research/exits/report.json" }
+        with: { name: hysteresis, path: "research/exits/report6.json" }
