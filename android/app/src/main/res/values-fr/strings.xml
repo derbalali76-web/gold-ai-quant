@@ -1633,4 +1633,10 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="ot_total" formatted="false">trades</string>
     <string name="h2_hit_down" formatted="false">✓ Baisse atteinte</string>
     <string name="h2_hit_up" formatted="false">✓ Hausse atteinte</string>
+    <string name="vw_hit_frame">✓ La prévision %1$s s’est réalisée : le prix a atteint le niveau</string>
+    <string name="vw_big_down">⚠️ La tendance de fond est baissière</string>
+    <string name="vw_big_down_sub">Prévision du mois : baisse vers %1$s\nAcheter ici va contre la tendance ; le prix peut continuer à baisser.</string>
+    <string name="vw_success">Taux de réussite %1$d %%</string>
+    <string name="vw_success_after">Monte à %1$s après l’achat</string>
+    <string name="vw_success_before">Atteint %1$s, puis monte à %2$s</string>
 </resources>

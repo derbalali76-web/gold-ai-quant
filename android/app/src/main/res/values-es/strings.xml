@@ -1633,4 +1633,10 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="ot_total" formatted="false">operaciones</string>
     <string name="h2_hit_down" formatted="false">✓ Bajada alcanzada</string>
     <string name="h2_hit_up" formatted="false">✓ Subida alcanzada</string>
+    <string name="vw_hit_frame">✓ Se cumplió la previsión %1$s: el precio llegó al nivel</string>
+    <string name="vw_big_down">⚠️ La tendencia mayor es bajista</string>
+    <string name="vw_big_down_sub">Previsión del mes: bajada hacia %1$s\nComprar aquí va contra la tendencia; el precio puede seguir bajando.</string>
+    <string name="vw_success">Tasa de éxito %1$d %%</string>
+    <string name="vw_success_after">Sube a %1$s tras la compra</string>
+    <string name="vw_success_before">Llega a %1$s y luego sube a %2$s</string>
 </resources>

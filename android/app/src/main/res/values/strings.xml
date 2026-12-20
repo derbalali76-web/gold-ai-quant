@@ -1744,4 +1744,10 @@ It usually bounces %2$d%% — your call</string>
     <string name="ot_total" formatted="false">trades</string>
     <string name="h2_hit_down" formatted="false">✓ Down reached</string>
     <string name="h2_hit_up" formatted="false">✓ Up reached</string>
+    <string name="vw_hit_frame">✓ The %1$s forecast came true: the price reached the level</string>
+    <string name="vw_big_down">⚠️ The bigger trend is down</string>
+    <string name="vw_big_down_sub">Month forecast: down toward %1$s\nBuying here is against the trend; the price may keep falling.</string>
+    <string name="vw_success">Success rate %1$d%%</string>
+    <string name="vw_success_after">Rises to %1$s after the buy</string>
+    <string name="vw_success_before">Reaches %1$s, then rises to %2$s</string>
 </resources>
