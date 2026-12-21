@@ -1017,7 +1017,7 @@ internal fun PriceBetweenCard(zm: com.goldaiquant.app.ZoneMap.Map?, asset: Strin
                     // RTL: the resistance is on the right — the marker's place from the right edge
                     val hi = res?.low; val lo = sup?.high
                     val f = if (hi != null && lo != null && hi > lo) ((hi - px) / (hi - lo)).coerceIn(0.05, 0.95) else 0.5
-                    Box(Modifier.fillMaxHeight().width(2.dp).offset(x = maxWidth * f.toFloat()).background(H2Gold))
+                    Box(Modifier.fillMaxHeight().padding(start = maxWidth * f.toFloat()).width(2.dp).background(H2Gold))   // start = right in RTL
                     Text(ltr(px.p2()), color = Color.Black, fontFamily = Cairo, fontWeight = FontWeight.Black, fontSize = 10.sp,
                         lineHeight = 12.sp, maxLines = 1, softWrap = false,
                         modifier = Modifier.align(Alignment.TopCenter).background(H2Gold, RoundedCornerShape(5.dp)).padding(horizontal = 4.dp))
