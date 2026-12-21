@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI QUANT — هل كانت توقعاتنا صحيحة؟</title>
+<meta name="description" content="نتائج توقعات AI QUANT كما يعرضها التطبيق: كل توقع يحدد مجالا يغلق فيه السعر، ويُسجَّل علنا قبل معرفة النتيجة.">
+<style>
+  :root { --bg:#07070A; --card:#111014; --gold:#D4AF37; --text:#F4F4F4; --dim:#A3A3A8; --up:#7EE2A0; --down:#F08080; --wait:#F0C75E }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif; line-height:1.6 }
+  main { max-width:520px; margin:0 auto; padding:20px 14px 40px }
+  h1 { color:var(--gold); margin:0; font-size:26px; text-align:center; letter-spacing:1px }
+  .sub { color:var(--dim); margin:2px 0 16px; text-align:center; font-size:14px }
+  .card { background:var(--card); border:1px solid #2a2a2e; border-radius:16px; padding:14px; margin-bottom:12px }
+  .card.gold { background:#1a1608; border-color:var(--gold) }
+  h2 { color:var(--gold); font-size:16px; margin:0 0 10px }
+  .tabs { display:flex; background:#16161B; border-radius:14px; padding:4px; margin-bottom:10px }
+  .tabs button { flex:1; border:0; background:transparent; color:var(--dim); font:inherit; font-size:14px; padding:8px 0; border-radius:10px; cursor:pointer }
+  .tabs button.on { background:var(--gold); color:#111; font-weight:800 }
+  .sel { display:flex; gap:8px; margin-bottom:10px }
+  .sel select { flex:1; background:#16161B; color:var(--text); border:1px solid #2a2a2e; border-radius:10px; padding:8px; font:inherit; font-size:14px }
+  .sum { display:flex; align-items:center; text-align:center }
+  .sum > div { flex:1 }
+  .big { font-size:30px; font-weight:800; color:var(--wait) }
+  .pc { font-size:30px; font-weight:800 }
+  .k { font-size:13px; color:var(--dim) }
+  .s { font-size:12px; color:#888 }
+  .chips { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:10px; text-align:center; font-size:12px; font-weight:700 }
+  .chips div { border-radius:14px; padding:5px 0; border:1px solid #333 }
+  .row { font-size:13.5px; padding:6px 0; border-bottom:1px solid #1d1d20 }
+  .row:last-child { border-bottom:0 }
+  .ltr { direction:ltr; unicode-bidi:isolate; display:inline-block }
+  .up { color:var(--up) } .down { color:var(--down) } .wait { color:var(--wait) }
+  .foot { font-size:12px; color:#888; text-align:center; line-height:1.7; margin-top:14px }
+  a { color:var(--gold) }
+  .more { display:block; width:100%; margin-top:8px; background:transparent; color:var(--wait); border:1.5px solid var(--gold); border-radius:20px; padding:8px; font:inherit; font-weight:700; cursor:pointer }
+</style>
+</head>
+<body>
+<main>
+  <h1>AI QUANT</h1>
+  <p class="sub">هل كانت توقعاتنا صحيحة؟ النتائج نفسها التي يعرضها التطبيق، من السجل العام</p>
+
+  <section class="card gold">
+    <div class="tabs" id="tabs">
+      <button data-h="4h" class="on">الساعات</button><button data-h="24h">اليوم</button><button data-h="1w">الأسبوع</button>
+    </div>
+    <div class="sel">
+      <select id="period" aria-label="الفترة">
+        <option value="0">منذ البداية</option><option value="30">آخر 30 يوما</option><option value="7">آخر 7 أيام</option>
+      </select>
+      <select id="asset" aria-label="الأصل"><option value="">جميع الأصول</option></select>
+    </div>
+    <div class="sum">
+      <div><div class="big" id="of" style="font-size:26px">…</div><div class="k">توقعات صحيحة</div></div>
+      <div><div class="pc ltr" id="pc">—</div><div class="k" id="pck">معدل الدقة</div></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <p class="s" style="margin:10px 0 0">كل توقع يحدد مجالا يغلق فيه السعر في نهاية مدته (4 ساعات، يوم، أسبوع). إن أغلق داخله فهو صحيح، وإن أغلق فوقه أو تحته فهو خطأ. الدقة = الصحيح ÷ المحسوم.</p>
+  </section>
+
+  <section class="card">
+    <h2>آخر التوقعات</h2>
+    <div id="list" class="s">…</div>
+    <button class="more" id="more" hidden>عرض المزيد</button>
+  </section>
+
+  <p class="foot">كل توقع يُسجَّل قبل معرفة النتيجة، وكل سطر في السجل مختوم ومربوط بالسطر الذي قبله، فأي تعديل لاحق يظهر.
+    الملف الذي تُحسب منه هذه الصفحة: <a href="stats.json">stats.json</a>
+    · <a href="https://github.com/derbalali76-web/ai-quant-ledger">الملفات الأصلية</a>
+    · <a href="index.html">صفحة النتائج والصفقات</a> · <a href="privacy.html">الخصوصية</a><br>
+    للتداول الورقي والبحث فقط. لا ضمان لأي نتيجة.<br><span id="upd"></span></p>
+</main>
+<script>
+const NAMES = { XAU:"الذهب", BTC:"بيتكوين", ETH:"إيثريوم", SOL:"سولانا", XRP:"XRP", BNB:"BNB", DOGE:"دوجكوين" };
+const HZ = { "4h":"4 ساعات", "24h":"يوم", "1w":"أسبوع" };
+const el = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]);
+const num = (v) => v == null ? "—" : (v >= 100 ? v.toFixed(2) : v >= 1 ? v.toFixed(3) : v.toFixed(5));
+const when = (s) => new Date(s).toLocaleString("ar-DZ-u-nu-latn", { day:"numeric", month:"long", hour:"2-digit", minute:"2-digit" });
+let S = null, tab = "4h", shown = 10;
+function status(o) { return o === "INSIDE" ? "c" : (o === "ABOVE" || o === "BELOW") ? "w" : o === "NO_DATA" ? "n" : "p"; }
+function render() {
+  const days = +el("period").value, asset = el("asset").value;
+  const rows = S.range_rows.filter((r) => r.horizon === tab && (!asset || r.asset === asset) &&
+    (!days || Date.now() - Date.parse(r.issued_at) < days * 864e5));
+  const k = { c:0, w:0, n:0, p:0 }; rows.forEach((r) => k[status(r.outcome)]++);
+  let c = k.c, n = k.c + k.w;
+  if (!days) {   // since the start: the ledger's own running totals (the row list keeps only the recent rows)
+    c = 0; n = 0;
+    Object.entries(S.ranges).forEach(([a, h]) => { if ((!asset || a === asset) && h[tab]) { c += h[tab].inside; n += h[tab].settled; } });
+  }
+  el("of").textContent = c + " من " + n;
+  el("pc").textContent = n ? Math.round(100 * c / n) + "%" : "—";
+  el("pck").textContent = n >= 30 ? "معدل الدقة" : "عيّنة صغيرة";
+  el("chips").innerHTML =
+    '<div style="background:#0F3A22;border-color:#1F8F4E;color:#3FE08A">✓ صحيح ' + (days ? k.c : c) + "</div>" +
+    '<div style="background:#3A1416;border-color:#B3363B;color:#FF7B80">✕ خطأ ' + (days ? k.w : n - c) + "</div>" +
+    '<div style="color:#D0D0D6">— محايد ' + k.n + "</div>" + '<div style="color:#D0D0D6">⏱ معلّق ' + k.p + "</div>";
+  const list = rows.slice(0, shown);
+  el("list").innerHTML = list.length ? list.map((r) => {
+    const s = status(r.outcome);
+    const res = s === "c" ? '<span class="up">✓ أغلق داخل المجال</span>' : r.outcome === "ABOVE" ? '<span class="down">✕ أغلق فوقه</span>' :
+      r.outcome === "BELOW" ? '<span class="down">✕ أغلق تحته</span>' : s === "n" ? "— لا سعر إغلاق" : '<span class="wait">⏱ لم يُحسم بعد</span>';
+    return '<div class="row"><b>' + esc(NAMES[r.asset] || r.asset) + "</b> · " + HZ[r.horizon] + ' · <span class="s">' + when(r.issued_at) +
+      '</span><br>المجال <span class="ltr">' + num(r.low) + " – " + num(r.high) + "</span>" +
+      (r.close != null ? ' · الإغلاق <span class="ltr">' + num(r.close) + "</span>" : "") + " · " + res + "</div>";
+  }).join("") : "لا توقعات في هذه الفترة.";
+  el("more").hidden = rows.length <= shown;
+}
+document.querySelectorAll("#tabs button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", x === b)); tab = b.dataset.h; shown = 10; render();
+});
+el("period").onchange = el("asset").onchange = () => { shown = 10; render(); };
+el("more").onclick = () => { shown += 20; render(); };
+(async () => {
+  try {
+    const r = await fetch("stats.json", { cache:"no-store" }); if (!r.ok) throw new Error();
+    S = await r.json();
+    Object.keys(S.ranges).forEach((a) => el("asset").insertAdjacentHTML("beforeend", '<option value="' + esc(a) + '">' + esc(NAMES[a] || a) + "</option>"));
+    el("upd").textContent = "آخر تحديث: " + new Date(S.updated_at).toLocaleString("ar-DZ-u-nu-latn");
+    render();
+  } catch (e) { el("of").textContent = "—"; el("list").textContent = "تعذّر تحميل النتائج الآن."; }
+})();
+</script>
+</body>
+</html>
