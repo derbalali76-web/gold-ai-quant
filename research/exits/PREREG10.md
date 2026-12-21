@@ -10,3 +10,9 @@ Part B — VOLATILE ALTS (SOL, XRP, DOGE, BNB together): the fixed +0.65 % / −
   Verification (SECOND half): net > 0 AND net > CURRENT AND positive on >= 3 of the 4 coins AND >= 300 trades.
   Otherwise «no rule passes» for the alts.
 Nothing changes in the app or the record without the owner's approval. Only the result is appended to this file.
+
+## Result (CI run 50779672921, 2026-12-21)
+Part A — gold, record 1.0: first half +44.7 (win 83.1 %, 349 trades), second half −3.2 (win 85.1 %, 706 trades) → FAILS
+(not positive in both halves). Full +41.5, drawdown 53.3.
+Part B — alts: selected A1+B6 (first half +98.4); second half −464.4, 0 of 4 coins positive → FAILS. Every ATR candidate
+is negative in the second half; CURRENT full −326.6. Verdict: no rule passes for the alts; record 1.0 stays.

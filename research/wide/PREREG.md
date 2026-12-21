@@ -21,3 +21,13 @@ with ≥ 20 trades per asset; ties → lower drawdown. Verification on the SECON
 of the group's assets, ≥ 20 trades per asset, and net above buy-and-hold's net OR a drawdown at most half of buy-and-hold's.
 Because 25 rules are searched, a rule that passes is still only a CANDIDATE: it goes to a live forward test, recorded from
 the day it passes, before anything in the app changes. The owner decides. Only the result is appended to this file.
+
+## Result (CI run 50780400551, 2026-12-21)
+GOLD: selected DONCH-20-10 — first half +35.7 (32 trades, win 53 %, dd 5.8), second half +38.8 (37 trades, win 38 %,
+dd 15.3); buy-and-hold +67.7 / +111.8. Net below buy-and-hold but drawdown 15.3 ≤ half of it → PASSES as a CANDIDATE.
+13 rules are positive in both halves for gold.
+MAJORS (BTC, ETH): selected TREND-100 — first +1018.8, second +239.4 (BTC +154.7, ETH +84.7; win 16–23 %, dd 21–30);
+buy-and-hold +87.1 / +144.2 → PASSES as a CANDIDATE. 15 rules positive in both halves.
+ALTS: selected 4H-TREND-200 — first +1881.6, second +34.2 but only SOL and BNB positive (2 of 4) → FAILS.
+Positive in both halves for the alts group: TREND-20, RSI2-20, 4H-TREND-200, 4H-DONCH-20-10.
+All passes are candidates only (25 rules searched): a live forward test comes first; nothing changes without the owner.
