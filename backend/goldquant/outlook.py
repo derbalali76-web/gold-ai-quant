@@ -28,6 +28,7 @@ OUTLOOK_VERSION = "outlook-1.0"
 HORIZON_DAYS = {"WEEK": 5, "MONTH": 21}
 LABEL_AR = {"HOURS": "ساعات", "WEEK": "أسبوع", "MONTH": "شهر"}
 MIN_DAILY_BARS = 300
+MAX_DAILY_GAP = 7   # days between two daily bars (weekends + holidays stay under it)
 MIN_SIGNALS = {"WEEK": 60, "MONTH": 40}
 ALPHA = 0.05 / 2  # Bonferroni over the two daily horizons
 ROUND_TRIP_COST = 0.0003  # 0.03 % of price: spread + slippage, conservative for spot gold
@@ -351,6 +352,15 @@ def compute(daily: Optional[pd.DataFrame], as_of: datetime, synthetic: bool = Fa
         daily = daily[daily.index + pd.Timedelta(days=1) <= pd.Timestamp(as_of)]
     n = 0 if daily is None else len(daily)
     stale = None
+    # owner 2026-12-21 (gold MONTH «cancel at 1391»): a daily series with a hole (recent bars glued to years-old ones)
+    # turned 2019 swings into this month's levels. A gap over MAX_DAILY_GAP days inside the last two years = no
+    # week / month analysis (said why), never levels from another era.
+    if n and not synthetic:
+        recent = daily.index[daily.index >= daily.index[-1] - pd.Timedelta(days=730)]
+        gaps = recent.to_series().diff().dt.days.dropna() if len(recent) > 1 else pd.Series(dtype=float)
+        holed = (len(gaps) and float(gaps.max()) > MAX_DAILY_GAP) or len(recent) < 0.6 * 520
+        if holed and len(daily) >= MIN_DAILY_BARS:
+            stale = M("va.daily_stale", (daily.index[-1]).strftime("%Y-%m-%d"))
     if n and not synthetic:
         last = daily.index[-1] + pd.Timedelta(days=1)
         if SS.age(last, pd.Timestamp(as_of), gold_hours) > SS.DAILY_STALE:
