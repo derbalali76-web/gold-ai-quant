@@ -264,9 +264,12 @@ internal fun H2PriceCard(d: Decision?, s: UiState, modifier: Modifier, onChart: 
                 Text(ltr(price?.p2() ?: if (oldSaved) "…" else "—"), color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.Black,
                     fontSize = 34.sp, lineHeight = 36.sp, maxLines = 1)
                 val cc = s.candles["${s.asset}/H1"]
-                val ref = d?.quoteChange?.let { null } ?: cc?.takeIf { it.size >= 25 }?.c?.let { it[it.size - 25] }
-                val ch = d?.quoteChange ?: if (ref != null && price != null) price - ref else null
-                val pctV = d?.quoteChangePct ?: if (ref != null && ch != null && ref > 0) 100 * ch / ref else null
+                // owner 2026-12-21 (screenshots: 3620.61 and 3630.66, both «−23.36»): the change is measured from the SHOWN
+                // price — the server's change gives the reference (quote − change), the live price moves it
+                val base = d?.quote?.let { q -> d.quoteChange?.let { q - it } }
+                val ref = base ?: cc?.takeIf { it.size >= 25 }?.c?.let { it[it.size - 25] }
+                val ch = if (ref != null && price != null) price - ref else d?.quoteChange
+                val pctV = if (ref != null && ch != null && ref > 0 && price != null) 100 * ch / ref else d?.quoteChangePct
                 if (ch != null) {
                     val up = ch >= 0
                     val pct = pctV?.let { " (${if (up) "+" else ""}${String.format(Locale.US, "%.2f", it)}%)" } ?: ""
