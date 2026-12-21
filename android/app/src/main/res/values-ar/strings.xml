@@ -1815,4 +1815,8 @@
     <string name="acc_state_free">مجاني دائما</string>
     <string name="vw_disclaimer">تحليل للمعلومة فقط، وليس نصيحة مالية. القرار قرارك.</string>
     <string name="vw_what_title">ماذا يقول التحليل؟</string>
+    <string name="h2_then_up">إن اخترق يصل إلى %1$s</string>
+    <string name="h2_then_down">إن كسر يصل إلى %1$s</string>
+    <string name="h2_then_up_none">إن اخترق: لا هدف واضح بعده</string>
+    <string name="h2_then_down_none">إن كسر: لا هدف واضح بعده</string>
 </resources>

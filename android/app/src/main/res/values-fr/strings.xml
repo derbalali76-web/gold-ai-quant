@@ -1815,4 +1815,8 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="acc_state_free">Gratuit pour toujours</string>
     <string name="vw_disclaimer">Analyse à titre d\'information uniquement, pas un conseil financier. La décision vous appartient.</string>
     <string name="vw_what_title">Que dit l\'analyse ?</string>
+    <string name="h2_then_up">S\'il casse : vers %1$s</string>
+    <string name="h2_then_down">S\'il casse : vers %1$s</string>
+    <string name="h2_then_up_none">S\'il casse : pas d\'objectif clair</string>
+    <string name="h2_then_down_none">S\'il casse : pas d\'objectif clair</string>
 </resources>
