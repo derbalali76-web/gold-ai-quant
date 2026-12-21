@@ -250,14 +250,18 @@ private fun CandleChart(c: Candles?, modifier: Modifier) {
 @Composable
 internal fun H2PriceCard(d: Decision?, s: UiState, modifier: Modifier, onChart: () -> Unit) {
     val tick = s.live[s.asset]?.takeIf { System.currentTimeMillis() - it.at < 120_000 && d?.marketClosed != true }
-    val price = shownPx(s, d)
+    // owner 2026-12-21 «يعرض السعر القديم للحظات ثم ياتي بالسعر الجديد»: a saved analysis from an earlier visit keeps
+    // its analysis on screen, but its OLD price is not shown as the price now — «…» until a fresh price arrives
+    val oldSaved = s.decisionFromCache && tick == null && d?.marketClosed != true &&
+        (d?.quoteTime?.let { java.time.Duration.between(it, java.time.Instant.now()).seconds > 180 } ?: true)
+    val price = if (oldSaved) null else shownPx(s, d)
     GlowCard(modifier, onClick = onChart) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             // the chart on the right in RTL (first child), the price on the left
             CandleChart(s.candles["${s.asset}/H1"], Modifier.weight(1f).height(56.dp))
             Spacer(Modifier.width(10.dp))
             Column(horizontalAlignment = Alignment.Start) {
-                Text(ltr(price?.p2() ?: "—"), color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.Black,
+                Text(ltr(price?.p2() ?: if (oldSaved) "…" else "—"), color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.Black,
                     fontSize = 34.sp, lineHeight = 36.sp, maxLines = 1)
                 val cc = s.candles["${s.asset}/H1"]
                 val ref = d?.quoteChange?.let { null } ?: cc?.takeIf { it.size >= 25 }?.c?.let { it[it.size - 25] }
