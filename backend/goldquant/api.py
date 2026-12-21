@@ -982,6 +982,16 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
         except Exception:  # noqa: BLE001
             return []
 
+    # owner 2026-12-21 (mockup «نعم»): «ماذا يقول السوق؟» — the AI market note per asset (Gemini + Google Search)
+    from . import market_ai as MAI
+    market_ai = MAI.MarketAI(lambda a: public_snapshot_ep(a), lambda: calendar_endpoint().get("events", []), st.data_dir)
+    market_ai.start()
+
+    @app.get("/market/brief")
+    def market_brief(asset: str = Query("XAU")):
+        b = market_ai.get(asset)
+        return {"available": b is not None, "enabled": market_ai.enabled, "brief": b}
+
     @app.get("/history", dependencies=[Depends(auth)])
     def history_ep(limit: int = Query(50, ge=1, le=500)):
         return {"decisions": store.history(limit)}

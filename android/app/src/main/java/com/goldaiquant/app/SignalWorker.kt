@@ -35,6 +35,8 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         LedgerPlans.refresh(force = true)   // 2026-12-08: alerts follow the recorded plan too
         val prefs = applicationContext.getSharedPreferences("gold_ai_quant", Context.MODE_PRIVATE)
         if (prefs.getBoolean("te_notify", false)) try { checkTrade(prefs) } catch (e: Exception) { }
+        // owner 2026-12-21 (mockup «نعم»): «لماذا تحرّك السعر؟» — one notice per sharp move the market note explains
+        try { for (a in alertAssets(prefs)) checkMarketMove(prefs, a) } catch (e: Exception) { }
         // 2026-12-10 (owner «لم يعطي التطبيق اي اشعار ماذا حدث»): news alerts no longer depend on signal alerts
         if (!prefs.getBoolean("notify", false)) { try { LocalDecision.load(prefs, applicationContext); news(prefs, emptyMap()) } catch (e: Exception) { }; return Result.success() }
         val url = prefs.getString("server_url", null) ?: return Result.success()
@@ -434,6 +436,27 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                 .setContentTitle("AI QUANT").setContentText(ctx.getString(R.string.notif_locked)).build())
             .build()
         NotificationManagerCompat.from(applicationContext).notify("zone$asset$key".hashCode(), n)
+    }
+
+    private suspend fun checkMarketMove(prefs: android.content.SharedPreferences, asset: String) {
+        val n = MarketBrief.fetch(applicationContext, asset) ?: return
+        if (!n.state.startsWith("MOVE") || prefs.getString("mk_seen_$asset", null) == n.id) return
+        if (java.time.Duration.between(n.at, java.time.Instant.now()).toMinutes() > 120) return
+        prefs.edit().putString("mk_seen_$asset", n.id).apply()
+        val ctx = applicationContext
+        ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel("signals", ctx.getString(R.string.notif_channel), NotificationManager.IMPORTANCE_HIGH))
+        val open = PendingIntent.getActivity(ctx, 8, Intent(ctx, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP), PendingIntent.FLAG_IMMUTABLE)
+        val title = (if (n.state == "MOVE_UP") "⬆ " else "⬇ ") + ctx.getString(Assets.nameRes(asset)) +
+            (n.movePct?.let { String.format(java.util.Locale.US, " %+.1f%%", it) } ?: "")
+        val b = NotificationCompat.Builder(ctx, "signals").setSmallIcon(android.R.drawable.stat_notify_more)
+            .setContentTitle(title).setContentText(n.why).setStyle(NotificationCompat.BigTextStyle().bigText(n.whyTitle + "\n" + n.why))
+            .coin(ctx, asset).setContentIntent(open).setAutoCancel(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setPublicVersion(NotificationCompat.Builder(ctx, "signals").setSmallIcon(android.R.drawable.stat_notify_more)
+                .setContentTitle("AI QUANT").setContentText(ctx.getString(R.string.notif_locked)).build())
+            .build()
+        NotificationManagerCompat.from(ctx).notify("mk$asset".hashCode(), b)
     }
 
     private fun notify(signals: List<SignalWatch.Signal>, label: String) {

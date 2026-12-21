@@ -1,0 +1,218 @@
+"""«ماذا يقول السوق؟» (owner 2026-12-21, mockup «نعم»): a professional market note per asset, written by Gemini with
+Google Search grounding from the day's real news AND the app's own numbers.
+
+- Every 4 hours per asset, and at once after a move larger than twice the usual hourly range («لماذا نزل / صعد؟»).
+- Always opens with WHY the market is where it is now: a sharp move, or a quiet market (holidays, waiting for data …).
+- Price numbers come only from the app's facts; news only from the search, with the sources kept and shown.
+- If no clear cause is found, the note says so — it never invents one.
+- Five languages in one call; the note is cached and served to every user (one call per asset, not per user).
+- Without GEMINI_API_KEY nothing runs and the endpoint answers «not available».
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import threading
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Callable, Optional
+
+import requests
+
+NAMES = {"XAU": "Gold (XAU/USD)", "BTC": "Bitcoin (BTC)", "ETH": "Ethereum (ETH)", "SOL": "Solana (SOL)",
+         "XRP": "XRP", "BNB": "BNB", "DOGE": "Dogecoin (DOGE)"}
+LANGS = ("ar", "en", "fr", "es", "pt")
+EVERY = timedelta(hours=4)
+MOVE_X = 2.0                 # a move over this × the usual hourly range triggers «لماذا تحرّك؟»
+MOVE_GAP = timedelta(hours=1)
+MAX_CALLS_PER_HOUR = 24
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _closes(bars: list) -> list:
+    return [float(b[4]) for b in bars or [] if len(b) >= 5]
+
+
+def facts(asset: str, snap: dict, events: list) -> dict:
+    """The app's own numbers for the note (the model may not add any other price)."""
+    px = snap.get("price")
+    h1 = _closes((snap.get("bars") or {}).get("H1"))
+    d1 = _closes((snap.get("bars") or {}).get("D1"))
+    ch = lambda a, b: round((a / b - 1) * 100, 2) if a and b else None  # noqa: E731
+    atr = snap.get("atr_h1")
+    f = {"asset": NAMES.get(asset, asset), "price": px, "market_closed": snap.get("market_closed"),
+         "change_1h_pct": ch(h1[-1], h1[-2]) if len(h1) > 1 else None,
+         "change_24h_pct": ch(h1[-1], h1[-25]) if len(h1) > 25 else None,
+         "change_7d_pct": ch(d1[-1], d1[-8]) if len(d1) > 8 else None,
+         "usual_day_move_pct": round(atr * 24 ** 0.5 / px * 100, 2) if atr and px else None,
+         "frames": {}}
+    for o in snap.get("outlooks") or []:
+        f["frames"][o.get("horizon")] = {"trend": o.get("trend"), "supports": o.get("supports"),
+                                         "resistances": o.get("resistances")}
+    f["calendar_next_7d"] = [{"time_utc": e.get("time_utc"), "event": e.get("name"), "importance": e.get("importance")}
+                             for e in (events or []) if (e.get("importance") or "").upper() in ("HIGH", "3", "H")][:8]
+    return f
+
+
+def is_move(f: dict, atr_pct: Optional[float]) -> Optional[str]:
+    c = f.get("change_1h_pct")
+    if c is None or not atr_pct:
+        return None
+    hourly = atr_pct / 24 ** 0.5
+    if abs(c) >= MOVE_X * hourly:
+        return "MOVE_UP" if c > 0 else "MOVE_DOWN"
+    return None
+
+
+PROMPT = """You are a senior market analyst writing a short note for beginner and professional traders about {asset}.
+Today is {today} (UTC). Use Google Search NOW for the latest news (last 24-72 hours) that move {asset}: central banks
+(Fed, ECB, PBoC, central-bank gold buying or selling), inflation and jobs data, the US dollar and yields, geopolitics,
+ETF and institutional flows, holidays and liquidity, crypto-specific news (regulation, ETFs, exchanges, large holders)
+when relevant. Explain WHY the price is where it is.
+
+The app's own numbers (use ONLY these for any price, level or percentage; never write another price):
+{facts}
+
+Situation to explain first: {situation}
+
+Rules:
+- Start with the reason for the current situation (a sharp move, or why the market is quiet). If the news does not give
+  a clear reason, say plainly that no clear cause was found (e.g. profit-taking or thin liquidity) — never invent one.
+- Every news claim must come from your search results. No predictions presented as certain. Not financial advice.
+- Describe zones, not orders: say «buy zone» / «sell zone», never «buy now» / «sell now».
+- Short, concrete sentences a beginner understands.
+
+Answer with ONLY one JSON object, no markdown, in this exact shape, with the same content in all five languages
+(ar = Arabic, en = English, fr = French, es = Spanish, pt = Brazilian Portuguese):
+{{"state": "MOVE_UP|MOVE_DOWN|QUIET|NORMAL",
+  "ar": {{"why_title": "...", "why": "...", "drivers": ["...", "..."], "technical": ["...", "..."],
+          "expect": "...", "cash": "...", "holder": "..."}},
+  "en": {{...same keys...}}, "fr": {{...}}, "es": {{...}}, "pt": {{...}}}}
+why_title: one line, e.g. «Why did gold fall?» or «Why is the market quiet today?». drivers: 2-4 news points.
+technical: 2-3 points from the app's numbers. expect: what usually follows. cash: for someone holding cash.
+holder: for someone holding the asset."""
+
+
+class MarketAI:
+    def __init__(self, snapshot: Callable[[str], dict], calendar: Callable[[], list], data_dir: Path,
+                 assets: tuple = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE"),
+                 key: Optional[str] = None, model: Optional[str] = None, post=None, clock=_now):
+        self.snapshot, self.calendar, self.assets, self.clock = snapshot, calendar, assets, clock
+        self.key = key if key is not None else os.environ.get("GEMINI_API_KEY", "")
+        self.model = model or os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+        self.post = post or requests.post
+        self.path = Path(data_dir) / "market_ai.json"
+        self.lock = threading.Lock()
+        self.calls: list = []
+        try:
+            self.cache = json.loads(self.path.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            self.cache = {}
+
+    @property
+    def enabled(self) -> bool:
+        return bool(self.key)
+
+    def get(self, asset: str) -> Optional[dict]:
+        return self.cache.get(asset.upper())
+
+    def _save(self) -> None:
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            self.path.write_text(json.dumps(self.cache, ensure_ascii=False), encoding="utf-8")
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _budget(self) -> bool:
+        now = time.time()
+        self.calls = [t for t in self.calls if now - t < 3600]
+        return len(self.calls) < MAX_CALLS_PER_HOUR
+
+    def _ask(self, text: str) -> tuple[Optional[dict], list]:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
+        body = {"contents": [{"role": "user", "parts": [{"text": text}]}], "tools": [{"google_search": {}}],
+                "generationConfig": {"temperature": 0.3}}
+        self.calls.append(time.time())
+        r = self.post(url, params={"key": self.key}, json=body, timeout=120)
+        if getattr(r, "status_code", 200) != 200:
+            return None, []
+        data = r.json()
+        cand = (data.get("candidates") or [{}])[0]
+        raw = "".join(p.get("text", "") for p in (cand.get("content") or {}).get("parts", []))
+        m = re.search(r"\{.*\}", raw, re.S)
+        try:
+            note = json.loads(m.group(0)) if m else None
+        except Exception:  # noqa: BLE001
+            note = None
+        src, seen = [], set()
+        for ch in (cand.get("groundingMetadata") or {}).get("groundingChunks", []) or []:
+            w = ch.get("web") or {}
+            if w.get("uri") and w.get("title") and w["title"] not in seen:
+                seen.add(w["title"]); src.append({"title": w["title"], "url": w["uri"]})
+        return note, src[:5]
+
+    def refresh(self, asset: str, situation: Optional[str] = None) -> Optional[dict]:
+        """One note for one asset; the old note stays if anything fails."""
+        if not self.enabled or not self._budget():
+            return None
+        try:
+            snap = self.snapshot(asset)
+            ev = self.calendar() or []
+        except Exception:  # noqa: BLE001
+            return None
+        f = facts(asset, snap, ev)
+        kind = situation or is_move(f, f.get("usual_day_move_pct"))
+        sit = {"MOVE_UP": "a sharp RISE in the last hour (%s %%) — explain why it rose" % f.get("change_1h_pct"),
+               "MOVE_DOWN": "a sharp FALL in the last hour (%s %%) — explain why it fell" % f.get("change_1h_pct")}.get(
+            kind or "", "the regular update — explain the current state; if the market is calm, explain why it is quiet")
+        try:
+            note, src = self._ask(PROMPT.format(asset=f["asset"], today=self.clock().strftime("%Y-%m-%d %H:%M"),
+                                                facts=json.dumps(f, ensure_ascii=False), situation=sit))
+        except Exception:  # noqa: BLE001
+            return None
+        if not note or not all(isinstance(note.get(l), dict) and note[l].get("why") for l in LANGS):
+            return None
+        out = {"asset": asset, "at": self.clock().isoformat(), "state": kind or note.get("state") or "NORMAL",
+               "move_pct": f.get("change_1h_pct") if kind else None, "price": f.get("price"),
+               "id": f"{asset}-{self.clock().strftime('%Y%m%d%H%M')}", "sources": src,
+               "text": {l: note[l] for l in LANGS}}
+        with self.lock:
+            self.cache[asset] = out
+            self._save()
+        return out
+
+    def due(self, asset: str) -> Optional[str]:
+        """'REGULAR', a move kind, or None."""
+        c = self.cache.get(asset)
+        now = self.clock()
+        at = datetime.fromisoformat(c["at"]) if c else None
+        try:
+            f = facts(asset, self.snapshot(asset), [])
+        except Exception:  # noqa: BLE001
+            return None
+        mv = is_move(f, f.get("usual_day_move_pct"))
+        if mv and (at is None or now - at >= MOVE_GAP):
+            return mv
+        if at is None or now - at >= EVERY:
+            return "REGULAR"
+        return None
+
+    def loop(self, period: int = 600) -> None:
+        while True:
+            for a in self.assets:
+                try:
+                    d = self.due(a)
+                    if d:
+                        self.refresh(a, None if d == "REGULAR" else d)
+                except Exception:  # noqa: BLE001
+                    pass
+            time.sleep(period)
+
+    def start(self) -> None:
+        if self.enabled and os.environ.get("GOLDQUANT_MARKET_AI", "on") != "off":
+            threading.Thread(target=self.loop, daemon=True).start()

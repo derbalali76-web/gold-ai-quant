@@ -1819,4 +1819,16 @@
     <string name="h2_then_down">إن كسر يصل إلى %1$s</string>
     <string name="h2_then_up_none">إن اخترق: لا هدف واضح بعده</string>
     <string name="h2_then_down_none">إن كسر: لا هدف واضح بعده</string>
+    <string name="mk_title">ماذا يقول السوق؟</string>
+    <string name="mk_loading">يقرأ أخبار السوق…</string>
+    <string name="mk_none">التحليل غير متاح الآن. حاول بعد قليل.</string>
+    <string name="mk_drivers">ما يحرّك السوق</string>
+    <string name="mk_tech">الصورة الفنية</string>
+    <string name="mk_expect">ماذا نتوقع؟</string>
+    <string name="mk_means">ماذا يعني ذلك؟</string>
+    <string name="mk_cash">لمن يملك سيولة:</string>
+    <string name="mk_holder">لمن يملك الأصل:</string>
+    <string name="mk_sources">المصادر</string>
+    <string name="mk_foot">تحليل بالذكاء الاصطناعي من الأخبار وبيانات التطبيق (%1$s)، للمعلومة فقط وليس نصيحة مالية. يُحدَّث كل 4 ساعات وعند كل حركة كبيرة.</string>
+    <string name="mk_last">آخر تحليل %1$s</string>
 </resources>
