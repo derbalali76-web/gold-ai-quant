@@ -34,8 +34,12 @@ object Protection {
     /** 2026-12-02 (owner: «اجعل التطبيق يقبل لقطة شاشة»): screenshots are allowed by default in every build; the
      *  settings switch can turn the protection back on. */
     // 2026-12-20 (owner: «اجعل التطبيق لا يسمح بلقطة شاشة أبدا»): never allowed — no switch, any stored choice ignored
+    // 2026-12-21 (owner: «اسمح بلقطات الشاشة حتى ارسل لك التناقضات… ما ننتهي نعيدها كما كانت»): TEMPORARY — the
+    // owner's own account only; every other user stays protected. Remove OWNER_SHOTS when the owner says so.
+    private const val OWNER_SHOTS = "derbalali76@gmail.com"
     @Suppress("UNUSED_PARAMETER")
-    fun screenshotsAllowed(ctx: Context): Boolean = false
+    fun screenshotsAllowed(ctx: Context): Boolean =
+        try { Account.email()?.equals(OWNER_SHOTS, ignoreCase = true) == true } catch (e: Exception) { false }
 
     fun setScreenshotsAllowed(ctx: Context, allow: Boolean) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ALLOW, allow).apply()
