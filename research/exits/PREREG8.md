@@ -14,3 +14,13 @@ Verification (SECOND half, not used for selection): the chosen rule must have ne
 AND a positive net on at least 4 of the 7 assets in the second half.
 If verification fails, the verdict is «no rule passes» and record 1.0 stays. Nothing changes in the app or the record
 without the owner's explicit approval; the report states the result plainly, win rate and drawdown included.
+
+## Result (CI run 50754148833, 2026-12-21)
+Selected on the first half: K1+P3+T48 (net +164.8, drawdown 177.7, win rate 79.8 %, positive on 5 of 7 assets).
+Second half: K1+P3+T48 net −344.7 (CURRENT −439.6), positive on 1 of 7 assets only → verification FAILS.
+Verdict: no rule passes; record 1.0 stays.
+Full period: no candidate of the 32 has a positive net. Best: K1+P3+T48 −180.6 (dd 504.5, win 79.4 %);
+CURRENT (K1+P5+T48) −369.9 (dd 660.6, win 83.4 %). Every larger target (K2, K3, K4) is worse than K1.
+Reading: changing the target, stop or time limit only reduces the loss; it does not turn these entries positive.
+The first half is positive for most rules and the second half negative for all — the entries themselves lose their edge
+in the second half, so the next question is the entry, not the exit.
