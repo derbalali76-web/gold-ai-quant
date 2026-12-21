@@ -33,8 +33,8 @@ object ZoneMap {
     fun build(items: List<Item>, price: Double, unit: Double?): Map {
         val u = unit?.takeIf { it > 0 } ?: (price * 0.002)
         val minW = u * 0.25          // a lone level still gets a small zone around it
-        val tol = u                  // levels closer than one usual hourly move are one zone
-        val maxW = u * 2.5           // but a zone never grows wider than that
+        val tol = u * 0.75           // levels closer than ¾ of a usual hourly move are one zone
+        val maxW = u * 2.0           // but a zone never grows wider than two hourly moves
         val its = items.map { i ->
             if (i.high - i.low >= minW) i else { val m = (i.low + i.high) / 2; i.copy(low = m - minW / 2, high = m + minW / 2) }
         }.sortedBy { it.low }
