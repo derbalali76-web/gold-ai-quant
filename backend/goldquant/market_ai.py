@@ -104,11 +104,16 @@ class MarketAI:
                  key: Optional[str] = None, model: Optional[str] = None, post=None, clock=_now):
         self.snapshot, self.calendar, self.assets, self.clock = snapshot, calendar, assets, clock
         self.key = key if key is not None else os.environ.get("GEMINI_API_KEY", "")
-        self.model = model or os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+        # the first model that answers is kept; GEMINI_MODEL first if set
+        self.models = [m for m in ((model or os.environ.get("GEMINI_MODEL", "")), "gemini-3.5-flash", "gemini-2.5-flash",
+                                   "gemini-flash-latest") if m]
+        self.model = self.models[0]
+        self.last_error: Optional[str] = None
         self.post = post or requests.post
         self.path = Path(data_dir) / "market_ai.json"
         self.lock = threading.Lock()
         self.calls: list = []
+        self._busy: dict = {}
         try:
             self.cache = json.loads(self.path.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
@@ -119,7 +124,16 @@ class MarketAI:
         return bool(self.key)
 
     def get(self, asset: str) -> Optional[dict]:
-        return self.cache.get(asset.upper())
+        a = asset.upper()
+        if a not in self.cache and self.enabled and a in self.assets and not self._busy.get(a):
+            self._busy[a] = True              # first request for an asset with no note yet: write one now, in the background
+            def run():
+                try:
+                    self.refresh(a)
+                finally:
+                    self._busy[a] = False
+            threading.Thread(target=run, daemon=True).start()
+        return self.cache.get(a)
 
     def _save(self) -> None:
         try:
@@ -134,14 +148,27 @@ class MarketAI:
         return len(self.calls) < MAX_CALLS_PER_HOUR
 
     def _ask(self, text: str) -> tuple[Optional[dict], list]:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
         body = {"contents": [{"role": "user", "parts": [{"text": text}]}], "tools": [{"google_search": {}}],
                 "generationConfig": {"temperature": 0.3}}
-        self.calls.append(time.time())
-        r = self.post(url, params={"key": self.key}, json=body, timeout=120)
-        if getattr(r, "status_code", 200) != 200:
+        data = None
+        for m in [self.model] + [x for x in self.models if x != self.model]:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent"
+            self.calls.append(time.time())
+            # the key goes in the header (works for both key formats; never in the URL or a log)
+            r = self.post(url, headers={"x-goog-api-key": self.key, "Content-Type": "application/json"}, json=body, timeout=120)
+            code = getattr(r, "status_code", 200)
+            if code == 200:
+                self.model, data = m, r.json()
+                break
+            try:
+                msg = (r.json().get("error") or {}).get("message", "")
+            except Exception:  # noqa: BLE001
+                msg = ""
+            self.last_error = f"{m}: HTTP {code} {msg[:160]}"
+            if code not in (404, 400):          # only a missing / refused model tries the next one
+                break
+        if data is None:
             return None, []
-        data = r.json()
         cand = (data.get("candidates") or [{}])[0]
         raw = "".join(p.get("text", "") for p in (cand.get("content") or {}).get("parts", []))
         m = re.search(r"\{.*\}", raw, re.S)
@@ -173,10 +200,13 @@ class MarketAI:
         try:
             note, src = self._ask(PROMPT.format(asset=f["asset"], today=self.clock().strftime("%Y-%m-%d %H:%M"),
                                                 facts=json.dumps(f, ensure_ascii=False), situation=sit))
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
+            self.last_error = f"request failed: {type(e).__name__}"
             return None
         if not note or not all(isinstance(note.get(l), dict) and note[l].get("why") for l in LANGS):
+            self.last_error = self.last_error or "the answer was not the expected JSON"
             return None
+        self.last_error = None
         out = {"asset": asset, "at": self.clock().isoformat(), "state": kind or note.get("state") or "NORMAL",
                "move_pct": f.get("change_1h_pct") if kind else None, "price": f.get("price"),
                "id": f"{asset}-{self.clock().strftime('%Y%m%d%H%M')}", "sources": src,

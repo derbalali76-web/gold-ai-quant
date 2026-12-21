@@ -1832,4 +1832,8 @@ It usually bounces %2$d%% — your call</string>
     <string name="mk_sources">Sources</string>
     <string name="mk_foot">AI analysis of the news and the app\'s data (%1$s), for information only, not financial advice. Updated every 4 hours and after every large move.</string>
     <string name="mk_last">Last analysis %1$s</string>
+    <string name="mk_no_key">The server does not have the Gemini key (GEMINI_API_KEY) yet.</string>
+    <string name="mk_wait">The first analysis is being written now. Open this again in a minute.</string>
+    <string name="mk_offline">Could not reach the server.</string>
+    <string name="mk_err">Gemini error: %1$s</string>
 </resources>

@@ -47,6 +47,17 @@ internal fun MarketSheet(asset: String, onClose: () -> Unit) {
             val n = note
             if (n == null) {
                 Text(stringResource(if (done) R.string.mk_none else R.string.mk_loading), color = TextDim, fontSize = 13.sp)
+                if (done) {
+                    val st = MarketBrief.status
+                    val why = when {
+                        st == "NO_KEY" -> stringResource(R.string.mk_no_key)
+                        st == "WAIT" -> stringResource(R.string.mk_wait)
+                        st == "OFFLINE" -> stringResource(R.string.mk_offline)
+                        st != null && st.startsWith("ERROR:") -> stringResource(R.string.mk_err, st.removePrefix("ERROR:"))
+                        else -> null
+                    }
+                    why?.let { Text(it, color = Color(0xFFF0C75E), fontSize = 12.sp, lineHeight = 18.sp) }
+                }
                 return@Column
             }
             val (bg, edge, fg) = when (n.state) {

@@ -13,6 +13,9 @@ object MarketBrief {
                     val why: String, val drivers: List<String>, val technical: List<String>, val expect: String,
                     val cash: String, val holder: String, val sources: List<Source>)
 
+    /** why there is no note (for the sheet): NO_KEY, ERROR:<text>, WAIT (first note being written) or OFFLINE */
+    @Volatile var status: String? = null
+
     fun lang(ctx: Context): String = when (ctx.resources.configuration.locales[0].language) {
         "ar" -> "ar"; "fr" -> "fr"; "es" -> "es"; "pt" -> "pt"; else -> "en"
     }
@@ -40,8 +43,18 @@ object MarketBrief {
         val body = try {
             val c = (java.net.URI(server(ctx) + "/market/brief?asset=" + asset).toURL().openConnection() as java.net.HttpURLConnection)
                 .apply { connectTimeout = 15_000; readTimeout = 60_000 }
-            c.inputStream.bufferedReader().use { it.readText() }.also { if (parse(it, "en") != null) p.edit().putString(key, it).apply() }
-        } catch (e: Exception) { null }
+            c.inputStream.bufferedReader().use { it.readText() }.also { body ->
+                if (parse(body, "en") != null) p.edit().putString(key, body).apply()
+                status = try {
+                    val o = JSONObject(body)
+                    when {
+                        !o.optBoolean("enabled") -> "NO_KEY"
+                        !o.isNull("error") && o.optString("error").isNotBlank() -> "ERROR:" + o.optString("error")
+                        else -> "WAIT"
+                    }
+                } catch (e: Exception) { null }
+            }
+        } catch (e: Exception) { status = "OFFLINE"; null }
         parse(body, lang(ctx)) ?: parse(p.getString(key, null), lang(ctx))   // the last good note when offline
     }
 }

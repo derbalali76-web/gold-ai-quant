@@ -1831,4 +1831,8 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="mk_sources">Sources</string>
     <string name="mk_foot">Analyse IA des actualités et des données de l\'app (%1$s), à titre d\'information, pas un conseil financier. Mise à jour toutes les 4 heures et après chaque grand mouvement.</string>
     <string name="mk_last">Dernière analyse %1$s</string>
+    <string name="mk_no_key">Le serveur n\'a pas encore la clé Gemini (GEMINI_API_KEY).</string>
+    <string name="mk_wait">La première analyse est en cours d\'écriture. Rouvrez dans une minute.</string>
+    <string name="mk_offline">Impossible de joindre le serveur.</string>
+    <string name="mk_err">Erreur Gemini : %1$s</string>
 </resources>
