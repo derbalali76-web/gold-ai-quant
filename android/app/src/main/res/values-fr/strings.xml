@@ -1859,4 +1859,15 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="ob_pick_title">Que suivez-vous ?</string>
     <string name="ob_pick_gold">L\'or</string>
     <string name="ob_pick_crypto">Les cryptos</string>
+    <string name="mb_title">Résumé du matin</string>
+    <string name="mb_sub">Chaque jour à %1$s · touchez pour changer l\'heure</string>
+    <string name="mb_hello">☀ Bonjour — %1$s</string>
+    <string name="mb_market">Ce que dit le marché : %1$s</string>
+    <string name="mb_buy_now">zone d\'achat maintenant · objectif %1$s</string>
+    <string name="mb_buy_near">achat vers %1$s</string>
+    <string name="mb_sell_now">zone de vente maintenant · rachat %1$s</string>
+    <string name="mb_sell_near">vente vers %1$s</string>
+    <string name="mb_no_zone">pas de zone claire pour l\'instant</string>
+    <string name="mb_yesterday">Hier dans « Nos trades » : %1$d gagnants · %2$d perdants · net %3$s</string>
+    <string name="mb_foot">Pas un conseil financier · touchez pour le rapport complet</string>
 </resources>

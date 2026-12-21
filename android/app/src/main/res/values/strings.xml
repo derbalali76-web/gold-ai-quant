@@ -1860,4 +1860,15 @@ It usually bounces %2$d%% — your call</string>
     <string name="ob_pick_title">What do you follow?</string>
     <string name="ob_pick_gold">Gold</string>
     <string name="ob_pick_crypto">Crypto</string>
+    <string name="mb_title">Morning summary</string>
+    <string name="mb_sub">Every day at %1$s · tap to change the time</string>
+    <string name="mb_hello">☀ Good morning — %1$s</string>
+    <string name="mb_market">What the market says: %1$s</string>
+    <string name="mb_buy_now">buy zone now · target %1$s</string>
+    <string name="mb_buy_near">buy near %1$s</string>
+    <string name="mb_sell_now">sell zone now · buy back %1$s</string>
+    <string name="mb_sell_near">sell near %1$s</string>
+    <string name="mb_no_zone">no clear zone now</string>
+    <string name="mb_yesterday">Yesterday in «Our trades»: %1$d won · %2$d lost · net %3$s</string>
+    <string name="mb_foot">Not financial advice · tap to open the full report</string>
 </resources>

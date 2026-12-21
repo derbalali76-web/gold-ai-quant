@@ -1859,4 +1859,15 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="ob_pick_title">¿Qué sigues?</string>
     <string name="ob_pick_gold">Oro</string>
     <string name="ob_pick_crypto">Criptomonedas</string>
+    <string name="mb_title">Resumen de la mañana</string>
+    <string name="mb_sub">Cada día a las %1$s · toca para cambiar la hora</string>
+    <string name="mb_hello">☀ Buenos días — %1$s</string>
+    <string name="mb_market">Qué dice el mercado: %1$s</string>
+    <string name="mb_buy_now">zona de compra ahora · objetivo %1$s</string>
+    <string name="mb_buy_near">compra cerca de %1$s</string>
+    <string name="mb_sell_now">zona de venta ahora · recompra %1$s</string>
+    <string name="mb_sell_near">venta cerca de %1$s</string>
+    <string name="mb_no_zone">sin zona clara ahora</string>
+    <string name="mb_yesterday">Ayer en «Nuestras operaciones»: %1$d ganadas · %2$d perdidas · neto %3$s</string>
+    <string name="mb_foot">No es asesoría financiera · toca para el informe completo</string>
 </resources>

@@ -124,7 +124,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         // 2026-12-10: news alerts are on by default, so the background check runs even with signal alerts off
-        if (prefs.getBoolean("news_notify", true)) SignalWorker.schedule(getApplication(), true)
+        if (prefs.getBoolean("news_notify", true) || prefs.getBoolean(MorningBrief.ON, true)) SignalWorker.schedule(getApplication(), true)
         LocalDecision.load(prefs, getApplication())
         // owner 2026-12-16 («السعر اللحظي يتأخر للحظة عند الدخول»): the last live price of each asset, from the last session
         // (under 2 min old), is on screen before the first new tick arrives
