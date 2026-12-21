@@ -343,6 +343,17 @@ def _append(p: Path, lines: list, kind: str, data: dict, now: datetime) -> None:
         fh.write(_canon(x) + "\n")
 
 
+def _broken(d: dict, price: float) -> bool:
+    """2026-12-21 (gold MONTH «cancel at 1391», owner: «أصلحه»): a recorded level more than 30 % from the price comes from
+    broken data (old bars glued to new ones), not from the market; such a plan is re-decided at the next run instead of
+    being kept for the day. The broken line stays in the record (append-only) and is scored like any other."""
+    for k in ("level", "other", "invalid"):
+        v = d.get(k)
+        if isinstance(v, (int, float)) and price > 0 and abs(v - price) / price > 0.30:
+            return True
+    return False
+
+
 def _ts(s: str) -> datetime:
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
 
@@ -749,7 +760,8 @@ def record(snaps: dict, repo: Path, now: datetime, lines: list) -> int:
                     # close; re-deciding them every hour flipped them 2.6× a day, an untested use. One decision per UTC
                     # day: the first run of the day decides, the later runs keep it.
                     if (h != "HOURS" and prev is not None and i.get("rule") == VIEW_RULE and prev["data"].get("rule") == VIEW_RULE
-                            and _ts(prev["recorded_at"]).date() == now.date() and _ts(prev["data"]["expires"]) > now):
+                            and _ts(prev["recorded_at"]).date() == now.date() and _ts(prev["data"]["expires"]) > now
+                            and not _broken(prev["data"], float(s["price"]))):
                         continue
                     live = prev is not None and _ts(prev["data"]["expires"]) > now
                     if live:
