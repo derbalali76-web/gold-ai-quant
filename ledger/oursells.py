@@ -10,6 +10,12 @@ in-hour rule included). Starts at its first run (no backfill).
 calmer rule): a sale not bought back at its target is bought back at max(sale × 1.03, open) the first hour whose high
 is 3 % above it, or at the close after 24 open-market hours (gold: no weekend bars); one open sale per price; the
 record since its start (2026-12-11) recomputed once under 0.2 (new files _02, state recalc = false).
+
+record-1.1 (owner 2026-12-21 «الاقتراح 2», after «بعت في 3645 ثم اشتريت في 3627 ولكن لا اظن ان التطبيق سجلها»): the
+VIEW SELL_REBUY idea («بِع الآن ثم أعد الشراء أدنى») is a sale too, at the price the idea gave (its sell_at), opened at
+the idea's time when its first hour starts within an hour of it — the mirror of «اشترِ الآن» on the buy side
+(our-trades 0.3). Same exits as rule 1.0 (−0.65 % / gold −15 USD, trail, +5 % or 48 h). One SELL_NOW per price at a
+time. The whole record since 2026-12-11 is recomputed once under 1.1 (new files _04; _03 stays as it was, frozen).
 """
 from __future__ import annotations
 
@@ -20,14 +26,16 @@ from typing import Optional
 
 from ideas import BARS, FEE, FILE as IDEAS, _append, _load, _ts
 
-VERSION = "our-sells-1.0"
+VERSION = "our-sells-1.1"
 # record-1.0 (owner 2026-12-20 «سجل جديد ... نثبته ونقفل عليه»): the rule, locked — tests/test_v62_record_lock.py fails on any change
-RULE = {"record": "1.0", "locked": "2026-12-20", "target": "−0.65 % (gold −15 USD)", "exit_pct": 5, "exit_side": "rise", "exit_hours": 48}
+# record-1.1 (owner 2026-12-21 «الاقتراح 2»): + «بِع الآن» (SELL_REBUY) recorded, record recomputed from 2026-12-11
+RULE = {"record": "1.1", "locked": "2026-12-21", "sell_now": True, "target": "−0.65 % (gold −15 USD)", "exit_pct": 5, "exit_side": "rise", "exit_hours": 48}
 TMAX = 48     # 0.3 (owner 2026-12-20): 48 h and 5 %, one rule for both sides
 PCT = 5.0
 ASSETS = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
-FILE = Path("studies") / "our_sells_03.jsonl"    # record-1.0 (owner 2026-12-20): one locked rule, a clean record
-STATE = Path("studies") / "our_sells_03_state.json"
+FILE = Path("studies") / "our_sells_04.jsonl"    # record-1.1 (owner 2026-12-21); _03 (record-1.0) is kept, frozen
+STATE = Path("studies") / "our_sells_04_state.json"
+SINCE = "2026-12-11T16:46:53Z"                   # the sell record's start (record-1.0 «since»)
 OUT = Path("studies") / "our_sells_v1.json"
 
 
@@ -85,11 +93,24 @@ def _close(repo, lines, a, tr, px, bar, now):
                                         "opened": tr["opened"], "exit": round(px, 6), "closed": bar[0],
                                         "pnl_pct": round(_pct(a, tr["entry"], px), 4),
                                         "waited": px < target(a, tr["entry"]), "strength": tr.get("strength"),
-                                        "version": VERSION}, now)
+                                        "kind": tr.get("kind", "HOLD"), "version": VERSION}, now)
 
 
 def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now: datetime) -> None:
     t = _ts(bar[0]); o, h, lo, c = float(bar[1]), float(bar[2]), float(bar[3]), float(bar[4])
+    # 1.1: «بِع الآن» — said before this hour began, so this whole hour already counts for its exits
+    i = _active(ideas, t)
+    if i and i["kind"] == "SELL_REBUY" and str(i.get("rule") or "").startswith("VIEW") and i["sell_at"] is not None \
+            and i["seq"] not in st["used"] and t - i["at"] <= timedelta(hours=1) \
+            and not any(x["asset"] == a and x.get("kind") == "SELL_NOW"
+                        and abs(x["entry"] - float(i["sell_at"])) < x["entry"] - target(a, x["entry"]) for x in st["open"]):
+        st["seq"] += 1
+        tr = {"id": st["seq"], "asset": a, "idea": i["seq"], "entry": round(float(i["sell_at"]), 6), "opened": _iso(i["at"]),
+              "bar": None, "trough": None, "strength": i.get("strength"), "kind": "SELL_NOW"}
+        st["used"].append(i["seq"]); st["used"] = st["used"][-500:]
+        _append(repo / FILE, lines, "OPEN", {k: tr[k] for k in ("asset", "id", "idea", "entry", "opened", "strength", "kind")}
+                | {"version": VERSION}, now)
+        st["open"].append(tr)
     keep = []
     for tr in st["open"]:
         if tr["asset"] != a or tr["bar"] == bar[0]:
@@ -117,9 +138,9 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
         e = max(float(i["sell_at"]), o)
         st["seq"] += 1
         tr = {"id": st["seq"], "asset": a, "idea": i["seq"], "entry": round(e, 6), "opened": bar[0], "bar": bar[0],
-              "trough": None, "strength": i.get("strength")}
+              "trough": None, "strength": i.get("strength"), "kind": "HOLD"}
         st["used"].append(i["seq"]); st["used"] = st["used"][-500:]
-        _append(repo / FILE, lines, "OPEN", {k: tr[k] for k in ("asset", "id", "idea", "entry", "opened", "strength")}
+        _append(repo / FILE, lines, "OPEN", {k: tr[k] for k in ("asset", "id", "idea", "entry", "opened", "strength", "kind")}
                 | {"version": VERSION}, now)
         st["open"].append(tr)
 
@@ -128,7 +149,7 @@ def _stop(repo, lines, a, tr, px, bar, now, why):
     _append(repo / FILE, lines, "STOP", {"asset": a, "id": tr["id"], "idea": tr["idea"], "entry": tr["entry"],
                                          "opened": tr["opened"], "exit": round(px, 6), "closed": bar[0], "why": why,
                                          "pnl_pct": round(_pct(a, tr["entry"], px), 4), "strength": tr.get("strength"),
-                                         "version": VERSION}, now)
+                                         "kind": tr.get("kind", "HOLD"), "version": VERSION}, now)
 
 
 def stats(lines: list, st: dict, last: dict, now: datetime) -> dict:
@@ -164,7 +185,8 @@ def apply(repo: str = ".", now: Optional[datetime] = None) -> dict:
     (rp / "studies").mkdir(exist_ok=True)
     lines = _load(rp / FILE)
     sp = rp / STATE
-    st = json.loads(sp.read_text()) if sp.exists() else {"seq": 0, "open": [], "used": [], "last_bar": {}, "since": _iso(now)}
+    st = json.loads(sp.read_text()) if sp.exists() else {"seq": 0, "open": [], "used": [], "last_bar": {}, "since": SINCE,
+                                                         "recalc": False}   # 1.1: once, from the record's start
     ideas = _ideas(rp)
     last = {}
     if st.get("recalc") is False:          # 0.2: once — the whole record again from «since»

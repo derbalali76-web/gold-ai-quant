@@ -18,6 +18,9 @@ def test_buy_side_rule_is_locked():
 
 
 def test_sell_side_rule_is_locked():
-    assert S.VERSION == "our-sells-1.0" and S.RULE["record"] == "1.0"
+    # record-1.1 (owner 2026-12-21 «الاقتراح 2»): + «بِع الآن», new files _04, recomputed from 2026-12-11
+    assert S.VERSION == "our-sells-1.1" and S.RULE["record"] == "1.1" and S.RULE["locked"] == "2026-12-21"
+    assert S.RULE["sell_now"] is True and S.SINCE == "2026-12-11T16:46:53Z"
     assert S.PCT == 5.0 and S.TMAX == 48
-    assert str(S.FILE).endswith("our_sells_03.jsonl") and str(S.STATE).endswith("our_sells_03_state.json")
+    assert S.target("XAU", 3000.0) == 2985.0 and abs(S.target("BTC", 100.0) - 99.35) < 1e-9
+    assert str(S.FILE).endswith("our_sells_04.jsonl") and str(S.STATE).endswith("our_sells_04_state.json")
