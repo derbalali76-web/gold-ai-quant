@@ -34,11 +34,11 @@ def pct(v) -> str:
 
 def idea_text(seq: int, d: dict) -> str:
     a = NAMES.get(d["asset"], d["asset"])
-    lines = [f"🟢 {a} — فكرة شراء (أفق ساعات)"]
+    lines = [f"🟢 {a} — منطقة شراء (أفق ساعات)"]
     if d["kind"] == "BUY_NOW":
-        lines.append(f"اشترِ الآن عند {px(d['price'])}")
+        lines.append(f"السعر في منطقة شراء عند {px(d['price'])}")
     else:
-        lines.append(f"اشترِ عند الدعم {px(d['buy_at'])} (السعر الآن {px(d['price'])})")
+        lines.append(f"منطقة شراء عند الدعم {px(d['buy_at'])} (السعر الآن {px(d['price'])})")
     if d.get("sell_at"):
         lines.append(f"الهدف {px(d['sell_at'])}")
     if d.get("invalid"):
@@ -51,6 +51,7 @@ def idea_text(seq: int, d: dict) -> str:
     if ch:
         lines.append(" · ".join(ch))
     lines.append(f"سجل عام رقم {seq} — النتيجة تُنشر هنا ربحاً كانت أو خسارة")
+    lines.append("تحليل للمعلومة فقط، وليس نصيحة مالية.")
     return "\n".join(lines)
 
 

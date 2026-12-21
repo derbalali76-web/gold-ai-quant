@@ -2720,7 +2720,7 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
     val idea = built.idea
     val down = SimpleAdvice.trendCodeOf(c.trend?.direction) != "UP"
     var frameOpen by remember { mutableStateOf<String?>(null) }
-    DialogFrame(stringResource(R.string.ask), onClose) {
+    DialogFrame(stringResource(R.string.vw_what_title), onClose) {
         // owner 2026-12-11 «نعم» (restore): the chosen frame first, as before; one coordination line and the other frames below
         val fc = when (c.horizon) { "WEEK" -> Color(0xFF5DADE2); "MONTH" -> Color(0xFFBB8FCE); else -> Color(0xFFF2C94C) }
         var other by remember { mutableStateOf<String?>(null) }

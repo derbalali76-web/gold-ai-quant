@@ -181,21 +181,21 @@
     <string name="track_down">lean down</string>
     <string name="track_hit">right</string>
     <string name="track_miss">wrong</string>
-    <string name="pl_buy_now">Buy now at %1$s · target %2$s · stop %3$s</string>
-    <string name="pl_sell_now">Sell now at %1$s · target %2$s · stop %3$s</string>
-    <string name="pl_wait_buy">Watch: wait to buy near %1$s — not a recommendation</string>
-    <string name="pl_wait_sell">Watch: wait to sell near %1$s — not a recommendation</string>
+    <string name="pl_buy_now">Buy zone now at %1$s · target %2$s · stop %3$s</string>
+    <string name="pl_sell_now">Sell zone now at %1$s · target %2$s · stop %3$s</string>
+    <string name="pl_wait_buy">Watch: buy zone near %1$s — not a recommendation</string>
+    <string name="pl_wait_sell">Watch: sell zone near %1$s — not a recommendation</string>
     <string name="pl_wait">No suitable opportunity right now</string>
     <string name="pl_unavailable">Model not approved or data insufficient</string>
     <string name="pl_not_rec">Not a recommendation (demo or not validated)</string>
     <string name="pl_rec">Validated recommendation — paper trading only</string>
     <string name="sec_plan">Trade plan</string>
     <string name="pl_setup">Setup</string>
-    <string name="su_buy_now">Buy now</string>
-    <string name="su_sell_now">Sell now</string>
-    <string name="su_wait_buy">Wait to buy</string>
-    <string name="su_wait_sell">Wait to sell</string>
-    <string name="su_wait">Wait</string>
+    <string name="su_buy_now">Buy zone</string>
+    <string name="su_sell_now">Sell zone</string>
+    <string name="su_wait_buy">Buy zone lower</string>
+    <string name="su_wait_sell">Sell zone higher</string>
+    <string name="su_wait">No clear zone</string>
     <string name="su_unavailable">Unavailable</string>
     <string name="pl_entry">Entry</string>
     <string name="pl_watch">Watch level</string>
@@ -225,8 +225,8 @@
     <string name="pl_days_to_target">Typical time to target: %1$s days</string>
     <string name="pl_ev">Expected net return after costs: %1$s</string>
     <string name="pl_expire_note">The plan can also end without reaching the target or the stop (time limit).</string>
-    <string name="pl_wait_buy_rec">Wait to buy at %1$s · target %2$s · stop %3$s</string>
-    <string name="pl_wait_sell_rec">Wait to sell at %1$s · target %2$s · stop %3$s</string>
+    <string name="pl_wait_buy_rec">Buy zone at %1$s · target %2$s · stop %3$s</string>
+    <string name="pl_wait_sell_rec">Sell zone at %1$s · target %2$s · stop %3$s</string>
     <string name="cd_asset">Choose asset</string>
     <string name="asset_title">Asset</string>
     <string name="asset_status">Data: %1$s</string>
@@ -309,14 +309,14 @@
     <string name="pos_label">My position: %1$s ▾</string>
     <string name="pos_cash">I have cash</string>
     <string name="pos_hold">I hold it</string>
-    <string name="pos_buy_rec_hold">Hold — you may add per the plan</string>
+    <string name="pos_buy_rec_hold">Hold zone — the plan allows adding</string>
     <string name="pos_sell_rec_cash">Do not buy now — the validated view is bearish</string>
     <string name="pos_reduce_now">Reduce now at %1$s · target %2$s · stop %3$s</string>
     <string name="pos_up_cash">Leaning up — nearest support %1$s · resistance %2$s</string>
     <string name="pos_up_hold">Leaning up — resistance %2$s · support to watch %1$s</string>
     <string name="pos_down_cash">Leaning down — watch %1$s, then %2$s</string>
     <string name="pos_down_hold">Leaning down — watch a close below %1$s; next support %2$s</string>
-    <string name="pos_side_cash">Wait — watch %1$s and %2$s</string>
+    <string name="pos_side_cash">No clear zone — levels %1$s and %2$s</string>
     <string name="pos_side_hold">Sideways — watch %1$s and %2$s</string>
     <string name="pos_watch_note">To watch — not a recommendation</string>
     <string name="how_title">How it works</string>
@@ -475,7 +475,7 @@
     <string name="touch_retry">Try again</string>
     <string name="touch_at_least">Closer than the tested distances: at least this (any move that reaches a farther level passes here first).</string>
     <string name="touch_at_most">Farther than the tested distances: at most this.</string>
-    <string name="hl_wait_watch">Wait and watch</string>
+    <string name="hl_wait_watch">No clear zone — watching</string>
     <string name="hl_sub2">No confirmed opportunity right now.</string>
     <string name="card_sc_title">What could happen today?</string>
     <string name="sc_down">If the price falls below %1$s → it may continue toward %2$s</string>
@@ -729,7 +729,7 @@
     <string name="wd_hold">I hold %1$s</string>
     <string name="wd_sell_now">Sell now</string>
     <string name="wd_sell_now_sub">and wait to buy again at %1$s</string>
-    <string name="wd_wait">Wait</string>
+    <string name="wd_wait">No clear zone</string>
     <string name="wd_wait_sub">and buy at %1$s</string>
     <string name="wd_keep">Keep it</string>
     <string name="wd_keep_sub">and sell above %1$s</string>
@@ -757,9 +757,9 @@
     <string name="q_badge_qualified">Qualified</string>
     <string name="q_badge_forming">Forming</string>
     <string name="q_badge_price_only">Price only</string>
-    <string name="q_sell_rebuy">Sell, then buy back</string>
-    <string name="q_buy_now">Buy now</string>
-    <string name="q_buy_limit">Buy at %1$s</string>
+    <string name="q_sell_rebuy">Sell zone, then a buy zone lower</string>
+    <string name="q_buy_now">Buy zone</string>
+    <string name="q_buy_limit">Buy zone at %1$s</string>
     <string name="q_sell_rebuy_sub">Sell what you hold now and buy back lower, to end with more units after fees.</string>
     <string name="q_buy_sub">A qualified buy: it passed its approval rule.</string>
     <string name="q_wait_hold_sub">No change to what you hold now. The scenario is for information only.</string>
@@ -797,7 +797,7 @@
     <string name="rd_tile_none">none qualified</string>
     <string name="rd_sub">No fixed daily number · adaptive duration, can exceed 24 h</string>
     <string name="rd_q">Qualified recommendations</string>
-    <string name="rd_q_none">No qualified recommendation now. «What should I do?» shows «Wait» with the likely scenario.</string>
+    <string name="rd_q_none">No qualified idea now. «What should I do?» shows «No clear zone» with the likely scenario.</string>
     <string name="rd_f">Forming and under review · not recommendations</string>
     <string name="rd_f_none">Nothing forming right now.</string>
     <string name="rd_closed">Expired or rejected</string>
@@ -819,18 +819,18 @@
     <string name="sa_hold">I own the asset</string>
     <string name="sa_frame">Based on: %1$s</string>
     <string name="sa_idea">Experimental idea</string>
-    <string name="sa_buy_now">Buy now</string>
-    <string name="sa_wait_dip">Wait for a pull-back</string>
-    <string name="sa_wait">Wait</string>
-    <string name="sa_l_conflict">The signals on this screen disagree, so no trade idea is shown. Hold your position and wait for them to agree.</string>
-    <string name="sa_keep">Keep it</string>
-    <string name="sa_sell_rebuy">Sell now, buy back lower</string>
+    <string name="sa_buy_now">Buy zone</string>
+    <string name="sa_wait_dip">Buy zone lower</string>
+    <string name="sa_wait">No clear zone</string>
+    <string name="sa_l_conflict">The signals on this screen disagree, so no zone is shown. No change until they agree.</string>
+    <string name="sa_keep">Hold zone</string>
+    <string name="sa_sell_rebuy">Sell zone, then a buy zone lower</string>
     <string name="sa_none">No idea right now</string>
     <string name="sa_l_buy">The trend is rising and the price is not high in its range.</string>
     <string name="sa_l_dip">The trend is rising but the price is close to resistance. Better to enter after a pull-back.</string>
     <string name="sa_l_wait">The trend is not rising. Don\'t buy now; you can enter at support if the price holds above it.</string>
-    <string name="sa_l_keep">The price can still rise. Wait, then sell above resistance.</string>
-    <string name="sa_l_bottom">The price is at support: selling here may mean selling at the bottom. Wait for a bounce.</string>
+    <string name="sa_l_keep">The price can still rise. The sell zone is above resistance.</string>
+    <string name="sa_l_bottom">The price is at support: this is not a sell zone, selling here may mean selling at the bottom.</string>
     <string name="sa_l_sell_up">The trend is rising but the price is high and a pull-back is possible.</string>
     <string name="sa_l_sell_down">The trend is falling and the price still has room to drop to support.</string>
     <string name="sa_l_none">Levels or price are missing for this period.</string>
@@ -840,8 +840,8 @@
     <string name="sa_r_enter_at">Enter near support</string>
     <string name="sa_r_watch">Watch the support</string>
     <string name="sa_r_invalid">Idea cancelled below</string>
-    <string name="sa_r_sell_above">Sell above</string>
-    <string name="sa_r_sell_now">Sell now</string>
+    <string name="sa_r_sell_above">Sell zone above</string>
+    <string name="sa_r_sell_now">Sell zone</string>
     <string name="sa_r_market">at market price</string>
     <string name="sa_r_rebuy">Buy back near</string>
     <string name="sa_n_chase">If the price doesn\'t come back, don\'t chase it. It may rise without returning, which is why this is an experimental idea.</string>
@@ -859,11 +859,11 @@
     <string name="ia_name_sol">solana</string>
     <string name="ia_t_hold">Holding %1$s?</string>
     <string name="ia_t_cash">Cash to buy %1$s?</string>
-    <string name="ia_buy">Buy now at the market price %1$s, and sell near %2$s. The idea is cancelled if the price falls below %3$s.</string>
-    <string name="ia_dip">Don\'t buy now. Wait for a buying chance near %1$s; the target after that is %2$s.</string>
-    <string name="ia_wait">Don\'t buy now. Wait for a buying chance near %1$s.</string>
-    <string name="ia_keep">Keep it, and sell near %1$s. The idea is cancelled if the price falls below %2$s.</string>
-    <string name="ia_sell">Sell now at the market price %1$s, and wait for a buying chance near %2$s. The idea is cancelled if the price rises above %3$s.</string>
+    <string name="ia_buy">The price is in a buy zone (%1$s); the sell zone is near %2$s. The idea is cancelled if the price falls below %3$s.</string>
+    <string name="ia_dip">The price is not in a buy zone now. The buy zone is near %1$s; the target after it is %2$s.</string>
+    <string name="ia_wait">The price is not in a buy zone now. The buy zone is near %1$s.</string>
+    <string name="ia_keep">Hold zone; the sell zone is near %1$s. The idea is cancelled if the price falls below %2$s.</string>
+    <string name="ia_sell">The price is in a sell zone (%1$s); the next buy zone is near %2$s. The idea is cancelled if the price rises above %3$s.</string>
     <string name="ia_tgt">The idea reached its target %1$s.</string>
     <string name="ia_tgt_rebuy">The price reached the buy-back area near %1$s.</string>
     <string name="ia_fail_stop">The idea did not work: the price touched %1$s. Check the screen.</string>
@@ -874,7 +874,7 @@
     <string name="w_buy_market">At the market price</string>
     <string name="w_target">Target %1$s</string>
     <string name="w_target_after">Then target %1$s</string>
-    <string name="w_sell_near">Sell near %1$s</string>
+    <string name="w_sell_near">Sell zone near %1$s</string>
     <string name="w_rebuy_near">Buy back near %1$s</string>
     <string name="w_cancel_below">Void below %1$s</string>
     <string name="w_conflict">Signals disagree</string>
@@ -884,10 +884,10 @@
     <string name="w_label_small">AI QUANT · Price</string>
     <string name="w_label_wide">AI QUANT · Price and idea</string>
     <string name="w_label_list">AI QUANT · Assets</string>
-    <string name="w_w_buy">Buy</string>
-    <string name="w_w_wait">Wait</string>
-    <string name="w_w_keep">Keep</string>
-    <string name="w_w_sell">Sell</string>
+    <string name="w_w_buy">Buy zone</string>
+    <string name="w_w_wait">No zone</string>
+    <string name="w_w_keep">Hold</string>
+    <string name="w_w_sell">Sell zone</string>
     <string name="w_w_none">—</string>
     <string name="w_cfg_title">Widget settings</string>
     <string name="w_cfg_asset">Asset</string>
@@ -926,11 +926,11 @@
     <string name="h2_badge_trend">trend</string>
     <string name="h2_badge_likely">likely</string>
     <string name="h2_frames_differ">Hours and week disagree · tap</string>
-    <string name="sa_event">Wait for the event</string>
-    <string name="sa_l_event_cash">A major economic event is close. Prices often jump both ways around it, so no buy-now idea until an hour after it.</string>
-    <string name="sa_l_event_hold">A major economic event is close. Prices often jump both ways around it, so no sell-now idea until an hour after it.</string>
+    <string name="sa_event">Event soon — no zone</string>
+    <string name="sa_l_event_cash">A major economic event is close. Prices often jump both ways around it, so no buy zone until an hour after it.</string>
+    <string name="sa_l_event_hold">A major economic event is close. Prices often jump both ways around it, so no sell zone until an hour after it.</string>
     <string name="sa_note_event">Event: %1$s at %2$s.</string>
-    <string name="sa_note_btc">Bitcoin\'s trend is down, and this coin usually follows it: wait for a dip instead of buying now.</string>
+    <string name="sa_note_btc">Bitcoin\'s trend is down and this coin usually follows it: the buy zone is below the price now.</string>
     <string name="sa_note_crowd_long">Many traders are betting on a rise (high funding): sharp drops are more likely than usual.</string>
     <string name="sa_note_crowd_short">Many traders are betting on a fall (negative funding): sharp jumps are more likely than usual.</string>
     <string name="sa_note_weekend">Weekend: thinner trading, more false moves.</string>
@@ -938,10 +938,10 @@
     <string name="sa_rec_few">Public record of this idea: %1$d results of the 30 needed for a verdict.</string>
     <string name="sa_rec">Public record: better than the alternative in %1$d%% of %2$d cases, average %3$s points after fees.</string>
     <string name="w_event">Major event soon</string>
-    <string name="ia_withdrawn_buy">No longer a new buying chance (the trend weakened). If you bought: keep it, sell near %1$s; the idea is cancelled below %2$s.</string>
-    <string name="ia_withdrawn_sell">No longer a new selling chance. If you sold: wait to buy back near %1$s; the idea is cancelled above %2$s.</string>
-    <string name="sa_hint_bought">If you bought on the earlier «buy now», you now hold it: choose «I hold it» to see when to sell and where the idea is cancelled.</string>
-    <string name="sa_hint_sold">If you sold on the earlier «sell now», you now hold cash: choose «I have cash» to see where to buy back.</string>
+    <string name="ia_withdrawn_buy">No longer a new buy zone (the trend weakened). For holders: the sell zone is near %1$s; the idea is cancelled below %2$s.</string>
+    <string name="ia_withdrawn_sell">No longer a new sell zone. For those who sold: the buy zone is near %1$s; the idea is cancelled above %2$s.</string>
+    <string name="sa_hint_bought">If you bought in an earlier «buy zone», you now hold it: choose «I hold it» to see the sell zone and where the idea is cancelled.</string>
+    <string name="sa_hint_sold">If you sold in an earlier «sell zone», you now hold cash: choose «I have cash» to see the buy zone.</string>
     <string name="j_title">My trades</string>
     <string name="j_tile">My trades</string>
     <string name="j_tile_sub">%1$d open</string>
@@ -967,13 +967,13 @@
     <string name="j_closed_list">Closed</string>
     <string name="j_empty">No trade yet. Add each real buy here to see your true result after costs.</string>
     <string name="j_private">Kept only on this phone; nothing is sent.</string>
-    <string name="j_auto_on">Record buy-now opportunities automatically</string>
+    <string name="j_auto_on">Record buy zones automatically</string>
     <string name="j_auto_amount">Test amount per buy (dollars, digital assets)</string>
     <string name="j_auto_note">🤖 Automatic: each «buy now» of a followed asset is recorded as a test buy of %1$s (gold: 1 ounce) and sold at +0.65 %% / +15 $, with a notification. Not real money: it shows what following the app gives.</string>
     <string name="j_auto_off_note">Automatic test buys are off (%1$s). Tap to turn them on.</string>
     <string name="j_auto_sold_title">%1$s: target reached, time to sell</string>
     <string name="j_auto_sold">The price is %1$s (bought at %2$s). Test trade closed: %3$s $ after costs.</string>
-    <string name="sa_note_sellers">Sellers dominated the last 4 hours (buyers %1$d%% of volume): wait for a dip instead of buying now.</string>
+    <string name="sa_note_sellers">Sellers dominated the last 4 hours (buyers %1$d%% of volume): the buy zone is below the price now.</string>
     <string name="r_w_up" formatted="false">up</string>
     <string name="r_w_down" formatted="false">down</string>
     <string name="r_w_neutral" formatted="false">neutral</string>
@@ -1170,7 +1170,7 @@
     <string name="r_fa_mom" formatted="false">{0} momentum: {1}%</string>
     <string name="r_fa_atr" formatted="false">Average daily range (ATR20) = {0}</string>
     <string name="r_fa_sma50" formatted="false">50-day average = {0}</string>
-    <string name="sa_buy_at_support">Buy at the support</string>
+    <string name="sa_buy_at_support">Buy zone at the support</string>
     <string name="sa_sup_strong">strong support</string>
     <string name="sa_sup_weak">weak support</string>
     <string name="sa_l_sup_now">The price is at a %2$s now (top %1$s). Buying here beats buying mid-range.</string>
@@ -1186,7 +1186,7 @@
     <string name="w_buy_at_sup">Buy at %1$s · %2$s</string>
     <string name="w_chances">reach %1$s · bounce %2$s</string>
     <string name="w_bounce">at a %1$s support · bounce %2$s</string>
-    <string name="ia_sup_dip">Don\'t buy now. Buy at the support %1$s (%2$s). Chance the price comes down to it within 24 h %3$s; chance it bounces %4$s. Sell at %5$s.</string>
+    <string name="ia_sup_dip">The price is not in a buy zone now. The buy zone is the support %1$s (%2$s). Chance the price comes down to it within 24 h %3$s; chance it bounces %4$s. Sell zone at %5$s.</string>
     <string name="ia_sup_now_add">The price is at a %1$s; chance it bounces %2$s.</string>
     <string name="sa_r_far_strong">A stronger support further down (less likely reached)</string>
     <string name="sa_l_none_why">The analysis is paused: %1$s. No idea until it is back.</string>
@@ -1328,21 +1328,21 @@
     <string name="fl_open_hours">Trade open for %1$d hour(s)</string>
     <string name="fl_open_plan">Target %1$s · stop loss %2$s</string>
     <string name="fl_started">We started on %1$s</string>
-    <string name="fl_wait">The first trade appears here when the app says «buy» on %1$s.</string>
+    <string name="fl_wait">The first trade appears here when the app shows a «buy zone» on %1$s.</string>
     <string name="fl_how">How does it work?</string>
     <string name="fl_how_body">• It buys only while the daily market is rising.\n• The money is split in two: the first part at the strong support, the second 1.5% lower ($25 for gold).\n• At +$15 (+0.65%) over the average it does not sell: it waits, raises the floor with every high, and sells if the price falls $25 (1.5%) from the high.\n• If the daily market turns down it sells everything.\n• Fees included. Every trade is in the public record and never changed.</string>
     <string name="rec_trades_sub">What if you followed the app with $1000 on each coin?</string>
     <string name="rec_trades_go">See ←</string>
     <string name="fl_tab_account">💵 $1000 account</string>
     <string name="fl_tab_opps">🎯 All opportunities</string>
-    <string name="op_wait">Every time the app says «buy» or «sell» on %1$s it appears here, even when the account is already in a trade.</string>
+    <string name="op_wait">Every time the app shows a «buy zone» or «sell zone» on %1$s it appears here, even when the account is already in a trade.</string>
     <string name="op_rate">Success rate</string>
     <string name="op_rate_of">%1$d of %2$d finished</string>
     <string name="op_none_done">None finished yet</string>
-    <string name="op_head">Since %1$s the app said «buy» or «sell» on %2$s %3$d times: %4$d hit the target, %5$d failed, %6$d still open.</string>
+    <string name="op_head">Since %1$s the app showed a «buy zone» or «sell zone» on %2$s %3$d times: %4$d hit the target, %5$d failed, %6$d still open.</string>
     <string name="op_note">Success rate = opportunities that hit the target out of those that finished (open ones are not counted). The account takes one at a time, so it misses some while it is in a trade.</string>
-    <string name="op_buy">Buy</string>
-    <string name="op_sell">Sell</string>
+    <string name="op_buy">Buy zone</string>
+    <string name="op_sell">Sell zone</string>
     <string name="op_hit">✓ Hit the target</string>
     <string name="op_fell">✕ Price fell</string>
     <string name="op_open">⏳ Open — target %1$s</string>
@@ -1351,33 +1351,33 @@
     <string name="sa_plan_at">Plan of %1$s</string>
     <string name="sa_recorded">recorded in the public record ✓</string>
     <string name="sa_recorded_note">Updated about every hour when the market changes or the opportunity ends. Every plan shown here is recorded and appears in «All opportunities».</string>
-    <string name="op_sell_rebuy">Sell then buy back</string>
+    <string name="op_sell_rebuy">Sell zone, then buy lower</string>
     <string name="op_rebuy">Buy back</string>
-    <string name="op_sell_above">Sell higher</string>
+    <string name="op_sell_above">Sell zone higher</string>
     <string name="op_since">Since</string>
     <string name="op_rose">✕ Price rose</string>
     <string name="op_open_rebuy">⏳ Open — waiting for %1$s</string>
     <string name="op_holder">For holders of %1$s</string>
-    <string name="tm_buy_support">Buy at the support</string>
-    <string name="tm_wait_support">Wait</string>
+    <string name="tm_buy_support">Buy zone at the support</string>
+    <string name="tm_wait_support">No clear zone</string>
     <string name="tm_no_buy">Don\'t buy now</string>
-    <string name="tm_keep">Hold</string>
-    <string name="tm_sell">Sell now</string>
+    <string name="tm_keep">Hold zone</string>
+    <string name="tm_sell">Sell zone</string>
     <string name="tm_market_up">The daily market is rising — buying is allowed</string>
     <string name="tm_market_down">The daily market is falling</string>
     <string name="tm_part1">First part (half the money) at the strong support</string>
     <string name="tm_part2">Second part only if it falls to</string>
     <string name="tm_target">Target</string>
     <string name="tm_rule_cash">At the target it does not sell at once: it waits and sells when the price pulls back. It sells everything if the daily market turns down.</string>
-    <string name="tm_no_strong">No strong support close under the price now. Wait for the next plan.</string>
+    <string name="tm_no_strong">No strong support close under the price now. No zone until the next plan.</string>
     <string name="tm_back_above">Buying returns when a day closes above</string>
     <string name="tm_why_wait">In a long fall trades get stuck for weeks. We wait for the rise to return.</string>
-    <string name="tm_keep_no_cost">The market is rising: hold. Enter «my buy price» to get your target.</string>
+    <string name="tm_keep_no_cost">The market is rising: hold zone. Enter «my buy price» to get your target.</string>
     <string name="tm_your_price">Your buy price</string>
-    <string name="tm_floor">Floor (sell if it falls there)</string>
+    <string name="tm_floor">Floor (a sell zone if it falls there)</string>
     <string name="tm_rule_floor">Past the target: the floor rises with every high. Sell everything if the price falls to it.</string>
     <string name="tm_rule_keep">At the target don\'t sell at once: wait, and raise the floor as it rises.</string>
-    <string name="tm_why_sell">The daily market turned down: sell, and buy again at a strong support when it rises again.</string>
+    <string name="tm_why_sell">The daily market turned down: sell zone; the next buy zone is a strong support once it rises again.</string>
     <string name="fl_open_floor">Protected floor %1$s — sells if it falls there</string>
     <string name="fl_open_target">Target %1$s — then it waits</string>
     <string name="fl_market_down">The daily market is falling — no buying now</string>
@@ -1387,8 +1387,8 @@
     <string name="sg_buy_sell">Buy then sell</string>
     <string name="sg_sell_buy">Sell then buy back</string>
     <string name="sg_new_at">New · %1$s</string>
-    <string name="sg_buy_at">Buy at</string>
-    <string name="sg_sell_at">Sell at</string>
+    <string name="sg_buy_at">Buy zone at</string>
+    <string name="sg_sell_at">Sell zone at</string>
     <string name="sg_rebuy_at">Buy back at</string>
     <string name="sg_cancel_below">Cancel if below</string>
     <string name="sg_cancel_above">Cancel if above</string>
@@ -1428,17 +1428,17 @@
     <string name="sg_n_sell_title">🔴 Sell-then-buy opportunity · %1$s</string>
     <string name="sg_n_buy_text">Buy at %1$s · sell at %2$s · cancel below %3$s. Succeeded %4$d of 100 in the test — your decision.</string>
     <string name="sg_n_sell_text">Sell at %1$s · buy back at %2$s · cancel above %3$s. Succeeded %4$d of 100 in the test — your decision.</string>
-    <string name="vw_wait">⏳ Wait</string>
-    <string name="vw_buy_now">⬆ Buy now</string>
+    <string name="vw_wait">⏳ No clear zone</string>
+    <string name="vw_buy_now">⬆ Buy zone</string>
     <string name="vw_down">⬇ Expected to fall to</string>
-    <string name="vw_keep">✋ Keep</string>
-    <string name="vw_buy_at">Buy at</string>
+    <string name="vw_keep">✋ Hold zone</string>
+    <string name="vw_buy_at">Buy zone at</string>
     <string name="vw_up_to">Expected to rise to</string>
-    <string name="vw_sell_at">Sell at</string>
+    <string name="vw_sell_at">Sell zone at</string>
     <string name="vw_sell_now_better">If you want to sell, now is better</string>
     <string name="vw_reach">Gets there</string>
     <string name="vw_bounce">Bounces from it</string>
-    <string name="vw_decide">Your decision</string>
+    <string name="vw_decide">Analysis for information only, not financial advice. The decision is yours.</string>
     <string name="vw_none">No level near right now</string>
     <string name="vw_none_sub">We will tell you when there is one.</string>
     <string name="vw_n_down">%1$s: expected to fall to %2$s</string>
@@ -1448,7 +1448,7 @@
     <string name="vw_updating_sub">The price has moved since the forecast. The new one comes within the hour.</string>
     <string name="ot_title" formatted="false">Our trades</string>
     <string name="ot_page">Our trades · %1$s</string>
-    <string name="ot_sub" formatted="false">Every trade was recorded in the public record the moment the app said «buy».</string>
+    <string name="ot_sub" formatted="false">Every trade was recorded in the public record the moment the app showed a «buy zone».</string>
     <string name="ot_all" formatted="false">All trades</string>
     <string name="ot_won" formatted="false">Won</string>
     <string name="ot_open" formatted="false">Open</string>
@@ -1474,7 +1474,7 @@
     <string name="h2_forecast_acc">accuracy %1$d%%</string>
     <string name="vw_event">📅 Major news at %1$s</string>
     <string name="vw_event_sub">The price often jumps both ways around it.</string>
-    <string name="vw_event_wait">⏳ Wait for the news</string>
+    <string name="vw_event_wait">⏳ News soon — no zone</string>
     <string name="vw_at_buy">🎯 The price is at the buy level</string>
     <string name="vw_at_buy_sub">This is the level the app named. If it bounces, it goes up from here.</string>
     <string name="vw_at_target">🎯 The price reached the target</string>
@@ -1533,9 +1533,9 @@
     <string name="nw_out">The release is out. Open the app to see its effect on the price.</string>
     <string name="vw_event_past">📅 Major release came out at %1$s</string>
     <string name="vw_event_sub_past">The price can move sharply until %1$s.</string>
-    <string name="vw_event_wait_past">⏳ Wait until %1$s</string>
-    <string name="vw_event_after_hold">A major release just came out and the price can move sharply. No «sell now» idea until %1$s.</string>
-    <string name="vw_event_after_cash">A major release just came out and the price can move sharply. No «buy now» idea until %1$s.</string>
+    <string name="vw_event_wait_past">⏳ No zone until %1$s</string>
+    <string name="vw_event_after_hold">A major release just came out and the price can move sharply. No sell zone until %1$s.</string>
+    <string name="vw_event_after_cash">A major release just came out and the price can move sharply. No buy zone until %1$s.</string>
     <string name="ot_trailing">🎯 Target %1$s reached — it waits while the price rises, sells if it falls to %2$s</string>
     <string name="ot_hourly">Updated every hour.</string>
     <string name="vw_paused">⏸ Forecast paused</string>
@@ -1602,7 +1602,7 @@ It usually bounces %2$d%% — your call</string>
     <string name="bb_sub">Assets expected to fall to a support and bounce from it. Ranked by «full chance»: the price reaches the support, then bounces.</string>
     <string name="bb_none">No asset is expected to fall to a support in this frame right now.</string>
     <string name="bb_full">full chance</string>
-    <string name="bb_buy_at">Buy at %1$s</string>
+    <string name="bb_buy_at">Buy zone at %1$s</string>
     <string name="bb_level">level</string>
     <string name="bb_rest">No fall to a support expected now: %1$s</string>
     <string name="bb_note">«Full chance» = reaches it × bounces from it, from the tests. Tap an asset to open it.</string>
@@ -1621,16 +1621,16 @@ It usually bounces %2$d%% — your call</string>
     <string name="at_title_up">↩ Temporary bounce up</string>
     <string name="at_title_down">↩ Temporary pullback down</string>
     <string name="at_risky">Against the trend — only if you accept the risk</string>
-    <string name="at_buy_now">Buy now · %1$s</string>
-    <string name="at_sell_at">Sell at %1$s (%2$s)</string>
-    <string name="at_then_rebuy">Then wait for the fall and buy again at %1$s</string>
-    <string name="at_hold_now">Hold for now</string>
+    <string name="at_buy_now">Buy zone · %1$s</string>
+    <string name="at_sell_at">Sell zone at %1$s (%2$s)</string>
+    <string name="at_then_rebuy">Then a buy zone lower at %1$s</string>
+    <string name="at_hold_now">Hold zone for now</string>
     <string name="at_rebuy_at">Then buy back at %1$s</string>
-    <string name="at_sell_now">Sell now · %1$s</string>
+    <string name="at_sell_now">Sell zone · %1$s</string>
     <string name="at_rebuy_at2">Buy back at %1$s (%2$s)</string>
-    <string name="at_then_hold">Then hold for the rise toward %1$s</string>
-    <string name="at_wait_now">Wait — don’t buy now</string>
-    <string name="at_buy_at">Buy at %1$s (%2$s)</string>
+    <string name="at_then_hold">Then a hold zone for the rise toward %1$s</string>
+    <string name="at_wait_now">Not a buy zone now</string>
+    <string name="at_buy_at">Buy zone at %1$s (%2$s)</string>
     <string name="at_first_up">reaches the sell target first</string>
     <string name="at_first_down">falls to the buy level first</string>
     <string name="at_first_other_down">falls to the support first</string>
@@ -1641,21 +1641,21 @@ It usually bounces %2$d%% — your call</string>
     <string name="co_trend_mixed">General trend mixed</string>
     <string name="co_short">short trade only</string>
     <string name="co_with">trade with the trend</string>
-    <string name="co_event">⏳ A major release is near — wait until it passes</string>
-    <string name="co_buy_at">Wait, then buy at %1$s</string>
-    <string name="co_buy_now">Buy now</string>
-    <string name="co_buy_now_short">Short trade: buy now</string>
-    <string name="co_hold">Hold</string>
-    <string name="co_sell_now">Sell now</string>
-    <string name="co_none">No plan now — wait</string>
-    <string name="co_sub_short">Then sell quickly — don’t hold</string>
+    <string name="co_event">⏳ A major release is near — no zone until it passes</string>
+    <string name="co_buy_at">Buy zone at %1$s</string>
+    <string name="co_buy_now">Buy zone</string>
+    <string name="co_buy_now_short">Short buy zone</string>
+    <string name="co_hold">Hold zone</string>
+    <string name="co_sell_now">Sell zone</string>
+    <string name="co_none">No clear zone now</string>
+    <string name="co_sub_short">Then a near sell zone — not for holding</string>
     <string name="co_sub_dip">A short dip, then up</string>
     <string name="co_sub_hold_dip">A short dip to %1$s is normal</string>
     <string name="co_sub_rebuy">And buy back at %1$s</string>
     <string name="co_sub_none">No clear level in the hours frame</string>
-    <string name="co_cell_buy">Buy at</string>
+    <string name="co_cell_buy">Buy zone</string>
     <string name="co_cell_rebuy">Buy back at</string>
-    <string name="co_cell_sell">Sell at</string>
+    <string name="co_cell_sell">Sell zone</string>
     <string name="co_week_target">week target</string>
     <string name="co_reach_buy">reaches the buy price %1$d%%</string>
     <string name="co_reach_target">reaches the target %1$d%%</string>
@@ -1676,25 +1676,25 @@ It usually bounces %2$d%% — your call</string>
     <string name="bb_tile">Best buy</string>
     <string name="co_back_frame">Back to my frame</string>
     <string name="cl_with_frames">With the other frames:</string>
-    <string name="cl_buy_at">buy at %1$s, sell at %2$s</string>
-    <string name="cl_buy_at_short">buy at %1$s as a short trade, sell at %2$s</string>
-    <string name="cl_buy_now">buy now, sell at %1$s</string>
-    <string name="cl_buy_now_short">short trade: buy now, sell at %1$s</string>
-    <string name="cl_hold">hold, sell at %1$s</string>
-    <string name="cl_sell_now">sell now, buy back at %1$s</string>
-    <string name="cl_none">no clear plan now — wait</string>
+    <string name="cl_buy_at">buy zone at %1$s, sell zone at %2$s</string>
+    <string name="cl_buy_at_short">short buy zone at %1$s, sell zone at %2$s</string>
+    <string name="cl_buy_now">buy zone now, sell zone at %1$s</string>
+    <string name="cl_buy_now_short">short buy zone now, sell zone at %1$s</string>
+    <string name="cl_hold">hold zone, sell zone at %1$s</string>
+    <string name="cl_sell_now">sell zone now, buy zone at %1$s</string>
+    <string name="cl_none">no clear zone now</string>
     <string name="cl_other_frames">Other frames</string>
-    <string name="be_wait_buy">Wait for a dip and buy</string>
-    <string name="be_wait_buy_sub">A short dip is expected in a smaller frame — buy cheaper</string>
+    <string name="be_wait_buy">Buy zone lower</string>
+    <string name="be_wait_buy_sub">A short dip is expected in a smaller frame — a cheaper buy zone</string>
     <string name="be_hold_dip">A short dip to %1$s is expected, then up</string>
-    <string name="be_wait_sell">Wait for a bounce and sell</string>
-    <string name="be_wait_sell_sub">A short bounce is expected in a smaller frame — sell higher</string>
+    <string name="be_wait_sell">Sell zone higher</string>
+    <string name="be_wait_sell_sub">A short bounce is expected in a smaller frame — a higher sell zone</string>
     <string name="be_up_toward">Up toward</string>
     <string name="be_down_to">Down to</string>
     <string name="be_from_buy">from the buy</string>
     <string name="be_odds_first">reaches %1$s first %2$d%%</string>
     <string name="be_odds_big">reaches %1$s before the other level %2$d%%</string>
-    <string name="co_ceiling">wait — resistance just above at %1$s</string>
+    <string name="co_ceiling">no zone — resistance just above at %1$s</string>
     <string name="os_side_buy">⬆ Buy then sell</string>
     <string name="os_side_sell">⬇ Sell then buy back</string>
     <string name="os_not_yet">Recording started today — trades appear when the price reaches the sell levels the app gives.</string>
@@ -1705,8 +1705,8 @@ It usually bounces %2$d%% — your call</string>
     <string name="os_waited">waited — the fall went on</string>
     <string name="os_now_rebuy">Price now · buy back at</string>
     <string name="os_rules" formatted="false">Sells at the level the app named for a holder. After −0.65 % (gold −15 $) it waits while the price keeps falling, then buys back — never above that target. A sale the price rose after is bought back at +5 % or after 48 hours of an open market.</string>
-    <string name="ot_kind_now">Buy now</string>
-    <string name="ot_kind_dip">Buy at the support</string>
+    <string name="ot_kind_now">Buy zone</string>
+    <string name="ot_kind_dip">Buy zone at the support</string>
     <string name="ex_watch" formatted="false">Watch only</string>
     <string name="ex_fc_down">Forecast: down to %1$s first</string>
     <string name="ex_fc_up">Forecast: up to %1$s first</string>
@@ -1723,7 +1723,7 @@ It usually bounces %2$d%% — your call</string>
     <string name="ex_time" formatted="false">⏱ Exit at market if it falls 5 % or misses the target within 48 hours</string>
     <string name="ex_time_gold" formatted="false">⏱ Exit at market if it falls 5 % or misses the target within 48 trading hours (weekends do not count)</string>
     <string name="ex_time_sub" formatted="false">So no trade stays stuck. A rule tested over two years.</string>
-    <string name="ep_target" formatted="false">Sell at (target)</string>
+    <string name="ep_target" formatted="false">Sell zone (target)</string>
     <string name="ep_until">⏱ And if the target is not reached by %1$s</string>
     <string name="ep_within" formatted="false">⏱ And if the target is not reached within 48 h of buying</string>
     <string name="ep_sub" formatted="false">Exit at market — 48 hours from the buy</string>
@@ -1733,9 +1733,9 @@ It usually bounces %2$d%% — your call</string>
     <string name="td_day_only">The trade succeeds %1$d%% of the time within a day</string>
     <string name="vw_broken_down">⚠️ The price fell below %1$s</string>
     <string name="vw_broken_up">⚠️ The price rose above %1$s</string>
-    <string name="vw_broken_down_sub">The forecast reached the level but the price did not turn there. Do not buy now — next level %1$s: wait for it or for the price back above.</string>
+    <string name="vw_broken_down_sub">The forecast reached the level but the price did not turn there. Not a buy zone now — next level %1$s, or the price back above.</string>
     <string name="vw_broken_up_sub">The forecast reached the level and the price went past it. Next resistance %1$s.</string>
-    <string name="vw_broken_none" formatted="false">The forecast reached the level and the price went past it. Wait for the forecast to update.</string>
+    <string name="vw_broken_none" formatted="false">The forecast reached the level and the price went past it. No zone until the forecast updates.</string>
     <string name="vw_event_fc_stands" formatted="false">The forecast still stands — the wait is only for the news.</string>
     <string name="nw_dir_up" formatted="false">↑ up after the news</string>
     <string name="nw_dir_down" formatted="false">↓ down after the news</string>
@@ -1753,11 +1753,11 @@ It usually bounces %2$d%% — your call</string>
     <string name="vw_t_cash" formatted="false">Cash</string>
     <string name="vw_t_hold" formatted="false">Holder</string>
     <string name="vw_c_success" formatted="false">Success</string>
-    <string name="vw_c_sell" formatted="false">Sell at</string>
+    <string name="vw_c_sell" formatted="false">Sell zone</string>
     <string name="vw_c_exit" formatted="false">Out at −5%</string>
     <string name="vw_c_rebuy" formatted="false">Rebuy at</string>
-    <string name="vw_foot48" formatted="false">⏱ Or at market after 48 hours · your call</string>
-    <string name="vw_foot48_gold" formatted="false">⏱ Or at market after 48 trading hours · your call</string>
+    <string name="vw_foot48" formatted="false">⏱ or at market after 48 h · not financial advice, your decision</string>
+    <string name="vw_foot48_gold" formatted="false">⏱ or at market after 48 trading hours · not financial advice, your decision</string>
     <string name="vw_big_down_one">⚠️ Bigger trend down: month forecast falls toward %1$s</string>
     <string name="sc3_strong">strong</string>
     <string name="sc3_medium">medium</string>
@@ -1814,4 +1814,6 @@ It usually bounces %2$d%% — your call</string>
     <string name="ref_weeks">Weeks earned</string>
     <string name="pw_trial_result">During your trial: %1$d of %2$d trades won in our public record</string>
     <string name="acc_state_free">Free for good</string>
+    <string name="vw_disclaimer">Analysis for information only, not financial advice. The decision is yours.</string>
+    <string name="vw_what_title">What does the analysis say?</string>
 </resources>
