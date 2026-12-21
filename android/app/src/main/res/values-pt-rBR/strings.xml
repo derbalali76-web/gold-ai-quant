@@ -1815,4 +1815,8 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="acc_state_free">Grátis para sempre</string>
     <string name="vw_disclaimer">Análise apenas informativa, não é conselho financeiro. A decisão é sua.</string>
     <string name="vw_what_title">O que diz a análise?</string>
+    <string name="h2_then_up">Se romper: até %1$s</string>
+    <string name="h2_then_down">Se romper: até %1$s</string>
+    <string name="h2_then_up_none">Se romper: sem alvo claro</string>
+    <string name="h2_then_down_none">Se romper: sem alvo claro</string>
 </resources>

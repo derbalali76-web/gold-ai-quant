@@ -1816,4 +1816,8 @@ It usually bounces %2$d%% — your call</string>
     <string name="acc_state_free">Free for good</string>
     <string name="vw_disclaimer">Analysis for information only, not financial advice. The decision is yours.</string>
     <string name="vw_what_title">What does the analysis say?</string>
+    <string name="h2_then_up">If it breaks up: to %1$s</string>
+    <string name="h2_then_down">If it breaks down: to %1$s</string>
+    <string name="h2_then_up_none">If it breaks up: no clear target</string>
+    <string name="h2_then_down_none">If it breaks down: no clear target</string>
 </resources>

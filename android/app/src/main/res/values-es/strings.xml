@@ -1815,4 +1815,8 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="acc_state_free">Gratis para siempre</string>
     <string name="vw_disclaimer">Análisis solo informativo, no es asesoramiento financiero. La decisión es tuya.</string>
     <string name="vw_what_title">¿Qué dice el análisis?</string>
+    <string name="h2_then_up">Si rompe: hacia %1$s</string>
+    <string name="h2_then_down">Si rompe: hacia %1$s</string>
+    <string name="h2_then_up_none">Si rompe: sin objetivo claro</string>
+    <string name="h2_then_down_none">Si rompe: sin objetivo claro</string>
 </resources>

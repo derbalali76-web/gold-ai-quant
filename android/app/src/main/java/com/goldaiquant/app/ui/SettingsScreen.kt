@@ -194,8 +194,10 @@ internal fun SettingsScreen(s: UiState, lang: Lang, onLanguage: (Lang) -> Unit, 
                     }
                 }
             }
-            Text("AI QUANT   v" + com.goldaiquant.app.BuildConfig.VERSION_NAME, color = Color(0xFFB5A77A), fontSize = 14.sp,
-                modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 12.dp))
+            // owner 2026-12-21: the build number, readable, so an update can be checked
+            Text("\u2066AI QUANT  v" + com.goldaiquant.app.BuildConfig.VERSION_NAME + "  ·  build " +
+                com.goldaiquant.app.BuildConfig.VERSION_CODE + "\u2069", color = Color(0xFFE8D9A8), fontSize = 16.sp,
+                fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 12.dp, bottom = 40.dp))
         }
     }
 }
