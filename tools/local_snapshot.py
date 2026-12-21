@@ -42,6 +42,9 @@ def main(argv: list[str]) -> int:
             if r.status_code == 200 and r.json():
                 (out / f"snap_{a}.json").write_text(json.dumps(r.json()))
                 print(f"{a}: local snapshot in {time.time() - t:.0f} s", flush=True)
+                for o in r.json().get("outlooks") or []:   # 2026-12-21: the levels each frame was built from, in the log
+                    if o.get("horizon") in ("WEEK", "MONTH"):
+                        print(f"   {o['horizon']}: {o.get('action')} S {o.get('supports')} R {o.get('resistances')}", flush=True)
             else:
                 print(f"{a}: local snapshot HTTP {r.status_code} — the server will be asked", flush=True)
         except Exception as e:  # noqa: BLE001
