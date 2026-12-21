@@ -8,7 +8,7 @@ import java.net.URI
 /** Public trust ledger (hash-chained, recorded before outcomes). Read-only and public: no token is sent. */
 object TrustLedger {
     /** Public results page (readable record); the raw repo is linked from it for technical proof. */
-    const val SITE_URL = "https://derbalali76-web.github.io/ai-quant-ledger/"
+    const val SITE_URL = "https://derbalali76-web.github.io/ai-quant-ledger/forecasts.html"
     const val REPO_URL = "https://github.com/derbalali76-web/ai-quant-ledger"
     const val STATS_URL = "https://raw.githubusercontent.com/derbalali76-web/ai-quant-ledger/main/stats.json"
 

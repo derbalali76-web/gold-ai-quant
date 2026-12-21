@@ -18,7 +18,7 @@ from pathlib import Path
 FILE = "studies/beginner_ideas.jsonl"
 STATE = "studies/telegram_state.json"
 LINK = "https://github.com/derbalali76-web/ai-quant-ledger"
-NAMES = {"XAU": "الذهب XAU/USD", "BTC": "بيتكوين BTC", "ETH": "إيثريوم ETH", "SOL": "سولانا SOL", "XRP": "ريبل XRP",
+NAMES = {"XAU": "الذهب XAU/USD", "BTC": "بيتكوين BTC", "ETH": "إيثريوم ETH", "SOL": "سولانا SOL", "XRP": "XRP",
          "BNB": "BNB", "DOGE": "دوجكوين DOGE"}
 MAX_PER_RUN = 12
 
