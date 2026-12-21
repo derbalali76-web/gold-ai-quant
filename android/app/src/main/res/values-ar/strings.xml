@@ -1371,7 +1371,7 @@
     <string name="tm_no_strong">لا يوجد دعم قوي قريب تحت السعر الآن. لا منطقة حتى الخطة التالية.</string>
     <string name="tm_back_above">يعود الشراء إذا أغلق يومٌ فوق</string>
     <string name="tm_why_wait">في الهبوط الطويل تعلق الصفقات أسابيع. ننتظر عودة الصعود.</string>
-    <string name="tm_keep_no_cost">السوق صاعد: منطقة احتفاظ. أدخل «سعر شرائي» ليعطيك التطبيق هدفك.</string>
+    <string name="tm_keep_no_cost">السوق صاعد: منطقة احتفاظ.</string>
     <string name="tm_your_price">سعر شرائك</string>
     <string name="tm_floor">الأرضية (منطقة بيع إن نزل إليها)</string>
     <string name="tm_rule_floor">تجاوزت الهدف: ترتفع الأرضية مع كل قمة. بِع كل شيء إذا نزل السعر إليها.</string>

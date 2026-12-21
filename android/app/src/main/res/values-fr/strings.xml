@@ -1261,7 +1261,7 @@
     <string name="tm_no_strong">Pas de support fort proche sous le prix. Pas de zone avant le prochain plan.</string>
     <string name="tm_back_above">L\'achat revient si un jour clôture au-dessus de</string>
     <string name="tm_why_wait">Dans une longue baisse les trades restent bloqués des semaines. On attend le retour de la hausse.</string>
-    <string name="tm_keep_no_cost">Le marché monte : zone de conservation. Saisissez « mon prix d\'achat » pour obtenir votre objectif.</string>
+    <string name="tm_keep_no_cost">Le marché monte : zone de conservation.</string>
     <string name="tm_your_price">Votre prix d\'achat</string>
     <string name="tm_floor">Plancher (zone de vente s\'il y descend)</string>
     <string name="tm_rule_floor">Objectif dépassé : le plancher monte à chaque sommet. Vendez tout si le prix y descend.</string>

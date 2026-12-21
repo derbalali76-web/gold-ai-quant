@@ -17,7 +17,10 @@ object CostBasis {
     private fun k(a: String) = "cost_$a"
     private fun ka(a: String) = "cost_alert_$a"
 
-    fun get(p: SharedPreferences, a: String): Double? = p.getString(k(a), null)?.toDoubleOrNull()?.takeIf { it > 0 }
+    /** owner 2026-12-21 («احذف ادخال سعر الشراء لترى هدفك»): the feature is retired — no buy price is read any more, so no
+     *  hidden target, notice or alert follows from one saved earlier. */
+    @Suppress("UNUSED_PARAMETER")
+    fun get(p: SharedPreferences, a: String): Double? = null
     fun all(p: SharedPreferences): Map<String, Double> = Assets.ALL.mapNotNull { a -> get(p, a)?.let { a to it } }.toMap()
     fun set(p: SharedPreferences, a: String, v: Double?) {
         p.edit().apply { if (v != null && v > 0) putString(k(a), v.toString()) else remove(k(a)) }.apply()

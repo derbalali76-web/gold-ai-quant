@@ -1261,7 +1261,7 @@
     <string name="tm_no_strong">No hay soporte fuerte cerca bajo el precio. Sin zona hasta el próximo plan.</string>
     <string name="tm_back_above">La compra vuelve si un día cierra sobre</string>
     <string name="tm_why_wait">En una caída larga las operaciones quedan atrapadas semanas. Esperamos a que vuelva la subida.</string>
-    <string name="tm_keep_no_cost">El mercado sube: zona de mantener. Introduce «mi precio de compra» para ver tu objetivo.</string>
+    <string name="tm_keep_no_cost">El mercado sube: zona de mantener.</string>
     <string name="tm_your_price">Tu precio de compra</string>
     <string name="tm_floor">Suelo (zona de venta si baja ahí)</string>
     <string name="tm_rule_floor">Superado el objetivo: el piso sube con cada máximo. Vende todo si el precio baja a él.</string>
