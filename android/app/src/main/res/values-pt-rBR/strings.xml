@@ -1819,4 +1819,16 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="h2_then_down">Se romper: até %1$s</string>
     <string name="h2_then_up_none">Se romper: sem alvo claro</string>
     <string name="h2_then_down_none">Se romper: sem alvo claro</string>
+    <string name="mk_title">O que o mercado está dizendo?</string>
+    <string name="mk_loading">Lendo as notícias do mercado…</string>
+    <string name="mk_none">A análise não está disponível agora. Tente em breve.</string>
+    <string name="mk_drivers">O que move o mercado</string>
+    <string name="mk_tech">O quadro técnico</string>
+    <string name="mk_expect">O que esperar</string>
+    <string name="mk_means">O que isso significa</string>
+    <string name="mk_cash">Se você tem caixa:</string>
+    <string name="mk_holder">Se você tem o ativo:</string>
+    <string name="mk_sources">Fontes</string>
+    <string name="mk_foot">Análise com IA das notícias e dos dados do app (%1$s), apenas informativa, não é conselho financeiro. Atualizada a cada 4 horas e após cada grande movimento.</string>
+    <string name="mk_last">Última análise %1$s</string>
 </resources>

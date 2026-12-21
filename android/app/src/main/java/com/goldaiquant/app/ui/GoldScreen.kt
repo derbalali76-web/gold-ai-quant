@@ -305,6 +305,7 @@ private sealed interface Sheet {
     data object WhatSheet : Sheet
     data class ScenarioSheetOf(val up: Boolean) : Sheet
     data object Paywall : Sheet
+    data object MarketSheet : Sheet
     data object CostSheet : Sheet
     data object FollowSheet : Sheet
     data object BestBuy : Sheet
@@ -396,9 +397,15 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                 }
                 val jp = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)
                 val jOpen = remember(sheet) { com.goldaiquant.app.Journal.load(jp).count { it.open } }
+                val ctxM = androidx.compose.ui.platform.LocalContext.current
                 H2Bottom(s, radar, stringResource(R.string.j_tile_sub, jOpen), onRadar = { sheet = Sheet.RadarSheet },
                     onRecord = { sheet = Sheet.TrustSheet }, onJournal = { sheet = Sheet.JournalSheet },
-                    onFollow = { sheet = Sheet.FollowSheet })
+                    onFollow = { sheet = Sheet.FollowSheet },
+                    onMarket = { sheet = if (com.goldaiquant.app.Account.entitled(ctxM)) Sheet.MarketSheet else Sheet.Paywall },
+                    marketSub = remember(sheet, s.asset) {
+                        com.goldaiquant.app.MarketBrief.parse(jp.getString("mk_brief_" + s.asset, null), "en")?.at
+                            ?.atZone(java.time.ZoneId.systemDefault())?.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+                    }?.let { stringResource(R.string.mk_last, it) })
             } else {
                 // no analysis yet: the same big button loads it
                 AskButton(s.loading, compact) { onAsk() }
@@ -442,6 +449,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             onAll = { sheet = Sheet.SignalsSheet }) { sheet = null }
         Sheet.SignalsSheet -> AllSignalsPage { sheet = Sheet.WhatSheet }
         Sheet.Paywall -> PaywallDialog { sheet = null }
+        Sheet.MarketSheet -> MarketSheet(s.asset) { sheet = null }
         is Sheet.ScenarioSheetOf -> if (d != null && card != null) {
             val tf = if (card.horizon == "HOURS") "H1" else "D1"
             ScenarioSheet(s.asset, sh.up, h2View(card, s, d), s.candles["${s.asset}/$tf"], s.live[s.asset]?.price ?: d.quote,

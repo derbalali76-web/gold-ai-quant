@@ -1820,4 +1820,16 @@ It usually bounces %2$d%% — your call</string>
     <string name="h2_then_down">If it breaks down: to %1$s</string>
     <string name="h2_then_up_none">If it breaks up: no clear target</string>
     <string name="h2_then_down_none">If it breaks down: no clear target</string>
+    <string name="mk_title">What is the market saying?</string>
+    <string name="mk_loading">Reading the market news…</string>
+    <string name="mk_none">The analysis is not available right now. Try again soon.</string>
+    <string name="mk_drivers">What moves the market</string>
+    <string name="mk_tech">The technical picture</string>
+    <string name="mk_expect">What to expect</string>
+    <string name="mk_means">What it means</string>
+    <string name="mk_cash">If you hold cash:</string>
+    <string name="mk_holder">If you hold the asset:</string>
+    <string name="mk_sources">Sources</string>
+    <string name="mk_foot">AI analysis of the news and the app\'s data (%1$s), for information only, not financial advice. Updated every 4 hours and after every large move.</string>
+    <string name="mk_last">Last analysis %1$s</string>
 </resources>

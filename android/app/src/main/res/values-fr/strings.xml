@@ -1819,4 +1819,16 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="h2_then_down">S\'il casse : vers %1$s</string>
     <string name="h2_then_up_none">S\'il casse : pas d\'objectif clair</string>
     <string name="h2_then_down_none">S\'il casse : pas d\'objectif clair</string>
+    <string name="mk_title">Que dit le marché ?</string>
+    <string name="mk_loading">Lecture des actualités du marché…</string>
+    <string name="mk_none">L\'analyse n\'est pas disponible pour l\'instant. Réessayez bientôt.</string>
+    <string name="mk_drivers">Ce qui fait bouger le marché</string>
+    <string name="mk_tech">La situation technique</string>
+    <string name="mk_expect">À quoi s\'attendre</string>
+    <string name="mk_means">Ce que cela signifie</string>
+    <string name="mk_cash">Si vous avez des liquidités :</string>
+    <string name="mk_holder">Si vous détenez l\'actif :</string>
+    <string name="mk_sources">Sources</string>
+    <string name="mk_foot">Analyse IA des actualités et des données de l\'app (%1$s), à titre d\'information, pas un conseil financier. Mise à jour toutes les 4 heures et après chaque grand mouvement.</string>
+    <string name="mk_last">Dernière analyse %1$s</string>
 </resources>

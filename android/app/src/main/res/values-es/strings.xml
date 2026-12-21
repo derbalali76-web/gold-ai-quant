@@ -1819,4 +1819,16 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="h2_then_down">Si rompe: hacia %1$s</string>
     <string name="h2_then_up_none">Si rompe: sin objetivo claro</string>
     <string name="h2_then_down_none">Si rompe: sin objetivo claro</string>
+    <string name="mk_title">¿Qué dice el mercado?</string>
+    <string name="mk_loading">Leyendo las noticias del mercado…</string>
+    <string name="mk_none">El análisis no está disponible ahora. Inténtalo pronto.</string>
+    <string name="mk_drivers">Qué mueve el mercado</string>
+    <string name="mk_tech">El panorama técnico</string>
+    <string name="mk_expect">Qué esperar</string>
+    <string name="mk_means">Qué significa</string>
+    <string name="mk_cash">Si tienes efectivo:</string>
+    <string name="mk_holder">Si tienes el activo:</string>
+    <string name="mk_sources">Fuentes</string>
+    <string name="mk_foot">Análisis con IA de las noticias y los datos de la app (%1$s), solo informativo, no es asesoramiento financiero. Se actualiza cada 4 horas y tras cada gran movimiento.</string>
+    <string name="mk_last">Último análisis %1$s</string>
 </resources>
