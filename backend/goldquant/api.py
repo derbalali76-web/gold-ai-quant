@@ -990,7 +990,8 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
     @app.get("/market/brief")
     def market_brief(asset: str = Query("XAU")):
         b = market_ai.get(asset)
-        return {"available": b is not None, "enabled": market_ai.enabled, "brief": b}
+        return {"available": b is not None, "enabled": market_ai.enabled, "brief": b, "error": market_ai.last_error,
+                "model": market_ai.model if market_ai.enabled else None}
 
     @app.get("/history", dependencies=[Depends(auth)])
     def history_ep(limit: int = Query(50, ge=1, le=500)):

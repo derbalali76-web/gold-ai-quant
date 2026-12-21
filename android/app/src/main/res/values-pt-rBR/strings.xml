@@ -1831,4 +1831,8 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="mk_sources">Fontes</string>
     <string name="mk_foot">Análise com IA das notícias e dos dados do app (%1$s), apenas informativa, não é conselho financeiro. Atualizada a cada 4 horas e após cada grande movimento.</string>
     <string name="mk_last">Última análise %1$s</string>
+    <string name="mk_no_key">O servidor ainda não tem a chave do Gemini (GEMINI_API_KEY).</string>
+    <string name="mk_wait">A primeira análise está sendo escrita. Abra de novo em um minuto.</string>
+    <string name="mk_offline">Não foi possível conectar ao servidor.</string>
+    <string name="mk_err">Erro do Gemini: %1$s</string>
 </resources>

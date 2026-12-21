@@ -28,7 +28,7 @@ NOTE = {"state": "QUIET", **{l: {"why_title": "t", "why": "w", "drivers": ["d"],
 
 def mk(tmp_path, s, note=NOTE, key="k", code=200):
     sent = []
-    def post(url, params=None, json=None, timeout=None):
+    def post(url, params=None, json=None, timeout=None, headers=None):
         sent.append(json["contents"][0]["parts"][0]["text"]); return Resp(note, code)
     m = MAI.MarketAI(lambda a: s, lambda: [], tmp_path, key=key, post=post, clock=lambda: T0)
     return m, sent

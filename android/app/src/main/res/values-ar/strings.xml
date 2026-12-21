@@ -1831,4 +1831,8 @@
     <string name="mk_sources">المصادر</string>
     <string name="mk_foot">تحليل بالذكاء الاصطناعي من الأخبار وبيانات التطبيق (%1$s)، للمعلومة فقط وليس نصيحة مالية. يُحدَّث كل 4 ساعات وعند كل حركة كبيرة.</string>
     <string name="mk_last">آخر تحليل %1$s</string>
+    <string name="mk_no_key">الخادم لا يجد مفتاح Gemini (GEMINI_API_KEY) بعد.</string>
+    <string name="mk_wait">يُكتب أول تحليل الآن. افتح هذه النافذة مرة أخرى بعد دقيقة.</string>
+    <string name="mk_offline">تعذّر الاتصال بالخادم.</string>
+    <string name="mk_err">خطأ من Gemini: %1$s</string>
 </resources>
