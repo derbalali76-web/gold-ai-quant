@@ -978,7 +978,7 @@ private fun ZoneRow(z: com.goldaiquant.app.ZoneMap.Zone, support: Boolean, insid
         Text(ltr(zoneText(z, asset)), color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.Black, fontSize = 14.sp,
             lineHeight = 17.sp, maxLines = 1, softWrap = false)
         Spacer(Modifier.width(6.dp))
-        Text(kind + " · " + z.frames.joinToString("+") { horizonName(it) }, color = col, fontFamily = Cairo, fontSize = 10.5.sp,
+        Text(kind + " · " + z.frames.map { horizonName(it) }.joinToString("+"), color = col, fontFamily = Cairo, fontSize = 10.5.sp,
             lineHeight = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         Row(horizontalArrangement = Arrangement.spacedBy(1.5.dp)) {
             (1..4).forEach { k -> Box(Modifier.size(width = 4.dp, height = 10.dp)
