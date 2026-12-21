@@ -1835,4 +1835,11 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="mk_wait">Se está escribiendo el primer análisis. Vuelve a abrir en un minuto.</string>
     <string name="mk_offline">No se pudo conectar con el servidor.</string>
     <string name="mk_err">Error de Gemini: %1$s</string>
+    <string name="tr_buy_now_t">⬆ %1$s: zona de compra ahora</string>
+    <string name="tr_sell_now_t">⬇ %1$s: zona de venta ahora</string>
+    <string name="tr_buy_at_t">🎯 %1$s en la zona de compra %2$s</string>
+    <string name="tr_sell_at_t">🎯 %1$s en la zona de venta %2$s</string>
+    <string name="tr_buy_b">Precio %1$s · objetivo %2$s</string>
+    <string name="tr_sell_b">Precio %1$s · recompra %2$s</string>
+    <string name="tr_foot">Registrado en «Nuestras operaciones» · no es asesoría financiera.</string>
 </resources>

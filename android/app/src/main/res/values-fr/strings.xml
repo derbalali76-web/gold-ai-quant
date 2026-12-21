@@ -1835,4 +1835,11 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="mk_wait">La première analyse est en cours d\'écriture. Rouvrez dans une minute.</string>
     <string name="mk_offline">Impossible de joindre le serveur.</string>
     <string name="mk_err">Erreur Gemini : %1$s</string>
+    <string name="tr_buy_now_t">⬆ %1$s : zone d\'achat maintenant</string>
+    <string name="tr_sell_now_t">⬇ %1$s : zone de vente maintenant</string>
+    <string name="tr_buy_at_t">🎯 %1$s dans la zone d\'achat %2$s</string>
+    <string name="tr_sell_at_t">🎯 %1$s dans la zone de vente %2$s</string>
+    <string name="tr_buy_b">Prix %1$s · objectif %2$s</string>
+    <string name="tr_sell_b">Prix %1$s · rachat %2$s</string>
+    <string name="tr_foot">Enregistré dans « Nos trades » · pas un conseil financier.</string>
 </resources>
