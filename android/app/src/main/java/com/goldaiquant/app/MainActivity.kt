@@ -38,6 +38,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         LanguageStore.applyToApp(this)   // after sign-in / billing screens, which may reset it to the phone language
+        Protection.secure(this)          // 2026-12-21: after signing in, the owner's temporary screenshot permission
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
