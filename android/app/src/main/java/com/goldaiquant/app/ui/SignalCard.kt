@@ -517,10 +517,14 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         }
         sub?.let { Text(it, color = TextMain, fontSize = 14.sp) }
         Text(f(lv), color = if (hold && down) OppRed else OppGreen, fontSize = 30.sp, fontWeight = FontWeight.Black)
-        if (hold && down) Text(stringResource(R.string.vw_sell_now_better), color = TextMain, fontSize = 14.sp, textAlign = TextAlign.Center)
+        // owner 2026-12-21 (screenshot): a weak forecast says «الأفضل الانتظار» — no «فالآن أفضل» under it
+        if (hold && down && pl.grade != "C") Text(stringResource(R.string.vw_sell_now_better), color = TextMain, fontSize = 14.sp, textAlign = TextAlign.Center)
         // owner 2026-12-20 (mockup «نعم», no scrolling): one row — «نسبة النجاح» and the prices that matter for this choice
         val phone = if (pl.reach == null) reachChance(asset, lv, price) else null
-        val reach = gradeReach(pl) ?: phone
+        // owner 2026-12-21 (screenshot «في الاعلى 51 وفي الاسفل 47»): where the grade box shows a success figure, the row
+        // below shows THE SAME figure — one number per card
+        val boxPct = pl.gradePct?.takeIf { pl.grade != null && !(!hold && down) }
+        val reach = boxPct?.let { it / 100.0 } ?: gradeReach(pl) ?: phone
         val d1 = com.goldaiquant.app.TradeDuration.of(pl.strength).d1
         val fmtP = { v: Double -> ltr(Assets.fmtLike(v, lv)) }
         when {
