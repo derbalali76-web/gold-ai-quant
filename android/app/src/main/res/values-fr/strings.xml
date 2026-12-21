@@ -1842,4 +1842,21 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="tr_buy_b">Prix %1$s · objectif %2$s</string>
     <string name="tr_sell_b">Prix %1$s · rachat %2$s</string>
     <string name="tr_foot">Enregistré dans « Nos trades » · pas un conseil financier.</string>
+    <string name="gk_title">Activez l\'analyse de l\'or — une minute</string>
+    <string name="gk_note">Les données de l\'or en direct demandent votre clé gratuite Twelve Data (800 requêtes par jour, suffisant pour l\'app).</string>
+    <string name="gk_s1">Créez un compte gratuit</string>
+    <string name="gk_s1_btn">S\'inscrire</string>
+    <string name="gk_s1_hint">Sur la page, touchez « Sign up with Google », puis revenez ici.</string>
+    <string name="gk_s2">Copiez votre clé</string>
+    <string name="gk_s2_btn">Page de la clé</string>
+    <string name="gk_point">Touchez ce bouton de copie</string>
+    <string name="gk_s3">Revenez dans l\'app — nous la collons et l\'activons nous-mêmes</string>
+    <string name="gk_found">Votre clé a été trouvée et fonctionne : or %1$s</string>
+    <string name="gk_manual">Ou collez la clé ici</string>
+    <string name="gk_paste">Coller</string>
+    <string name="gk_check">Vérifier</string>
+    <string name="gk_private">La clé reste sur votre téléphone et n\'atteint jamais notre serveur.</string>
+    <string name="ob_pick_title">Que suivez-vous ?</string>
+    <string name="ob_pick_gold">L\'or</string>
+    <string name="ob_pick_crypto">Les cryptos</string>
 </resources>

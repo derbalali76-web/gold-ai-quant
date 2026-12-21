@@ -361,7 +361,12 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                 color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().background(WaitGold, RoundedCornerShape(8.dp)).padding(vertical = 4.dp))
             val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
-            s.error?.let { ErrorStrip(it, onAsk, onKey = { sheet = Sheet.Settings }) }
+            // owner 2026-12-21: gold without a working key — the guided card, not a one-line error
+            s.error?.let { e ->
+                if (s.asset == "XAU" && (e.kind == ErrorKind.NEEDS_GOLD_KEY || e.kind == ErrorKind.BAD_GOLD_KEY))
+                    GoldKeyCard(e.kind == ErrorKind.BAD_GOLD_KEY, onTdKey)
+                else ErrorStrip(e, onAsk, onKey = { sheet = Sheet.Settings })
+            }
             val card = d?.let { HorizonModel.card(it, selected) }
             val jp0 = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)
             if (d != null && card != null) {
@@ -477,7 +482,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             onBell, onLevel = { l, sup -> sheet = Sheet.LevelSheet(l, sup) }) { sheet = null }
         null -> Unit
     }
-    if (!s.onboarded) OnboardingDialog(onDone = onOnboarded)
+    if (!s.onboarded) OnboardingDialog(onDone = onOnboarded, onPick = onAddAsset)
     else if (frameFirst || frameAsk) FrameChooser(selected, frameFirst, onPick = { h ->
         fprefs.edit().putBoolean("frame_chosen", true).apply(); onHorizon(h); frameFirst = false; frameAsk = false
     }, onDismiss = { frameAsk = false })
@@ -2087,7 +2092,7 @@ private fun CalendarDialog(info: CalendarInfo?, onClose: () -> Unit) {
 }
 
 @Composable
-private fun OnboardingDialog(onDone: () -> Unit) {
+private fun OnboardingDialog(onDone: () -> Unit, onPick: (String) -> Unit = {}) {
     var page by remember { mutableStateOf(0) }
     val pages = listOf(
         R.string.ob1_title to R.string.ob1_text, R.string.ob2_title to R.string.ob2_text, R.string.ob3_title to R.string.ob3_text)
@@ -2110,6 +2115,18 @@ private fun OnboardingDialog(onDone: () -> Unit) {
                     modifier = Modifier.background(Gold, RoundedCornerShape(12.dp))
                         .clickable(role = Role.Button) { if (page < pages.lastIndex) page++ else onDone() }
                         .padding(horizontal = 16.dp, vertical = 8.dp))
+            }
+            // owner 2026-12-21 «ماذا تتابع؟»: gold opens on the guided key card, crypto on Bitcoin
+            if (page == pages.lastIndex) {
+                Text(stringResource(R.string.ob_pick_title), color = TextMain, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("XAU" to R.string.ob_pick_gold, "BTC" to R.string.ob_pick_crypto).forEach { (a, r) ->
+                        Text(stringResource(r), color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.weight(1f).border(1.dp, Gold, RoundedCornerShape(12.dp))
+                                .clickable(role = Role.Button) { onPick(a); onDone() }.padding(vertical = 10.dp))
+                    }
+                }
             }
         }
     }

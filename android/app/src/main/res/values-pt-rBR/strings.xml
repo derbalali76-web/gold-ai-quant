@@ -1842,4 +1842,21 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="tr_buy_b">Preço %1$s · alvo %2$s</string>
     <string name="tr_sell_b">Preço %1$s · recompra %2$s</string>
     <string name="tr_foot">Registrado em «Nossas operações» · não é aconselhamento financeiro.</string>
+    <string name="gk_title">Ative a análise do ouro — um minuto</string>
+    <string name="gk_note">Os dados do ouro ao vivo precisam da sua chave gratuita da Twelve Data (800 pedidos por dia, suficiente para o app).</string>
+    <string name="gk_s1">Crie uma conta gratuita</string>
+    <string name="gk_s1_btn">Cadastrar</string>
+    <string name="gk_s1_hint">Na página toque em «Sign up with Google» e volte aqui.</string>
+    <string name="gk_s2">Copie sua chave</string>
+    <string name="gk_s2_btn">Página da chave</string>
+    <string name="gk_point">Toque neste botão de copiar</string>
+    <string name="gk_s3">Volte ao app — nós colamos e ativamos sozinhos</string>
+    <string name="gk_found">Sua chave foi encontrada e funciona: ouro %1$s</string>
+    <string name="gk_manual">Ou cole a chave aqui</string>
+    <string name="gk_paste">Colar</string>
+    <string name="gk_check">Verificar</string>
+    <string name="gk_private">A chave fica só no seu telefone e nunca chega ao nosso servidor.</string>
+    <string name="ob_pick_title">O que você acompanha?</string>
+    <string name="ob_pick_gold">Ouro</string>
+    <string name="ob_pick_crypto">Criptomoedas</string>
 </resources>
