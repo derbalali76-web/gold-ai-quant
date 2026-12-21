@@ -59,7 +59,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             if (asset in follow) check(prefs, asset, f, pushOn)
             if (asset in follow) try { checkIdea(prefs, asset, f) } catch (e: Exception) { }
             if (asset in follow) try { checkZone(prefs, asset, f) } catch (e: Exception) { }
-            if (asset in follow) try { checkOpportunity(prefs, asset, f.decision.quote) } catch (e: Exception) { }
+            if (asset in follow) try { checkTrades(prefs, asset, f.decision.quote) } catch (e: Exception) { }
             if (asset in follow) try { checkLevelReach(prefs, asset, f.decision.quote) } catch (e: Exception) { }
             if (!pushOn) checkPriceAlerts(prefs, asset, f)
             try { checkCostNear(prefs, asset, f) } catch (e: Exception) { }
@@ -316,6 +316,55 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         NotificationManagerCompat.from(applicationContext).notify(("vw$asset" + p.seq).hashCode(), n)
     }
 
+    /** owner 2026-12-21 «نعم» («اريد اشعارات تصل مع كل فرصة شراء او بيع»): one alert for every trade «صفقاتنا» records
+     *  on the HOURS frame, buy AND sell whatever the user's position: «منطقة شراء الآن» / «منطقة بيع الآن» when the idea
+     *  is new, and the price reaching the waiting buy / sell level. No 3-hour pause; the record's own rule only: no
+     *  second alert at the same price (15 USD gold / 0.65 %) while that trade would still be open (6 h). */
+    private fun checkTrades(prefs: android.content.SharedPreferences, asset: String, price: Double?) {
+        price ?: return
+        val now = System.currentTimeMillis()
+        val gap = { e: Double -> if (asset == "XAU") 15.0 else e * 0.0065 }
+        for (hold in listOf(false, true)) {
+            val p = LedgerPlans.current(asset, hold, now, price, allowLocal = false) ?: continue
+            if (!p.view || p.finished != null) continue
+            val (entry, ev) = when {
+                !hold && p.kind == SimpleAdvice.Kind.BUY_NOW && now - p.at <= 2 * 3_600_000L -> (p.buyAt ?: p.price) to "N"
+                !hold && p.kind == SimpleAdvice.Kind.WAIT_DIP && p.buyAt != null && price <= p.buyAt -> p.buyAt to "L"
+                hold && p.kind == SimpleAdvice.Kind.SELL_REBUY && now - p.at <= 2 * 3_600_000L -> (p.sellAt ?: p.price) to "N"
+                hold && p.kind == SimpleAdvice.Kind.HOLD_SELL_ABOVE && p.sellAt != null && price >= p.sellAt -> p.sellAt to "L"
+                else -> null to ""
+            }
+            entry ?: continue
+            val key = "tr_last_${asset}_" + if (hold) "S" else "B"
+            val last = prefs.getString(key, null)?.split('|')
+            val lastE = last?.getOrNull(0)?.toDoubleOrNull()
+            val lastAt = last?.getOrNull(1)?.toLongOrNull() ?: 0L
+            val lastSeq = last?.getOrNull(2)
+            if (lastSeq == "${p.seq}$ev") continue
+            if (lastE != null && kotlin.math.abs(entry - lastE) < gap(lastE) && now - lastAt < 6 * 3_600_000L) continue
+            prefs.edit().putString(key, "$entry|$now|${p.seq}$ev").apply()
+            val ctx = LanguageStore.wrap(applicationContext, LanguageStore.resolve(applicationContext))
+            if (!ready(ctx)) return
+            val name = ctx.getString(Assets.nameRes(asset))
+            val f = { v: Double -> "\u2066" + Assets.fmt(v, group = true) + "\u2069" }
+            val tgt = if (hold) (if (asset == "XAU") entry - 15.0 else entry * (1 - 0.0065))
+                      else (if (asset == "XAU") entry + 15.0 else entry * 1.0065)
+            val title = ctx.getString(when {
+                !hold && ev == "N" -> R.string.tr_buy_now_t; !hold -> R.string.tr_buy_at_t
+                ev == "N" -> R.string.tr_sell_now_t; else -> R.string.tr_sell_at_t }, name, f(entry))
+            val body = ctx.getString(if (hold) R.string.tr_sell_b else R.string.tr_buy_b, f(price), f(tgt)) +
+                "\n" + ctx.getString(R.string.tr_foot)
+            val open = PendingIntent.getActivity(applicationContext, 12,
+                Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                PendingIntent.FLAG_IMMUTABLE)
+            val n = NotificationCompat.Builder(applicationContext, CHANNEL)
+                .setSmallIcon(android.R.drawable.stat_notify_more).setContentTitle(title)
+                .setContentText(body.lineSequence().first()).setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .coin(applicationContext, asset).setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
+            NotificationManagerCompat.from(applicationContext).notify(("tr$asset$hold" + p.seq + ev).hashCode(), n)
+        }
+    }
+
     /** owner 2026-12-11 (mockup «نعم»): the moment that matters — the price at the forecast's level (buy level, sell
      *  target, the target reached) or past the other level (the forecast changes). Once per forecast and event, the
      *  user's chosen frame, recorded forecasts only. */
@@ -333,6 +382,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val at = if (down) price <= lv else price >= lv
         val broke = p.other?.let { o -> if (down) price >= o else price <= o } ?: false
         val ev = if (broke) "X" else if (at) "L" else return
+        if (ev == "L" && hz == "HOURS") return   // 2026-12-21: the hours levels are announced by checkTrades, both sides
         val key = "lv_n_${asset}_${hz}"
         if (prefs.getString(key, "") == "${p.seq}$ev") return
         prefs.edit().putString(key, "${p.seq}$ev").apply()

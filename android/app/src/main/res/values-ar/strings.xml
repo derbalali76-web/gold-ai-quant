@@ -1835,4 +1835,11 @@
     <string name="mk_wait">يُكتب أول تحليل الآن. افتح هذه النافذة مرة أخرى بعد دقيقة.</string>
     <string name="mk_offline">تعذّر الاتصال بالخادم.</string>
     <string name="mk_err">خطأ من Gemini: %1$s</string>
+    <string name="tr_buy_now_t">⬆ %1$s: منطقة شراء الآن</string>
+    <string name="tr_sell_now_t">⬇ %1$s: منطقة بيع الآن</string>
+    <string name="tr_buy_at_t">🎯 %1$s في منطقة الشراء %2$s</string>
+    <string name="tr_sell_at_t">🎯 %1$s في منطقة البيع %2$s</string>
+    <string name="tr_buy_b">السعر %1$s · الهدف %2$s</string>
+    <string name="tr_sell_b">السعر %1$s · إعادة الشراء %2$s</string>
+    <string name="tr_foot">تُسجَّل في «صفقاتنا» · ليست نصيحة مالية.</string>
 </resources>

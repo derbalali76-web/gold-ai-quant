@@ -1836,4 +1836,11 @@ It usually bounces %2$d%% — your call</string>
     <string name="mk_wait">The first analysis is being written now. Open this again in a minute.</string>
     <string name="mk_offline">Could not reach the server.</string>
     <string name="mk_err">Gemini error: %1$s</string>
+    <string name="tr_buy_now_t">⬆ %1$s: buy zone now</string>
+    <string name="tr_sell_now_t">⬇ %1$s: sell zone now</string>
+    <string name="tr_buy_at_t">🎯 %1$s in the buy zone %2$s</string>
+    <string name="tr_sell_at_t">🎯 %1$s in the sell zone %2$s</string>
+    <string name="tr_buy_b">Price %1$s · target %2$s</string>
+    <string name="tr_sell_b">Price %1$s · buy back %2$s</string>
+    <string name="tr_foot">Recorded in «Our trades» · not financial advice.</string>
 </resources>
