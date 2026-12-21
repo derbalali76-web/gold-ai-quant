@@ -1870,4 +1870,12 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="mb_no_zone">pas de zone claire pour l\'instant</string>
     <string name="mb_yesterday">Hier dans « Nos trades » : %1$d gagnants · %2$d perdants · net %3$s</string>
     <string name="mb_foot">Pas un conseil financier · touchez pour le rapport complet</string>
+    <string name="zm_title">Carte des zones</string>
+    <string name="zm_hint">force = unités et rebonds</string>
+    <string name="zm_zone">Zone</string>
+    <string name="zm_inside">prix dedans</string>
+    <string name="zm_if_up">S\'il franchit</string>
+    <string name="zm_if_down">S\'il casse</string>
+    <string name="zm_next">objectif suivant %1$s</string>
+    <string name="zm_next_none">pas de zone claire après</string>
 </resources>

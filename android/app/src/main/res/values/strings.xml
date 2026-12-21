@@ -1871,4 +1871,12 @@ It usually bounces %2$d%% — your call</string>
     <string name="mb_no_zone">no clear zone now</string>
     <string name="mb_yesterday">Yesterday in «Our trades»: %1$d won · %2$d lost · net %3$s</string>
     <string name="mb_foot">Not financial advice · tap to open the full report</string>
+    <string name="zm_title">Zone map</string>
+    <string name="zm_hint">strength = frames and bounces</string>
+    <string name="zm_zone">Zone</string>
+    <string name="zm_inside">price inside</string>
+    <string name="zm_if_up">If it breaks above</string>
+    <string name="zm_if_down">If it breaks below</string>
+    <string name="zm_next">next target %1$s</string>
+    <string name="zm_next_none">no clear zone after it</string>
 </resources>

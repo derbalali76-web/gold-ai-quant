@@ -1870,4 +1870,12 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="mb_no_zone">sem zona clara agora</string>
     <string name="mb_yesterday">Ontem em «Nossas operações»: %1$d ganhas · %2$d perdidas · líquido %3$s</string>
     <string name="mb_foot">Não é aconselhamento financeiro · toque para o relatório completo</string>
+    <string name="zm_title">Mapa de zonas</string>
+    <string name="zm_hint">força = períodos e repiques</string>
+    <string name="zm_zone">Zona</string>
+    <string name="zm_inside">preço dentro</string>
+    <string name="zm_if_up">Se romper acima</string>
+    <string name="zm_if_down">Se romper abaixo</string>
+    <string name="zm_next">próximo alvo %1$s</string>
+    <string name="zm_next_none">sem zona clara depois</string>
 </resources>
