@@ -745,9 +745,10 @@ internal fun CoordCard(cp: com.goldaiquant.app.Coord.Plan, asset: String, hold: 
                 }
             }
         }
-        val odds = listOfNotNull(cp.reach?.let { stringResource(if (cp.dipFirst) R.string.co_reach_buy else R.string.co_reach_target,
-            Math.round(it * 100).toInt()) }, cp.bounce?.takeIf { cp.dipFirst }?.let { stringResource(R.string.co_bounce, Math.round(it).toInt()) })
-        if (odds.isNotEmpty()) Text(odds.joinToString(" · "), color = Color(0xFFCCCCCC), fontSize = 12.5.sp, textAlign = TextAlign.Center)
+        // owner 2026-12-21 («نسبة نجاح الصفقة… الأصول الأخرى»): one «نسبة النجاح» here too — at a dip = it reaches the buy
+        // level × it then rises to the target; otherwise it reaches the target
+        val success = cp.reach?.let { r -> if (cp.dipFirst) cp.bounce?.let { b -> Math.round(r * b).toInt() } else Math.round(r * 100).toInt() }
+        success?.let { NumRow(it, emptyList()) }
         cp.invalid?.let { iv ->
             val rb = RoundedCornerShape(10.dp)
             Text(stringResource(if (cp.act == CAct.SELL_NOW) R.string.co_risk_up else R.string.co_risk_down, f(iv)), color = Color(0xFFF5B5B5),
