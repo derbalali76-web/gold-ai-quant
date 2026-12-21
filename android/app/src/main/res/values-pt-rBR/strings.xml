@@ -1878,4 +1878,8 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="zm_if_down">Se romper abaixo</string>
     <string name="zm_next">próximo alvo %1$s</string>
     <string name="zm_next_none">sem zona clara depois</string>
+    <string name="zm_where">Onde está o preço?</string>
+    <string name="zm_all">Todas as zonas</string>
+    <string name="zm_to_res">%1$s até a resistência</string>
+    <string name="zm_to_sup">%1$s até o suporte</string>
 </resources>

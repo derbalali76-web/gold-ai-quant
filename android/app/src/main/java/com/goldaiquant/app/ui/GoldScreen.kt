@@ -281,6 +281,7 @@ fun GoldScreen(vm: MainViewModel, lang: Lang, onLanguage: (Lang) -> Unit) {
 private sealed interface Sheet {
     data class LevelSheet(val level: Level, val isSupport: Boolean) : Sheet
     data object LevelsAll : Sheet
+    data object ZoneAll : Sheet
     data object JournalSheet : Sheet
     data class NoteSheet(val text: String) : Sheet
     data object Probabilities : Sheet
@@ -389,9 +390,8 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                         // owner 2026-12-21 (mockup «نعم»): zones of every frame — the scenarios and «خريطة المناطق»
                         val zm = zoneMapOf(d, shownPx(s, d))
                         H2ScenarioPair(x, forecast = fcNow, zm = zm, asset = s.asset) { up -> sheet = Sheet.ScenarioSheetOf(up) }
-                        ZoneLadderCard(zm, s.asset, shownPx(s, d), Modifier.fillMaxWidth().weight(1f).heightIn(min = 120.dp)) {
-                            if (s.candles["${s.asset}/H1"] == null) onBars(s.asset, "H1")
-                            sheet = Sheet.LevelsAll
+                        PriceBetweenCard(zm, s.asset, shownPx(s, d), Modifier.fillMaxWidth().weight(1f).heightIn(min = 104.dp)) {
+                            sheet = Sheet.ZoneAll
                         }
                     }
                     if (locked) LockOverlay { sheet = Sheet.Paywall }
@@ -480,6 +480,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             Text(sh.text, color = TextMain, fontSize = 15.sp, lineHeight = 22.sp)
         }
         Sheet.JournalSheet -> JournalDialog(s) { sheet = null }
+        Sheet.ZoneAll -> if (d != null) ZoneMapDialog(zoneMapOf(d, shownPx(s, d)), s.asset, shownPx(s, d)) { sheet = null }
         Sheet.LevelsAll -> if (d != null && card != null) LevelsSheet(h2View(card, s, d), s, s.live[s.asset]?.price ?: d.quote,
             onBell, onLevel = { l, sup -> sheet = Sheet.LevelSheet(l, sup) }) { sheet = null }
         null -> Unit

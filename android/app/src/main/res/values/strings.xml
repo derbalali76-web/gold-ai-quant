@@ -1879,4 +1879,8 @@ It usually bounces %2$d%% — your call</string>
     <string name="zm_if_down">If it breaks below</string>
     <string name="zm_next">next target %1$s</string>
     <string name="zm_next_none">no clear zone after it</string>
+    <string name="zm_where">Where is the price now?</string>
+    <string name="zm_all">All zones</string>
+    <string name="zm_to_res">%1$s to resistance</string>
+    <string name="zm_to_sup">%1$s to support</string>
 </resources>
