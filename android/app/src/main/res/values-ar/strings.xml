@@ -180,21 +180,21 @@
     <string name="track_down">ميل هابط</string>
     <string name="track_hit">صحيحة</string>
     <string name="track_miss">خاطئة</string>
-    <string name="pl_buy_now">اشترِ الآن عند %1$s · الهدف %2$s · الوقف %3$s</string>
-    <string name="pl_sell_now">بِع الآن عند %1$s · الهدف %2$s · الوقف %3$s</string>
-    <string name="pl_wait_buy">مراقبة: انتظر للشراء قرب %1$s — ليست توصية</string>
-    <string name="pl_wait_sell">مراقبة: انتظر للبيع قرب %1$s — ليست توصية</string>
+    <string name="pl_buy_now">منطقة شراء الآن عند %1$s · الهدف %2$s · الوقف %3$s</string>
+    <string name="pl_sell_now">منطقة بيع الآن عند %1$s · الهدف %2$s · الوقف %3$s</string>
+    <string name="pl_wait_buy">مراقبة: منطقة شراء قرب %1$s — ليست توصية</string>
+    <string name="pl_wait_sell">مراقبة: منطقة بيع قرب %1$s — ليست توصية</string>
     <string name="pl_wait">لا توجد فرصة مناسبة حالياً</string>
     <string name="pl_unavailable">النموذج غير معتمد أو البيانات غير كافية</string>
     <string name="pl_not_rec">ليست توصية (تجريبي أو غير معتمد)</string>
     <string name="pl_rec">توصية معتمدة — للتداول الورقي فقط</string>
     <string name="sec_plan">خطة الصفقة</string>
     <string name="pl_setup">الحالة</string>
-    <string name="su_buy_now">اشترِ الآن</string>
-    <string name="su_sell_now">بِع الآن</string>
-    <string name="su_wait_buy">انتظر للشراء</string>
-    <string name="su_wait_sell">انتظر للبيع</string>
-    <string name="su_wait">انتظر</string>
+    <string name="su_buy_now">منطقة شراء</string>
+    <string name="su_sell_now">منطقة بيع</string>
+    <string name="su_wait_buy">منطقة شراء أدنى</string>
+    <string name="su_wait_sell">منطقة بيع أعلى</string>
+    <string name="su_wait">لا منطقة واضحة</string>
     <string name="su_unavailable">غير متاح</string>
     <string name="pl_entry">الدخول</string>
     <string name="pl_watch">مستوى المراقبة</string>
@@ -224,8 +224,8 @@
     <string name="pl_days_to_target">المدة المعتادة للوصول إلى الهدف: %1$s يوم</string>
     <string name="pl_ev">العائد الصافي المتوقع بعد التكاليف: %1$s</string>
     <string name="pl_expire_note">قد تنتهي الخطة دون الوصول إلى الهدف أو الوقف (انتهاء المدة).</string>
-    <string name="pl_wait_buy_rec">انتظر للشراء عند %1$s · الهدف %2$s · الوقف %3$s</string>
-    <string name="pl_wait_sell_rec">انتظر للبيع عند %1$s · الهدف %2$s · الوقف %3$s</string>
+    <string name="pl_wait_buy_rec">منطقة شراء عند %1$s · الهدف %2$s · الوقف %3$s</string>
+    <string name="pl_wait_sell_rec">منطقة بيع عند %1$s · الهدف %2$s · الوقف %3$s</string>
     <string name="cd_asset">اختيار الأصل</string>
     <string name="asset_title">الأصل</string>
     <string name="asset_status">البيانات: %1$s</string>
@@ -308,14 +308,14 @@
     <string name="pos_label">وضعي: %1$s ▾</string>
     <string name="pos_cash">لدي سيولة</string>
     <string name="pos_hold">أملك الأصل</string>
-    <string name="pos_buy_rec_hold">احتفظ — ويمكن الزيادة وفق الخطة</string>
+    <string name="pos_buy_rec_hold">منطقة احتفاظ — والخطة تسمح بالزيادة</string>
     <string name="pos_sell_rec_cash">لا تشترِ الآن — التحليل المعتمد هابط</string>
     <string name="pos_reduce_now">قلّل الكمية الآن عند %1$s · الهدف %2$s · الوقف %3$s</string>
     <string name="pos_up_cash">ميل صاعد — أقرب دعم %1$s · مقاومة %2$s</string>
     <string name="pos_up_hold">ميل صاعد — مقاومة %2$s · دعم للمراقبة %1$s</string>
     <string name="pos_down_cash">ميل هابط — راقب %1$s ثم %2$s</string>
     <string name="pos_down_hold">ميل هابط — راقب أي إغلاق تحت %1$s؛ الدعم التالي %2$s</string>
-    <string name="pos_side_cash">انتظر — راقب %1$s و %2$s</string>
+    <string name="pos_side_cash">لا منطقة واضحة — المستويان %1$s و %2$s</string>
     <string name="pos_side_hold">عرضي — راقب %1$s و %2$s</string>
     <string name="pos_watch_note">للمراقبة — ليست توصية</string>
     <string name="how_title">كيف يعمل</string>
@@ -474,7 +474,7 @@
     <string name="touch_retry">أعد المحاولة</string>
     <string name="touch_at_least">أقرب من المسافات المختبرة: على الأقل هذه النسبة (أي حركة تصل لمستوى أبعد تمرّ من هنا أولاً).</string>
     <string name="touch_at_most">أبعد من المسافات المختبرة: على الأكثر هذه النسبة.</string>
-    <string name="hl_wait_watch">انتظر وراقب</string>
+    <string name="hl_wait_watch">لا منطقة واضحة — مراقبة</string>
     <string name="hl_sub2">لا توجد فرصة مؤكدة الآن.</string>
     <string name="card_sc_title">ماذا قد يحدث اليوم؟</string>
     <string name="sc_down">إذا نزل السعر تحت %1$s ← قد يكمل نحو %2$s</string>
@@ -728,7 +728,7 @@
     <string name="wd_hold">أملك %1$s</string>
     <string name="wd_sell_now">بِع الآن</string>
     <string name="wd_sell_now_sub">وانتظر الشراء من جديد عند %1$s</string>
-    <string name="wd_wait">انتظر</string>
+    <string name="wd_wait">لا منطقة واضحة</string>
     <string name="wd_wait_sub">واشترِ عند %1$s</string>
     <string name="wd_keep">احتفظ</string>
     <string name="wd_keep_sub">وبِع فوق %1$s</string>
@@ -756,9 +756,9 @@
     <string name="q_badge_qualified">مؤهلة</string>
     <string name="q_badge_forming">قيد التكوين</string>
     <string name="q_badge_price_only">سعر فقط</string>
-    <string name="q_sell_rebuy">بِع ثم أعد الشراء</string>
-    <string name="q_buy_now">اشترِ الآن</string>
-    <string name="q_buy_limit">اشترِ عند %1$s</string>
+    <string name="q_sell_rebuy">منطقة بيع ثم شراء أدنى</string>
+    <string name="q_buy_now">منطقة شراء</string>
+    <string name="q_buy_limit">منطقة شراء عند %1$s</string>
     <string name="q_sell_rebuy_sub">بيع ما تملكه الآن ثم إعادة الشراء أرخص، لتنتهي بعدد وحدات أكبر بعد الرسوم.</string>
     <string name="q_buy_sub">توصية شراء مؤهلة: اجتازت شرط الاعتماد.</string>
     <string name="q_wait_hold_sub">لا تغيير على ما تملكه الآن. السيناريو للاطلاع فقط.</string>
@@ -796,7 +796,7 @@
     <string name="rd_tile_none">لا مؤهلة</string>
     <string name="rd_sub">لا عدد ثابت يومياً · المدة متكيفة وقد تتجاوز 24 ساعة</string>
     <string name="rd_q">توصيات مؤهلة</string>
-    <string name="rd_q_none">لا توجد توصية مؤهلة الآن. «ماذا أفعل؟» يعرض «انتظر» مع السيناريو المرجّح.</string>
+    <string name="rd_q_none">لا توجد فكرة مؤهلة الآن. «ماذا أفعل؟» يعرض «لا منطقة واضحة» مع السيناريو المرجّح.</string>
     <string name="rd_f">قيد التكوين والتقييم · ليست توصيات</string>
     <string name="rd_f_none">لا شيء قيد التكوين الآن.</string>
     <string name="rd_closed">انتهت أو رُفضت</string>
@@ -818,18 +818,18 @@
     <string name="sa_hold">أملك أصلاً</string>
     <string name="sa_frame">بحسب إطار: %1$s</string>
     <string name="sa_idea">فكرة تجريبية</string>
-    <string name="sa_buy_now">اشترِ الآن</string>
-    <string name="sa_wait_dip">انتظر التصحيح</string>
-    <string name="sa_wait">انتظر</string>
-    <string name="sa_l_conflict">الإشارات على هذه الشاشة متعارضة، لذلك لا نعرض فكرة صفقة. ابقَ على وضعك وانتظر حتى تتفق.</string>
-    <string name="sa_keep">احتفظ</string>
-    <string name="sa_sell_rebuy">بِع الآن ثم اشترِ من القاع</string>
+    <string name="sa_buy_now">منطقة شراء</string>
+    <string name="sa_wait_dip">منطقة شراء أدنى</string>
+    <string name="sa_wait">لا منطقة واضحة</string>
+    <string name="sa_l_conflict">الإشارات على هذه الشاشة متعارضة، لذلك لا تظهر منطقة. لا تغيير حتى تتفق.</string>
+    <string name="sa_keep">منطقة احتفاظ</string>
+    <string name="sa_sell_rebuy">منطقة بيع ثم شراء أدنى</string>
     <string name="sa_none">لا فكرة الآن</string>
     <string name="sa_l_buy">الاتجاه صاعد والسعر ليس مرتفعاً داخل النطاق.</string>
     <string name="sa_l_dip">الاتجاه صاعد لكن السعر قرب المقاومة. الأفضل الدخول بعد تراجع.</string>
     <string name="sa_l_wait">الاتجاه ليس صاعداً. لا شراء الآن، ويمكنك الدخول عند الدعم إذا ثبت السعر فوقه.</string>
-    <string name="sa_l_keep">السعر ما زال قادراً على الصعود. انتظر ثم بِع فوق المقاومة.</string>
-    <string name="sa_l_bottom">السعر عند الدعم، والبيع هنا قد يكون بيعاً في القاع. انتظر ارتداداً.</string>
+    <string name="sa_l_keep">السعر ما زال قادراً على الصعود. منطقة البيع فوق المقاومة.</string>
+    <string name="sa_l_bottom">السعر عند الدعم، وهذه ليست منطقة بيع: البيع هنا قد يكون في القاع.</string>
     <string name="sa_l_sell_up">الاتجاه صاعد لكن السعر مرتفع واحتمال التصحيح قائم.</string>
     <string name="sa_l_sell_down">الاتجاه هابط وما زال أمام السعر مجال نحو الدعم.</string>
     <string name="sa_l_none">المستويات أو السعر غير متوفرة لهذا الإطار.</string>
@@ -839,8 +839,8 @@
     <string name="sa_r_enter_at">ادخل قرب الدعم</string>
     <string name="sa_r_watch">راقب الدعم</string>
     <string name="sa_r_invalid">الفكرة تُلغى تحت</string>
-    <string name="sa_r_sell_above">بِع فوق</string>
-    <string name="sa_r_sell_now">بِع الآن</string>
+    <string name="sa_r_sell_above">منطقة البيع فوق</string>
+    <string name="sa_r_sell_now">منطقة بيع</string>
     <string name="sa_r_market">بسعر السوق</string>
     <string name="sa_r_rebuy">أعد الشراء قرب</string>
     <string name="sa_n_chase">إن لم يعد السعر فلا تطارده. قد يصعد ولا يعود، لذلك هي فكرة تجريبية.</string>
@@ -858,11 +858,11 @@
     <string name="ia_name_sol">سولانا</string>
     <string name="ia_t_hold">تملك %1$s؟</string>
     <string name="ia_t_cash">تملك سيولة لشراء %1$s؟</string>
-    <string name="ia_buy">اشترِ الآن بسعر السوق %1$s، وبِع قرب %2$s. تُلغى الفكرة إن نزل السعر تحت %3$s.</string>
-    <string name="ia_dip">لا تشترِ الآن. انتظر فرصة شراء قرب %1$s، والهدف بعدها %2$s.</string>
-    <string name="ia_wait">لا تشترِ الآن. انتظر فرصة شراء قرب %1$s.</string>
-    <string name="ia_keep">احتفظ به، وبِع قرب %1$s. تُلغى الفكرة إن نزل السعر تحت %2$s.</string>
-    <string name="ia_sell">بِع الآن بسعر السوق %1$s، وانتظر فرصة شراء قرب %2$s. تُلغى الفكرة إن صعد السعر فوق %3$s.</string>
+    <string name="ia_buy">السعر في منطقة شراء (%1$s)، ومنطقة البيع قرب %2$s. تُلغى الفكرة إن نزل السعر تحت %3$s.</string>
+    <string name="ia_dip">السعر ليس في منطقة شراء الآن. منطقة الشراء قرب %1$s، والهدف بعدها %2$s.</string>
+    <string name="ia_wait">السعر ليس في منطقة شراء الآن. منطقة الشراء قرب %1$s.</string>
+    <string name="ia_keep">منطقة احتفاظ، ومنطقة البيع قرب %1$s. تُلغى الفكرة إن نزل السعر تحت %2$s.</string>
+    <string name="ia_sell">السعر في منطقة بيع (%1$s)، ومنطقة الشراء التالية قرب %2$s. تُلغى الفكرة إن صعد السعر فوق %3$s.</string>
     <string name="ia_tgt">وصلت الفكرة هدفها %1$s.</string>
     <string name="ia_tgt_rebuy">وصل السعر إلى منطقة إعادة الشراء قرب %1$s.</string>
     <string name="ia_fail_stop">لم تنجح الفكرة: لمس السعر %1$s. راجع الشاشة.</string>
@@ -873,7 +873,7 @@
     <string name="w_buy_market">بسعر السوق</string>
     <string name="w_target">الهدف %1$s</string>
     <string name="w_target_after">الهدف بعدها %1$s</string>
-    <string name="w_sell_near">بِع قرب %1$s</string>
+    <string name="w_sell_near">منطقة بيع قرب %1$s</string>
     <string name="w_rebuy_near">أعد الشراء قرب %1$s</string>
     <string name="w_cancel_below">تُلغى تحت %1$s</string>
     <string name="w_conflict">الإشارات متعارضة</string>
@@ -883,10 +883,10 @@
     <string name="w_label_small">AI QUANT · السعر</string>
     <string name="w_label_wide">AI QUANT · السعر والفكرة</string>
     <string name="w_label_list">AI QUANT · قائمة الأصول</string>
-    <string name="w_w_buy">اشترِ</string>
-    <string name="w_w_wait">انتظر</string>
-    <string name="w_w_keep">احتفظ</string>
-    <string name="w_w_sell">بِع</string>
+    <string name="w_w_buy">شراء</string>
+    <string name="w_w_wait">لا منطقة</string>
+    <string name="w_w_keep">احتفاظ</string>
+    <string name="w_w_sell">بيع</string>
     <string name="w_w_none">—</string>
     <string name="w_cfg_title">إعداد الويدجت</string>
     <string name="w_cfg_asset">الأصل</string>
@@ -925,11 +925,11 @@
     <string name="h2_badge_trend">الاتجاه</string>
     <string name="h2_badge_likely">المرجّح</string>
     <string name="h2_frames_differ">الساعات والأسبوع مختلفان · اضغط</string>
-    <string name="sa_event">انتظر الحدث</string>
-    <string name="sa_l_event_cash">حدث اقتصادي كبير قريب، والسعر يقفز غالباً في الاتجاهين حوله. لا فكرة «اشترِ الآن» حتى ساعة بعده.</string>
-    <string name="sa_l_event_hold">حدث اقتصادي كبير قريب، والسعر يقفز غالباً في الاتجاهين حوله. لا فكرة «بِع الآن» حتى ساعة بعده.</string>
+    <string name="sa_event">حدث قريب — لا منطقة</string>
+    <string name="sa_l_event_cash">حدث اقتصادي كبير قريب، والسعر يقفز غالباً في الاتجاهين حوله. لا منطقة شراء حتى ساعة بعده.</string>
+    <string name="sa_l_event_hold">حدث اقتصادي كبير قريب، والسعر يقفز غالباً في الاتجاهين حوله. لا منطقة بيع حتى ساعة بعده.</string>
     <string name="sa_note_event">الحدث: %1$s الساعة %2$s.</string>
-    <string name="sa_note_btc">اتجاه بيتكوين هابط، وهذه العملة تتبعه غالباً: انتظر نزولاً بدل الشراء الآن.</string>
+    <string name="sa_note_btc">اتجاه بيتكوين هابط، وهذه العملة تتبعه غالباً: منطقة الشراء أدنى من السعر الآن.</string>
     <string name="sa_note_crowd_long">كثير من المتداولين يراهنون على الصعود (تمويل مرتفع): الهبوط المفاجئ أرجح من المعتاد.</string>
     <string name="sa_note_crowd_short">كثير من المتداولين يراهنون على الهبوط (تمويل سالب): القفزة المفاجئة أرجح من المعتاد.</string>
     <string name="sa_note_weekend">عطلة نهاية الأسبوع: تداول أضعف وحركات خادعة أكثر.</string>
@@ -937,10 +937,10 @@
     <string name="sa_rec_few">السجل العام لهذه الفكرة: %1$d نتيجة من 30 لازمة للحكم.</string>
     <string name="sa_rec">السجل العام: أفضل من البديل في %1$d%% من %2$d حالة، بمتوسط %3$s نقطة بعد العمولات.</string>
     <string name="w_event">حدث كبير قريب</string>
-    <string name="ia_withdrawn_buy">لم تعد فرصة شراء جديدة (ضعف الاتجاه). إن اشتريت: احتفظ وبِع قرب %1$s، وتُلغى الفكرة تحت %2$s.</string>
-    <string name="ia_withdrawn_sell">لم تعد فرصة بيع جديدة. إن بعت: انتظر إعادة الشراء قرب %1$s، وتُلغى الفكرة فوق %2$s.</string>
-    <string name="sa_hint_bought">إن اشتريت عند «اشترِ الآن» السابقة فأنت تملك الأصل الآن: اختر «أملك أصلاً» لترى متى تبيع وأين تُلغى الفكرة.</string>
-    <string name="sa_hint_sold">إن بعت عند «بِع الآن» السابقة فأنت تملك سيولة الآن: اختر «أملك سيولة» لترى أين تعيد الشراء.</string>
+    <string name="ia_withdrawn_buy">لم تعد منطقة شراء جديدة (ضعف الاتجاه). لمن يملكه: منطقة البيع قرب %1$s، وتُلغى الفكرة تحت %2$s.</string>
+    <string name="ia_withdrawn_sell">لم تعد منطقة بيع جديدة. لمن باع: منطقة الشراء قرب %1$s، وتُلغى الفكرة فوق %2$s.</string>
+    <string name="sa_hint_bought">إن اشتريت في «منطقة شراء» سابقة فأنت تملك الأصل الآن: اختر «أملك أصلاً» لترى منطقة البيع وأين تُلغى الفكرة.</string>
+    <string name="sa_hint_sold">إن بعت في «منطقة بيع» سابقة فأنت تملك سيولة الآن: اختر «أملك سيولة» لترى منطقة الشراء.</string>
     <string name="j_title">دفتر صفقاتي</string>
     <string name="j_tile">دفتري</string>
     <string name="j_tile_sub">%1$d مفتوحة</string>
@@ -966,13 +966,13 @@
     <string name="j_closed_list">المغلقة</string>
     <string name="j_empty">لا صفقات بعد. أضف كل صفقة شراء حقيقية هنا لترى نتيجتك الحقيقية بعد العمولة.</string>
     <string name="j_private">محفوظ على هذا الهاتف فقط، ولا يُرسل شيء.</string>
-    <string name="j_auto_on">سجّل فرص «اشترِ الآن» تلقائياً</string>
+    <string name="j_auto_on">سجّل «مناطق الشراء» تلقائياً</string>
     <string name="j_auto_amount">مبلغ الصفقة التجريبية (بالدولار، للأصول الرقمية)</string>
     <string name="j_auto_note">🤖 تلقائي: كل «اشترِ الآن» لأصل تتابعه تُسجَّل صفقة تجريبية بمبلغ %1$s (الذهب: أونصة)، وتُباع عند +0.65%% أو +15$ مع إشعار. ليست أموالاً حقيقية، بل تُظهر نتيجة اتباع التطبيق.</string>
     <string name="j_auto_off_note">الصفقات التجريبية التلقائية متوقفة (%1$s). اضغط لتفعيلها.</string>
     <string name="j_auto_sold_title">%1$s: وصل الهدف، وقت البيع</string>
     <string name="j_auto_sold">السعر %1$s (الشراء عند %2$s). أُغلقت الصفقة التجريبية: %3$s$ بعد العمولة.</string>
-    <string name="sa_note_sellers">البائعون غالبون في آخر 4 ساعات (المشترون %1$d%% من حجم التداول): انتظر نزولاً بدل الشراء الآن.</string>
+    <string name="sa_note_sellers">البائعون غالبون في آخر 4 ساعات (المشترون %1$d%% من حجم التداول): منطقة الشراء أدنى من السعر الآن.</string>
     <string name="r_w_up" formatted="false">صاعد</string>
     <string name="r_w_down" formatted="false">هابط</string>
     <string name="r_w_neutral" formatted="false">محايد</string>
@@ -1169,7 +1169,7 @@
     <string name="r_fa_mom" formatted="false">زخم {0}: {1}%</string>
     <string name="r_fa_atr" formatted="false">متوسط المدى اليومي (ATR20) = {0}</string>
     <string name="r_fa_sma50" formatted="false">متوسط 50 يوماً = {0}</string>
-    <string name="sa_buy_at_support">اشترِ عند الدعم</string>
+    <string name="sa_buy_at_support">منطقة شراء عند الدعم</string>
     <string name="sa_sup_strong">دعم قوي</string>
     <string name="sa_sup_weak">دعم ضعيف</string>
     <string name="sa_l_sup_now">السعر الآن عند %2$s (أعلاه %1$s). الشراء هنا أفضل من الشراء في منتصف النطاق.</string>
@@ -1185,7 +1185,7 @@
     <string name="w_buy_at_sup">شراء عند %1$s · %2$s</string>
     <string name="w_chances">وصول %1$s · ارتداد %2$s</string>
     <string name="w_bounce">عند دعم %1$s · ارتداد %2$s</string>
-    <string name="ia_sup_dip">لا تشترِ الآن. اشترِ عند الدعم %1$s (%2$s). احتمال نزول السعر إليه خلال 24 ساعة %3$s، واحتمال ارتداده منه %4$s. البيع عند %5$s.</string>
+    <string name="ia_sup_dip">السعر ليس في منطقة شراء الآن. منطقة الشراء عند الدعم %1$s (%2$s). احتمال نزول السعر إليه خلال 24 ساعة %3$s، واحتمال ارتداده منه %4$s. منطقة البيع عند %5$s.</string>
     <string name="ia_sup_now_add">السعر عند %1$s، واحتمال ارتداده منه %2$s.</string>
     <string name="sa_r_far_strong">دعم قوي أبعد (فرصة الوصول إليه أقل)</string>
     <string name="sa_l_none_why">التحليل متوقف الآن: %1$s. لا فكرة حتى يعود.</string>
@@ -1327,21 +1327,21 @@
     <string name="fl_open_hours">صفقة مفتوحة منذ %1$d ساعة</string>
     <string name="fl_open_plan">الهدف %1$s · وقف الخسارة %2$s</string>
     <string name="fl_started">بدأنا يوم %1$s</string>
-    <string name="fl_wait">أول صفقة تظهر هنا عندما يقول التطبيق «اشترِ» في %1$s.</string>
+    <string name="fl_wait">أول صفقة تظهر هنا عندما يظهر التطبيق «منطقة شراء» في %1$s.</string>
     <string name="fl_how">كيف يعمل؟</string>
     <string name="fl_how_body">• يشتري فقط إذا كان السوق اليومي صاعداً.\n• يقسم المال إلى دفعتين: الأولى عند الدعم القوي، والثانية عند دعم أدنى بـ1.5% (25$ للذهب).\n• عند +15$ (+0.65%) فوق المتوسط لا يبيع: يتريّث ويرفع الأرضية مع كل قمة، ويبيع إذا نزل 25$ (1.5%) عن القمة.\n• إن انقلب السوق اليومي للهبوط يبيع كل شيء.\n• العمولة محسوبة. كل صفقة في السجل العام ولا تُعدّل.</string>
     <string name="rec_trades_sub">ماذا لو اتبعت التطبيق بـ1000$ في كل عملة؟</string>
     <string name="rec_trades_go">شاهد ←</string>
     <string name="fl_tab_account">💵 حساب 1000$</string>
     <string name="fl_tab_opps">🎯 كل الفرص</string>
-    <string name="op_wait">كل مرة يقول التطبيق «اشترِ» أو «بِع» في %1$s تظهر هنا، حتى لو كان الحساب في صفقة.</string>
+    <string name="op_wait">كل مرة يظهر التطبيق «منطقة شراء» أو «منطقة بيع» في %1$s تظهر هنا، حتى لو كان الحساب في صفقة.</string>
     <string name="op_rate">نسبة النجاح</string>
     <string name="op_rate_of">%1$d من %2$d فرص انتهت</string>
     <string name="op_none_done">لم تنتهِ أي فرصة بعد</string>
-    <string name="op_head">منذ %1$s قال التطبيق «اشترِ» أو «بِع» في %2$s %3$d مرات: %4$d وصلت الهدف، %5$d لم تنجح، و%6$d ما زالت مفتوحة.</string>
+    <string name="op_head">منذ %1$s أظهر التطبيق «منطقة شراء» أو «منطقة بيع» في %2$s %3$d مرات: %4$d وصلت الهدف، %5$d لم تنجح، و%6$d ما زالت مفتوحة.</string>
     <string name="op_note">نسبة النجاح = الفرص التي وصلت الهدف من الفرص التي انتهت (المفتوحة لا تُحسب). الحساب ينفّذ فرصة واحدة في كل مرة، فبعض الفرص تفوته وهو في صفقة.</string>
-    <string name="op_buy">اشترِ</string>
-    <string name="op_sell">بِع</string>
+    <string name="op_buy">منطقة شراء</string>
+    <string name="op_sell">منطقة بيع</string>
     <string name="op_hit">✓ وصل الهدف</string>
     <string name="op_fell">✕ نزل السعر</string>
     <string name="op_open">⏳ مفتوحة — الهدف %1$s</string>
@@ -1350,33 +1350,33 @@
     <string name="sa_plan_at">خطة الساعة %1$s</string>
     <string name="sa_recorded">مسجلة في السجل العام ✓</string>
     <string name="sa_recorded_note">تُحدَّث كل ساعة تقريباً إن تغيّر السوق أو انتهت الفرصة. كل خطة تظهر هنا تُسجَّل وتظهر في «كل الفرص».</string>
-    <string name="op_sell_rebuy">بِع ثم اشترِ</string>
+    <string name="op_sell_rebuy">بيع ثم شراء أدنى</string>
     <string name="op_rebuy">أعد الشراء</string>
-    <string name="op_sell_above">بِع فوق</string>
+    <string name="op_sell_above">منطقة بيع أعلى</string>
     <string name="op_since">منذ</string>
     <string name="op_rose">✕ صعد السعر</string>
     <string name="op_open_rebuy">⏳ مفتوحة — ينتظر %1$s</string>
     <string name="op_holder">لمن يملك %1$s</string>
-    <string name="tm_buy_support">اشترِ عند الدعم</string>
-    <string name="tm_wait_support">انتظر</string>
+    <string name="tm_buy_support">منطقة شراء عند الدعم</string>
+    <string name="tm_wait_support">لا منطقة واضحة</string>
     <string name="tm_no_buy">لا تشترِ الآن</string>
-    <string name="tm_keep">احتفظ</string>
-    <string name="tm_sell">بِع الآن</string>
+    <string name="tm_keep">منطقة احتفاظ</string>
+    <string name="tm_sell">منطقة بيع</string>
     <string name="tm_market_up">السوق اليومي صاعد — الشراء مسموح</string>
     <string name="tm_market_down">السوق اليومي هابط</string>
     <string name="tm_part1">الدفعة الأولى (نصف المال) عند الدعم القوي</string>
     <string name="tm_part2">الدفعة الثانية فقط إن نزل إلى</string>
     <string name="tm_target">الهدف</string>
     <string name="tm_rule_cash">عند الهدف لا يبيع فوراً: يتريّث ويبيع إذا تراجع السعر. ويبيع كل شيء إذا انقلب السوق اليومي للهبوط.</string>
-    <string name="tm_no_strong">لا يوجد دعم قوي قريب تحت السعر الآن. انتظر الخطة التالية.</string>
+    <string name="tm_no_strong">لا يوجد دعم قوي قريب تحت السعر الآن. لا منطقة حتى الخطة التالية.</string>
     <string name="tm_back_above">يعود الشراء إذا أغلق يومٌ فوق</string>
     <string name="tm_why_wait">في الهبوط الطويل تعلق الصفقات أسابيع. ننتظر عودة الصعود.</string>
-    <string name="tm_keep_no_cost">السوق صاعد: احتفظ. أدخل «سعر شرائي» ليعطيك التطبيق هدفك.</string>
+    <string name="tm_keep_no_cost">السوق صاعد: منطقة احتفاظ. أدخل «سعر شرائي» ليعطيك التطبيق هدفك.</string>
     <string name="tm_your_price">سعر شرائك</string>
-    <string name="tm_floor">الأرضية (بِع إذا نزل إليها)</string>
+    <string name="tm_floor">الأرضية (منطقة بيع إن نزل إليها)</string>
     <string name="tm_rule_floor">تجاوزت الهدف: ترتفع الأرضية مع كل قمة. بِع كل شيء إذا نزل السعر إليها.</string>
     <string name="tm_rule_keep">عند الهدف لا تبِع فوراً: تريّث، وارفع الأرضية مع الصعود.</string>
-    <string name="tm_why_sell">السوق اليومي انقلب للهبوط: بِع، واشترِ من جديد عند دعم قوي حين يعود صاعداً.</string>
+    <string name="tm_why_sell">السوق اليومي انقلب للهبوط: منطقة بيع، ومنطقة الشراء التالية عند دعم قوي حين يعود صاعداً.</string>
     <string name="fl_open_floor">الأرضية المضمونة %1$s — يبيع إذا نزل إليها</string>
     <string name="fl_open_target">الهدف %1$s — بعده يتريّث</string>
     <string name="fl_market_down">السوق اليومي هابط — لا شراء الآن</string>
@@ -1386,8 +1386,8 @@
     <string name="sg_buy_sell">شراء ثم بيع</string>
     <string name="sg_sell_buy">بيع ثم شراء</string>
     <string name="sg_new_at">جديدة · %1$s</string>
-    <string name="sg_buy_at">اشترِ عند</string>
-    <string name="sg_sell_at">بِع عند</string>
+    <string name="sg_buy_at">منطقة شراء عند</string>
+    <string name="sg_sell_at">منطقة بيع عند</string>
     <string name="sg_rebuy_at">أعد الشراء عند</string>
     <string name="sg_cancel_below">ألغِ إن نزل تحت</string>
     <string name="sg_cancel_above">ألغِ إن صعد فوق</string>
@@ -1427,17 +1427,17 @@
     <string name="sg_n_sell_title">🔴 فرصة بيع ثم شراء · %1$s</string>
     <string name="sg_n_buy_text">اشترِ عند %1$s · بِع عند %2$s · ألغِ تحت %3$s. نجحت %4$d من كل 100 في الاختبار — القرار لك.</string>
     <string name="sg_n_sell_text">بِع عند %1$s · أعد الشراء عند %2$s · ألغِ فوق %3$s. نجحت %4$d من كل 100 في الاختبار — القرار لك.</string>
-    <string name="vw_wait">⏳ انتظر</string>
-    <string name="vw_buy_now">⬆ اشترِ الآن</string>
+    <string name="vw_wait">⏳ لا منطقة واضحة</string>
+    <string name="vw_buy_now">⬆ منطقة شراء</string>
     <string name="vw_down">⬇ متوقع نزول إلى</string>
-    <string name="vw_keep">✋ احتفظ</string>
-    <string name="vw_buy_at">اشترِ عند</string>
+    <string name="vw_keep">✋ منطقة احتفاظ</string>
+    <string name="vw_buy_at">منطقة شراء عند</string>
     <string name="vw_up_to">متوقع صعود إلى</string>
-    <string name="vw_sell_at">بِع عند</string>
+    <string name="vw_sell_at">منطقة بيع عند</string>
     <string name="vw_sell_now_better">إن أردت البيع، فالآن أفضل</string>
     <string name="vw_reach">يصل إليه</string>
     <string name="vw_bounce">يرتد منه</string>
-    <string name="vw_decide">القرار لك</string>
+    <string name="vw_decide">تحليل للمعلومة فقط، وليس نصيحة مالية. القرار قرارك.</string>
     <string name="vw_none">لا يوجد مستوى قريب الآن</string>
     <string name="vw_none_sub">سنخبرك عندما يظهر.</string>
     <string name="vw_n_down">%1$s: متوقع نزول إلى %2$s</string>
@@ -1447,7 +1447,7 @@
     <string name="vw_updating_sub">تحرك السعر منذ التوقّع. يصل التوقّع الجديد خلال أقل من ساعة.</string>
     <string name="ot_title" formatted="false">صفقاتنا</string>
     <string name="ot_page">صفقاتنا · %1$s</string>
-    <string name="ot_sub" formatted="false">كل صفقة سُجّلت في السجل العام لحظة قال التطبيق «اشترِ».</string>
+    <string name="ot_sub" formatted="false">كل صفقة سُجّلت في السجل العام لحظة أظهر التطبيق «منطقة شراء».</string>
     <string name="ot_all" formatted="false">كل الصفقات</string>
     <string name="ot_won" formatted="false">ناجحة</string>
     <string name="ot_open" formatted="false">معلقة</string>
@@ -1473,7 +1473,7 @@
     <string name="h2_forecast_acc">دقة ⁦%1$d%%⁩</string>
     <string name="vw_event">📅 خبر مهم الساعة %1$s</string>
     <string name="vw_event_sub">السعر يقفز غالباً في الاتجاهين حوله.</string>
-    <string name="vw_event_wait">⏳ انتظر الخبر</string>
+    <string name="vw_event_wait">⏳ خبر قريب — لا منطقة</string>
     <string name="vw_at_buy">🎯 السعر عند مستوى الشراء</string>
     <string name="vw_at_buy_sub">هذا هو المستوى الذي حدده التطبيق. إن ارتد السعر، يصعد من هنا.</string>
     <string name="vw_at_target">🎯 وصل السعر إلى الهدف</string>
@@ -1532,9 +1532,9 @@
     <string name="nw_out">صدر الخبر. افتح التطبيق لترى أثره على السعر.</string>
     <string name="vw_event_past">📅 صدر خبر مهم الساعة %1$s</string>
     <string name="vw_event_sub_past">السعر قد يتحرك بقوة حتى %1$s.</string>
-    <string name="vw_event_wait_past">⏳ انتظر حتى %1$s</string>
-    <string name="vw_event_after_hold">صدر خبر اقتصادي كبير منذ قليل والسعر قد يتحرك بقوة. لا فكرة «بِع الآن» حتى %1$s.</string>
-    <string name="vw_event_after_cash">صدر خبر اقتصادي كبير منذ قليل والسعر قد يتحرك بقوة. لا فكرة «اشترِ الآن» حتى %1$s.</string>
+    <string name="vw_event_wait_past">⏳ لا منطقة حتى %1$s</string>
+    <string name="vw_event_after_hold">صدر خبر اقتصادي كبير منذ قليل والسعر قد يتحرك بقوة. لا منطقة بيع حتى %1$s.</string>
+    <string name="vw_event_after_cash">صدر خبر اقتصادي كبير منذ قليل والسعر قد يتحرك بقوة. لا منطقة شراء حتى %1$s.</string>
     <string name="ot_trailing">🎯 وصلت الهدف %1$s — تنتظر ما دام السعر صاعداً، وتُباع إن نزل إلى %2$s</string>
     <string name="ot_hourly">يُحدَّث كل ساعة.</string>
     <string name="vw_paused">⏸ التوقّع متوقف مؤقتاً</string>
@@ -1601,7 +1601,7 @@
     <string name="bb_sub">أصول يُتوقع أن تنزل إلى دعم ثم ترتد منه. الترتيب حسب «الفرصة كاملة»: أن يصل السعر إلى الدعم ثم يرتد.</string>
     <string name="bb_none">لا يُتوقع نزول أي أصل إلى دعم في هذا الإطار الآن.</string>
     <string name="bb_full">الفرصة كاملة</string>
-    <string name="bb_buy_at">اشترِ عند %1$s</string>
+    <string name="bb_buy_at">منطقة شراء عند %1$s</string>
     <string name="bb_level">المستوى</string>
     <string name="bb_rest">لا يُتوقع نزول إلى دعم الآن: %1$s</string>
     <string name="bb_note">«الفرصة كاملة» = يصل إليه × يرتد منه، من الاختبارات. اضغط على أصل لفتحه.</string>
@@ -1620,16 +1620,16 @@
     <string name="at_title_up">↩ ارتداد مؤقت للأعلى</string>
     <string name="at_title_down">↩ تراجع مؤقت للأسفل</string>
     <string name="at_risky">ضد الاتجاه — للمغامر فقط</string>
-    <string name="at_buy_now">اشترِ الآن · %1$s</string>
-    <string name="at_sell_at">بِع عند %1$s (%2$s)</string>
-    <string name="at_then_rebuy">ثم انتظر الهبوط واشترِ من جديد عند %1$s</string>
-    <string name="at_hold_now">احتفظ الآن</string>
+    <string name="at_buy_now">منطقة شراء · %1$s</string>
+    <string name="at_sell_at">منطقة بيع عند %1$s (%2$s)</string>
+    <string name="at_then_rebuy">ثم منطقة شراء أدنى عند %1$s</string>
+    <string name="at_hold_now">منطقة احتفاظ الآن</string>
     <string name="at_rebuy_at">ثم أعد الشراء عند %1$s</string>
-    <string name="at_sell_now">بِع الآن · %1$s</string>
+    <string name="at_sell_now">منطقة بيع · %1$s</string>
     <string name="at_rebuy_at2">أعد الشراء عند %1$s (%2$s)</string>
-    <string name="at_then_hold">ثم احتفظ للصعود نحو %1$s</string>
-    <string name="at_wait_now">انتظر — لا تشترِ الآن</string>
-    <string name="at_buy_at">اشترِ عند %1$s (%2$s)</string>
+    <string name="at_then_hold">ثم منطقة احتفاظ للصعود نحو %1$s</string>
+    <string name="at_wait_now">ليست منطقة شراء الآن</string>
+    <string name="at_buy_at">منطقة شراء عند %1$s (%2$s)</string>
     <string name="at_first_up">يصل إلى هدف البيع أولاً</string>
     <string name="at_first_down">ينزل إلى مستوى الشراء أولاً</string>
     <string name="at_first_other_down">ينزل إلى الدعم أولاً</string>
@@ -1640,21 +1640,21 @@
     <string name="co_trend_mixed">الاتجاه العام مختلط</string>
     <string name="co_short">صفقة قصيرة فقط</string>
     <string name="co_with">صفقة مع الاتجاه</string>
-    <string name="co_event">⏳ خبر مهم قريب — انتظر حتى يمر</string>
-    <string name="co_buy_at">انتظر واشترِ عند %1$s</string>
-    <string name="co_buy_now">اشترِ الآن</string>
-    <string name="co_buy_now_short">صفقة قصيرة: اشترِ الآن</string>
-    <string name="co_hold">احتفظ</string>
-    <string name="co_sell_now">بِع الآن</string>
-    <string name="co_none">لا خطة الآن — انتظر</string>
-    <string name="co_sub_short">ثم بِع سريعاً — لا تحتفظ</string>
+    <string name="co_event">⏳ خبر مهم قريب — لا منطقة حتى يمر</string>
+    <string name="co_buy_at">منطقة شراء عند %1$s</string>
+    <string name="co_buy_now">منطقة شراء</string>
+    <string name="co_buy_now_short">منطقة شراء قصيرة</string>
+    <string name="co_hold">منطقة احتفاظ</string>
+    <string name="co_sell_now">منطقة بيع</string>
+    <string name="co_none">لا منطقة واضحة الآن</string>
+    <string name="co_sub_short">ثم منطقة بيع قريبة — ليست للاحتفاظ</string>
     <string name="co_sub_dip">نزول قصير ثم صعود</string>
     <string name="co_sub_hold_dip">نزول قصير إلى %1$s طبيعي</string>
     <string name="co_sub_rebuy">وأعد الشراء عند %1$s</string>
     <string name="co_sub_none">لا يوجد مستوى واضح في إطار الساعات</string>
-    <string name="co_cell_buy">اشترِ عند</string>
+    <string name="co_cell_buy">منطقة شراء</string>
     <string name="co_cell_rebuy">أعد الشراء عند</string>
-    <string name="co_cell_sell">بِع عند</string>
+    <string name="co_cell_sell">منطقة بيع</string>
     <string name="co_week_target">هدف الأسبوع</string>
     <string name="co_reach_buy">يصل إلى سعر الشراء %1$d%%</string>
     <string name="co_reach_target">يصل إلى الهدف %1$d%%</string>
@@ -1675,25 +1675,25 @@
     <string name="bb_tile">أفضل فرصة</string>
     <string name="co_back_frame">رجوع إلى إطاري</string>
     <string name="cl_with_frames">مع باقي الأطر:</string>
-    <string name="cl_buy_at">اشترِ عند %1$s وبِع عند %2$s</string>
-    <string name="cl_buy_at_short">اشترِ عند %1$s كصفقة قصيرة، وبِع عند %2$s</string>
-    <string name="cl_buy_now">اشترِ الآن وبِع عند %1$s</string>
-    <string name="cl_buy_now_short">صفقة قصيرة: اشترِ الآن وبِع عند %1$s</string>
-    <string name="cl_hold">احتفظ وبِع عند %1$s</string>
-    <string name="cl_sell_now">بِع الآن وأعد الشراء عند %1$s</string>
-    <string name="cl_none">لا خطة واضحة الآن — انتظر</string>
+    <string name="cl_buy_at">منطقة شراء عند %1$s ومنطقة بيع عند %2$s</string>
+    <string name="cl_buy_at_short">منطقة شراء قصيرة عند %1$s، ومنطقة بيع عند %2$s</string>
+    <string name="cl_buy_now">منطقة شراء الآن، ومنطقة بيع عند %1$s</string>
+    <string name="cl_buy_now_short">منطقة شراء قصيرة الآن، ومنطقة بيع عند %1$s</string>
+    <string name="cl_hold">منطقة احتفاظ، ومنطقة بيع عند %1$s</string>
+    <string name="cl_sell_now">منطقة بيع الآن، ومنطقة شراء عند %1$s</string>
+    <string name="cl_none">لا منطقة واضحة الآن</string>
     <string name="cl_other_frames">الأطر الأخرى</string>
-    <string name="be_wait_buy">انتظر نزولاً واشترِ</string>
-    <string name="be_wait_buy_sub">نزول قصير متوقع في إطار أصغر — اشترِ أرخص</string>
+    <string name="be_wait_buy">منطقة شراء أدنى</string>
+    <string name="be_wait_buy_sub">نزول قصير متوقع في إطار أصغر — منطقة شراء أرخص</string>
     <string name="be_hold_dip">نزول قصير إلى %1$s متوقع، ثم صعود</string>
-    <string name="be_wait_sell">انتظر ارتداداً وبِع</string>
-    <string name="be_wait_sell_sub">ارتداد قصير متوقع في إطار أصغر — بِع أغلى</string>
+    <string name="be_wait_sell">منطقة بيع أعلى</string>
+    <string name="be_wait_sell_sub">ارتداد قصير متوقع في إطار أصغر — منطقة بيع أغلى</string>
     <string name="be_up_toward">صاعد نحو</string>
     <string name="be_down_to">هابط نحو</string>
     <string name="be_from_buy">من الشراء</string>
     <string name="be_odds_first">يصل إلى %1$s أولاً %2$d%%</string>
     <string name="be_odds_big">يصل إلى %1$s قبل المستوى الآخر %2$d%%</string>
-    <string name="co_ceiling">انتظر — مقاومة قريبة فوق السعر عند %1$s</string>
+    <string name="co_ceiling">لا منطقة — مقاومة قريبة فوق السعر عند %1$s</string>
     <string name="os_side_buy">⬆ شراء ثم بيع</string>
     <string name="os_side_sell">⬇ بيع ثم إعادة شراء</string>
     <string name="os_not_yet">بدأ التسجيل اليوم — تظهر الصفقات حين يصل السعر إلى مستويات البيع التي يحددها التطبيق.</string>
@@ -1704,8 +1704,8 @@
     <string name="os_waited">انتظر لأن النزول استمر</string>
     <string name="os_now_rebuy">السعر الآن · إعادة الشراء</string>
     <string name="os_rules" formatted="false">يبيع عند المستوى الذي حدده التطبيق لمن يملك الأصل. بعد نزول 0.65% (الذهب 15$) ينتظر ما دام السعر نازلاً ثم يعيد الشراء، ولا يعيد الشراء أبداً فوق هذا الهدف. البيع الذي صعد السعر بعده يُعاد شراؤه عند صعود 5% أو بعد 48 ساعة من السوق المفتوح.</string>
-    <string name="ot_kind_now">اشترِ الآن</string>
-    <string name="ot_kind_dip">اشترِ عند الدعم</string>
+    <string name="ot_kind_now">منطقة شراء</string>
+    <string name="ot_kind_dip">منطقة شراء عند الدعم</string>
     <string name="ex_watch" formatted="false">للمتابعة فقط</string>
     <string name="ex_fc_down">التوقع: ينزل إلى %1$s أولاً</string>
     <string name="ex_fc_up">التوقع: يصعد إلى %1$s أولاً</string>
@@ -1722,7 +1722,7 @@
     <string name="ex_time" formatted="false">⏱ اخرج بسعر السوق إن نزل 5% أو لم يصل الهدف خلال 48 ساعة</string>
     <string name="ex_time_gold" formatted="false">⏱ اخرج بسعر السوق إن نزل 5% أو لم يصل الهدف خلال 48 ساعة تداول (العطلة لا تُحسب)</string>
     <string name="ex_time_sub" formatted="false">هكذا لا تبقى الصفقة عالقة. قاعدة مختبرة على سنتين.</string>
-    <string name="ep_target" formatted="false">بِع عند (الهدف)</string>
+    <string name="ep_target" formatted="false">منطقة البيع (الهدف)</string>
     <string name="ep_until">⏱ وإن لم يصل الهدف حتى %1$s</string>
     <string name="ep_within" formatted="false">⏱ وإن لم يصل الهدف خلال 48 ساعة من الشراء</string>
     <string name="ep_sub" formatted="false">اخرج بسعر السوق — 48 ساعة من لحظة الشراء</string>
@@ -1732,9 +1732,9 @@
     <string name="td_day_only">الصفقة ناجحة بنسبة %1$d%% خلال يوم</string>
     <string name="vw_broken_down">⚠️ السعر نزل تحت المستوى %1$s</string>
     <string name="vw_broken_up">⚠️ السعر صعد فوق المستوى %1$s</string>
-    <string name="vw_broken_down_sub">وصل التوقع إلى المستوى، لكن السعر لم يرتد منه. لا تشترِ الآن — المستوى التالي %1$s: انتظر الوصول إليه أو عودة السعر فوق المستوى.</string>
+    <string name="vw_broken_down_sub">وصل التوقع إلى المستوى، لكن السعر لم يرتد منه. ليست منطقة شراء الآن — المستوى التالي %1$s، أو عودة السعر فوق المستوى.</string>
     <string name="vw_broken_up_sub">وصل التوقع إلى المستوى وتجاوزه السعر. المقاومة التالية %1$s.</string>
-    <string name="vw_broken_none" formatted="false">وصل التوقع إلى المستوى وتجاوزه السعر. انتظر تحديث التوقع.</string>
+    <string name="vw_broken_none" formatted="false">وصل التوقع إلى المستوى وتجاوزه السعر. لا منطقة حتى تحديث التوقع.</string>
     <string name="vw_event_fc_stands" formatted="false">التوقع يبقى قائماً — الانتظار بسبب الخبر فقط.</string>
     <string name="nw_dir_up" formatted="false">↑ صاعد بعد الخبر</string>
     <string name="nw_dir_down" formatted="false">↓ هابط بعد الخبر</string>
@@ -1752,11 +1752,11 @@
     <string name="vw_t_cash" formatted="false">سيولة</string>
     <string name="vw_t_hold" formatted="false">أصل</string>
     <string name="vw_c_success" formatted="false">نسبة النجاح</string>
-    <string name="vw_c_sell" formatted="false">بِع عند</string>
+    <string name="vw_c_sell" formatted="false">منطقة البيع</string>
     <string name="vw_c_exit" formatted="false">اخرج عند −5%</string>
     <string name="vw_c_rebuy" formatted="false">أعد الشراء عند</string>
-    <string name="vw_foot48" formatted="false">⏱ أو بسعر السوق بعد 48 ساعة · القرار لك</string>
-    <string name="vw_foot48_gold" formatted="false">⏱ أو بسعر السوق بعد 48 ساعة تداول · القرار لك</string>
+    <string name="vw_foot48" formatted="false">⏱ أو بسعر السوق بعد 48 ساعة · ليس نصيحة مالية، القرار قرارك</string>
+    <string name="vw_foot48_gold" formatted="false">⏱ أو بسعر السوق بعد 48 ساعة تداول · ليس نصيحة مالية، القرار قرارك</string>
     <string name="vw_big_down_one">⚠️ الاتجاه الأكبر نازل: توقع الشهر هبوط نحو %1$s</string>
     <string name="sc3_strong">قوية</string>
     <string name="sc3_medium">متوسطة</string>
@@ -1813,4 +1813,6 @@
     <string name="ref_weeks">أسابيع ربحتها</string>
     <string name="pw_trial_result">خلال تجربتك: نجحت %1$d صفقة من %2$d في سجلنا العام</string>
     <string name="acc_state_free">مجاني دائما</string>
+    <string name="vw_disclaimer">تحليل للمعلومة فقط، وليس نصيحة مالية. القرار قرارك.</string>
+    <string name="vw_what_title">ماذا يقول التحليل؟</string>
 </resources>
