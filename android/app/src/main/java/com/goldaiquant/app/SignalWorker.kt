@@ -38,6 +38,8 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         if (prefs.getBoolean("te_notify", false)) try { checkTrade(prefs) } catch (e: Exception) { }
         // owner 2026-12-21 (mockup «نعم»): «لماذا تحرّك السعر؟» — one notice per sharp move the market note explains
         try { for (a in alertAssets(prefs)) checkMarketMove(prefs, a) } catch (e: Exception) { }
+        // owner 2026-12-21 (mockup «نعم»): the morning summary, whatever the other alert switches say
+        try { if (MorningBrief.due(prefs)) sendMorning(prefs) } catch (e: Exception) { }
         // 2026-12-10 (owner «لم يعطي التطبيق اي اشعار ماذا حدث»): news alerts no longer depend on signal alerts
         if (!prefs.getBoolean("notify", false)) { try { LocalDecision.load(prefs, applicationContext); news(prefs, emptyMap()) } catch (e: Exception) { }; return Result.success() }
         val url = prefs.getString("server_url", null) ?: return Result.success()
@@ -314,6 +316,56 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             .setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .coin(applicationContext, asset).setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
         NotificationManagerCompat.from(applicationContext).notify(("vw$asset" + p.seq).hashCode(), n)
+    }
+
+    private suspend fun sendMorning(prefs: android.content.SharedPreferences) {
+        val ctx = LanguageStore.wrap(applicationContext, LanguageStore.resolve(applicationContext))
+        if (!ready(ctx)) return
+        val list = MorningBrief.assets(alertAssets(prefs).ifEmpty { setOf("XAU") })
+        if (list.isEmpty()) return
+        val now = System.currentTimeMillis()
+        val f = { a: String, v: Double -> "\u2066" + Assets.fmt(v, group = true) + "\u2069" }
+        val first = list.first()
+        val firstPrice = LedgerPlans.current(first, false, now, null, allowLocal = false)?.price
+        val lines = mutableListOf<String>()
+        try { MarketBrief.fetch(applicationContext, first) } catch (e: Exception) { null }?.let { n ->
+            val w = MorningBrief.firstSentence(n.why.ifBlank { n.whyTitle })
+            if (w.isNotBlank()) lines += ctx.getString(R.string.mb_market, w)
+        }
+        for (a in list) {
+            val c = LedgerPlans.current(a, false, now, null, allowLocal = false)
+            val h = LedgerPlans.current(a, true, now, null, allowLocal = false)
+            val gap = { e: Double -> if (a == "XAU") 15.0 else e * 0.0065 }
+            val parts = mutableListOf<String>()
+            if (c != null && c.view && c.finished == null) when (c.kind) {
+                SimpleAdvice.Kind.BUY_NOW -> (c.buyAt ?: c.price)?.let { e -> parts += ctx.getString(R.string.mb_buy_now, f(a, e + gap(e))) }
+                SimpleAdvice.Kind.WAIT_DIP -> c.buyAt?.let { parts += ctx.getString(R.string.mb_buy_near, f(a, it)) }
+                else -> {}
+            }
+            if (h != null && h.view && h.finished == null) when (h.kind) {
+                SimpleAdvice.Kind.SELL_REBUY -> (h.sellAt ?: h.price)?.let { e -> parts += ctx.getString(R.string.mb_sell_now, f(a, e - gap(e))) }
+                SimpleAdvice.Kind.HOLD_SELL_ABOVE -> h.sellAt?.let { parts += ctx.getString(R.string.mb_sell_near, f(a, it)) }
+                else -> {}
+            }
+            val px = (c?.price ?: h?.price)?.let { " " + f(a, it) } ?: ""
+            val zone = parts.joinToString(" · ").ifBlank { ctx.getString(R.string.mb_no_zone) }
+            lines += ctx.getString(Assets.nameRes(a)) + px + ": " + zone
+        }
+        val day = try { MorningBrief.yesterday(OurTrades.load(OurTrades.URL), OurTrades.load(OurTrades.SELLS_URL)) } catch (e: Exception) { null }
+        if (day != null) lines += ctx.getString(R.string.mb_yesterday, day.wins, day.losses,
+            "\u2066" + (if (day.net >= 0) "+" else "") + "%.1f".format(java.util.Locale.US, day.net) + "%\u2069")
+        lines += ctx.getString(R.string.mb_foot)
+        val title = ctx.getString(R.string.mb_hello, ctx.getString(Assets.nameRes(first)) + (firstPrice?.let { " " + f(first, it) } ?: ""))
+        val body = lines.joinToString("\n")
+        val open = PendingIntent.getActivity(applicationContext, 14,
+            Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_IMMUTABLE)
+        val n = NotificationCompat.Builder(applicationContext, CHANNEL)
+            .setSmallIcon(android.R.drawable.stat_notify_more).setContentTitle(title)
+            .setContentText(lines.first()).setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .coin(applicationContext, first).setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
+        NotificationManagerCompat.from(applicationContext).notify(7001, n)
+        MorningBrief.markSent(prefs)
     }
 
     /** owner 2026-12-21 «نعم» («اريد اشعارات تصل مع كل فرصة شراء او بيع»): one alert for every trade «صفقاتنا» records
@@ -618,8 +670,10 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
 
         fun schedule(ctx: Context, on: Boolean) {
             val wm = WorkManager.getInstance(ctx)
-            val news = ctx.getSharedPreferences("gold_ai_quant", Context.MODE_PRIVATE).getBoolean("news_notify", true)
-            if (!on && !news) { wm.cancelUniqueWork(WORK); return }
+            val sp = ctx.getSharedPreferences("gold_ai_quant", Context.MODE_PRIVATE)
+            val news = sp.getBoolean("news_notify", true)
+            val morning = sp.getBoolean(MorningBrief.ON, true)   // 2026-12-21: the morning summary needs the worker too
+            if (!on && !news && !morning) { wm.cancelUniqueWork(WORK); return }
             val req = PeriodicWorkRequestBuilder<SignalWorker>(15, TimeUnit.MINUTES)
                 .setConstraints(androidx.work.Constraints.Builder()
                     .setRequiredNetworkType(androidx.work.NetworkType.CONNECTED).build()).build()

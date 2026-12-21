@@ -1859,4 +1859,15 @@
     <string name="ob_pick_title">ماذا تتابع؟</string>
     <string name="ob_pick_gold">الذهب</string>
     <string name="ob_pick_crypto">العملات الرقمية</string>
+    <string name="mb_title">الملخص الصباحي</string>
+    <string name="mb_sub">كل يوم الساعة %1$s · اضغط لتغيير الوقت</string>
+    <string name="mb_hello">☀ صباح الخير — %1$s</string>
+    <string name="mb_market">ماذا يقول السوق: %1$s</string>
+    <string name="mb_buy_now">منطقة شراء الآن · الهدف %1$s</string>
+    <string name="mb_buy_near">شراء قرب %1$s</string>
+    <string name="mb_sell_now">منطقة بيع الآن · إعادة الشراء %1$s</string>
+    <string name="mb_sell_near">بيع قرب %1$s</string>
+    <string name="mb_no_zone">لا منطقة واضحة الآن</string>
+    <string name="mb_yesterday">نتيجة أمس في «صفقاتنا»: %1$d رابحة · %2$d خاسرة · الصافي %3$s</string>
+    <string name="mb_foot">ليست نصيحة مالية · اضغط لفتح التقرير كاملا</string>
 </resources>

@@ -1859,4 +1859,15 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="ob_pick_title">O que você acompanha?</string>
     <string name="ob_pick_gold">Ouro</string>
     <string name="ob_pick_crypto">Criptomoedas</string>
+    <string name="mb_title">Resumo da manhã</string>
+    <string name="mb_sub">Todos os dias às %1$s · toque para mudar a hora</string>
+    <string name="mb_hello">☀ Bom dia — %1$s</string>
+    <string name="mb_market">O que diz o mercado: %1$s</string>
+    <string name="mb_buy_now">zona de compra agora · alvo %1$s</string>
+    <string name="mb_buy_near">compra perto de %1$s</string>
+    <string name="mb_sell_now">zona de venda agora · recompra %1$s</string>
+    <string name="mb_sell_near">venda perto de %1$s</string>
+    <string name="mb_no_zone">sem zona clara agora</string>
+    <string name="mb_yesterday">Ontem em «Nossas operações»: %1$d ganhas · %2$d perdidas · líquido %3$s</string>
+    <string name="mb_foot">Não é aconselhamento financeiro · toque para o relatório completo</string>
 </resources>

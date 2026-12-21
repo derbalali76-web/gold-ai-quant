@@ -153,6 +153,22 @@ internal fun SettingsScreen(s: UiState, lang: Lang, onLanguage: (Lang) -> Unit, 
                             }
                         })
                         Divider()
+                        // owner 2026-12-21 (mockup «نعم»): the morning summary — on by default, its time can change
+                        run {
+                            val mp = ctx.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)
+                            var mOn by remember { mutableStateOf(mp.getBoolean(com.goldaiquant.app.MorningBrief.ON, true)) }
+                            var mAt by remember { mutableStateOf(mp.getInt(com.goldaiquant.app.MorningBrief.AT, 480)) }
+                            val hm = "\u2066%02d:%02d\u2069".format(mAt / 60, mAt % 60)
+                            RowItem(null, stringResource(R.string.mb_title), stringResource(R.string.mb_sub, hm), trailing = {
+                                GoldSwitch(mOn) { v -> mOn = v; mp.edit().putBoolean(com.goldaiquant.app.MorningBrief.ON, v).apply()
+                                    if (v && android.os.Build.VERSION.SDK_INT >= 33) askPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
+                            }) {
+                                android.app.TimePickerDialog(ctx, { _, h, m -> mAt = h * 60 + m
+                                    mp.edit().putInt(com.goldaiquant.app.MorningBrief.AT, mAt).remove(com.goldaiquant.app.MorningBrief.SENT).apply()
+                                }, mAt / 60, mAt % 60, true).show()
+                            }
+                        }
+                        Divider()
                         Row(Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Outlined.Layers, null, tint = H2Gold, modifier = Modifier.size(24.dp))
                             Spacer(Modifier.width(8.dp))
