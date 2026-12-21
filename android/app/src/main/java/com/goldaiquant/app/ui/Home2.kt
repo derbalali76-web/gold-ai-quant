@@ -354,7 +354,9 @@ internal fun h2View(c0: HorizonCard, s: UiState, d: Decision): H2View {
 internal fun H2TrendBar(x: H2View, asset: String? = null, price: Double? = null, hold: Boolean = false, onClick: () -> Unit) {
     // owner 2026-12-11 «نعم»: the strip shows the SAME coordinated plan as «ماذا أفعل؟»
     // owner 2026-12-11 «اريد ان يبقى الشريط لكن لا يخطئ»: the plan strip, with the live-price guards of Coord
-    asset?.let { com.goldaiquant.app.Coord.plan(it, hold, System.currentTimeMillis(), price) }
+    // owner 2026-12-21 (option 1 «الشريط يتبع التبويب»): the coordinated plan is the HOURS plan — on the week and month
+    // tabs the strip shows THAT tab's forecast, the same one the scenario glow follows (no «بع الآن» over a glowing ⬆)
+    if (x.c.horizon == "HOURS") asset?.let { com.goldaiquant.app.Coord.plan(it, hold, System.currentTimeMillis(), price) }
         ?.takeIf { it.act != CAct.NONE || it.ceiling != null }?.let { CoordBar(it, asset, onClick); return }
     // 2026-12-10 (owner: «الاتجاه الحالي هابط لكن ماذا افعل يقول اشتر الان»; research/trend_vs_near: the nearer-level
     // forecast beat the trend on every frame, 57–63 % vs 54–56 %): the strip shows the SAME forecast as «ماذا أفعل؟».
