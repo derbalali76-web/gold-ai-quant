@@ -1842,4 +1842,21 @@
     <string name="tr_buy_b">السعر %1$s · الهدف %2$s</string>
     <string name="tr_sell_b">السعر %1$s · إعادة الشراء %2$s</string>
     <string name="tr_foot">تُسجَّل في «صفقاتنا» · ليست نصيحة مالية.</string>
+    <string name="gk_title">فعّل تحليل الذهب — دقيقة واحدة</string>
+    <string name="gk_note">بيانات الذهب الحية تحتاج مفتاحك المجاني من Twelve Data (800 طلب يومياً، تكفي التطبيق).</string>
+    <string name="gk_s1">أنشئ حساباً مجانياً</string>
+    <string name="gk_s1_btn">سجّل</string>
+    <string name="gk_s1_hint">في الصفحة اضغط «Sign up with Google» ثم عُد إلى هنا.</string>
+    <string name="gk_s2">انسخ مفتاحك</string>
+    <string name="gk_s2_btn">صفحة المفتاح</string>
+    <string name="gk_point">اضغط زر النسخ هذا</string>
+    <string name="gk_s3">عُد إلى التطبيق — نلصقه ونفعّله تلقائياً</string>
+    <string name="gk_found">وجدنا مفتاحك وهو يعمل: الذهب %1$s</string>
+    <string name="gk_manual">أو الصق المفتاح هنا</string>
+    <string name="gk_paste">لصق</string>
+    <string name="gk_check">تحقق</string>
+    <string name="gk_private">المفتاح يبقى على هاتفك فقط، ولا يصل إلى خادمنا.</string>
+    <string name="ob_pick_title">ماذا تتابع؟</string>
+    <string name="ob_pick_gold">الذهب</string>
+    <string name="ob_pick_crypto">العملات الرقمية</string>
 </resources>

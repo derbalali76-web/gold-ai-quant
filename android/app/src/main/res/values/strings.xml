@@ -1843,4 +1843,21 @@ It usually bounces %2$d%% — your call</string>
     <string name="tr_buy_b">Price %1$s · target %2$s</string>
     <string name="tr_sell_b">Price %1$s · buy back %2$s</string>
     <string name="tr_foot">Recorded in «Our trades» · not financial advice.</string>
+    <string name="gk_title">Turn on gold analysis — one minute</string>
+    <string name="gk_note">Live gold data needs your free Twelve Data key (800 requests a day, enough for the app).</string>
+    <string name="gk_s1">Create a free account</string>
+    <string name="gk_s1_btn">Sign up</string>
+    <string name="gk_s1_hint">On the page tap «Sign up with Google», then come back here.</string>
+    <string name="gk_s2">Copy your key</string>
+    <string name="gk_s2_btn">Key page</string>
+    <string name="gk_point">Tap this copy button</string>
+    <string name="gk_s3">Come back to the app — we paste and turn it on by ourselves</string>
+    <string name="gk_found">Your key was found and works: gold %1$s</string>
+    <string name="gk_manual">Or paste the key here</string>
+    <string name="gk_paste">Paste</string>
+    <string name="gk_check">Check</string>
+    <string name="gk_private">The key stays on your phone only and never reaches our server.</string>
+    <string name="ob_pick_title">What do you follow?</string>
+    <string name="ob_pick_gold">Gold</string>
+    <string name="ob_pick_crypto">Crypto</string>
 </resources>
