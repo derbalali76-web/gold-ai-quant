@@ -1878,4 +1878,8 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="zm_if_down">Si rompe</string>
     <string name="zm_next">siguiente objetivo %1$s</string>
     <string name="zm_next_none">sin zona clara después</string>
+    <string name="zm_where">¿Dónde está el precio?</string>
+    <string name="zm_all">Todas las zonas</string>
+    <string name="zm_to_res">%1$s hasta la resistencia</string>
+    <string name="zm_to_sup">%1$s hasta el soporte</string>
 </resources>

@@ -1878,4 +1878,8 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="zm_if_down">S\'il casse</string>
     <string name="zm_next">objectif suivant %1$s</string>
     <string name="zm_next_none">pas de zone claire après</string>
+    <string name="zm_where">Où est le prix ?</string>
+    <string name="zm_all">Toutes les zones</string>
+    <string name="zm_to_res">%1$s jusqu\'à la résistance</string>
+    <string name="zm_to_sup">%1$s jusqu\'au support</string>
 </resources>

@@ -1878,4 +1878,8 @@
     <string name="zm_if_down">إن كسر</string>
     <string name="zm_next">الهدف التالي %1$s</string>
     <string name="zm_next_none">لا منطقة واضحة بعدها</string>
+    <string name="zm_where">أين السعر الآن؟</string>
+    <string name="zm_all">كل المناطق</string>
+    <string name="zm_to_res">%1$s إلى المقاومة</string>
+    <string name="zm_to_sup">%1$s إلى الدعم</string>
 </resources>

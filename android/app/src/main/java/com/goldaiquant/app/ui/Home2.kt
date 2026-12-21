@@ -483,8 +483,9 @@ internal fun H2ScenarioPair(x: H2View, modifier: Modifier = Modifier, forecast: 
     val badge = stringResource(if (x.tested) R.string.h2_badge_likely else R.string.h2_badge_trend)
     Row(modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         // owner 2026-12-21 (mockup «نعم»): the break and the next target as zones [low – high] from «خريطة المناطق»
-        val up = zm?.upTrigger?.let { zoneText(it, asset) to zm.upNext?.let { n -> zoneText(n, asset) } }
-        val down = zm?.downTrigger?.let { zoneText(it, asset) to zm.downNext?.let { n -> zoneText(n, asset) } }
+        // owner 2026-12-21 (mockup «نعم»): the zone without brackets on the card, the next target as one number (its near edge)
+        val up = zm?.upTrigger?.let { zonePlain(it, asset) to zm.upNext?.let { n -> edgeText(n.low, asset) } }
+        val down = zm?.downTrigger?.let { zonePlain(it, asset) to zm.downNext?.let { n -> edgeText(n.high, asset) } }
         H2Scenario(true, x.v.up, faint = lk == HorizonScenarios.Likely.DOWN,
             null, Modifier.weight(1f).fillMaxHeight(), up) { onOpen(true) }
         H2Scenario(false, x.v.down, faint = lk == HorizonScenarios.Likely.UP,
@@ -511,8 +512,8 @@ private fun H2Scenario(up: Boolean, side: HorizonScenarios.Side?, faint: Boolean
                 Text(stringResource(if (up) R.string.zm_if_up else R.string.zm_if_down), color = Color(0xFFDADADA), fontFamily = Cairo,
                     fontSize = 11.sp, lineHeight = 13.sp, maxLines = 1)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(ltr(zone.first), color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.Black, fontSize = 17.sp,
-                        lineHeight = 21.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip, modifier = Modifier.weight(1f))
+                    Text(ltr(zone.first), color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.Black, fontSize = 18.sp,
+                        lineHeight = 22.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip, modifier = Modifier.weight(1f))
                     Arrow(up, color, Modifier.size(width = 26.dp, height = 18.dp))
                 }
                 Text(zone.second?.let { stringResource(R.string.zm_next, ltr(it)) } ?: stringResource(R.string.zm_next_none),
@@ -988,5 +989,85 @@ private fun ZoneRow(z: com.goldaiquant.app.ZoneMap.Zone, support: Boolean, insid
         Text(if (inside) stringResource(R.string.zm_inside) else ltr(zoneDist(z, asset, px)),
             color = if (inside) H2Gold else Color(0xFFBBBBBB), fontFamily = Cairo, fontSize = 11.sp, lineHeight = 13.sp, maxLines = 1,
             softWrap = false)
+    }
+}
+
+
+internal fun zonePlain(z: com.goldaiquant.app.ZoneMap.Zone, asset: String) = zoneText(z, asset).removePrefix("[").removeSuffix("]")
+
+internal fun edgeText(v: Double, asset: String): String =
+    if (asset == "XAU") Assets.fmt(Math.round(v).toDouble(), group = true).substringBefore('.') else Assets.fmtLike(v, v)
+
+/** owner 2026-12-21 (mockup «نعم», «لا تزال مزدحمة»): «أين السعر الآن؟» — the nearest resistance and support zones and
+ *  the price between them at its real place, with the distance to each. «كل المناطق» opens the full map. */
+@Composable
+internal fun PriceBetweenCard(zm: com.goldaiquant.app.ZoneMap.Map?, asset: String, px: Double?, modifier: Modifier, onAll: () -> Unit) {
+    GlowCard(modifier, onClick = onAll) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.SpaceEvenly) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.zm_where), color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.ExtraBold,
+                    fontSize = 15.sp, lineHeight = 18.sp, maxLines = 1, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.zm_all) + " ‹", color = H2Gold, fontFamily = Cairo, fontSize = 12.sp, maxLines = 1)
+            }
+            val res = zm?.upTrigger; val sup = zm?.downTrigger
+            if (zm == null || px == null || (res == null && sup == null)) { Text("—", color = TextDim); return@Column }
+            Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+                ZoneEnd(res, false, asset, Modifier.weight(0.32f).fillMaxHeight())
+                BoxWithConstraints(Modifier.weight(0.36f).fillMaxHeight().background(Color(0xFF18181B))) {
+                    // RTL: the resistance is on the right — the marker's place from the right edge
+                    val hi = res?.low; val lo = sup?.high
+                    val f = if (hi != null && lo != null && hi > lo) ((hi - px) / (hi - lo)).coerceIn(0.05, 0.95) else 0.5
+                    Box(Modifier.fillMaxHeight().width(2.dp).offset(x = maxWidth * f.toFloat()).background(H2Gold))
+                    Text(ltr(px.p2()), color = Color.Black, fontFamily = Cairo, fontWeight = FontWeight.Black, fontSize = 10.sp,
+                        lineHeight = 12.sp, maxLines = 1, softWrap = false,
+                        modifier = Modifier.align(Alignment.TopCenter).background(H2Gold, RoundedCornerShape(5.dp)).padding(horizontal = 4.dp))
+                }
+                ZoneEnd(sup, true, asset, Modifier.weight(0.32f).fillMaxHeight())
+            }
+            Row(Modifier.fillMaxWidth()) {
+                res?.let { Text(stringResource(R.string.zm_to_res, ltr(zoneDistText(it, asset, px))), color = Color(0xFFFF8A8E),
+                    fontFamily = Cairo, fontSize = 12.sp, lineHeight = 14.sp, maxLines = 1, modifier = Modifier.weight(1f)) }
+                sup?.let { Text(stringResource(R.string.zm_to_sup, ltr(zoneDistText(it, asset, px))), color = Color(0xFF5DE08F),
+                    fontFamily = Cairo, fontSize = 12.sp, lineHeight = 14.sp, maxLines = 1) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ZoneEnd(z: com.goldaiquant.app.ZoneMap.Zone?, support: Boolean, asset: String, modifier: Modifier) {
+    val col = if (support) Color(0xFF3CE07A) else Color(0xFFFF6B70)
+    Column(modifier.background(col.copy(alpha = 0.12f), RoundedCornerShape(10.dp)).border(1.dp, col.copy(alpha = 0.8f), RoundedCornerShape(10.dp))
+        .padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Text(stringResource(if (support) R.string.h2_sup else R.string.h2_res), color = col, fontFamily = Cairo, fontSize = 10.5.sp,
+            lineHeight = 12.sp, maxLines = 1)
+        Text(z?.let { ltr(zonePlain(it, asset)) } ?: "—", color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.Black,
+            fontSize = 12.sp, lineHeight = 14.sp, maxLines = 1, softWrap = false)
+    }
+}
+
+internal fun zoneDistText(z: com.goldaiquant.app.ZoneMap.Zone, asset: String, px: Double): String {
+    val d = if (z.high < px) z.high - px else z.low - px
+    if (z.low <= px && px <= z.high) return "0"
+    return if (asset == "XAU") (if (d >= 0) "+" else "−") + Math.round(kotlin.math.abs(d)) + "$"
+    else (if (d >= 0) "+" else "−") + String.format(java.util.Locale.US, "%.1f", kotlin.math.abs(d) / px * 100) + "%"
+}
+
+/** «كل المناطق»: the full map — every zone near the price, with brackets, frames, strength and distance. */
+@Composable
+internal fun ZoneMapDialog(zm: com.goldaiquant.app.ZoneMap.Map?, asset: String, px: Double?, onClose: () -> Unit) {
+    DialogFrame(stringResource(R.string.zm_title), onClose) {
+        if (zm == null || px == null) { Text("—", color = TextDim); return@DialogFrame }
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            zm.above.take(5).reversed().forEach { ZoneRow(it, false, it === zm.inside, asset, px) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(7.dp).background(H2Gold, androidx.compose.foundation.shape.CircleShape))
+                Box(Modifier.weight(1f).padding(horizontal = 4.dp).height(1.5.dp).background(H2Gold.copy(alpha = 0.6f)))
+                Text(ltr(px.p2()), color = Color.Black, fontFamily = Cairo, fontWeight = FontWeight.Black, fontSize = 11.sp,
+                    modifier = Modifier.background(H2Gold, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp))
+            }
+            zm.below.take(5).forEach { ZoneRow(it, true, it === zm.inside, asset, px) }
+            Text(stringResource(R.string.zm_hint), color = Color(0xFF8A8A8A), fontFamily = Cairo, fontSize = 11.sp)
+        }
     }
 }
