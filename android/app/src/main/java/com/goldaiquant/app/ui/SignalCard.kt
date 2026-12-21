@@ -882,10 +882,15 @@ internal fun BetterEntryCard(pl: com.goldaiquant.app.LedgerPlans.Plan, small: co
             }
         }
         strengthText(pl.strength)?.let { Text(it, color = WaitGold, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
-        val o1 = small.reach?.let { stringResource(R.string.be_odds_first, f(e), Math.round(it * 100).toInt()) }
-        val o2 = pl.reach?.let { stringResource(R.string.be_odds_big, f(lv), Math.round(it * 100).toInt()) }
-        listOfNotNull(o1, o2).takeIf { it.isNotEmpty() }?.let { Text(it.joinToString(" · "), color = Color(0xFFCCCCCC), fontSize = 12.5.sp,
-            textAlign = TextAlign.Center) }
+        // owner 2026-12-21 («اتفقنا انه يعطي نسبة مئوية لنجاح الصفقة»): one «نسبة النجاح», as on the frame's own card — a buy
+        // at the smaller frame's dip = it reaches it × it rises to the target; keep / sell = it reaches the level first
+        val sr = gradeReach(small)
+        val success = when {
+            up && !hold -> sr?.let { Math.round(it * com.goldaiquant.app.TradeDuration.of(small.strength).d1).toInt() }
+            up -> gradeReach(pl)?.let { Math.round(it * 100).toInt() }
+            else -> sr?.let { Math.round(it * 100).toInt() }
+        }
+        success?.let { NumRow(it, emptyList()) }
         pl.other?.let { o ->
             val rb = RoundedCornerShape(10.dp)
             Text(stringResource(if (up) R.string.vw_risk_down else R.string.vw_risk_up, f(o), pc(o, price)), color = Color(0xFFF5B5B5),
