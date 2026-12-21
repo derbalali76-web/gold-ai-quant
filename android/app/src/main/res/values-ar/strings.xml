@@ -1870,4 +1870,12 @@
     <string name="mb_no_zone">لا منطقة واضحة الآن</string>
     <string name="mb_yesterday">نتيجة أمس في «صفقاتنا»: %1$d رابحة · %2$d خاسرة · الصافي %3$s</string>
     <string name="mb_foot">ليست نصيحة مالية · اضغط لفتح التقرير كاملا</string>
+    <string name="zm_title">خريطة المناطق</string>
+    <string name="zm_hint">القوة = الفريمات والارتدادات</string>
+    <string name="zm_zone">منطقة</string>
+    <string name="zm_inside">السعر داخلها</string>
+    <string name="zm_if_up">إن اخترق</string>
+    <string name="zm_if_down">إن كسر</string>
+    <string name="zm_next">الهدف التالي %1$s</string>
+    <string name="zm_next_none">لا منطقة واضحة بعدها</string>
 </resources>

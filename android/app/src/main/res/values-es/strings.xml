@@ -1870,4 +1870,12 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="mb_no_zone">sin zona clara ahora</string>
     <string name="mb_yesterday">Ayer en «Nuestras operaciones»: %1$d ganadas · %2$d perdidas · neto %3$s</string>
     <string name="mb_foot">No es asesoría financiera · toca para el informe completo</string>
+    <string name="zm_title">Mapa de zonas</string>
+    <string name="zm_hint">fuerza = marcos y rebotes</string>
+    <string name="zm_zone">Zona</string>
+    <string name="zm_inside">precio dentro</string>
+    <string name="zm_if_up">Si supera</string>
+    <string name="zm_if_down">Si rompe</string>
+    <string name="zm_next">siguiente objetivo %1$s</string>
+    <string name="zm_next_none">sin zona clara después</string>
 </resources>

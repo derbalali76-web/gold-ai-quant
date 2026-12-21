@@ -386,8 +386,10 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                         H2TrendBar(x, s.asset, s.live[s.asset]?.price ?: d.quote, s.position == "HOLD") { sheet = Sheet.WhatSheet }
                         val fcNow = com.goldaiquant.app.LedgerPlans.current(s.asset, s.position == "HOLD", System.currentTimeMillis(),
                             s.live[s.asset]?.price ?: d.quote, card.horizon)?.takeIf { it.view && it.level != null }?.forecast
-                        H2ScenarioPair(x, forecast = fcNow) { up -> sheet = Sheet.ScenarioSheetOf(up) }
-                        H2LevelsCard(x, s, Modifier.fillMaxWidth().weight(1f).heightIn(min = 96.dp)) {
+                        // owner 2026-12-21 (mockup «نعم»): zones of every frame — the scenarios and «خريطة المناطق»
+                        val zm = zoneMapOf(d, shownPx(s, d))
+                        H2ScenarioPair(x, forecast = fcNow, zm = zm, asset = s.asset) { up -> sheet = Sheet.ScenarioSheetOf(up) }
+                        ZoneLadderCard(zm, s.asset, shownPx(s, d), Modifier.fillMaxWidth().weight(1f).heightIn(min = 120.dp)) {
                             if (s.candles["${s.asset}/H1"] == null) onBars(s.asset, "H1")
                             sheet = Sheet.LevelsAll
                         }
