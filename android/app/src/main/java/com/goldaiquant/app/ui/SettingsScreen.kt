@@ -283,7 +283,7 @@ internal fun FollowDialog(startAsset: String, onClose: () -> Unit) {
     val row = s?.assets?.firstOrNull { it.asset == asset } ?: s?.assets?.firstOrNull()
     val shown = row?.asset ?: asset
     val name = stringResource(com.goldaiquant.app.Assets.nameRes(shown))
-    val loc = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val loc = com.goldaiquant.app.LanguageStore.locale(androidx.compose.ui.platform.LocalContext.current)
     FullPage(stringResource(R.string.fl_title, name), onClose) {
         if (s == null || row == null) {
             Text(stringResource(if (loading) R.string.pf_loading else R.string.pf_error), color = TextDim, fontSize = 14.sp,
@@ -407,7 +407,7 @@ private fun TradeBox(content: @Composable androidx.compose.foundation.layout.Col
 
 @Composable
 private fun TradeLine(label: String, iso: String?, price: Double?) {
-    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val locale = com.goldaiquant.app.LanguageStore.locale(androidx.compose.ui.platform.LocalContext.current)
     val time = remember(iso, locale) {
         try {
             java.time.format.DateTimeFormatter.ofPattern("d MMM · HH:mm", locale)

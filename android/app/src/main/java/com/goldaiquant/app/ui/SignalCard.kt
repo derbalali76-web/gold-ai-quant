@@ -591,7 +591,7 @@ internal fun ExitPlanBox(asset: String, entry: Double, buyNow: Boolean) {
     }
     Column(Modifier.fillMaxWidth().padding(top = 8.dp).background(Color(0xFF1B1B1B), rb).padding(9.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        val dl = if (buyNow) java.time.format.DateTimeFormatter.ofPattern("EEEE HH:mm", java.util.Locale.getDefault())
+        val dl = if (buyNow) java.time.format.DateTimeFormatter.ofPattern("EEEE HH:mm", com.goldaiquant.app.LanguageStore.locale(androidx.compose.ui.platform.LocalContext.current))
             .withZone(java.time.ZoneId.systemDefault()).format(deadline(asset, java.time.Instant.now())) else null
         Text(if (dl != null) stringResource(R.string.ep_until, dl) else stringResource(R.string.ep_within), color = WaitGold,
             fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)

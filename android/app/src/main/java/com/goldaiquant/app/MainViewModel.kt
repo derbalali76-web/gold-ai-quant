@@ -344,7 +344,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         CostBasis.alertKey(prefs, a)?.let { k -> alerts = alerts.filter { it.key != k } }
         CostBasis.setAlertKey(prefs, a, null)
         if (v != null) {
-            val label = getApplication<Application>().getString(R.string.cost_alert_label)
+            val label = LanguageStore.wrap(getApplication<Application>(),
+                LanguageStore.resolve(getApplication<Application>())).getString(R.string.cost_alert_label)
             val al = PriceAlerts.make(a, CostBasis.target(a, v), current, label)
             alerts = alerts.filter { it.key != al.key } + al
             CostBasis.setAlertKey(prefs, a, al.key)

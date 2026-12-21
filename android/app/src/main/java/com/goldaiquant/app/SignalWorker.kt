@@ -21,6 +21,7 @@ import java.util.concurrent.TimeUnit
  *  did not receive from the server. */
 class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
+        LanguageStore.applyToApp(applicationContext)   // 2026-12-21: the chosen language, not the phone's
         if (!Account.entitled(applicationContext)) return Result.success()   // owner 2026-12-20: notifications are for subscribers
         val r = work()
         val p = applicationContext.getSharedPreferences("gold_ai_quant", Context.MODE_PRIVATE)

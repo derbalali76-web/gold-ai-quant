@@ -747,7 +747,7 @@ private fun PriceCard(d: Decision?, s: UiState, modifier: Modifier, onChart: () 
             val shown = when {
                 t == null -> "—"
                 today -> t.hms()
-                else -> t.atZone(ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("EEE HH:mm", Locale.getDefault()))
+                else -> t.atZone(ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("EEE HH:mm", com.goldaiquant.app.LanguageStore.locale(androidx.compose.ui.platform.LocalContext.current)))
             }
             if (tick == null) Text(stringResource(if (d?.marketClosed == true) R.string.closed_price_at else R.string.updated_at, ltr(shown)),
                 color = if (d?.marketClosed == true) WaitGold else TextDim, fontSize = 10.sp, maxLines = 1)
@@ -1377,7 +1377,7 @@ private fun Body(t: String, color: Color = TextMain, size: TextUnit = 12.sp) = T
 @Composable
 private fun LevelDialog(l: Level, isSupport: Boolean, c: HorizonCard, onTouch: () -> Unit = {}, onClose: () -> Unit) {
     val color = if (isSupport) BuyGreen else SellRed
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = com.goldaiquant.app.LanguageStore.locale(androidx.compose.ui.platform.LocalContext.current)
     val fmt = remember(locale) { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM).withLocale(locale) }
     DialogFrame(stringResource(if (isSupport) R.string.lv_support else R.string.lv_resistance), onClose) {
         Text(l.price.p2(), color = color, fontSize = 26.sp, fontWeight = FontWeight.Black)
@@ -2056,7 +2056,7 @@ private fun TouchDialog(s: UiState, card: HorizonCard?, focus: Double?, onLoad: 
 private fun CalendarDialog(info: CalendarInfo?, onClose: () -> Unit) {
     DialogFrame(stringResource(R.string.cal_title), onClose) {
         if (info == null) { Body(stringResource(R.string.chart_loading), TextDim, 12.sp); return@DialogFrame }
-        val fmt = java.time.format.DateTimeFormatter.ofPattern("EEE d MMM · HH:mm", Locale.getDefault())
+        val fmt = java.time.format.DateTimeFormatter.ofPattern("EEE d MMM · HH:mm", com.goldaiquant.app.LanguageStore.locale(androidx.compose.ui.platform.LocalContext.current))
         Body(when (info.state) {
             "CONNECTED", "NO_EVENTS" -> stringResource(R.string.cal_ok, info.updatedAt?.let { ltr(fmt.format(it.atZone(ZoneId.systemDefault()))) } ?: "—")
             "STALE" -> stringResource(R.string.ck_news_stale, info.updatedAt?.let { ltr(fmt.format(it.atZone(ZoneId.systemDefault()))) } ?: "—")
@@ -2378,7 +2378,7 @@ private fun RangeRecord(shown: List<RangeRow>, tab: String, showAll: Boolean, on
 
 @Composable
 private fun rangeWhen(r: RangeRow, week: Boolean): String {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = com.goldaiquant.app.LanguageStore.locale(androidx.compose.ui.platform.LocalContext.current)
     val t = try { java.time.Instant.parse(r.issuedAt).atZone(java.time.ZoneId.systemDefault()) } catch (e: Exception) { null }
     val day = t?.let { DateTimeFormatter.ofPattern("d MMMM", locale).format(it) } ?: r.issuedAt.take(10)
     return if (week || t == null) day else day + " · " + ltr(DateTimeFormatter.ofPattern("HH:mm", java.util.Locale.ROOT).format(t))
@@ -2432,7 +2432,7 @@ private fun RangeRecRow(r: RangeRow, week: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun recDay(r: BriefRow): String {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = com.goldaiquant.app.LanguageStore.locale(androidx.compose.ui.platform.LocalContext.current)
     val d = try { java.time.LocalDate.parse(r.date) } catch (e: Exception) { null }
     return d?.let { DateTimeFormatter.ofPattern("d MMMM", locale).format(it) } ?: r.date
 }

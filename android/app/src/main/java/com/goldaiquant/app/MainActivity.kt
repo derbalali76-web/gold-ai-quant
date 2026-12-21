@@ -31,7 +31,13 @@ class MainActivity : ComponentActivity() {
             prev?.uncaughtException(t, e)
         }
         lang = LanguageStore.resolve(newBase)
+        LanguageStore.applyToApp(newBase)   // 2026-12-21: the whole app, background work included
         super.attachBaseContext(LanguageStore.wrap(newBase, lang))
+    }
+
+    override fun onResume() {
+        super.onResume()
+        LanguageStore.applyToApp(this)   // after sign-in / billing screens, which may reset it to the phone language
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,6 +56,7 @@ class MainActivity : ComponentActivity() {
                         GoldScreen(vm, lang) { chosen ->
                             if (chosen != lang) {
                                 LanguageStore.save(this, chosen)
+                                LanguageStore.applyToApp(this)
                                 recreate() // reload resources and layout direction in the new language
                             }
                         }
