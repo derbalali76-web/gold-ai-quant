@@ -16,7 +16,9 @@ object MarketBrief {
     /** why there is no note (for the sheet): NO_KEY, ERROR:<text>, WAIT (first note being written) or OFFLINE */
     @Volatile var status: String? = null
 
-    fun lang(ctx: Context): String = when (ctx.resources.configuration.locales[0].language) {
+    // 2026-12-21 (owner: a French market alert in the Arabic app): the CHOSEN language, not the context's — the
+    // background worker passed the plain application context, which follows the phone's language
+    fun lang(ctx: Context): String = when (LanguageStore.resolve(ctx).tag.substringBefore('-')) {
         "ar" -> "ar"; "fr" -> "fr"; "es" -> "es"; "pt" -> "pt"; else -> "en"
     }
 

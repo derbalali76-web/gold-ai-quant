@@ -25,6 +25,7 @@ class FcmService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(m: RemoteMessage) {
+        LanguageStore.applyToApp(applicationContext)   // 2026-12-21: the chosen language, not the phone's
         if (!Account.entitled(applicationContext)) return   // owner 2026-12-20: notifications are for subscribers
         val d = m.data
         // an hour closed across a level: re-check the opportunity idea now (owner 2026-11-25: replaces the old
