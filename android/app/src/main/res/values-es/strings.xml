@@ -1812,4 +1812,5 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="tr_why_end">24 h cumplidas</string>
     <string name="tr_h">h</string>
     <string name="tr_m">min</string>
+    <string name="acc_state_free">Gratis para siempre</string>
 </resources>

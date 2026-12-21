@@ -1812,4 +1812,5 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="tr_why_end">24 h encerradas</string>
     <string name="tr_h">h</string>
     <string name="tr_m">min</string>
+    <string name="acc_state_free">Grátis para sempre</string>
 </resources>

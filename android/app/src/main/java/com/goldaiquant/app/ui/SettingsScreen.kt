@@ -127,7 +127,8 @@ internal fun SettingsScreen(s: UiState, lang: Lang, onLanguage: (Lang) -> Unit, 
                         var askDelete by remember { mutableStateOf(false) }
                         val stateTxt = when (accSt?.state) {
                             "trial" -> stringResource(R.string.acc_state_trial, accSt?.trialDaysLeft ?: 0)
-                            "subscribed" -> stringResource(R.string.acc_state_sub, accSt?.subExpires?.take(10) ?: "")
+                            "subscribed" -> if (accSt?.plan == "lifetime") stringResource(R.string.acc_state_free)
+                                else stringResource(R.string.acc_state_sub, accSt?.subExpires?.take(10) ?: "")
                             else -> stringResource(R.string.acc_state_expired)
                         }
                         RowItem(null, com.goldaiquant.app.Account.email() ?: "—", stateTxt)

@@ -168,6 +168,10 @@ def integrity_ok(token: str, nonce: str) -> tuple[bool, str]:
     return True, "ok"
 
 
+# owner's own account(s), free for good; more can be added with GOLDQUANT_FREE_EMAILS (comma-separated) on the server
+FREE_EMAILS = {e.strip().lower() for e in ("derbalali76@gmail.com," + os.environ.get("GOLDQUANT_FREE_EMAILS", "")).split(",") if e.strip()}
+
+
 # ---------------------------------------------------------------- the rules
 @dataclass
 class Status:
@@ -218,6 +222,13 @@ class Accounts:
     def status(self, uid: str, email: str, android_id: str) -> Status:
         now = self.clock()
         u = self.store.get("aq_users", uid) or {}
+        # owner 2026-12-21 («ايمايلي انا يكون مجانيا للابد»): these verified emails are entitled for good (no trial, no payment)
+        if email and email.strip().lower() in FREE_EMAILS:
+            if not u.get("ref_code"):
+                u = dict(u, email=email, ref_code=self.ref_code(uid), created=u.get("created") or _iso(now))
+                self.store.put("aq_users", uid, u)
+            return Status("subscribed", None, None, "lifetime", now, ref_code=u["ref_code"],
+                          ref_signed=int(u.get("ref_signed") or 0), ref_paid=int(u.get("ref_paid") or 0))
         dk = device_key(android_id, self.salt) if android_id else ""
         dev = self.store.get("aq_devices", dk) if dk else None
         if not u.get("trial_start"):
