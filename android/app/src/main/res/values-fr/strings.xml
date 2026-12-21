@@ -1812,4 +1812,5 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="tr_why_end">24 h écoulées</string>
     <string name="tr_h">h</string>
     <string name="tr_m">min</string>
+    <string name="acc_state_free">Gratuit pour toujours</string>
 </resources>

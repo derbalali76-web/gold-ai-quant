@@ -91,4 +91,23 @@ class HorizonScenariosTest {
         assertNull(v.down); assertEquals(Likely.NONE, v.likely)
         assertEquals(HorizonScenarios.Side(74.0, null), v.up)
     }
+
+    // owner 2026-12-21: «إذا كسر 3673 فسينزل إلى 3670» — levels 3 $ apart are one zone; the target is past it
+    private fun goldCard(sup: List<Double>, res: List<Double>) =
+        HorizonCard("HOURS", Action.WAIT, 0, null, null, null, null, null, null, null, null, null, emptyList(), emptyList(),
+            Levels(sup.map(::lv), res.map(::lv), true, null), null, ProbState.NONE, null,
+            true, null, null, 0, null, null)
+
+    @Test fun closeLevelsAreOneZone() {
+        val v = HorizonScenarios.of(goldCard(listOf(3673.0, 3670.0, 3640.0), listOf(3700.0, 3730.0)), null, false, "XAU", 3685.0)
+        assertEquals(HorizonScenarios.Side(3670.0, 3640.0), v.down)
+        assertEquals(HorizonScenarios.Side(3700.0, 3730.0), v.up)
+    }
+
+    @Test fun noOwnTargetTakesTheBiggerFrame() {
+        val v = HorizonScenarios.of(goldCard(listOf(3673.0), listOf(3700.0)), null, false, "XAU", 3685.0,
+            wider = listOf(3600.0, 3800.0, 3665.0))
+        assertEquals(HorizonScenarios.Side(3673.0, 3600.0), v.down)
+        assertEquals(HorizonScenarios.Side(3700.0, 3800.0), v.up)
+    }
 }

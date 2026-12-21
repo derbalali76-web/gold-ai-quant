@@ -98,3 +98,15 @@ def test_referral_refused_on_reused_device():
     acc.status("first", "f@x.com", "devB")
     acc.status("second", "s@x.com", "devB")             # a second account on the same phone
     assert acc.apply_referral("second", code) == "not_eligible"
+
+
+def test_owner_email_free_forever():
+    from datetime import datetime, timedelta, timezone
+    from goldquant.account import Accounts, MemoryStore
+    t = [datetime(2026, 1, 1, tzinfo=timezone.utc)]
+    a = Accounts(MemoryStore(), salt="x", clock=lambda: t[0])
+    assert a.status("u1", "DerbalAli76@gmail.com", "dev1").state == "subscribed"
+    t[0] += timedelta(days=3650)
+    s = a.status("u1", "derbalali76@gmail.com", "dev1")
+    assert s.state == "subscribed" and s.plan == "lifetime"
+    assert a.status("u2", "someone@gmail.com", "dev2").state == "trial"

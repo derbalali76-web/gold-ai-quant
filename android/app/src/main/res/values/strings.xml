@@ -1813,4 +1813,5 @@ It usually bounces %2$d%% — your call</string>
     <string name="ref_signed">Signed up with your code</string>
     <string name="ref_weeks">Weeks earned</string>
     <string name="pw_trial_result">During your trial: %1$d of %2$d trades won in our public record</string>
+    <string name="acc_state_free">Free for good</string>
 </resources>

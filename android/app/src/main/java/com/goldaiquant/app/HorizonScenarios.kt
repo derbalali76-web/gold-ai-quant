@@ -25,7 +25,16 @@ object HorizonScenarios {
 
     private fun same(a: Double, b: Double) = kotlin.math.abs(a - b) <= maxOf(0.011, kotlin.math.abs(b) * 1e-7)
 
-    fun of(c: HorizonCard, brief: Brief?, demo: Boolean, asset: String? = null, price: Double? = null): View {
+    /** owner 2026-12-21 («الاقتراح 2 في مناطق الدعم»): levels nearer to each other than this are ONE zone — the break is
+     *  past the farthest of them and the target is the next level past that, at least this far. HOURS: 15 $ gold /
+     *  0.65 % crypto; WEEK / MONTH: half the daily range (ATR(H1)·√24 / 2, as the ledger's WEEK / MONTH gap). */
+    fun zoneGap(horizon: String, asset: String?, px: Double?, atrH1: Double?): Double {
+        if (horizon != "HOURS" && atrH1 != null && atrH1 > 0) return 0.5 * atrH1 * kotlin.math.sqrt(24.0)
+        return if (asset == "XAU") 15.0 else (px ?: 0.0) * 0.0065
+    }
+
+    fun of(c: HorizonCard, brief: Brief?, demo: Boolean, asset: String? = null, price: Double? = null,
+           wider: List<Double> = emptyList(), atrH1: Double? = null): View {
         var down: Side? = null
         var up: Side? = null
         if (c.horizon == "HOURS" && brief != null) {
@@ -69,7 +78,27 @@ object HorizonScenarios {
             Likely.DOWN -> down != null; Likely.UP -> up != null; Likely.BETWEEN -> down != null && up != null
             Likely.NONE -> true
         }
-        return View(down, up, if (ok) likely else Likely.NONE, od)
+        // the tested marks above are judged on the engine's own triggers; the zones are merged only for what is shown
+        val gap = zoneGap(c.horizon, asset, price ?: down?.trigger ?: up?.trigger, atrH1 ?: c.levels?.atrH1)
+        val own = all.map { it.price }
+        // owner 2026-12-21 («حاول ان لا تظهر لا هدف واضح كثيرا»): with no level of its own past the zone, the next bigger
+        // frame's real level is the target
+        val far = own + wider
+        val dShow = down?.let { d0 ->
+            var t = d0.trigger
+            while (true) { val n = own.filter { it < t && !same(it, t) && t - it < gap && d0.trigger - it <= 2 * gap }.minOrNull() ?: break; t = n }
+            val b = minOf(dBound(t), t - gap)
+            val tg = d0.target?.takeIf { it <= b } ?: far.filter { it <= b }.maxOrNull()
+            Side(t, tg)
+        }
+        val uShow = up?.let { u0 ->
+            var t = u0.trigger
+            while (true) { val n = own.filter { it > t && !same(it, t) && it - t < gap && it - u0.trigger <= 2 * gap }.maxOrNull() ?: break; t = n }
+            val b = maxOf(uBound(t), t + gap)
+            val tg = u0.target?.takeIf { it >= b } ?: far.filter { it >= b }.minOrNull()
+            Side(t, tg)
+        }
+        return View(dShow, uShow, if (ok) likely else Likely.NONE, od)
     }
 
     private fun outcome(b: Brief?, down: Side?, up: Side?): Likely? {

@@ -77,6 +77,7 @@ import com.goldaiquant.app.Candles
 import com.goldaiquant.app.Decision
 import com.goldaiquant.app.HorizonCard
 import com.goldaiquant.app.HorizonScenarios
+import com.goldaiquant.app.HorizonModel
 import com.goldaiquant.app.Level
 import com.goldaiquant.app.LiveLevels
 import com.goldaiquant.app.PriceAlert
@@ -342,7 +343,7 @@ internal fun shownPx(s: UiState, d: Decision?): Double? =
 internal fun h2View(c0: HorizonCard, s: UiState, d: Decision): H2View {
     val px = shownPx(s, d)
     val c = c0.copy(levels = LiveLevels.reanchor(c0.levels, px))
-    val ev = HorizonScenarios.of(c, d.brief.takeIf { LiveLevels.briefConsistent(it, px) }, d.isDemo, s.asset, px)
+    val ev = scenariosOf(c, d, s.asset, px)
     val v = looseLikely(ev, c.trend?.direction)
     return H2View(c, v, ev.likely != HorizonScenarios.Likely.NONE)
 }
@@ -867,4 +868,14 @@ private fun CoordBar(cp: com.goldaiquant.app.Coord.Plan, asset: String, onClick:
         Text(stringResource(if (cp.short) R.string.co_short_tag else R.string.co_with_tag), color = Color(0xFF9A9A9A),
             fontFamily = Cairo, fontSize = 11.sp, maxLines = 1)
     }
+}
+
+
+/** owner 2026-12-21: the scenarios with merged zones and, for a missing target, the next bigger frame's levels. */
+internal fun scenariosOf(c: HorizonCard, d: Decision, asset: String?, px: Double?): HorizonScenarios.View {
+    val bigger = when (c.horizon) { "HOURS" -> "WEEK"; "WEEK" -> "MONTH"; else -> null }
+    val wider = bigger?.let { h -> runCatching { HorizonModel.card(d, h).levels }.getOrNull() }
+        ?.let { lv -> (lv.supports + lv.resistances).map { it.price } }.orEmpty()
+    return HorizonScenarios.of(c, d.brief.takeIf { LiveLevels.briefConsistent(it, px) }, d.isDemo, asset, px,
+        wider = wider, atrH1 = d.levels?.atrH1)
 }
