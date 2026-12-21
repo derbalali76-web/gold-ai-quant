@@ -1372,7 +1372,7 @@
     <string name="tm_no_strong">No strong support close under the price now. No zone until the next plan.</string>
     <string name="tm_back_above">Buying returns when a day closes above</string>
     <string name="tm_why_wait">In a long fall trades get stuck for weeks. We wait for the rise to return.</string>
-    <string name="tm_keep_no_cost">The market is rising: hold zone. Enter «my buy price» to get your target.</string>
+    <string name="tm_keep_no_cost">The market is rising: hold zone.</string>
     <string name="tm_your_price">Your buy price</string>
     <string name="tm_floor">Floor (a sell zone if it falls there)</string>
     <string name="tm_rule_floor">Past the target: the floor rises with every high. Sell everything if the price falls to it.</string>

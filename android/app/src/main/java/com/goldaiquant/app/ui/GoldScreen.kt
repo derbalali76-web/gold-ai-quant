@@ -354,7 +354,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             H2PositionAndAsset(s, onPosition, onAsset = { sheet = Sheet.AssetSheet })
             TrialBar { sheet = Sheet.Paywall }   // owner 2026-12-20: the free trial's days, a tap opens the plans
             TrialReminder { sheet = Sheet.Paywall }
-            if (s.position == "HOLD") H2CostRow(s, shownPrice(s, d)) { sheet = Sheet.CostSheet }
+            // owner 2026-12-21: «احذف ادخال سعر الشراء لترى هدفك» — the buy-price row is gone from the home screen
             H2PriceCard(d, s, Modifier.fillMaxWidth()) { onBars(s.asset, "H1"); sheet = Sheet.ChartSheet }
             if (d?.isDemo == true) Text(stringResource(R.string.demo_banner),
                 color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
