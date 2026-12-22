@@ -1854,7 +1854,10 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
         val from = maxOf(0, end - nb)
         // 2026-12-22 (owner screenshot): hours when the market is closed come as flat candles (open = high = low = close):
         // they are left out, so the weekend is not a long dotted line across the chart
-        val keep = (from until end).filter { i -> c.h[i] > c.l[i] || i == end - 1 }
+        // near-flat candles too (the feed sends tiny ranges while closed): under 8% of the median range
+        val rngs = (from until end).map { c.h[it] - c.l[it] }.sorted()
+        val med = rngs.getOrElse(rngs.size / 2) { 0.0 }
+        val keep = (from until end).filter { i -> (c.h[i] - c.l[i]) > med * 0.08 || i == end - 1 }
         val o = keep.map { c.o[it] }; val hh = keep.map { c.h[it] }
         val ll = keep.map { c.l[it] }; val cc = keep.map { c.c[it] }
         val n = o.size
