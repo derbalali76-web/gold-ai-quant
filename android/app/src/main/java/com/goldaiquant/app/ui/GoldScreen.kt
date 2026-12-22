@@ -1852,9 +1852,12 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
         val nb = shownBars.toInt().coerceIn(20, maxOf(20, c.size))
         val end = (c.size - back.toInt()).coerceIn(minOf(nb, c.size), c.size)
         val from = maxOf(0, end - nb)
-        val n = end - from
-        val o = c.o.subList(from, end); val hh = c.h.subList(from, end)
-        val ll = c.l.subList(from, end); val cc = c.c.subList(from, end)
+        // 2026-12-22 (owner screenshot): hours when the market is closed come as flat candles (open = high = low = close):
+        // they are left out, so the weekend is not a long dotted line across the chart
+        val keep = (from until end).filter { i -> c.h[i] > c.l[i] || i == end - 1 }
+        val o = keep.map { c.o[it] }; val hh = keep.map { c.h[it] }
+        val ll = keep.map { c.l[it] }; val cc = keep.map { c.c[it] }
+        val n = o.size
         val lo0 = ll.min(); val hi0 = hh.max()
         val span0 = (hi0 - lo0).coerceAtLeast(1e-9)
         // at most the two nearest zones on each side, and only those close to the visible prices
@@ -1932,7 +1935,8 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
                 drawLine(col.copy(alpha = 0.75f), O(0f, top + hgt), O(w, top + hgt), 1f)
                 if (on) drawRect(Gold, O(0f, top), androidx.compose.ui.geometry.Size(w, hgt),
                     style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3f))
-                val t = measurer.measure(zoneText(z, s.asset), small.copy(color = col), softWrap = false, maxLines = 1)
+                val t = measurer.measure(zoneText(z, s.asset), small.copy(color = col,
+                    textDirection = androidx.compose.ui.text.style.TextDirection.Ltr), softWrap = false, maxLines = 1)
                 val ly = (if (isSup) top + hgt + 3f else top - t.size.height - 3f).coerceIn(0f, size.height - t.size.height)
                 if (zLabels.none { kotlin.math.abs(it - ly) < t.size.height + 2 } && kotlin.math.abs(ly + t.size.height / 2f - yl) > t.size.height) {
                     zLabels += ly
@@ -1968,12 +1972,14 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
                     drawLine(col, O(x0, yl), O(x1, to), 3f, pathEffect = dash, cap = androidx.compose.ui.graphics.StrokeCap.Round)
                     drawCircle(col, 5f, O(x1, to))
                     val pct = (z.mid - live) / live * 100
-                    val t = measurer.measure(ltr(String.format(Locale.US, "%+.1f%%", pct)), small.copy(color = col), softWrap = false, maxLines = 1)
+                    val t = measurer.measure(String.format(Locale.US, "%+.1f%%", pct), small.copy(color = col,
+                        textDirection = androidx.compose.ui.text.style.TextDirection.Ltr), softWrap = false, maxLines = 1)
                     drawText(t, topLeft = O((x1 - t.size.width / 2f).coerceAtMost(w - t.size.width.toFloat()),
                         (if (z.mid > live) to - t.size.height - 6f else to + 6f).coerceIn(0f, size.height - t.size.height)))
                 }
-                zm.upTrigger?.let { path(it, BuyGreen) }
-                zm.downTrigger?.let { path(it, SellRed) }
+                // the target: the zone AFTER the first one (breaking the first is the condition); the first if none after it
+                (zm.upNext ?: zm.upTrigger)?.let { path(it, BuyGreen) }
+                (zm.downNext ?: zm.downTrigger)?.let { path(it, SellRed) }
             }
             if (yl in 0f..size.height) {
                 drawLine(Color.White, O(0f, yl), O(w, yl), 1.5f, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f, 8f)))
