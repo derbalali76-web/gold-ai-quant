@@ -13,7 +13,7 @@ import java.time.Instant
 data class UiState(
     val serverUrl: String = "https://gold-ai-quant.onrender.com",
     val token: String = "",
-    val liveMode: Boolean = false,
+    val liveMode: Boolean = true,
     val demoStep: Int = 0,
     val loading: Boolean = false,
     val decision: Decision? = null,
@@ -145,7 +145,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             it.copy(
                 serverUrl = prefs.getString("server_url", it.serverUrl) ?: it.serverUrl,
                 token = prefs.getString("token", "") ?: "",
-                liveMode = prefs.getBoolean("live_mode", false),
+                liveMode = prefs.getBoolean("live_mode", true),
                 notify = prefs.getBoolean("notify", false),
                 te = TradeOpp.parse(prefs.getString("te_state", null)),
                 unified = Unified.parse(prefs.getString("unified_state", null)),
