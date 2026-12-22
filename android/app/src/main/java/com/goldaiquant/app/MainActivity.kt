@@ -83,7 +83,7 @@ class MainActivity : ComponentActivity() {
                 val c = (java.net.URI(url.trimEnd('/') + "/crash").toURL().openConnection() as java.net.HttpURLConnection).apply {
                     requestMethod = "POST"; doOutput = true; connectTimeout = 20_000; readTimeout = 60_000
                     setRequestProperty("Content-Type", "application/json")
-                    if (token.isNotBlank()) setRequestProperty("X-Goldquant-Token", token.trim())
+                    ServerAuth.apply(this, token)
                 }
                 c.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
                 if (c.responseCode in 200..299) prefs.edit().putString("crash_sent", text.hashCode().toString()).apply()

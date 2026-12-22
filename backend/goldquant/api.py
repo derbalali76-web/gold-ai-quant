@@ -140,9 +140,37 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
     research_lock = threading.Lock()
     cache: dict = {}
 
-    def auth(x_goldquant_token: str | None = Header(default=None)):
-        if st.token and not (x_goldquant_token and hmac.compare_digest(x_goldquant_token, st.token)):
-            raise HTTPException(401, "invalid or missing token")
+    # owner 2026-12-22: a signed-in user's Google account (Firebase ID token) opens the server like the shared token,
+    # so installs from Google Play work without a secret inside the app. Verified tokens are cached until they expire.
+    from . import account as _acc
+    _fb_project = os.environ.get("GOLDQUANT_FIREBASE_PROJECT", "ai-quant-4334e")
+    _id_ok: dict[str, float] = {}
+
+    def _id_token_ok(raw: str) -> bool:
+        now = time.time()
+        exp = _id_ok.get(raw)
+        if exp and exp > now:
+            return True
+        try:
+            claims = _acc.verify_id_claims(raw, _fb_project)
+        except Exception:  # noqa: BLE001 — any failure is a refusal
+            return False
+        if len(_id_ok) > 5000:
+            for k in [k for k, v in _id_ok.items() if v <= now]:
+                _id_ok.pop(k, None)
+            if len(_id_ok) > 5000:
+                _id_ok.clear()
+        _id_ok[raw] = min(float(claims.get("exp", now + 300)), now + 3600)
+        return True
+
+    def auth(x_goldquant_token: str | None = Header(default=None), authorization: str | None = Header(default=None)):
+        if not st.token:
+            return
+        if x_goldquant_token and hmac.compare_digest(x_goldquant_token, st.token):
+            return
+        if authorization and authorization.startswith("Bearer ") and _id_token_ok(authorization[7:].strip()):
+            return
+        raise HTTPException(401, "invalid or missing token")
 
     def demo_as_of(step: int) -> datetime:
         if step < 0 or step > 200:
