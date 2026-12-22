@@ -54,9 +54,10 @@ object Billing {
     private fun query(c: BillingClient) {
         val p = QueryProductDetailsParams.newBuilder().setProductList(listOf(QueryProductDetailsParams.Product.newBuilder()
             .setProductId(PRODUCT).setProductType(BillingClient.ProductType.SUBS).build())).build()
-        c.queryProductDetailsAsync(p) { r, list ->
+        // Play Billing 8 (2026-12-22, Play Console: «version 8.0.0 ou ultérieure»): the result carries the list
+        c.queryProductDetailsAsync(p) { r, res ->
             if (r.responseCode != BillingClient.BillingResponseCode.OK) return@queryProductDetailsAsync
-            val d = list.firstOrNull() ?: return@queryProductDetailsAsync
+            val d = res.productDetailsList.firstOrNull() ?: return@queryProductDetailsAsync
             details = d
             _plans.value = d.subscriptionOfferDetails.orEmpty().mapNotNull { o ->
                 val ph = o.pricingPhases.pricingPhaseList.lastOrNull() ?: return@mapNotNull null

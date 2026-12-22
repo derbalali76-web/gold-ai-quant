@@ -10,12 +10,12 @@ android {
     // Play splits language resources by device locale; the in-app language picker needs all of them.
     bundle { language { enableSplit = false } }
     namespace = "com.goldaiquant.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.goldaiquant.app"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36   // 2026-12-22: Play requires API 36
         // Grows with every CI build, so each new APK installs as an update over the previous one.
         versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0) + 100
         versionName = "0.3.0"
@@ -90,7 +90,7 @@ dependencies {
     implementation("androidx.credentials:credentials:1.3.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
-    implementation("com.android.billingclient:billing-ktx:7.1.1")
+    implementation("com.android.billingclient:billing-ktx:8.0.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
