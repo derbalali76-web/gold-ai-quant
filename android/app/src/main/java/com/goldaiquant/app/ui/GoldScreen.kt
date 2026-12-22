@@ -468,7 +468,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             s.te?.active?.let { o -> sheet = Sheet.TradeCalc(o.limit, o.stop, o.target) } }) { sheet = null }
         is Sheet.TradeCalc -> PositionDialog("BTC", "BTC", sh.limit, sh.stop, sh.target, false) { sheet = Sheet.TradeSheet }
         Sheet.NewsSheet -> NewsDialog { sheet = null }
-        Sheet.ChartSheet -> ChartDialog(s, card, d, onTf = { tf -> onBars(s.asset, tf) },
+        Sheet.ChartSheet -> ChartDialog(s, card, d, onTf = { tf -> onBars(s.asset, tf) }, onBell = onBell,
             onTouch = { sheet = Sheet.TouchSheet(null) }, onFollow = {
             val following = s.asset in s.alertAssets && s.notify
             if (!following) {
@@ -1799,8 +1799,14 @@ internal fun Sparkline(c: Candles?, modifier: Modifier) {
 /** Candlestick chart with the horizon's levels and today's scenario triggers drawn on it. Closed candles only. */
 @Composable
 private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (String) -> Unit,
+                        onBell: (PriceAlert) -> Unit = {},
                         onTouch: () -> Unit = {}, onFollow: () -> Unit = {}, onClose: () -> Unit) {
-    var tf by remember { mutableStateOf("H1") }
+    // owner 2026-12-22 («نعم اجعلها احترافية جدا»): the app's horizons instead of H1/D1, the merged ZONES drawn as
+    // bands [low – high], the two scenario paths, and a tap on a zone opens its card with an alert bell
+    var hz by remember { mutableStateOf(card?.horizon?.takeIf { it in listOf("HOURS", "WEEK", "MONTH") } ?: "HOURS") }
+    val tf = if (hz == "HOURS") "H1" else "D1"
+    val startBars = when (hz) { "HOURS" -> CHART_BARS; "WEEK" -> 40; else -> CHART_BARS }
+    var picked by remember(s.asset) { mutableStateOf<com.goldaiquant.app.ZoneMap.Zone?>(null) }
     LaunchedEffect(tf, s.asset) { onTf(tf) }
     val c = s.candles["${s.asset}/$tf"]
     // 2026-12-08 (owner's approved picture): price card · hour/day · chart · where the price is · what next · two buttons
@@ -1825,12 +1831,12 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
                 modifier = Modifier.background(Color(0xFF1D3B25), RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 2.dp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("H1" to R.string.chart_h1, "D1" to R.string.chart_d1).forEach { (k, label) ->
-                val on = tf == k
+            listOf("HOURS" to R.string.h_hours, "WEEK" to R.string.h_week, "MONTH" to R.string.h_month).forEach { (k, label) ->
+                val on = hz == k
                 Text(stringResource(label), color = if (on) Color.Black else Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.background(if (on) Gold else Color.Transparent, RoundedCornerShape(10.dp))
-                        .border(1.dp, Gold, RoundedCornerShape(10.dp)).clickable(role = Role.Tab) { tf = k }
-                        .padding(horizontal = 12.dp, vertical = 4.dp))
+                        .border(1.dp, Gold, RoundedCornerShape(10.dp)).clickable(role = Role.Tab) { hz = k; picked = null }
+                        .padding(horizontal = 14.dp, vertical = 5.dp))
             }
         }
         if (c == null || c.size < 2) {
@@ -1840,9 +1846,9 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
         val sup = card?.levels?.supports.orEmpty()
         val res = card?.levels?.resistances.orEmpty()
         // pinch to zoom (fewer candles AND a taller chart), drag to scroll back in time, double tap to reset
-        var shownBars by remember(tf, s.asset) { mutableStateOf(CHART_BARS.toFloat()) }
-        var back by remember(tf, s.asset) { mutableStateOf(0f) }
-        var grow by remember(tf, s.asset) { mutableStateOf(1f) }
+        var shownBars by remember(hz, s.asset) { mutableStateOf(startBars.toFloat()) }
+        var back by remember(hz, s.asset) { mutableStateOf(0f) }
+        var grow by remember(hz, s.asset) { mutableStateOf(1f) }
         val nb = shownBars.toInt().coerceIn(20, maxOf(20, c.size))
         val end = (c.size - back.toInt()).coerceIn(minOf(nb, c.size), c.size)
         val from = maxOf(0, end - nb)
@@ -1853,13 +1859,20 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
         val span0 = (hi0 - lo0).coerceAtLeast(1e-9)
         // at most the two nearest zones on each side, and only those close to the visible prices
         val near = { l: Level -> l.zoneHigh >= lo0 - span0 * 0.25 && l.zoneLow <= hi0 + span0 * 0.25 }
-        val shown = (sup.take(2).map { it to true } + res.take(2).map { it to false }).filter { near(it.first) }
-        val edges = shown.flatMap { listOf(it.first.zoneLow, it.first.zoneHigh) }
+        val live = c.c.last()
+        val zm = d?.let { zoneMapOf(it, shownQPx(s, d) ?: live) }
+        // the zones: the nearest one on each side always (the chart grows to show it), two more when they are in view
+        val zAbove = zm?.above.orEmpty().take(3); val zBelow = zm?.below.orEmpty().take(3)
+        val zNear = { z: com.goldaiquant.app.ZoneMap.Zone -> z.high >= lo0 - span0 * 0.25 && z.low <= hi0 + span0 * 0.25 }
+        val zones = zAbove.filterIndexed { i, z -> i == 0 || zNear(z) }.map { it to false } +
+            zBelow.filterIndexed { i, z -> i == 0 || zNear(z) }.map { it to true }
+        val shown = if (zones.isNotEmpty()) emptyList()
+            else (sup.take(2).map { it to true } + res.take(2).map { it to false }).filter { near(it.first) }
+        val edges = shown.flatMap { listOf(it.first.zoneLow, it.first.zoneHigh) } + zones.flatMap { listOf(it.first.low, it.first.high) }
         val pad = span0 * 0.05
         val lo = minOf(lo0, edges.minOrNull() ?: lo0) - pad
         val hi = maxOf(hi0, edges.maxOrNull() ?: hi0) + pad
         val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-        val live = c.c.last()
         Column(cardMod.padding(6.dp)) {
         androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height((300 * grow).dp)
             .background(Bg, RoundedCornerShape(10.dp))
@@ -1871,8 +1884,16 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
                     back = (back + panXY.x / perBar).coerceIn(0f, (c.size - 20).toFloat().coerceAtLeast(0f))
                 }
             }
-            .pointerInput(tf, s.asset) {
-                detectTapGestures(onDoubleTap = { shownBars = CHART_BARS.toFloat(); back = 0f; grow = 1f })
+            .pointerInput(hz, s.asset, zones) {
+                detectTapGestures(onDoubleTap = { shownBars = startBars.toFloat(); back = 0f; grow = 1f; picked = null },
+                    onTap = { pos ->
+                        val hgt = size.height.toFloat()
+                        val p = hi - (pos.y / hgt) * (hi - lo)
+                        val slop = (hi - lo) * 0.025
+                        val hit = zones.map { it.first }.filter { p in (it.low - slop)..(it.high + slop) }
+                            .minByOrNull { kotlin.math.abs(it.mid - p) }
+                        picked = if (hit == null || hit == picked) null else hit
+                    })
             }
             .semantics { contentDescription = "chart" }) {
             val small = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -1893,7 +1914,22 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
                 labels += yy
                 drawText(t, topLeft = O(w + 8f, clampY(yy - t.size.height / 2f, t.size.height)))
             }
-            // one clean line per level (red = ceiling, green = floor); no overlapping grey bands
+            // the zones: a band [low – high], stronger = deeper colour, the tapped one outlined in gold
+            zones.forEach { (z, isSup) ->
+                val col = if (isSup) BuyGreen else SellRed
+                val top = y(z.high); val bot = y(z.low)
+                val hgt = maxOf(3f, bot - top)
+                val on = picked == z
+                drawRect(col.copy(alpha = 0.10f + 0.06f * z.strength), O(0f, top), androidx.compose.ui.geometry.Size(w, hgt))
+                val dash = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8f, 6f))
+                drawLine(col.copy(alpha = 0.8f), O(0f, top), O(w, top), 1.2f, pathEffect = dash)
+                drawLine(col.copy(alpha = 0.8f), O(0f, top + hgt), O(w, top + hgt), 1.2f, pathEffect = dash)
+                if (on) drawRect(Gold, O(0f, top), androidx.compose.ui.geometry.Size(w, hgt),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.5f))
+                val t = measurer.measure(zoneText(z, s.asset), small.copy(color = col.copy(alpha = 0.95f)), softWrap = false, maxLines = 1)
+                drawText(t, topLeft = O(6f, (top + hgt / 2f - t.size.height / 2f).coerceIn(0f, size.height - t.size.height)))
+            }
+            // one clean line per level (red = ceiling, green = floor) — only when the zones are not available
             shown.forEach { (l, isSup) ->
                 val col = if (isSup) BuyGreen else SellRed
                 drawLine(col.copy(alpha = 0.9f), O(0f, y(l.price)), O(w, y(l.price)), 3f)
@@ -1908,6 +1944,22 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
                 val top = y(maxOf(o[i], cc[i])); val bot = y(minOf(o[i], cc[i]))
                 drawRect(col, O(cx - cw * 0.35f, top), androidx.compose.ui.geometry.Size(cw * 0.7f, maxOf(1.5f, bot - top)))
             }
+            // the two scenarios from the last candle: break the first zone → the next one (only when the last candle is in view)
+            if (back < 1f && zm != null) {
+                val x0 = cw * (n - 1) + cw / 2
+                val x1 = w * 0.985f
+                val dash = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(9f, 6f))
+                zm.upTrigger?.let { z ->
+                    val to = (zm.upNext ?: z).let { y((it.low + it.high) / 2) }
+                    drawLine(BuyGreen, O(x0, yl), O(x1, to), 2.5f, pathEffect = dash)
+                    drawCircle(BuyGreen, 4f, O(x1, to))
+                }
+                zm.downTrigger?.let { z ->
+                    val to = (zm.downNext ?: z).let { y((it.low + it.high) / 2) }
+                    drawLine(SellRed, O(x0, yl), O(x1, to), 2.5f, pathEffect = dash)
+                    drawCircle(SellRed, 4f, O(x1, to))
+                }
+            }
             if (yl in 0f..size.height) {
                 drawLine(Color.White, O(0f, yl), O(w, yl), 1.5f, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f, 8f)))
                 val t = measurer.measure(fmtP(live), small.copy(color = Color.Black, fontWeight = FontWeight.Black),
@@ -1917,9 +1969,10 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
                 drawText(t, topLeft = O(w + 8f, ty))
             }
         }
-        Text(stringResource(R.string.chart_hint2), color = TextDim, fontSize = 10.sp, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+        Text(stringResource(if (zones.isNotEmpty()) R.string.chart_hint3 else R.string.chart_hint2), color = TextDim,
+            fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
         }
+        picked?.let { z -> ZoneDetailCard(z, zm, s, (shownQPx(s, d) ?: live), cardMod, onBell) }
         val q = shownQ ?: cc.last()
         val pz = { v: Double -> if (q >= 1000) v.p0() else v.p2() }  // whole dollars for gold / BTC / ETH
         Text(stringResource(R.string.ch_where), color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -3013,5 +3066,44 @@ internal fun TdKeySection(onTdKey: (String?) -> Unit) {
             }) { Text(stringResource(if (busy) R.string.set_td_checking else R.string.set_td_save), color = Gold) }
         }
         msg?.let { Text(it, color = TextDim, fontSize = 11.sp) }
+    }
+}
+
+
+/** The price the chart measures distances from: the live tick when fresh, else the decision's quote. */
+private fun shownQPx(s: UiState, d: Decision?): Double? =
+    s.live[s.asset]?.takeIf { System.currentTimeMillis() - it.at < 15_000 && d?.marketClosed != true }?.price ?: d?.quote
+
+/** owner 2026-12-22: the tapped zone — what it is, how far, how strong, what comes after it, and its alert bell. */
+@Composable
+private fun ZoneDetailCard(z: com.goldaiquant.app.ZoneMap.Zone, zm: com.goldaiquant.app.ZoneMap.Map?, s: UiState, px: Double,
+                           cardMod: Modifier, onBell: (PriceAlert) -> Unit) {
+    val above = zm?.above.orEmpty().any { it == z }
+    val inside = zm?.inside == z
+    val col = if (above) SellRed else BuyGreen
+    val next = if (above) zm?.above?.let { l -> l.getOrNull(l.indexOf(z) + 1) } else zm?.below?.let { l -> l.getOrNull(l.indexOf(z) + 1) }
+    val edge = if (above) z.low else z.high            // the side the price reaches first
+    val bellOn = PriceAlerts.isOn(s.priceAlerts, s.asset, edge)
+    Column(cardMod.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(if (above) R.string.cz_resistance else R.string.cz_support), color = col, fontSize = 16.sp,
+                fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("●".repeat(z.strength) + "○".repeat((4 - z.strength).coerceAtLeast(0)), color = Gold, fontSize = 13.sp)
+        }
+        Text(ltr(zoneText(z, s.asset)), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black, fontFamily = Cairo)
+        Text(if (inside) stringResource(R.string.cz_inside) else stringResource(R.string.cz_dist, ltr(zoneDist(z, s.asset, px))),
+            color = TextDim, fontSize = 13.sp)
+        val frames = z.frames.map { stringResource(when (it) { "HOURS" -> R.string.h_hours; "WEEK" -> R.string.h_week; else -> R.string.h_month }) }
+        if (frames.isNotEmpty()) Text(stringResource(R.string.cz_frames, frames.joinToString(" · ")), color = TextDim, fontSize = 12.sp)
+        next?.let {
+            Text(stringResource(if (above) R.string.cz_next_up else R.string.cz_next_down, ltr(zoneText(it, s.asset))),
+                color = col, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        }
+        Text((if (bellOn) "🔔 " else "🔕 ") + stringResource(if (bellOn) R.string.cz_bell_off else R.string.cz_bell_on),
+            color = if (bellOn) Color.Black else Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(top = 4.dp).background(if (bellOn) Gold else Color.Transparent, RoundedCornerShape(12.dp))
+                .border(1.dp, Gold, RoundedCornerShape(12.dp))
+                .clickable(role = Role.Switch) { onBell(PriceAlerts.make(s.asset, edge, px, zoneText(z, s.asset))) }
+                .padding(horizontal = 14.dp, vertical = 6.dp))
     }
 }

@@ -931,7 +931,7 @@ internal fun zoneText(z: com.goldaiquant.app.ZoneMap.Zone, asset: String): Strin
     return "[$a–$b]"
 }
 
-private fun zoneDist(z: com.goldaiquant.app.ZoneMap.Zone, asset: String, px: Double): String {
+internal fun zoneDist(z: com.goldaiquant.app.ZoneMap.Zone, asset: String, px: Double): String {
     val d = if (z.high < px) z.high - px else z.low - px
     return if (asset == "XAU") (if (d >= 0) "+" else "−") + Math.round(kotlin.math.abs(d)) + "$"
     else (if (d >= 0) "+" else "−") + String.format(java.util.Locale.US, "%.1f", kotlin.math.abs(d) / px * 100) + "%"
