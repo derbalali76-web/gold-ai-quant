@@ -1523,6 +1523,7 @@
     <string name="td_stuck">⚠ ⁦%1$d%%⁩ بقيت معلقة أكثر من شهر، بخسارة حوالي ⁦−%2$d%%⁩</string>
     <string name="td_open_compare">%1$d%% من الصفقات المشابهة كانت قد نجحت خلال هذه المدة</string>
     <string name="err_bad_gold_key">مفتاح Twelve Data مرفوض أو انتهى حدّه اليومي (الإعدادات).</string>
+    <string name="err_rate_limited">Twelve Data: بلغنا حد الطلبات المجانية (8 في الدقيقة). أعد المحاولة بعد دقيقة.</string>
     <string name="vw_no_support">لا يوجد دعم تحت السعر بعد — الشراء الآن بلا مستوى يستند إليه.</string>
     <string name="nw_if_above">إن جاء أعلى من %1$s: %2$s</string>
     <string name="nw_if_below">إن جاء أقل من %1$s: %2$s</string>

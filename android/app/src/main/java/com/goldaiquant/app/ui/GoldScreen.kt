@@ -218,6 +218,7 @@ private fun errorText(e: ApiException): String {
         ErrorKind.BAD_TOKEN -> R.string.err_bad_token
         ErrorKind.NEEDS_GOLD_KEY -> R.string.err_needs_gold_key
         ErrorKind.BAD_GOLD_KEY -> R.string.err_bad_gold_key
+        ErrorKind.RATE_LIMITED -> R.string.err_rate_limited
         ErrorKind.SERVER_STARTING -> R.string.err_server_starting
         ErrorKind.SERVER_ERROR -> R.string.err_server_error
         ErrorKind.TOO_LARGE -> R.string.err_too_large

@@ -1413,6 +1413,7 @@
     <string name="td_stuck">⚠ ⁦%1$d %%⁩ restés ouverts plus d’un mois, vers ⁦−%2$d %%⁩</string>
     <string name="td_open_compare">%1$d %% des trades semblables avaient déjà réussi à ce stade</string>
     <string name="err_bad_gold_key">Votre clé Twelve Data est refusée ou a atteint sa limite du jour (Réglages).</string>
+    <string name="err_rate_limited">Twelve Data : la limite gratuite de 8 requêtes par minute est atteinte. Réessayez dans une minute.</string>
     <string name="vw_no_support">Pas encore de support sous le prix — acheter maintenant n’a aucun niveau d’appui.</string>
     <string name="nw_if_above">S’il sort AU-DESSUS de %1$s : %2$s</string>
     <string name="nw_if_below">S’il sort EN DESSOUS de %1$s : %2$s</string>
