@@ -1,0 +1,52 @@
+"""owner 2026-12-22: market notes are written on demand (nobody opens it: nothing is paid) and views are counted."""
+import time
+from datetime import timedelta
+
+from goldquant import market_ai as MAI
+from goldquant.account import MemoryStore
+from test_v65_market_ai import NOTE, T0, Resp, snap
+
+
+def mk(path, clock, store=None):
+    calls = []
+
+    def post(url, params=None, json=None, timeout=None, headers=None):
+        calls.append(url)
+        return Resp(NOTE)
+    m = MAI.MarketAI(lambda a: snap(), lambda: [], path, key="k", post=post, clock=lambda: clock[0], store=store)
+    return m, calls
+
+
+def settle(m, a="XAU"):
+    for _ in range(100):
+        if not m._busy.get(a):
+            return
+        time.sleep(0.02)
+
+
+def test_written_only_when_opened_and_only_when_old(tmp_path, monkeypatch):
+    monkeypatch.delenv("GOLDQUANT_MARKET_AI_MODE", raising=False)
+    clock = [T0]
+    m, calls = mk(tmp_path, clock)
+    m.start()                                             # demand mode: no timer thread, nothing paid
+    assert calls == []
+    m.get("XAU"); settle(m)                               # first open: written in the background
+    assert len(calls) == 1 and m.get("XAU") is not None; settle(m)
+    assert len(calls) == 1                                # fresh: no new call
+    clock[0] = T0 + timedelta(hours=5)
+    old = m.get("XAU"); settle(m)                         # old note served, a new one written
+    assert old is not None and len(calls) == 2
+
+
+def test_views_are_counted_and_kept(tmp_path):
+    store = MemoryStore()
+    clock = [T0]
+    m, _ = mk(tmp_path / "a", clock, store)
+    for _ in range(3):
+        m.get("XAU"); settle(m)
+    m.get("BTC"); settle(m, "BTC")
+    m._save_views()
+    st = m.stats()
+    assert st["total"]["XAU"] == 3 and st["total"]["BTC"] == 1 and st["mode"] == "demand"
+    m2, _ = mk(tmp_path / "fresh_disk", clock, store)     # survives a deploy through the store
+    assert m2.stats()["total"]["XAU"] == 3

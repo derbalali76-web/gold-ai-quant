@@ -134,6 +134,18 @@ class MarketAI:
         # owner 2026-12-22 (cost): the server's disk is wiped on every deploy, so the notes are also kept in Firestore
         # and read back at start — a deploy no longer pays to rewrite all seven notes.
         self.store = store
+        self.mode = os.environ.get("GOLDQUANT_MARKET_AI_MODE", "demand").strip().lower()   # demand | schedule
+        self.views: dict = {}
+        self._unsaved, self._views_saved_at = 0, time.time()
+        try:
+            self.views = json.loads((self.path.parent / "market_ai_views.json").read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            if self.store is not None:
+                try:
+                    d = self.store.get(STORE_COL, "_views")
+                    self.views = json.loads(d["json"]) if d and d.get("json") else {}
+                except Exception:  # noqa: BLE001
+                    self.views = {}
         if self.store is not None:
             for a in self.assets:
                 if a in self.cache:
@@ -149,17 +161,57 @@ class MarketAI:
     def enabled(self) -> bool:
         return bool(self.key)
 
-    def get(self, asset: str) -> Optional[dict]:
+    def get(self, asset: str, count: bool = True) -> Optional[dict]:
+        """The note for [asset]. owner 2026-12-22 (cost): notes are written ON DEMAND — a request finds the note
+        old (4 h) or the market moving sharply, and a new one is written in the background while the old one is
+        served. Nobody opens it: no call is paid."""
         a = asset.upper()
-        if a not in self.cache and self.enabled and a in self.assets and not self._busy.get(a):
-            self._busy[a] = True              # first request for an asset with no note yet: write one now, in the background
+        if count and a in self.assets:
+            self._count(a)
+        if self.enabled and a in self.assets and not self._busy.get(a):
+            self._busy[a] = True
             def run():
                 try:
-                    self.refresh(a)
+                    d = "REGULAR" if a not in self.cache else self.due(a)
+                    if d:
+                        self.refresh(a, None if d == "REGULAR" else d)
                 finally:
                     self._busy[a] = False
             threading.Thread(target=run, daemon=True).start()
         return self.cache.get(a)
+
+    # ---- how often the note is opened (owner 2026-12-22: «is it worth it?» — answered by numbers after a month)
+    def _count(self, a: str) -> None:
+        day = self.clock().strftime("%Y-%m-%d")
+        with self.lock:
+            d = self.views.setdefault(day, {})
+            d[a] = d.get(a, 0) + 1
+            for k in sorted(self.views)[:-60]:      # keep 60 days
+                self.views.pop(k, None)
+            self._unsaved += 1
+            due = self._unsaved >= 20 or time.time() - self._views_saved_at > 600
+        if due:
+            self._save_views()
+
+    def _save_views(self) -> None:
+        with self.lock:
+            raw = json.dumps(self.views)
+            self._unsaved, self._views_saved_at = 0, time.time()
+        try:
+            (self.path.parent / "market_ai_views.json").write_text(raw, encoding="utf-8")
+        except Exception:  # noqa: BLE001
+            pass
+        if self.store is not None:
+            try:
+                self.store.put(STORE_COL, "_views", {"json": raw})
+            except Exception:  # noqa: BLE001
+                pass
+
+    def stats(self) -> dict:
+        days = sorted(self.views)
+        total = {a: sum(self.views[d].get(a, 0) for d in days) for a in self.assets}
+        return {"days": len(days), "since": days[0] if days else None, "total": total,
+                "per_day": {d: self.views[d] for d in days[-30:]}, "mode": self.mode}
 
     def _save(self, asset: Optional[str] = None) -> None:
         try:
@@ -281,5 +333,6 @@ class MarketAI:
             time.sleep(period)
 
     def start(self) -> None:
-        if self.enabled and os.environ.get("GOLDQUANT_MARKET_AI", "on") != "off":
+        # «demand» (default): no timer — notes are written when someone opens them (see get)
+        if self.mode == "schedule" and self.enabled and os.environ.get("GOLDQUANT_MARKET_AI", "on") != "off":
             threading.Thread(target=self.loop, daemon=True).start()
