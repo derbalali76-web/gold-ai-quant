@@ -36,7 +36,7 @@ class ApiClient(private val baseUrl: String, private val token: String = "") {
             readTimeout = 100_000 // a sleeping free cloud service needs ~1 minute to wake up
             requestMethod = "GET"
             setRequestProperty("Accept", "application/json")
-            if (token.isNotBlank()) setRequestProperty("X-Goldquant-Token", token.trim())
+            ServerAuth.apply(this, token)
         }
         try {
             val code = try { conn.responseCode } catch (e: java.net.SocketTimeoutException) {
@@ -65,7 +65,7 @@ class ApiClient(private val baseUrl: String, private val token: String = "") {
             val conn = (URI(baseUrl.trimEnd('/') + path).toURL().openConnection() as HttpURLConnection).apply {
                 connectTimeout = 20_000; readTimeout = 90_000; requestMethod = "POST"; doOutput = true
                 setRequestProperty("Content-Type", "application/json")
-                if (token.isNotBlank()) setRequestProperty("X-Goldquant-Token", token.trim())
+                ServerAuth.apply(this, token)
             }
             try {
                 conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
@@ -83,7 +83,7 @@ class ApiClient(private val baseUrl: String, private val token: String = "") {
             val conn = (URI(baseUrl.trimEnd('/') + "/outlooks/track").toURL().openConnection() as HttpURLConnection).apply {
                 connectTimeout = 15_000; readTimeout = 30_000
                 setRequestProperty("Accept", "application/json")
-                if (token.isNotBlank()) setRequestProperty("X-Goldquant-Token", token.trim())
+                ServerAuth.apply(this, token)
             }
             try {
                 if (conn.responseCode != 200) emptyList()

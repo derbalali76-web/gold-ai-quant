@@ -115,15 +115,28 @@ def default_store():
 
 
 # ---------------------------------------------------------------- Google checks
-def verify_id_token(token: str, project: str) -> dict:
-    """Firebase ID token → {'uid', 'email'}; raises ValueError when it is not valid."""
+_CERT_REQ = None
+
+
+def verify_id_claims(token: str, project: str) -> dict:
+    """Firebase ID token → its verified claims; raises ValueError when it is not valid."""
+    global _CERT_REQ
     from google.auth.transport.requests import Request
     from google.oauth2 import id_token
-    claims = id_token.verify_firebase_token(token, Request(), audience=project)
+    if _CERT_REQ is None:  # one HTTP session for Google's public certificates
+        import requests
+        _CERT_REQ = Request(requests.Session())
+    claims = id_token.verify_firebase_token(token, _CERT_REQ, audience=project)
     if not claims or not claims.get("sub"):
         raise ValueError("invalid token")
     if not claims.get("email_verified", False):
         raise ValueError("email not verified")
+    return claims
+
+
+def verify_id_token(token: str, project: str) -> dict:
+    """Firebase ID token → {'uid', 'email'}; raises ValueError when it is not valid."""
+    claims = verify_id_claims(token, project)
     return {"uid": claims["sub"], "email": claims.get("email", "")}
 
 

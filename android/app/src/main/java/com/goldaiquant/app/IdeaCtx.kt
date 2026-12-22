@@ -39,7 +39,7 @@ object IdeaCtx {
         val c = (URI(url).toURL().openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000; readTimeout = 60_000
             setRequestProperty("Accept", "application/json")
-            if (!token.isNullOrBlank()) setRequestProperty("X-Goldquant-Token", token.trim())
+            ServerAuth.apply(this, token)
         }
         try { if (c.responseCode == 200) c.inputStream.bufferedReader().use { it.readText() }.take(400_000) else null }
         finally { c.disconnect() }

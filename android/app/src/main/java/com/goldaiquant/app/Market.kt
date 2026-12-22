@@ -100,7 +100,7 @@ class MarketClient(private val baseUrl: String, private val token: String = "") 
             val conn = (URI(url).toURL().openConnection() as HttpURLConnection).apply {
                 connectTimeout = 10_000; readTimeout = readMs
                 setRequestProperty("Accept", "application/json")
-                if (auth && token.isNotBlank()) setRequestProperty("X-Goldquant-Token", token.trim())
+                if (auth) ServerAuth.apply(this, token)
             }
             try { if (conn.responseCode == 200) conn.inputStream.bufferedReader().use { it.readText() }.take(300_000) else null }
             finally { conn.disconnect() }
