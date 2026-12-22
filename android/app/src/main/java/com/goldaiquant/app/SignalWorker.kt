@@ -545,7 +545,14 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val n = MarketBrief.fetch(applicationContext, asset) ?: return
         if (!n.state.startsWith("MOVE") || prefs.getString("mk_seen_$asset", null) == n.id) return
         if (java.time.Duration.between(n.at, java.time.Instant.now()).toMinutes() > 120) return
+        // owner 2026-12-22 («لا تتكرر»): one notice per move — the same direction on the same asset is the same story
+        // for 12 hours (the server may write a fresh note every hour while the move lasts); a reversal is news
+        val nowS = System.currentTimeMillis() / 1000
+        val lastDir = prefs.getString("mk_dir_$asset", null)
+        val lastAt = prefs.getLong("mk_dir_at_$asset", 0L)
         prefs.edit().putString("mk_seen_$asset", n.id).apply()
+        if (lastDir == n.state && nowS - lastAt < 12 * 3600) return
+        prefs.edit().putString("mk_dir_$asset", n.state).putLong("mk_dir_at_$asset", nowS).apply()
         val ctx = applicationContext
         ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel("signals", ctx.getString(R.string.notif_channel), NotificationManager.IMPORTANCE_HIGH))
