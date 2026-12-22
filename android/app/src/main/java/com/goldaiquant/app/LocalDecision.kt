@@ -3,6 +3,7 @@ package com.goldaiquant.app
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -248,6 +249,7 @@ object LocalDecision {
             connectTimeout = timeoutMs; readTimeout = timeoutMs; setRequestProperty("Accept", "application/json")
         }
         try {
+            if (conn.responseCode == 429) throw ApiException(ErrorKind.RATE_LIMITED, "429")
             if (conn.responseCode != 200) throw ApiException(ErrorKind.SERVER_ERROR, "market ${conn.responseCode}")
             return conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
         } catch (e: ApiException) { throw e } catch (e: Exception) {
@@ -361,7 +363,8 @@ object LocalDecision {
     fun parseTd(body: String, stepSec: Long, nowSec: Long): List<LocalEngine.Bar> {
         val o = JSONObject(body)
         if (o.optString("status") == "error") throw ApiException(
-            if (o.optInt("code") == 401 || o.optInt("code") == 403 || o.optInt("code") == 429) ErrorKind.BAD_GOLD_KEY
+            if (o.optInt("code") == 429 && o.optString("message").contains("minute", true)) ErrorKind.RATE_LIMITED
+            else if (o.optInt("code") == 401 || o.optInt("code") == 403 || o.optInt("code") == 429) ErrorKind.BAD_GOLD_KEY
             else ErrorKind.SERVER_ERROR,
             "twelvedata: " + o.optString("message").take(120))
         val a = o.optJSONArray("values") ?: return emptyList()
@@ -468,7 +471,19 @@ object LocalDecision {
         return d == 6 || (d == 7 && h < 22) || (d == 5 && h >= 21)
     }
 
-    suspend fun fetchGold(): Fetched = withContext(Dispatchers.IO) {
+    /** One gold fetch at a time (screen, widget and background checks share the 8 calls / minute); a per-minute
+     *  refusal from Twelve Data is waited out once (owner 2026-12-22: a new install hit «market 429»). */
+    private val goldLock = kotlinx.coroutines.sync.Mutex()
+
+    suspend fun fetchGold(): Fetched = goldLock.withLock {
+        try { fetchGoldOnce() } catch (e: ApiException) {
+            if (e.kind != ErrorKind.RATE_LIMITED) throw e
+            kotlinx.coroutines.delay(62_000)
+            fetchGoldOnce()
+        }
+    }
+
+    private suspend fun fetchGoldOnce(): Fetched = withContext(Dispatchers.IO) {
         val key = tdKey?.takeIf { it.isNotBlank() } ?: throw ApiException(ErrorKind.NEEDS_GOLD_KEY, "no Twelve Data key")
         val now = Instant.now(); val ns = now.epochSecond
         val frames = linkedMapOf<String, List<LocalEngine.Bar>>()

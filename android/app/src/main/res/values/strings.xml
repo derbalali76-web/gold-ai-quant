@@ -1524,6 +1524,7 @@
     <string name="td_stuck">⚠ ⁦%1$d%%⁩ stayed open more than a month, at about ⁦−%2$d%%⁩</string>
     <string name="td_open_compare">%1$d%% of trades like it had already worked by now</string>
     <string name="err_bad_gold_key">Your Twelve Data key was refused or used its daily limit (Settings).</string>
+    <string name="err_rate_limited">Twelve Data: the free limit of 8 requests per minute was reached. Try again in a minute.</string>
     <string name="vw_no_support">No support under the price yet — buying now has no level to lean on.</string>
     <string name="nw_if_above">If it comes ABOVE %1$s: %2$s</string>
     <string name="nw_if_below">If it comes BELOW %1$s: %2$s</string>
