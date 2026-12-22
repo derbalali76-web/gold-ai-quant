@@ -28,6 +28,15 @@ EVERY = timedelta(hours=4)
 MOVE_X = 2.0                 # a move over this × the usual hourly range triggers «لماذا تحرّك؟»
 MOVE_GAP = timedelta(hours=1)
 MAX_CALLS_PER_HOUR = 24
+STORE_COL = "aq_market_notes"
+
+
+def _body(text: str, model: str, thinking: Optional[str]) -> dict:
+    gen: dict = {"temperature": 0.3}
+    if thinking and model.startswith("gemini-3"):
+        gen["thinkingConfig"] = {"thinkingLevel": thinking}
+    return {"contents": [{"role": "user", "parts": [{"text": text}]}], "tools": [{"google_search": {}}],
+            "generationConfig": gen}
 
 
 def _now() -> datetime:
@@ -101,13 +110,17 @@ holder: for someone holding the asset."""
 class MarketAI:
     def __init__(self, snapshot: Callable[[str], dict], calendar: Callable[[], list], data_dir: Path,
                  assets: tuple = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE"),
-                 key: Optional[str] = None, model: Optional[str] = None, post=None, clock=_now):
+                 key: Optional[str] = None, model: Optional[str] = None, post=None, clock=_now, store=None):
         self.snapshot, self.calendar, self.assets, self.clock = snapshot, calendar, assets, clock
         self.key = key if key is not None else os.environ.get("GEMINI_API_KEY", "")
         # the first model that answers is kept; GEMINI_MODEL first if set
         self.models = [m for m in ((model or os.environ.get("GEMINI_MODEL", "")), "gemini-3.5-flash", "gemini-2.5-flash",
                                    "gemini-flash-latest") if m]
         self.model = self.models[0]
+        # owner 2026-12-22 (cost): a short note needs little hidden «thinking»; most of the paid output was thinking
+        self.thinking = os.environ.get("GEMINI_THINKING", "low").strip().lower() or None
+        if self.thinking in ("off", "none", "default"):
+            self.thinking = None
         self.last_error: Optional[str] = None
         self.post = post or requests.post
         self.path = Path(data_dir) / "market_ai.json"
@@ -118,6 +131,19 @@ class MarketAI:
             self.cache = json.loads(self.path.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             self.cache = {}
+        # owner 2026-12-22 (cost): the server's disk is wiped on every deploy, so the notes are also kept in Firestore
+        # and read back at start — a deploy no longer pays to rewrite all seven notes.
+        self.store = store
+        if self.store is not None:
+            for a in self.assets:
+                if a in self.cache:
+                    continue
+                try:
+                    d = self.store.get(STORE_COL, a)
+                    if d and d.get("json"):
+                        self.cache[a] = json.loads(d["json"])
+                except Exception:  # noqa: BLE001 — no store answer: the note is written again when due
+                    pass
 
     @property
     def enabled(self) -> bool:
@@ -135,12 +161,17 @@ class MarketAI:
             threading.Thread(target=run, daemon=True).start()
         return self.cache.get(a)
 
-    def _save(self) -> None:
+    def _save(self, asset: Optional[str] = None) -> None:
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             self.path.write_text(json.dumps(self.cache, ensure_ascii=False), encoding="utf-8")
         except Exception:  # noqa: BLE001
             pass
+        if asset and self.store is not None and asset in self.cache:
+            try:
+                self.store.put(STORE_COL, asset, {"json": json.dumps(self.cache[asset], ensure_ascii=False)})
+            except Exception:  # noqa: BLE001
+                pass
 
     def _budget(self) -> bool:
         now = time.time()
@@ -148,15 +179,21 @@ class MarketAI:
         return len(self.calls) < MAX_CALLS_PER_HOUR
 
     def _ask(self, text: str) -> tuple[Optional[dict], list]:
-        body = {"contents": [{"role": "user", "parts": [{"text": text}]}], "tools": [{"google_search": {}}],
-                "generationConfig": {"temperature": 0.3}}
         data = None
         for m in [self.model] + [x for x in self.models if x != self.model]:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent"
+            body = _body(text, m, self.thinking)
             self.calls.append(time.time())
             # the key goes in the header (works for both key formats; never in the URL or a log)
             r = self.post(url, headers={"x-goog-api-key": self.key, "Content-Type": "application/json"}, json=body, timeout=120)
             code = getattr(r, "status_code", 200)
+            if code == 400 and "thinkingConfig" in body["generationConfig"]:
+                # a model that does not take the thinking setting: same model again without it
+                body = _body(text, m, None)
+                self.calls.append(time.time())
+                r = self.post(url, headers={"x-goog-api-key": self.key, "Content-Type": "application/json"}, json=body,
+                              timeout=120)
+                code = getattr(r, "status_code", 200)
             if code == 200:
                 self.model, data = m, r.json()
                 break
@@ -213,7 +250,7 @@ class MarketAI:
                "text": {l: note[l] for l in LANGS}}
         with self.lock:
             self.cache[asset] = out
-            self._save()
+            self._save(asset)
         return out
 
     def due(self, asset: str) -> Optional[str]:
