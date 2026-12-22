@@ -1,5 +1,7 @@
 package com.goldaiquant.app.ui
 
+import androidx.compose.ui.draw.drawWithContent
+
 import androidx.compose.foundation.layout.BoxWithConstraints
 
 import com.goldaiquant.app.Coord.Act as CAct
@@ -203,9 +205,8 @@ internal fun H2PositionAndAsset(s: UiState, onPosition: (String) -> Unit, onAsse
                         .background(if (on) PillBrush else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
                         .clickable(role = Role.Button) { onPosition(if (h) "HOLD" else "CASH") }.padding(vertical = 7.dp),
                         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(label), color = if (on) Color(0xFF1A1203) else Color.White, fontFamily = Cairo,
-                            fontWeight = if (on) FontWeight.ExtraBold else FontWeight.Bold, fontSize = 13.sp, maxLines = 1,
-                            lineHeight = 15.sp)
+                        FitText(stringResource(label), if (on) Color(0xFF1A1203) else Color.White, 13.sp,
+                            fontWeight = if (on) FontWeight.ExtraBold else FontWeight.Bold, modifier = Modifier.weight(1f, fill = false))
                         if (h) {
                             Spacer(Modifier.width(4.dp))
                             Image(painterResource(R.drawable.hi_levels), null, Modifier.size(17.dp))
@@ -318,8 +319,8 @@ internal fun H2AskButton(onClick: () -> Unit) {
         .clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label }
         .padding(horizontal = 16.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(ltr("»"), color = Color(0xFF140E00), fontSize = 28.sp, fontWeight = FontWeight.Black)
-        Text(label, color = Color(0xFF140E00), fontFamily = Cairo, fontWeight = FontWeight.Black, fontSize = 25.sp,
-            lineHeight = 30.sp, textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.weight(1f))
+        FitText(label, Color(0xFF140E00), 25.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center,
+            modifier = Modifier.weight(1f))
         Box(Modifier.width(1.dp).height(38.dp).background(Color(0x40000000)))
         Spacer(Modifier.width(10.dp))
         Image(painterResource(R.drawable.hi_target), null, Modifier.size(48.dp))
@@ -612,8 +613,7 @@ private fun BottomTile(icon: Int, title: String, sub: String?, subColor: Color, 
         Image(painterResource(icon), null, Modifier.size(28.dp))
         Spacer(Modifier.width(8.dp))
         Column {
-            Text(title, color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp,
-                lineHeight = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)  // 2026-12-08: never cut «ماذا لو اتبعت التطبيق؟»
+            FitText(title, Color.White, 13.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2)
             if (sub != null) Text(sub, color = subColor, fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 11.sp,
                 lineHeight = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -1070,4 +1070,25 @@ internal fun ZoneMapDialog(zm: com.goldaiquant.app.ZoneMap.Map?, asset: String, 
             Text(stringResource(R.string.zm_hint), color = Color(0xFF8A8A8A), fontFamily = Cairo, fontSize = 11.sp)
         }
     }
+}
+
+
+/** 2026-12-22 (owner screenshot, French: «J'ai des liquidités», «Que faire maintenant ?», «Prévision/s» cut or broken):
+ *  text that shrinks until it fits its lines — never cut, never a word broken in the middle. */
+@Composable
+internal fun FitText(text: String, color: Color, fontSize: androidx.compose.ui.unit.TextUnit, modifier: Modifier = Modifier,
+                     fontWeight: FontWeight? = null, textAlign: TextAlign? = null, maxLines: Int = 1,
+                     minSize: androidx.compose.ui.unit.TextUnit = 9.sp) {
+    var size by remember(text, fontSize) { mutableStateOf(fontSize) }
+    var ready by remember(text, fontSize) { mutableStateOf(false) }
+    Text(text, color = color, fontFamily = Cairo, fontWeight = fontWeight, fontSize = size, lineHeight = size * 1.18f,
+        maxLines = maxLines, softWrap = maxLines > 1, textAlign = textAlign, overflow = TextOverflow.Clip,
+        modifier = modifier.drawWithContent { if (ready) drawContent() },
+        onTextLayout = { r ->
+            val broken = (0 until r.lineCount - 1).any { k ->
+                val e = r.getLineEnd(k, visibleEnd = true)
+                e in 1 until text.length && text[e - 1].isLetterOrDigit() && text[e].isLetterOrDigit()
+            }
+            if ((r.hasVisualOverflow || broken) && size > minSize) size = size * 0.92f else ready = true
+        })
 }
