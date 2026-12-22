@@ -1012,7 +1012,12 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
 
     # owner 2026-12-21 (mockup «نعم»): «ماذا يقول السوق؟» — the AI market note per asset (Gemini + Google Search)
     from . import market_ai as MAI
-    market_ai = MAI.MarketAI(lambda a: public_snapshot_ep(a), lambda: calendar_endpoint().get("events", []), st.data_dir)
+    try:
+        _notes_store = ACC.FirestoreStore(ACC.sa_info()) if ACC.sa_info() else None
+    except Exception:  # noqa: BLE001
+        _notes_store = None
+    market_ai = MAI.MarketAI(lambda a: public_snapshot_ep(a), lambda: calendar_endpoint().get("events", []), st.data_dir,
+                             store=_notes_store)
     market_ai.start()
 
     @app.get("/market/brief")
