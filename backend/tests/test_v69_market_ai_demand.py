@@ -50,3 +50,21 @@ def test_views_are_counted_and_kept(tmp_path):
     assert st["total"]["XAU"] == 3 and st["total"]["BTC"] == 1 and st["mode"] == "demand"
     m2, _ = mk(tmp_path / "fresh_disk", clock, store)     # survives a deploy through the store
     assert m2.stats()["total"]["XAU"] == 3
+
+
+def test_same_move_not_rewritten_every_hour(tmp_path):
+    from test_v65_market_ai import snap as snap0
+    clock = [T0]
+    calls = []
+
+    def post(url, params=None, json=None, timeout=None, headers=None):
+        calls.append(url)
+        return Resp(NOTE)
+    m = MAI.MarketAI(lambda a: snap0(last=3700.0, prev=3640.0), lambda: [], tmp_path, key="k", post=post,
+                     clock=lambda: clock[0])
+    assert m.due("XAU") == "MOVE_UP"
+    m.refresh("XAU", "MOVE_UP")
+    clock[0] = T0 + timedelta(hours=2)
+    assert m.due("XAU") is None                           # same rise, 2 h later: no new «why»
+    clock[0] = T0 + timedelta(hours=7)
+    assert m.due("XAU") == "MOVE_UP"                      # after 6 h it may be written again

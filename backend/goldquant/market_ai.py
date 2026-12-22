@@ -27,6 +27,7 @@ LANGS = ("ar", "en", "fr", "es", "pt")
 EVERY = timedelta(hours=4)
 MOVE_X = 2.0                 # a move over this × the usual hourly range triggers «لماذا تحرّك؟»
 MOVE_GAP = timedelta(hours=1)
+MOVE_SAME = timedelta(hours=6)  # the same direction again: at most one new «why» note per 6 hours
 MAX_CALLS_PER_HOUR = 24
 STORE_COL = "aq_market_notes"
 
@@ -315,7 +316,10 @@ class MarketAI:
         except Exception:  # noqa: BLE001
             return None
         mv = is_move(f, f.get("usual_day_move_pct"))
-        if mv and (at is None or now - at >= MOVE_GAP):
+        # owner 2026-12-22 («لا تتكرر»): the same move is not rewritten every hour while it lasts — a new «why» note
+        # only for a move in the other direction, or the same one after MOVE_SAME hours
+        same = c is not None and c.get("state") == mv
+        if mv and (at is None or (now - at >= MOVE_GAP and (not same or now - at >= MOVE_SAME))):
             return mv
         if at is None or now - at >= EVERY:
             return "REGULAR"
