@@ -1859,16 +1859,17 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
         val span0 = (hi0 - lo0).coerceAtLeast(1e-9)
         // at most the two nearest zones on each side, and only those close to the visible prices
         val near = { l: Level -> l.zoneHigh >= lo0 - span0 * 0.25 && l.zoneLow <= hi0 + span0 * 0.25 }
-        val live = c.c.last()
-        val zm = d?.let { zoneMapOf(it, shownQPx(s, d) ?: live) }
-        // the zones: the nearest one on each side always (the chart grows to show it), two more when they are in view
-        val zAbove = zm?.above.orEmpty().take(3); val zBelow = zm?.below.orEmpty().take(3)
+        // 2026-12-22 (owner screenshot «متداخل»): the line and label at the CURRENT price, not the last closed candle
+        val live = shownQPx(s, d) ?: c.c.last()
+        // the zones of THIS horizon only (the week and month levels are wider apart: a wider unit), so a daily chart is
+        // not covered by a pile of hour-sized bands; at most two on each side, the nearest one always shown
+        val zm = d?.let { dd -> zoneMapFor(dd, hz, live) }
         val zNear = { z: com.goldaiquant.app.ZoneMap.Zone -> z.high >= lo0 - span0 * 0.25 && z.low <= hi0 + span0 * 0.25 }
-        val zones = zAbove.filterIndexed { i, z -> i == 0 || zNear(z) }.map { it to false } +
-            zBelow.filterIndexed { i, z -> i == 0 || zNear(z) }.map { it to true }
+        val zones = zm?.above.orEmpty().take(2).filterIndexed { i, z -> i == 0 || zNear(z) }.map { it to false } +
+            zm?.below.orEmpty().take(2).filterIndexed { i, z -> i == 0 || zNear(z) }.map { it to true }
         val shown = if (zones.isNotEmpty()) emptyList()
             else (sup.take(2).map { it to true } + res.take(2).map { it to false }).filter { near(it.first) }
-        val edges = shown.flatMap { listOf(it.first.zoneLow, it.first.zoneHigh) } + zones.flatMap { listOf(it.first.low, it.first.high) }
+        val edges = shown.flatMap { listOf(it.first.zoneLow, it.first.zoneHigh) } + zones.flatMap { listOf(it.first.low, it.first.high) } + live
         val pad = span0 * 0.05
         val lo = minOf(lo0, edges.minOrNull() ?: lo0) - pad
         val hi = maxOf(hi0, edges.maxOrNull() ?: hi0) + pad
@@ -1914,20 +1915,31 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
                 labels += yy
                 drawText(t, topLeft = O(w + 8f, clampY(yy - t.size.height / 2f, t.size.height)))
             }
-            // the zones: a band [low – high], stronger = deeper colour, the tapped one outlined in gold
-            zones.forEach { (z, isSup) ->
+            // the zones: a band [low – high] (at least 10 px tall), stronger = deeper colour, the tapped one outlined in gold;
+            // a band that would sit on top of one already drawn is left out, and each label sits on its own dark pill
+            val bands = mutableListOf<Pair<Float, Float>>()
+            val zLabels = mutableListOf<Float>()
+            zones.sortedBy { kotlin.math.abs(it.first.mid - live) }.forEach { (z, isSup) ->
                 val col = if (isSup) BuyGreen else SellRed
-                val top = y(z.high); val bot = y(z.low)
-                val hgt = maxOf(3f, bot - top)
+                val mid = (y(z.high) + y(z.low)) / 2f
+                val hgt = maxOf(10f, y(z.low) - y(z.high))
+                val top = mid - hgt / 2f
+                if (bands.any { (a, b) -> top < b + 3f && top + hgt > a - 3f }) return@forEach
+                bands += top to top + hgt
                 val on = picked == z
-                drawRect(col.copy(alpha = 0.10f + 0.06f * z.strength), O(0f, top), androidx.compose.ui.geometry.Size(w, hgt))
-                val dash = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8f, 6f))
-                drawLine(col.copy(alpha = 0.8f), O(0f, top), O(w, top), 1.2f, pathEffect = dash)
-                drawLine(col.copy(alpha = 0.8f), O(0f, top + hgt), O(w, top + hgt), 1.2f, pathEffect = dash)
+                drawRect(col.copy(alpha = 0.12f + 0.05f * z.strength), O(0f, top), androidx.compose.ui.geometry.Size(w, hgt))
+                drawLine(col.copy(alpha = 0.75f), O(0f, top), O(w, top), 1f)
+                drawLine(col.copy(alpha = 0.75f), O(0f, top + hgt), O(w, top + hgt), 1f)
                 if (on) drawRect(Gold, O(0f, top), androidx.compose.ui.geometry.Size(w, hgt),
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.5f))
-                val t = measurer.measure(zoneText(z, s.asset), small.copy(color = col.copy(alpha = 0.95f)), softWrap = false, maxLines = 1)
-                drawText(t, topLeft = O(6f, (top + hgt / 2f - t.size.height / 2f).coerceIn(0f, size.height - t.size.height)))
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3f))
+                val t = measurer.measure(zoneText(z, s.asset), small.copy(color = col), softWrap = false, maxLines = 1)
+                val ly = (if (isSup) top + hgt + 3f else top - t.size.height - 3f).coerceIn(0f, size.height - t.size.height)
+                if (zLabels.none { kotlin.math.abs(it - ly) < t.size.height + 2 } && kotlin.math.abs(ly + t.size.height / 2f - yl) > t.size.height) {
+                    zLabels += ly
+                    drawRoundRect(Color(0xE6000000), O(4f, ly - 1f), androidx.compose.ui.geometry.Size(t.size.width + 10f, t.size.height + 2f),
+                        androidx.compose.ui.geometry.CornerRadius(6f))
+                    drawText(t, topLeft = O(9f, ly))
+                }
             }
             // one clean line per level (red = ceiling, green = floor) — only when the zones are not available
             shown.forEach { (l, isSup) ->
@@ -1935,7 +1947,9 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
                 drawLine(col.copy(alpha = 0.9f), O(0f, y(l.price)), O(w, y(l.price)), 3f)
                 priceLabel(l.price, y(l.price), col)
             }
-            val cw = w / n
+            // the candles fill 82 % of the width: the space on the right is the future, where the scenarios are drawn
+            val plotW = if (back < 1f && zm != null) w * 0.82f else w
+            val cw = plotW / n
             for (i in 0 until n) {
                 val up = cc[i] >= o[i]
                 val col = if (up) BuyGreen else SellRed
@@ -1947,18 +1961,19 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
             // the two scenarios from the last candle: break the first zone → the next one (only when the last candle is in view)
             if (back < 1f && zm != null) {
                 val x0 = cw * (n - 1) + cw / 2
-                val x1 = w * 0.985f
-                val dash = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(9f, 6f))
-                zm.upTrigger?.let { z ->
-                    val to = (zm.upNext ?: z).let { y((it.low + it.high) / 2) }
-                    drawLine(BuyGreen, O(x0, yl), O(x1, to), 2.5f, pathEffect = dash)
-                    drawCircle(BuyGreen, 4f, O(x1, to))
+                val x1 = w * 0.96f
+                val dash = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f, 7f))
+                fun path(z: com.goldaiquant.app.ZoneMap.Zone, col: Color) {
+                    val to = y(z.mid).coerceIn(4f, size.height - 4f)
+                    drawLine(col, O(x0, yl), O(x1, to), 3f, pathEffect = dash, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                    drawCircle(col, 5f, O(x1, to))
+                    val pct = (z.mid - live) / live * 100
+                    val t = measurer.measure(ltr(String.format(Locale.US, "%+.1f%%", pct)), small.copy(color = col), softWrap = false, maxLines = 1)
+                    drawText(t, topLeft = O((x1 - t.size.width / 2f).coerceAtMost(w - t.size.width.toFloat()),
+                        (if (z.mid > live) to - t.size.height - 6f else to + 6f).coerceIn(0f, size.height - t.size.height)))
                 }
-                zm.downTrigger?.let { z ->
-                    val to = (zm.downNext ?: z).let { y((it.low + it.high) / 2) }
-                    drawLine(SellRed, O(x0, yl), O(x1, to), 2.5f, pathEffect = dash)
-                    drawCircle(SellRed, 4f, O(x1, to))
-                }
+                zm.upTrigger?.let { path(it, BuyGreen) }
+                zm.downTrigger?.let { path(it, SellRed) }
             }
             if (yl in 0f..size.height) {
                 drawLine(Color.White, O(0f, yl), O(w, yl), 1.5f, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f, 8f)))
@@ -3106,4 +3121,14 @@ private fun ZoneDetailCard(z: com.goldaiquant.app.ZoneMap.Zone, zm: com.goldaiqu
                 .clickable(role = Role.Switch) { onBell(PriceAlerts.make(s.asset, edge, px, zoneText(z, s.asset))) }
                 .padding(horizontal = 14.dp, vertical = 6.dp))
     }
+}
+
+/** owner 2026-12-22: the chart's zones for one horizon — its own levels, grouped with a unit that grows with the horizon
+ *  (hours: the hourly move; week ×3; month ×6) so a daily chart shows a few readable bands, not a pile of thin ones. */
+private fun zoneMapFor(d: Decision, hz: String, px: Double): com.goldaiquant.app.ZoneMap.Map? {
+    val lv = runCatching { LiveLevels.reanchor(HorizonModel.card(d, hz).levels, px) }.getOrNull() ?: return zoneMapOf(d, px)
+    val items = com.goldaiquant.app.ZoneMap.items(mapOf(hz to lv))
+    if (items.isEmpty()) return zoneMapOf(d, px)
+    val u = (d.levels?.atrH1 ?: (px * 0.002)) * when (hz) { "WEEK" -> 3.0; "MONTH" -> 6.0; else -> 1.0 }
+    return com.goldaiquant.app.ZoneMap.build(items, px, u)
 }
