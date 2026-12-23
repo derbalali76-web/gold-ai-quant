@@ -1884,6 +1884,7 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="zm_to_res">%1$s hasta la resistencia</string>
     <string name="zm_to_sup">%1$s hasta el soporte</string>
     <string name="chart_hint3">Toca una zona para ver sus detalles · pellizca para ampliar · doble toque para volver</string>
+    <string name="chart_hint4">Toca una zona · mantén pulsada una vela · pellizca para ampliar · doble toque para volver</string>
     <string name="cz_resistance">Zona de resistencia</string>
     <string name="cz_support">Zona de soporte</string>
     <string name="cz_inside">El precio está dentro de esta zona</string>

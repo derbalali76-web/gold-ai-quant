@@ -70,6 +70,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.shadow
@@ -1880,21 +1881,33 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
         val lo = minOf(lo0, edges.minOrNull() ?: lo0) - pad
         val hi = maxOf(hi0, edges.maxOrNull() ?: hi0) + pad
         val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        // owner 2026-12-23 («نعم» to the six additions): price ladder, long-press crosshair, time axis, candle countdown,
+        // zone labels inside their band (right side, near the price) and the strength as colour depth + dots
+        var cross by remember(hz, s.asset) { mutableStateOf<Float?>(null) }
+        var nowMs by remember { mutableStateOf(System.currentTimeMillis()) }
+        LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(1000); nowMs = System.currentTimeMillis() } }
+        val tt = keep.map { c.t[it].let { v -> if (v < 100_000_000_000L) v * 1000 else v } }  // server sends seconds
+        val closed = d?.marketClosed == true
         Column(cardMod.padding(6.dp)) {
         androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height((300 * grow).dp)
             .background(Bg, RoundedCornerShape(10.dp))
             .pointerInput(tf, s.asset, c.size) {
                 detectTransformGestures { _, panXY, zoom, _ ->
+                    if (cross != null) return@detectTransformGestures
                     shownBars = (shownBars / zoom).coerceIn(20f, c.size.toFloat().coerceAtLeast(20f))
                     grow = (grow * zoom).coerceIn(1f, 1.8f)
                     val perBar = size.width / shownBars
                     back = (back + panXY.x / perBar).coerceIn(0f, (c.size - 20).toFloat().coerceAtLeast(0f))
                 }
             }
+            .pointerInput(hz, s.asset, n) {
+                detectDragGesturesAfterLongPress(onDragStart = { cross = it.x }, onDragEnd = { cross = null },
+                    onDragCancel = { cross = null }) { ch, _ -> ch.consume(); cross = ch.position.x }
+            }
             .pointerInput(hz, s.asset, zones) {
                 detectTapGestures(onDoubleTap = { shownBars = startBars.toFloat(); back = 0f; grow = 1f; picked = null },
                     onTap = { pos ->
-                        val hgt = size.height.toFloat()
+                        val hgt = size.height - 16.dp.toPx()
                         val p = hi - (pos.y / hgt) * (hi - lo)
                         val slop = (hi - lo) * 0.025
                         val hit = zones.map { it.first }.filter { p in (it.low - slop)..(it.high + slop) }
@@ -1906,13 +1919,15 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
             val small = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold)
             val fmtP = { p: Double -> if (live >= 1000) String.format(Locale.US, "%.0f", p) else Assets.fmt(p) }
             // the right-hand price column is as wide as its longest label: labels never wrap
-            val sample = (shown.map { it.first.price } + live).maxByOrNull { fmtP(it).length } ?: live
+            val sample = (shown.map { it.first.price } + live + hi + lo).maxByOrNull { fmtP(it).length } ?: live
             val gutter = measurer.measure(fmtP(sample), small, softWrap = false, maxLines = 1).size.width + 16f
             val w = size.width - gutter
-            val y = { p: Double -> (size.height * (1 - (p - lo) / (hi - lo))).toFloat() }
+            val axisH = 16.dp.toPx()
+            val plotH = size.height - axisH
+            val y = { p: Double -> (plotH * (1 - (p - lo) / (hi - lo))).toFloat() }
             val O = { x: Float, yy: Float -> androidx.compose.ui.geometry.Offset(x, yy) }
             val labels = mutableListOf<Float>()  // right-side price labels already placed (no overlap)
-            val clampY = { yy: Float, hgt: Int -> yy.coerceIn(0f, size.height - hgt) }
+            val clampY = { yy: Float, hgt: Int -> yy.coerceIn(0f, plotH - hgt) }
             val yl = y(live)
             labels += yl
             fun priceLabel(p: Double, yy: Float, col: Color) {
@@ -1920,6 +1935,21 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
                 if (labels.any { kotlin.math.abs(it - yy) < t.size.height + 4 }) return
                 labels += yy
                 drawText(t, topLeft = O(w + 8f, clampY(yy - t.size.height / 2f, t.size.height)))
+            }
+            // the candles fill 82 % of the width: the space on the right is the future, where the scenarios are drawn
+            val plotW = if (back < 1f && zm != null) w * 0.82f else w
+            // (1) price ladder: round prices on faint lines, labels in the right column
+            run {
+                val raw = (hi - lo) / 5
+                val mag = Math.pow(10.0, kotlin.math.floor(kotlin.math.log10(raw)))
+                val step = listOf(1.0, 2.0, 2.5, 5.0, 10.0).map { it * mag }.first { it >= raw }
+                var gp = kotlin.math.ceil(lo / step) * step
+                while (gp < hi) {
+                    val gy = y(gp)
+                    drawLine(Color.White.copy(alpha = 0.07f), O(0f, gy), O(w, gy), 1f)
+                    priceLabel(gp, gy, TextDim)
+                    gp += step
+                }
             }
             // the zones: a band [low – high] (at least 10 px tall), stronger = deeper colour, the tapped one outlined in gold;
             // a band that would sit on top of one already drawn is left out, and each label sits on its own dark pill
@@ -1933,19 +1963,27 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
                 if (bands.any { (a, b) -> top < b + 3f && top + hgt > a - 3f }) return@forEach
                 bands += top to top + hgt
                 val on = picked == z
-                drawRect(col.copy(alpha = 0.12f + 0.05f * z.strength), O(0f, top), androidx.compose.ui.geometry.Size(w, hgt))
+                drawRect(col.copy(alpha = 0.06f + 0.09f * z.strength.coerceIn(1, 4)), O(0f, top), androidx.compose.ui.geometry.Size(w, hgt))
                 drawLine(col.copy(alpha = 0.75f), O(0f, top), O(w, top), 1f)
                 drawLine(col.copy(alpha = 0.75f), O(0f, top + hgt), O(w, top + hgt), 1f)
                 if (on) drawRect(Gold, O(0f, top), androidx.compose.ui.geometry.Size(w, hgt),
                     style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3f))
-                val t = measurer.measure(zoneText(z, s.asset), small.copy(color = col,
-                    textDirection = androidx.compose.ui.text.style.TextDirection.Ltr), softWrap = false, maxLines = 1)
-                val ly = (if (isSup) top + hgt + 3f else top - t.size.height - 3f).coerceIn(0f, size.height - t.size.height)
-                if (zLabels.none { kotlin.math.abs(it - ly) < t.size.height + 2 } && kotlin.math.abs(ly + t.size.height / 2f - yl) > t.size.height) {
+                // (5)+(6) the label inside the band, on the right next to the price, with the strength dots
+                val st = z.strength.coerceIn(1, 4)
+                val t = measurer.measure(zoneText(z, s.asset) + " " + "●".repeat(st) + "○".repeat(4 - st),
+                    small.copy(color = col, fontSize = 10.sp, textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
+                    softWrap = false, maxLines = 1)
+                val th = t.size.height
+                var ly = (mid - th / 2f)
+                // over the price line: just outside the band instead
+                if (kotlin.math.abs(ly + th / 2f - yl) < th * 0.9f) ly = if (isSup) top + hgt + 2f else top - th - 2f
+                ly = ly.coerceIn(0f, plotH - th)
+                val lx = (plotW - t.size.width - 10f).coerceAtLeast(4f)
+                if (zLabels.none { kotlin.math.abs(it - ly) < th + 2 } && kotlin.math.abs(ly + th / 2f - yl) > th * 0.6f) {
                     zLabels += ly
-                    drawRoundRect(Color(0xE6000000), O(4f, ly - 1f), androidx.compose.ui.geometry.Size(t.size.width + 10f, t.size.height + 2f),
+                    drawRoundRect(Color(0xD9000000), O(lx - 5f, ly - 1f), androidx.compose.ui.geometry.Size(t.size.width + 10f, th + 2f),
                         androidx.compose.ui.geometry.CornerRadius(6f))
-                    drawText(t, topLeft = O(9f, ly))
+                    drawText(t, topLeft = O(lx, ly))
                 }
             }
             // one clean line per level (red = ceiling, green = floor) — only when the zones are not available
@@ -1954,8 +1992,6 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
                 drawLine(col.copy(alpha = 0.9f), O(0f, y(l.price)), O(w, y(l.price)), 3f)
                 priceLabel(l.price, y(l.price), col)
             }
-            // the candles fill 82 % of the width: the space on the right is the future, where the scenarios are drawn
-            val plotW = if (back < 1f && zm != null) w * 0.82f else w
             val cw = plotW / n
             for (i in 0 until n) {
                 val up = cc[i] >= o[i]
@@ -1971,29 +2007,77 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
                 val x1 = w * 0.96f
                 val dash = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f, 7f))
                 fun path(z: com.goldaiquant.app.ZoneMap.Zone, col: Color) {
-                    val to = y(z.mid).coerceIn(4f, size.height - 4f)
+                    val to = y(z.mid).coerceIn(4f, plotH - 4f)
                     drawLine(col, O(x0, yl), O(x1, to), 3f, pathEffect = dash, cap = androidx.compose.ui.graphics.StrokeCap.Round)
                     drawCircle(col, 5f, O(x1, to))
                     val pct = (z.mid - live) / live * 100
                     val t = measurer.measure(String.format(Locale.US, "%+.1f%%", pct), small.copy(color = col,
                         textDirection = androidx.compose.ui.text.style.TextDirection.Ltr), softWrap = false, maxLines = 1)
                     drawText(t, topLeft = O((x1 - t.size.width / 2f).coerceAtMost(w - t.size.width.toFloat()),
-                        (if (z.mid > live) to - t.size.height - 6f else to + 6f).coerceIn(0f, size.height - t.size.height)))
+                        (if (z.mid > live) to - t.size.height - 6f else to + 6f).coerceIn(0f, plotH - t.size.height)))
                 }
                 // the target: the zone AFTER the first one (breaking the first is the condition); the first if none after it
                 (zm.upNext ?: zm.upTrigger)?.let { path(it, BuyGreen) }
                 (zm.downNext ?: zm.downTrigger)?.let { path(it, SellRed) }
             }
-            if (yl in 0f..size.height) {
+            // (3) time axis: four dates under the candles
+            val axisStyle = small.copy(color = TextDim, fontWeight = FontWeight.Normal, fontSize = 10.sp,
+                textDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
+            val fmtT = java.text.SimpleDateFormat(if (tf == "H1") "d/M HH:mm" else "d/M", Locale.US)
+            drawLine(Color.White.copy(alpha = 0.12f), O(0f, plotH), O(w, plotH), 1f)
+            val every = maxOf(1, n / 4)
+            var i0 = every / 2
+            while (i0 < n) {
+                val tl = measurer.measure(fmtT.format(java.util.Date(tt[i0])), axisStyle, softWrap = false, maxLines = 1)
+                val cx = cw * i0 + cw / 2
+                drawText(tl, topLeft = O((cx - tl.size.width / 2f).coerceIn(0f, w - tl.size.width), plotH + 2f))
+                i0 += every
+            }
+            if (yl in 0f..plotH) {
                 drawLine(Color.White, O(0f, yl), O(w, yl), 1.5f, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f, 8f)))
                 val t = measurer.measure(fmtP(live), small.copy(color = Color.Black, fontWeight = FontWeight.Black),
                     softWrap = false, maxLines = 1)
                 val ty = clampY(yl - t.size.height / 2f, t.size.height)
                 drawRect(Gold, O(w + 2f, ty - 2f), androidx.compose.ui.geometry.Size(gutter - 4f, t.size.height + 4f))
                 drawText(t, topLeft = O(w + 8f, ty))
+                // (4) time left before this candle closes (hour candle in «ساعات», daily candle otherwise)
+                if (!closed) {
+                    val per = if (tf == "H1") 3_600_000L else 86_400_000L
+                    val left = per - (nowMs % per)
+                    val txt = if (tf == "H1") String.format(Locale.US, "%02d:%02d", left / 60_000, left / 1000 % 60)
+                        else String.format(Locale.US, "%02d:%02d", left / 3_600_000, left / 60_000 % 60)
+                    val ct = measurer.measure(txt, small.copy(color = Gold, fontSize = 10.sp,
+                        textDirection = androidx.compose.ui.text.style.TextDirection.Ltr), softWrap = false, maxLines = 1)
+                    val cy = (ty + t.size.height + 3f).coerceAtMost(plotH - ct.size.height)
+                    drawRect(Color(0xFF2A230F), O(w + 2f, cy), androidx.compose.ui.geometry.Size(gutter - 4f, ct.size.height + 2f))
+                    drawText(ct, topLeft = O(w + 2f + (gutter - 4f - ct.size.width) / 2f, cy + 1f))
+                }
+            }
+            // (2) long-press crosshair: the candle under the finger, its date and open / high / low / close
+            cross?.let { fx ->
+                val i = (fx / cw).toInt().coerceIn(0, n - 1)
+                val x = cw * i + cw / 2
+                val py = y(cc[i])
+                val dot = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(6f, 5f))
+                drawLine(Gold, O(x, 0f), O(x, plotH), 1.5f, pathEffect = dot)
+                drawLine(Gold, O(0f, py), O(w, py), 1.5f, pathEffect = dot)
+                val pt = measurer.measure(fmtP(cc[i]), small.copy(color = Color(0xFFF3E3AD)), softWrap = false, maxLines = 1)
+                val pty = clampY(py - pt.size.height / 2f, pt.size.height)
+                drawRect(Color(0xFF3A3220), O(w + 2f, pty - 2f), androidx.compose.ui.geometry.Size(gutter - 4f, pt.size.height + 4f))
+                drawText(pt, topLeft = O(w + 8f, pty))
+                val dt = measurer.measure(fmtT.format(java.util.Date(tt[i])), axisStyle.copy(color = Color(0xFFF3E3AD)), softWrap = false, maxLines = 1)
+                val dx = (x - dt.size.width / 2f).coerceIn(0f, w - dt.size.width)
+                drawRect(Color(0xFF3A3220), O(dx - 4f, plotH), androidx.compose.ui.geometry.Size(dt.size.width + 8f, axisH))
+                drawText(dt, topLeft = O(dx, plotH + 2f))
+                val ohlc = measurer.measure("O ${fmtP(o[i])}  H ${fmtP(hh[i])}  L ${fmtP(ll[i])}  C ${fmtP(cc[i])}",
+                    small.copy(color = Color(0xFFE8D9A8), fontSize = 10.sp, textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
+                    softWrap = false, maxLines = 1)
+                drawRoundRect(Color(0xF01D1A12), O(4f, 4f), androidx.compose.ui.geometry.Size(ohlc.size.width + 12f, ohlc.size.height + 6f),
+                    androidx.compose.ui.geometry.CornerRadius(8f))
+                drawText(ohlc, topLeft = O(10f, 7f))
             }
         }
-        Text(stringResource(if (zones.isNotEmpty()) R.string.chart_hint3 else R.string.chart_hint2), color = TextDim,
+        Text(stringResource(if (zones.isNotEmpty()) R.string.chart_hint4 else R.string.chart_hint2), color = TextDim,
             fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
         }
         picked?.let { z -> ZoneDetailCard(z, zm, s, (shownQPx(s, d) ?: live), cardMod, onBell) }

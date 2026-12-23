@@ -1884,6 +1884,7 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="zm_to_res">%1$s até a resistência</string>
     <string name="zm_to_sup">%1$s até o suporte</string>
     <string name="chart_hint3">Toque numa zona para ver detalhes · pince para ampliar · toque duplo para voltar</string>
+    <string name="chart_hint4">Toque numa zona · toque longo numa vela · pince para ampliar · toque duplo para voltar</string>
     <string name="cz_resistance">Zona de resistência</string>
     <string name="cz_support">Zona de suporte</string>
     <string name="cz_inside">O preço está dentro desta zona</string>

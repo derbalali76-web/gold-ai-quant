@@ -1885,6 +1885,7 @@ It usually bounces %2$d%% — your call</string>
     <string name="zm_to_res">%1$s to resistance</string>
     <string name="zm_to_sup">%1$s to support</string>
     <string name="chart_hint3">Tap a zone for its details · pinch to zoom · double-tap to reset</string>
+    <string name="chart_hint4">Tap a zone for details · long-press a candle · pinch to zoom · double-tap to reset</string>
     <string name="cz_resistance">Resistance zone</string>
     <string name="cz_support">Support zone</string>
     <string name="cz_inside">The price is inside this zone now</string>
