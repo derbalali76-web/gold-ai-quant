@@ -50,12 +50,21 @@ from typing import Optional
 
 from ideas import BARS, FEE, FILE as IDEAS, _append, _load, _ts
 
-VERSION = "our-trades-1.0"
+VERSION = "our-trades-1.2"
 # record-1.0 (owner 2026-12-20 «سجل جديد ... نثبته ونقفل عليه»): the rule, locked — tests/test_v62_record_lock.py fails on any change
-RULE = {"record": "1.0", "locked": "2026-12-20", "target": "+0.65 % (gold +15 USD)", "exit_pct": 5, "exit_hours": 48}
+RULE = {"record": "1.2", "locked": "2026-12-23", "target": "+0.65 % (gold +15 USD)", "exit_pct": 5, "exit_hours": 48,
+        "weak_now": False, "same_call_hours": 6}
+# record-1.2 (owner 2026-12-23 «نعم ... اريده ان يعطي توصيات جيدة وليس كل لحظات توصية تتغير يسجلها»):
+#  · a WEAK «اشترِ الآن» is not recorded (the app no longer says it either);
+#  · the same call repeated (an open BUY_NOW within the target distance, opened in the last 6 h) is one trade;
+#  · an older open trade no longer hides a new strong call (1.0 held every new call behind it).
+# Targets unchanged (owner: «10 دولار فما فوق … وانت قرر» — +15 USD / +0.65 % kept: net of the 0.15 % round-trip fee).
+# The whole record since 2026-12-09 is recomputed under 1.2 in new files (_04); _03 stays as it was, frozen.
+SINCE = "2026-12-09T21:08:56Z"
+SAME_CALL = timedelta(hours=6)
 ASSETS = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
-FILE = Path("studies") / "our_trades_03.jsonl"    # record-1.0 (owner 2026-12-20): one locked rule, a clean record
-STATE = Path("studies") / "our_trades_03_state.json"
+FILE = Path("studies") / "our_trades_04.jsonl"    # record-1.2 (owner 2026-12-23); _03 (record-1.0) is kept, frozen
+STATE = Path("studies") / "our_trades_04_state.json"
 OUT = Path("studies") / "our_trades_v2.json"
 
 
@@ -135,7 +144,8 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
     i = _active(ideas, t)
     if i and not blocked and i["kind"] == "BUY_NOW" and "BUY_NOW" in kinds and str(i.get("rule") or "").startswith("VIEW") \
             and i["buy_at"] is not None and i["seq"] not in st["used"] and t - i["at"] <= timedelta(hours=1) \
-            and not any(x["asset"] == a and x.get("kind") == "BUY_NOW"
+            and i.get("strength") != "WEAK" \
+            and not any(x["asset"] == a and x.get("kind") == "BUY_NOW" and _ts(x["opened"]) >= i["at"] - SAME_CALL
                         and abs(x["entry"] - float(i["buy_at"])) < target(a, x["entry"]) - x["entry"] for x in st["open"]):
         st["seq"] += 1
         tr = {"id": st["seq"], "asset": a, "idea": i["seq"], "entry": round(float(i["buy_at"]), 6), "opened": _iso(i["at"]),
@@ -297,7 +307,8 @@ def apply(repo: str = ".", now: Optional[datetime] = None) -> dict:
     (rp / "studies").mkdir(exist_ok=True)
     lines = _load(rp / FILE)
     sp = rp / STATE
-    st = json.loads(sp.read_text()) if sp.exists() else {"seq": 0, "open": [], "used": [], "last_bar": {}, "since": _iso(now)}
+    st = json.loads(sp.read_text()) if sp.exists() else {"seq": 0, "open": [], "used": [], "last_bar": {}, "since": SINCE,
+                                                         "recalc": False, "buy_now_from": SINCE, "buy_now_v": "0.3.1"}
     ideas = _ideas(rp)
     last, allb = {}, {}
     for a in ASSETS:

@@ -11,16 +11,19 @@ import ourtrades as O  # noqa: E402
 
 
 def test_buy_side_rule_is_locked():
-    assert O.VERSION == "our-trades-1.0" and O.RULE["record"] == "1.0" and O.RULE["locked"] == "2026-12-20"
+    # record-1.2 (owner 2026-12-23): no WEAK «now», the same call within 6 h once, recomputed in new files _04
+    assert O.VERSION == "our-trades-1.2" and O.RULE["record"] == "1.2" and O.RULE["locked"] == "2026-12-23"
+    assert O.RULE["weak_now"] is False and O.RULE["same_call_hours"] == 6 and O.SINCE == "2026-12-09T21:08:56Z"
     assert O.PCT == 5.0 and O.TMAX == 48
     assert O.target("XAU", 3000.0) == 3015.0 and abs(O.target("BTC", 100.0) - 100.65) < 1e-9
-    assert str(O.FILE).endswith("our_trades_03.jsonl") and str(O.STATE).endswith("our_trades_03_state.json")
+    assert str(O.FILE).endswith("our_trades_04.jsonl") and str(O.STATE).endswith("our_trades_04_state.json")
 
 
 def test_sell_side_rule_is_locked():
     # record-1.1 (owner 2026-12-21 «الاقتراح 2»): + «بِع الآن», new files _04, recomputed from 2026-12-11
-    assert S.VERSION == "our-sells-1.1" and S.RULE["record"] == "1.1" and S.RULE["locked"] == "2026-12-21"
+    assert S.VERSION == "our-sells-1.2" and S.RULE["record"] == "1.2" and S.RULE["locked"] == "2026-12-23"
+    assert S.RULE["weak_now"] is False and S.RULE["same_call_hours"] == 6
     assert S.RULE["sell_now"] is True and S.SINCE == "2026-12-11T16:46:53Z"
     assert S.PCT == 5.0 and S.TMAX == 48
     assert S.target("XAU", 3000.0) == 2985.0 and abs(S.target("BTC", 100.0) - 99.35) < 1e-9
-    assert str(S.FILE).endswith("our_sells_04.jsonl") and str(S.STATE).endswith("our_sells_04_state.json")
+    assert str(S.FILE).endswith("our_sells_05.jsonl") and str(S.STATE).endswith("our_sells_05_state.json")

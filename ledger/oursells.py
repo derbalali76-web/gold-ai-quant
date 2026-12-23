@@ -26,15 +26,20 @@ from typing import Optional
 
 from ideas import BARS, FEE, FILE as IDEAS, _append, _load, _ts
 
-VERSION = "our-sells-1.1"
+VERSION = "our-sells-1.2"
 # record-1.0 (owner 2026-12-20 «سجل جديد ... نثبته ونقفل عليه»): the rule, locked — tests/test_v62_record_lock.py fails on any change
 # record-1.1 (owner 2026-12-21 «الاقتراح 2»): + «بِع الآن» (SELL_REBUY) recorded, record recomputed from 2026-12-11
-RULE = {"record": "1.1", "locked": "2026-12-21", "sell_now": True, "target": "−0.65 % (gold −15 USD)", "exit_pct": 5, "exit_side": "rise", "exit_hours": 48}
+RULE = {"record": "1.2", "locked": "2026-12-23", "sell_now": True, "target": "−0.65 % (gold −15 USD)", "exit_pct": 5, "exit_side": "rise", "exit_hours": 48,
+        "weak_now": False, "same_call_hours": 6}
+# record-1.2 (owner 2026-12-23, after «بعت في 3606 واشتريت من 3588 مرتين … لم يسجل»): an old open sale no longer hides a
+# new call; the same call within 6 h is one trade; a WEAK «بِع الآن» is not recorded (the app no longer says it).
+# Recomputed since 2026-12-11 in new files (_05); _04 (record-1.1) stays as it was, frozen.
+SAME_CALL = timedelta(hours=6)
 TMAX = 48     # 0.3 (owner 2026-12-20): 48 h and 5 %, one rule for both sides
 PCT = 5.0
 ASSETS = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
-FILE = Path("studies") / "our_sells_04.jsonl"    # record-1.1 (owner 2026-12-21); _03 (record-1.0) is kept, frozen
-STATE = Path("studies") / "our_sells_04_state.json"
+FILE = Path("studies") / "our_sells_05.jsonl"    # record-1.2 (owner 2026-12-23); _03, _04 are kept, frozen
+STATE = Path("studies") / "our_sells_05_state.json"
 SINCE = "2026-12-11T16:46:53Z"                   # the sell record's start (record-1.0 «since»)
 OUT = Path("studies") / "our_sells_v1.json"
 
@@ -101,8 +106,8 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
     # 1.1: «بِع الآن» — said before this hour began, so this whole hour already counts for its exits
     i = _active(ideas, t)
     if i and i["kind"] == "SELL_REBUY" and str(i.get("rule") or "").startswith("VIEW") and i["sell_at"] is not None \
-            and i["seq"] not in st["used"] and t - i["at"] <= timedelta(hours=1) \
-            and not any(x["asset"] == a and x.get("kind") == "SELL_NOW"
+            and i["seq"] not in st["used"] and t - i["at"] <= timedelta(hours=1) and i.get("strength") != "WEAK" \
+            and not any(x["asset"] == a and x.get("kind") == "SELL_NOW" and _ts(x["opened"]) >= i["at"] - SAME_CALL
                         and abs(x["entry"] - float(i["sell_at"])) < x["entry"] - target(a, x["entry"]) for x in st["open"]):
         st["seq"] += 1
         tr = {"id": st["seq"], "asset": a, "idea": i["seq"], "entry": round(float(i["sell_at"]), 6), "opened": _iso(i["at"]),
@@ -133,7 +138,8 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
     i = _active(ideas, t)
     if i and i["kind"] == "HOLD_SELL_ABOVE" and str(i.get("rule") or "").startswith("VIEW") and i["sell_at"] is not None \
             and i["seq"] not in st["used"] and h >= float(i["sell_at"]) \
-            and not any(x["asset"] == a and abs(x["entry"] - max(float(i["sell_at"]), o)) < x["entry"] - target(a, x["entry"])
+            and not any(x["asset"] == a and _ts(x["opened"]) >= t - SAME_CALL
+                        and abs(x["entry"] - max(float(i["sell_at"]), o)) < x["entry"] - target(a, x["entry"])
                         for x in st["open"]):
         e = max(float(i["sell_at"]), o)
         st["seq"] += 1
