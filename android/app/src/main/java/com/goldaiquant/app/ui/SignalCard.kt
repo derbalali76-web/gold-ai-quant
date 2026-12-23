@@ -284,6 +284,18 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
                       event: com.goldaiquant.app.CalEvent? = null, eventNow: Boolean = false, trend: String? = null,
                       horizon: String = "HOURS", showTrend: Boolean = true) {
     val lv = pl.level
+    // owner 2026-12-23 («نعم»): the grid bot's «real move» measure — the last 3 hours against the usual hourly noise ×√3;
+    // ≥ 2 is a real move (not noise). Signed: + up, − down.
+    var moveZ by remember(asset) { mutableStateOf<Double?>(null) }
+    val zCtx = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(asset, horizon) {
+        if (horizon != "HOURS") return@LaunchedEffect
+        val p = zCtx.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)
+        val url = p.getString("server_url", null) ?: return@LaunchedEffect
+        moveZ = try {
+            com.goldaiquant.app.MarketClient(url, p.getString("token", "") ?: "").bars(asset, "H1", 30)?.c?.let { cl: List<Double> -> realMoveZ(cl) }
+        } catch (e: Exception) { null }
+    }
     // owner 2026-12-11 (mockup «نعم»): the frame's trend is shown above the card, so the nearest level is never read as a
     // claim about the direction — and a forecast against the trend says so
     if (showTrend && trend != null && lv != null && pl.forecast != null) {
@@ -446,6 +458,26 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
                 fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
             Text(stringResource(R.string.vw_event_fc_stands), color = TextDim, fontSize = 12.5.sp, textAlign = TextAlign.Center)
             return@Column
+        }
+        // owner 2026-12-23 («تتغير التوصيات سريعا» → «نعم»): the price in the narrow middle (45–55 %) between the forecast's
+        // two levels gives no direction — the hourly forecast flipped there. A real move (|z| ≥ 2, its way) still counts.
+        val otM = pl.other
+        if (horizon == "HOURS" && price != null && otM != null && !stale) {
+            val lo = if (down) lv else otM; val hi = if (down) otM else lv
+            val pos = if (hi > lo) (price - lo) / (hi - lo) else 0.0
+            val real = moveZ?.let { z -> kotlin.math.abs(z) >= 2.0 && (z > 0) == !down } == true
+            if (pos in 0.45..0.55 && !real) {
+                Text(stringResource(R.string.vw_mid_title), color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Center)
+                Text(stringResource(R.string.vw_mid_sub), color = TextMain, fontSize = 14.sp, textAlign = TextAlign.Center,
+                    lineHeight = 21.sp)
+                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Chance(stringResource(R.string.vw_mid_buy), f(lo), OppGreen)
+                    Chance(stringResource(R.string.vw_mid_sell), f(hi), OppRed)
+                }
+                Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
+                return@Column
+            }
         }
         // owner 2026-12-23 («قال بع في 3580 فبعت ثم صعد»): a WEAK falling forecast never tells a holder «بِع الآن» —
         // it flipped within the hour that day. Hold and watch; the support zone is shown as information only.
@@ -950,4 +982,15 @@ internal fun BetterEntryCard(pl: com.goldaiquant.app.LedgerPlans.Plan, small: co
         }
         Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp)
     }
+}
+
+/** The grid bot's real-move measure (grid-pilot engine TREND_Z): the move of the last 3 closes against the mean hourly
+ *  move × √3. Null with too few bars. */
+internal fun realMoveZ(c: List<Double>): Double? {
+    if (c.size < 8) return null
+    val w = c.takeLast(25)
+    val noise = (1 until w.size).map { kotlin.math.abs(w[it] / w[it - 1] - 1) }.average()
+    if (noise <= 0) return null
+    val mv = c.last() / c[c.size - 4] - 1
+    return mv / (noise * kotlin.math.sqrt(3.0))
 }
