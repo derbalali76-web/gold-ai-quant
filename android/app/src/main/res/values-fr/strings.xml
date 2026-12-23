@@ -1900,4 +1900,8 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="pz_buy">achat</string>
     <string name="pz_sell">vente</string>
     <string name="pz_body">Nouvelle : %1$s\nAvant : %2$s\nOuvrez « Que faire ? » pour les détails.</string>
+    <string name="vw_weak_hold">Signal faible — gardez et surveillez</string>
+    <string name="vw_weak_hold_sub">La prévision est baissière mais faible et peut s’inverser à l’heure suivante. Vendre maintenant n’est pas conseillé.</string>
+    <string name="vw_weak_support">Support proche si le prix baisse</string>
+    <string name="vw_weak_up_cancel">Au-dessus de %1$s la baisse est annulée</string>
 </resources>
