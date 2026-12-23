@@ -1,7 +1,7 @@
 {
  "canonical": "derbalali76-web/gold-ai-quant:ledger/",
  "files": {
-  "README.md": "8fd3f7e98ee0066f7f170475784745f9465ddeab700663f6f2d4f9763afe7dac",
+  "README.md": "b0e972daf0f09cfd1c3d562dd0368540839ed7f9362922ecaf47f6a13874ee3a",
   "advice.py": "3364c5d4cec4cc768c15e7e8d02297f2e58105dee65b635ec294f88ff54b788b",
   "advice_units.py": "f8523041f6e6b3d68689557503e897ab55b53c3723895cd30fe8e5f715d18109",
   "chances.py": "cb289ec786e6e8dbd07216d3f38e29b1fac579232b338d502cd1a21204e2c6e9",
