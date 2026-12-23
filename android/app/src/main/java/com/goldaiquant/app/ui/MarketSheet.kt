@@ -40,7 +40,15 @@ internal fun MarketSheet(asset: String, onClose: () -> Unit) {
     val ctx = LocalContext.current
     var note by remember(asset) { mutableStateOf<MarketBrief.Note?>(null) }
     var done by remember(asset) { mutableStateOf(false) }
-    LaunchedEffect(asset) { note = MarketBrief.fetch(ctx, asset); done = true }
+    LaunchedEffect(asset) {
+        note = MarketBrief.fetch(ctx, asset); done = true
+        // 2026-12-23 (owner «حاولت عدة مرات»): the first note takes up to a minute — ask again by itself, no reopening
+        var tries = 0
+        while (note == null && MarketBrief.status == "WAIT" && tries < 12) {
+            kotlinx.coroutines.delay(10_000); tries++
+            note = MarketBrief.fetch(ctx, asset)
+        }
+    }
     DialogFrame(stringResource(R.string.mk_title) + " · " + stringResource(com.goldaiquant.app.Assets.nameRes(asset)), onClose) {
         Column(Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(6.dp)) {

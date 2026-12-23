@@ -68,3 +68,15 @@ def test_same_move_not_rewritten_every_hour(tmp_path):
     assert m.due("XAU") is None                           # same rise, 2 h later: no new «why»
     clock[0] = T0 + timedelta(hours=7)
     assert m.due("XAU") == "MOVE_UP"                      # after 6 h it may be written again
+
+
+def test_v70_error_is_per_asset_and_explained(tmp_path):
+    from goldquant import market_ai as MAI
+    def snap(a):
+        if a == "SOL":
+            raise RuntimeError("feed down")
+        return {"price": 1.0}
+    m = MAI.MarketAI(snap, lambda: [], str(tmp_path), key="k", post=lambda *a, **k: None)
+    assert m.refresh("SOL") is None
+    assert "no market data" in m.errors["SOL"] and "feed down" in m.errors["SOL"]
+    assert "XAU" not in m.errors

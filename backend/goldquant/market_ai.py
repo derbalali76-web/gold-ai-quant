@@ -118,6 +118,8 @@ class MarketAI:
         self.models = [m for m in ((model or os.environ.get("GEMINI_MODEL", "")), "gemini-3.5-flash", "gemini-2.5-flash",
                                    "gemini-flash-latest") if m]
         self.model = self.models[0]
+        # 2026-12-23 (owner: SOL note never came, no reason shown): why the LAST attempt for each asset failed
+        self.errors: dict = {}
         # owner 2026-12-22 (cost): a short note needs little hidden «thinking»; most of the paid output was thinking
         self.thinking = os.environ.get("GEMINI_THINKING", "low").strip().lower() or None
         if self.thinking in ("off", "none", "default"):
@@ -233,6 +235,7 @@ class MarketAI:
 
     def _ask(self, text: str) -> tuple[Optional[dict], list]:
         data = None
+        self.last_error = None
         for m in [self.model] + [x for x in self.models if x != self.model]:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent"
             body = _body(text, m, self.thinking)
@@ -275,13 +278,20 @@ class MarketAI:
 
     def refresh(self, asset: str, situation: Optional[str] = None) -> Optional[dict]:
         """One note for one asset; the old note stays if anything fails."""
-        if not self.enabled or not self._budget():
+        if not self.enabled:
+            return None
+        if not self._budget():
+            self.errors[asset] = "hourly limit reached — the note is written later"
             return None
         try:
             snap = self.snapshot(asset)
+        except Exception as e:  # noqa: BLE001
+            self.errors[asset] = f"no market data: {type(e).__name__}: {str(e)[:100]}"
+            return None
+        try:
             ev = self.calendar() or []
         except Exception:  # noqa: BLE001
-            return None
+            ev = []      # the note is still written without the calendar
         f = facts(asset, snap, ev)
         kind = situation or is_move(f, f.get("usual_day_move_pct"))
         sit = {"MOVE_UP": "a sharp RISE in the last hour (%s %%) — explain why it rose" % f.get("change_1h_pct"),
@@ -292,11 +302,14 @@ class MarketAI:
                                                 facts=json.dumps(f, ensure_ascii=False), situation=sit))
         except Exception as e:  # noqa: BLE001
             self.last_error = f"request failed: {type(e).__name__}"
+            self.errors[asset] = self.last_error
             return None
         if not note or not all(isinstance(note.get(l), dict) and note[l].get("why") for l in LANGS):
             self.last_error = self.last_error or "the answer was not the expected JSON"
+            self.errors[asset] = self.last_error
             return None
         self.last_error = None
+        self.errors.pop(asset, None)
         out = {"asset": asset, "at": self.clock().isoformat(), "state": kind or note.get("state") or "NORMAL",
                "move_pct": f.get("change_1h_pct") if kind else None, "price": f.get("price"),
                "id": f"{asset}-{self.clock().strftime('%Y%m%d%H%M')}", "sources": src,
