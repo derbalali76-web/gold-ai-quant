@@ -1904,4 +1904,8 @@
     <string name="vw_weak_hold_sub">التوقع هابط لكنه ضعيف، وقد ينقلب مع الساعة القادمة. لا ننصح بالبيع الآن.</string>
     <string name="vw_weak_support">الدعم القريب إن نزل السعر</string>
     <string name="vw_weak_up_cancel">فوق %1$s يُلغى الهبوط</string>
+    <string name="vw_weak_wait">الإشارة ضعيفة — انتظر ولا تشترِ الآن</string>
+    <string name="vw_weak_wait_sub">التوقع صاعد لكنه ضعيف، وقد ينقلب مع الساعة القادمة. لا ننصح بالشراء الآن.</string>
+    <string name="vw_weak_buy_zone">شراء أهدأ: الدعم الأقرب تحت السعر</string>
+    <string name="vw_weak_up_to">الصعود المتوقع حتى %1$s</string>
 </resources>

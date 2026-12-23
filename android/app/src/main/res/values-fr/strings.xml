@@ -1904,4 +1904,8 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="vw_weak_hold_sub">La prévision est baissière mais faible et peut s’inverser à l’heure suivante. Vendre maintenant n’est pas conseillé.</string>
     <string name="vw_weak_support">Support proche si le prix baisse</string>
     <string name="vw_weak_up_cancel">Au-dessus de %1$s la baisse est annulée</string>
+    <string name="vw_weak_wait">Signal faible — attendez, n’achetez pas maintenant</string>
+    <string name="vw_weak_wait_sub">La prévision est haussière mais faible et peut s’inverser à l’heure suivante. Acheter maintenant n’est pas conseillé.</string>
+    <string name="vw_weak_buy_zone">Achat plus calme : le support en dessous</string>
+    <string name="vw_weak_up_to">Hausse attendue jusqu’à %1$s</string>
 </resources>

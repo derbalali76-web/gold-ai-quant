@@ -1904,4 +1904,8 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="vw_weak_hold_sub">A previsão é de queda, mas fraca, e pode virar na próxima hora. Vender agora não é recomendado.</string>
     <string name="vw_weak_support">Suporte próximo se o preço cair</string>
     <string name="vw_weak_up_cancel">Acima de %1$s a queda é cancelada</string>
+    <string name="vw_weak_wait">Sinal fraco — espere, não compre agora</string>
+    <string name="vw_weak_wait_sub">A previsão é de alta, mas fraca, e pode virar na próxima hora. Comprar agora não é recomendado.</string>
+    <string name="vw_weak_buy_zone">Compra mais calma: o suporte abaixo</string>
+    <string name="vw_weak_up_to">Alta esperada até %1$s</string>
 </resources>
