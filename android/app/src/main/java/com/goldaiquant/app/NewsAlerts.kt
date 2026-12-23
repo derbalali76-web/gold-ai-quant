@@ -126,11 +126,17 @@ object NewsAlerts {
     /** The next moment worth an extra check: 3, 6, 10, 15, 20, 30 and 40 min after a release whose «what happened» is not
      *  sent yet (owner 2026-12-15: the actual value can reach the calendar some minutes late). */
     private val CHECKS = listOf(3, 6).map { it * 60L }
-    fun nextWake(p: SharedPreferences, now: Instant = Instant.now()): Long? =
-        p.getString("ff_json", null)?.let(::parse).orEmpty()
-            .filter { !p.getBoolean("nw_post_${it.time.epochSecond}_${it.kind}", false) }
+    // 2026-12-23 (owner: no notice before Core PCE / GDP): the «before» notice had no wake of its own — it waited for
+    // the 15-min timer, which a sleeping phone delays for hours. Now two wakes inside its window: 100 and 40 min before.
+    private val PRE = listOf(-100, -40).map { it * 60L }
+    fun nextWake(p: SharedPreferences, now: Instant = Instant.now()): Long? {
+        val evs = p.getString("ff_json", null)?.let(::parse).orEmpty()
+        val post = evs.filter { !p.getBoolean("nw_post_${it.time.epochSecond}_${it.kind}", false) }
             .flatMap { e -> CHECKS.map { e.time.epochSecond + it } }
-            .filter { it > now.epochSecond && it - now.epochSecond < 26 * 3600 }.minOrNull()
+        val pre = evs.filter { !p.getBoolean("nw_pre_${it.time.epochSecond}_${it.kind}", false) }
+            .flatMap { e -> PRE.map { e.time.epochSecond + it } }
+        return (post + pre).filter { it > now.epochSecond && it - now.epochSecond < 26 * 3600 }.minOrNull()
+    }
 
     /** [priceAt] (asset, epoch sec) = the price just before the release, when the phone slept through it. */
     fun run(ctx: Context, p: SharedPreferences, prices: Map<String, Double>, now: Instant = Instant.now(),

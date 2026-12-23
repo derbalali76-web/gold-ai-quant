@@ -78,9 +78,11 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val now = System.currentTimeMillis() / 1000
         val q = quotes.toMutableMap()
         for (a in alertAssets(prefs)) if (a !in q) LocalDecision.alertBars(a, now - 3 * 3600, now).lastOrNull()?.let { q[a] = it.c }
+        // 2026-12-23: notifications not allowed → nothing is marked «sent» (it was marked, then dropped for good)
+        if (!ready(ctx)) { NewsAlerts.refresh(prefs); NewsAlerts.nextWake(prefs)?.let { wakeAt(applicationContext, it) }; return }
         val notes = NewsAlerts.run(ctx, prefs, q) { a, t -> LocalDecision.alertBars(a, t - 3600, now).lastOrNull { it.t < t }?.c }
         NewsAlerts.nextWake(prefs)?.let { wakeAt(applicationContext, it) }
-        if (notes.isEmpty() || !ready(ctx)) return
+        if (notes.isEmpty()) return
         val open = PendingIntent.getActivity(applicationContext, 11,
             Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE)
