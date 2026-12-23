@@ -1900,4 +1900,8 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="pz_buy">compra</string>
     <string name="pz_sell">venda</string>
     <string name="pz_body">Nova: %1$s\nAntes: %2$s\nAbra «O que fazer?» para os detalhes.</string>
+    <string name="vw_weak_hold">Sinal fraco — mantenha e acompanhe</string>
+    <string name="vw_weak_hold_sub">A previsão é de queda, mas fraca, e pode virar na próxima hora. Vender agora não é recomendado.</string>
+    <string name="vw_weak_support">Suporte próximo se o preço cair</string>
+    <string name="vw_weak_up_cancel">Acima de %1$s a queda é cancelada</string>
 </resources>
