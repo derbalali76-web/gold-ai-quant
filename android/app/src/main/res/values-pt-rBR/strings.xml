@@ -1914,4 +1914,8 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="ot_p_month">Este mês</string>
     <string name="ot_p_net">Operações fechadas, líquido</string>
     <string name="ot_p_open">+ %1$d abertas: %2$s agora</string>
+    <string name="vw_mid_title">Preço no meio — espere</string>
+    <string name="vw_mid_sub">O preço está entre suporte e resistência e o movimento não basta para indicar uma direção. Espere que se aproxime de um lado.</string>
+    <string name="vw_mid_buy">Comprar perto de</string>
+    <string name="vw_mid_sell">Vender perto de</string>
 </resources>

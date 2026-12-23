@@ -1914,4 +1914,8 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="ot_p_month">Este mes</string>
     <string name="ot_p_net">Operaciones cerradas, neto</string>
     <string name="ot_p_open">+ %1$d abiertas: %2$s ahora</string>
+    <string name="vw_mid_title">Precio en el medio — espera</string>
+    <string name="vw_mid_sub">El precio está entre soporte y resistencia y el movimiento no basta para dar una dirección. Espera a que se acerque a un lado.</string>
+    <string name="vw_mid_buy">Comprar cerca de</string>
+    <string name="vw_mid_sell">Vender cerca de</string>
 </resources>

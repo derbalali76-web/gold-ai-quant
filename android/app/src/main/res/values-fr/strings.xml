@@ -1914,4 +1914,8 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="ot_p_month">Ce mois</string>
     <string name="ot_p_net">Transactions clôturées, net</string>
     <string name="ot_p_open">+ %1$d ouvertes : %2$s maintenant</string>
+    <string name="vw_mid_title">Prix au milieu — attendez</string>
+    <string name="vw_mid_sub">Le prix est entre support et résistance et le mouvement ne suffit pas à donner une direction. Attendez qu’il approche d’un côté.</string>
+    <string name="vw_mid_buy">Acheter vers</string>
+    <string name="vw_mid_sell">Vendre vers</string>
 </resources>

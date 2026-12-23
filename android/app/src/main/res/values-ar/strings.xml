@@ -1914,4 +1914,8 @@
     <string name="ot_p_month">هذا الشهر</string>
     <string name="ot_p_net">صافي الصفقات المغلقة</string>
     <string name="ot_p_open">+ %1$d معلقة: %2$s الآن</string>
+    <string name="vw_mid_title">السعر في المنتصف — انتظر</string>
+    <string name="vw_mid_sub">السعر بين الدعم والمقاومة، والحركة الحالية لا تكفي لتحديد اتجاه. انتظر حتى يقترب من أحد الطرفين.</string>
+    <string name="vw_mid_buy">الشراء قرب</string>
+    <string name="vw_mid_sell">البيع قرب</string>
 </resources>
