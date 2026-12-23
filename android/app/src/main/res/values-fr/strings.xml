@@ -1884,6 +1884,7 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="zm_to_res">%1$s jusqu\'à la résistance</string>
     <string name="zm_to_sup">%1$s jusqu\'au support</string>
     <string name="chart_hint3">Touchez une zone pour ses détails · pincez pour zoomer · double-touchez pour revenir</string>
+    <string name="chart_hint4">Touchez une zone · appui long sur une bougie · pincez pour zoomer · double-touchez pour revenir</string>
     <string name="cz_resistance">Zone de résistance</string>
     <string name="cz_support">Zone de support</string>
     <string name="cz_inside">Le prix est dans cette zone</string>
