@@ -1023,7 +1023,8 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
     @app.get("/market/brief")
     def market_brief(asset: str = Query("XAU")):
         b = market_ai.get(asset)
-        return {"available": b is not None, "enabled": market_ai.enabled, "brief": b, "error": market_ai.last_error,
+        err = None if b is not None else market_ai.errors.get(asset.upper())
+        return {"available": b is not None, "enabled": market_ai.enabled, "brief": b, "error": err,
                 "model": market_ai.model if market_ai.enabled else None}
 
     @app.get("/market/stats", dependencies=[Depends(auth)])
