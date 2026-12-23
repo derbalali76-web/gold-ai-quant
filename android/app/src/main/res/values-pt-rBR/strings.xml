@@ -1894,4 +1894,6 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="cz_next_down">Se romper: próximo alvo %1$s</string>
     <string name="cz_bell_on">Avise-me quando tocar</string>
     <string name="cz_bell_off">Alerta ativo · toque para cancelar</string>
+    <string name="vw_zone_buy_at">Primeiro toque (entrada registrada): %1$s</string>
+    <string name="vw_zone_sell_at">Primeiro toque: %1$s</string>
 </resources>

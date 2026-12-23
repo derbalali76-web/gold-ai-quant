@@ -1895,4 +1895,6 @@ It usually bounces %2$d%% — your call</string>
     <string name="cz_next_down">If it breaks: next target %1$s</string>
     <string name="cz_bell_on">Alert me when it is touched</string>
     <string name="cz_bell_off">Alert on · tap to cancel</string>
+    <string name="vw_zone_buy_at">First touch (recorded entry): %1$s</string>
+    <string name="vw_zone_sell_at">First touch: %1$s</string>
 </resources>

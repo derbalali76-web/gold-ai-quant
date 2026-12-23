@@ -1894,4 +1894,6 @@
     <string name="cz_next_down">إن كسرها هبوطاً: الهدف التالي %1$s</string>
     <string name="cz_bell_on">نبّهني عند لمسها</string>
     <string name="cz_bell_off">التنبيه مفعّل · اضغط للإلغاء</string>
+    <string name="vw_zone_buy_at">أول لمس (سعر التسجيل في «صفقاتنا»): %1$s</string>
+    <string name="vw_zone_sell_at">أول لمس: %1$s</string>
 </resources>
