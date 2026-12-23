@@ -1896,4 +1896,8 @@
     <string name="cz_bell_off">التنبيه مفعّل · اضغط للإلغاء</string>
     <string name="vw_zone_buy_at">أول لمس (سعر التسجيل في «صفقاتنا»): %1$s</string>
     <string name="vw_zone_sell_at">أول لمس: %1$s</string>
+    <string name="pz_title">%1$s · تغيّرت منطقة %2$s</string>
+    <string name="pz_buy">الشراء</string>
+    <string name="pz_sell">البيع</string>
+    <string name="pz_body">الجديدة: %1$s\nالسابقة: %2$s\nافتح «ماذا أفعل؟» للتفاصيل.</string>
 </resources>

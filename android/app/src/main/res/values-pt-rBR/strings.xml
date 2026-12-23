@@ -1896,4 +1896,8 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="cz_bell_off">Alerta ativo · toque para cancelar</string>
     <string name="vw_zone_buy_at">Primeiro toque (entrada registrada): %1$s</string>
     <string name="vw_zone_sell_at">Primeiro toque: %1$s</string>
+    <string name="pz_title">%1$s · a zona de %2$s mudou</string>
+    <string name="pz_buy">compra</string>
+    <string name="pz_sell">venda</string>
+    <string name="pz_body">Nova: %1$s\nAntes: %2$s\nAbra «O que fazer?» para os detalhes.</string>
 </resources>
