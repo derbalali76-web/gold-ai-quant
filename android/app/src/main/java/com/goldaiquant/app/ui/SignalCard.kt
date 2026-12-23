@@ -461,6 +461,22 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
             return@Column
         }
+        // owner 2026-12-23 («اضف الاصلاح لمن يملك سيولة ايضا»): a WEAK rising forecast never tells a cash holder
+        // «اشترِ الآن» — wait; the zones are shown as information only (the public record is unchanged)
+        if (!hold && !down && pl.strength == "WEAK" && !stale) {
+            Text(stringResource(R.string.vw_weak_wait), color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center)
+            Text(stringResource(R.string.vw_weak_wait_sub), color = TextMain, fontSize = 14.sp, textAlign = TextAlign.Center,
+                lineHeight = 21.sp)
+            ot?.let {
+                Text(stringResource(R.string.vw_weak_buy_zone), color = TextDim, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+                Text(f(it), color = OppGreen, fontSize = 24.sp, fontWeight = FontWeight.Black)
+            }
+            Text(stringResource(R.string.vw_weak_up_to, f(lv)), color = Color(0xFF9FD8B0), fontSize = 13.sp,
+                textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
+            Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
+            return@Column
+        }
         // audit 2026-12-10: «اشترِ الآن» with no support under the price (lows) is not offered — wait
         if (!hold && !down && pl.other == null) {
             Text(stringResource(R.string.vw_wait), color = WaitGold, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)

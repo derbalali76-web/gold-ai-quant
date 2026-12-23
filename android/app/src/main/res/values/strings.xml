@@ -1905,4 +1905,8 @@ It usually bounces %2$d%% — your call</string>
     <string name="vw_weak_hold_sub">The forecast points down but it is weak and may turn with the next hour. Selling now is not advised.</string>
     <string name="vw_weak_support">Nearest support if the price falls</string>
     <string name="vw_weak_up_cancel">Above %1$s the fall is cancelled</string>
+    <string name="vw_weak_wait">Weak signal — wait, don’t buy now</string>
+    <string name="vw_weak_wait_sub">The forecast points up but it is weak and may turn with the next hour. Buying now is not advised.</string>
+    <string name="vw_weak_buy_zone">A calmer buy: the support below</string>
+    <string name="vw_weak_up_to">The rise is expected up to %1$s</string>
 </resources>

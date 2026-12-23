@@ -1904,4 +1904,8 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="vw_weak_hold_sub">La previsión es bajista pero débil y puede girar en la próxima hora. No se aconseja vender ahora.</string>
     <string name="vw_weak_support">Soporte cercano si el precio baja</string>
     <string name="vw_weak_up_cancel">Por encima de %1$s la caída se anula</string>
+    <string name="vw_weak_wait">Señal débil — espera, no compres ahora</string>
+    <string name="vw_weak_wait_sub">La previsión es alcista pero débil y puede girar en la próxima hora. No se aconseja comprar ahora.</string>
+    <string name="vw_weak_buy_zone">Compra más tranquila: el soporte de abajo</string>
+    <string name="vw_weak_up_to">Subida esperada hasta %1$s</string>
 </resources>
