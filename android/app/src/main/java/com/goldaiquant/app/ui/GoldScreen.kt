@@ -1930,6 +1930,7 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
             val clampY = { yy: Float, hgt: Int -> yy.coerceIn(0f, plotH - hgt) }
             val yl = y(live)
             labels += yl
+            if (!closed) labels += yl + 14.dp.toPx()  // the countdown under the price tag
             fun priceLabel(p: Double, yy: Float, col: Color) {
                 val t = measurer.measure(fmtP(p), small.copy(color = col), softWrap = false, maxLines = 1)
                 if (labels.any { kotlin.math.abs(it - yy) < t.size.height + 4 }) return
@@ -1955,6 +1956,7 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
             // a band that would sit on top of one already drawn is left out, and each label sits on its own dark pill
             val bands = mutableListOf<Pair<Float, Float>>()
             val zLabels = mutableListOf<Float>()
+            val zDraw = mutableListOf<() -> Unit>()  // painted after the candles, so no candle covers a label
             zones.sortedBy { kotlin.math.abs(it.first.mid - live) }.forEach { (z, isSup) ->
                 val col = if (isSup) BuyGreen else SellRed
                 val mid = (y(z.high) + y(z.low)) / 2f
@@ -1978,12 +1980,16 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
                 // over the price line: just outside the band instead
                 if (kotlin.math.abs(ly + th / 2f - yl) < th * 0.9f) ly = if (isSup) top + hgt + 2f else top - th - 2f
                 ly = ly.coerceIn(0f, plotH - th)
-                val lx = (plotW - t.size.width - 10f).coerceAtLeast(4f)
+                val lx = 9f
                 if (zLabels.none { kotlin.math.abs(it - ly) < th + 2 } && kotlin.math.abs(ly + th / 2f - yl) > th * 0.6f) {
                     zLabels += ly
-                    drawRoundRect(Color(0xD9000000), O(lx - 5f, ly - 1f), androidx.compose.ui.geometry.Size(t.size.width + 10f, th + 2f),
-                        androidx.compose.ui.geometry.CornerRadius(6f))
-                    drawText(t, topLeft = O(lx, ly))
+                    zDraw += {
+                        drawRoundRect(Color(0xF2000000), O(lx - 5f, ly - 1f), androidx.compose.ui.geometry.Size(t.size.width + 10f, th + 2f),
+                            androidx.compose.ui.geometry.CornerRadius(6f))
+                        drawRoundRect(col.copy(alpha = 0.6f), O(lx - 5f, ly - 1f), androidx.compose.ui.geometry.Size(t.size.width + 10f, th + 2f),
+                            androidx.compose.ui.geometry.CornerRadius(6f), style = androidx.compose.ui.graphics.drawscope.Stroke(1f))
+                        drawText(t, topLeft = O(lx, ly))
+                    }
                 }
             }
             // one clean line per level (red = ceiling, green = floor) — only when the zones are not available
@@ -2001,6 +2007,7 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
                 val top = y(maxOf(o[i], cc[i])); val bot = y(minOf(o[i], cc[i]))
                 drawRect(col, O(cx - cw * 0.35f, top), androidx.compose.ui.geometry.Size(cw * 0.7f, maxOf(1.5f, bot - top)))
             }
+            zDraw.forEach { it() }
             // the two scenarios from the last candle: break the first zone → the next one (only when the last candle is in view)
             if (back < 1f && zm != null) {
                 val x0 = cw * (n - 1) + cw / 2

@@ -1884,7 +1884,7 @@
     <string name="zm_to_res">%1$s إلى المقاومة</string>
     <string name="zm_to_sup">%1$s إلى الدعم</string>
     <string name="chart_hint3">اضغط على منطقة لتفاصيلها · قرّب بإصبعين · نقرتان للعودة</string>
-    <string name="chart_hint4">اضغط على منطقة لتفاصيلها · اضغط مطوّلاً على شمعة · قرّب بإصبعين · نقرتان للعودة</string>
+    <string name="chart_hint4">اضغط على منطقة · مطوّلاً على شمعة · قرّب بإصبعين · نقرتان للعودة</string>
     <string name="cz_resistance">منطقة مقاومة</string>
     <string name="cz_support">منطقة دعم</string>
     <string name="cz_inside">السعر داخل هذه المنطقة الآن</string>
