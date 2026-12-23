@@ -662,6 +662,9 @@ def view_plan(a: str, holder: bool, price: float, sup_z: Optional[list], res_z: 
              "buy_at": None if (holder or not S) else round(float(price), 6),
              "sell_at": round(lv, 6), "invalid": other if other is not None else round(2 * price - lv, 6)}
     st = level_strength(z, days)
+    # owner 2026-12-23 (mockup «نعم»): the whole zone, display only — the level stays its first-touch edge (zone_high to
+    # buy, zone_low to sell), which is already the entry «صفقاتنا» records; no rule changes
+    i = {**i, "zone_low": round(float(z["zone_low"]), 6), "zone_high": round(float(z["zone_high"]), 6)}
     reach = None
     if days:
         r_, b_ = DAYS_STRENGTH[horizon][fc].get(st) or DAYS_TESTED[horizon][fc]
@@ -825,7 +828,8 @@ def write_plans(repo: Path, now: datetime, lines: list) -> dict:
             "up_level": d.get("up_level"), "buy2_at": d.get("buy2_at"), "tested": d.get("tested"), "side": d.get("side"),
             "forecast": d.get("forecast"), "level": d.get("level"), "other": d.get("other"), "reach": d.get("reach"),
             "bounce": d.get("bounce"), "strength": d.get("strength"), "edge": d.get("edge"),
-            "grade": d.get("grade"), "grade_pct": d.get("grade_pct")}
+            "grade": d.get("grade"), "grade_pct": d.get("grade_pct"),
+            "zone_low": d.get("zone_low"), "zone_high": d.get("zone_high")}
     (repo / PLANS).write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return out
 
