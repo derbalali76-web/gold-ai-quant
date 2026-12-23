@@ -64,13 +64,17 @@ private fun head(opened: String, kind: String?): String =
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun OurTradesPage(startAsset: String, onClose: () -> Unit) {
+internal fun OurTradesPage(startAsset: String, livePx: (String) -> Double? = { null }, onClose: () -> Unit) {
+    // owner 2026-12-23 («سعر الصفقات لا يتبع السعر اللحظي»): an open trade shows the live price, not the last hourly close
+    var tick by remember { mutableStateOf(0L) }
+    LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(5_000); tick = System.currentTimeMillis() } }
     var st by remember { mutableStateOf<OurTrades.Stats?>(null) }
     var loading by remember { mutableStateOf(true) }
     var side by remember { mutableStateOf(0) }   // 0 = شراء ثم بيع, 1 = بيع ثم إعادة شراء (owner 2026-12-11)
     LaunchedEffect(side) { loading = true; st = null; st = OurTrades.load(if (side == 0) OurTrades.URL else OurTrades.SELLS_URL); loading = false }
     var asset by remember { mutableStateOf(startAsset) }
     var tab by remember { mutableStateOf(0) }
+    var period by remember { mutableStateOf(0) }   // owner 2026-12-23 (mockup «نعم»): 0 all, 1 today, 2 this week, 3 this month
     var pick by remember { mutableStateOf(false) }
     val name = stringResource(Assets.nameRes(asset))
     FullPage(stringResource(R.string.ot_title), onClose) {
@@ -120,7 +124,32 @@ internal fun OurTradesPage(startAsset: String, onClose: () -> Unit) {
             }
         }
         Text(stringResource(R.string.ot_sub) + " " + stringResource(R.string.ot_hourly), color = TextDim, fontSize = 12.5.sp)
-        val sm = s.byAsset[asset] ?: OurTrades.Sum(0, 0, 0, null, 0.0, 0.0, 0.0)
+        // the period filter: a trade belongs to the day / week / month it was OPENED in (the phone's time zone)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(R.string.ot_p_all, R.string.ot_p_today, R.string.ot_p_week, R.string.ot_p_month).forEachIndexed { k, r ->
+                val on = period == k
+                Text(stringResource(r), color = if (on) Color(0xFF111111) else TextDim, fontSize = 12.5.sp,
+                    fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 1,
+                    modifier = Modifier.weight(1f).background(if (on) H2Gold else Color.Transparent, RoundedCornerShape(10.dp))
+                        .border(1.dp, if (on) H2Gold else Color(0xFF6B5A22), RoundedCornerShape(10.dp))
+                        .clickable(role = Role.Tab) { period = k }.padding(vertical = 7.dp))
+            }
+        }
+        val zone = java.time.ZoneId.systemDefault()
+        val today = java.time.LocalDate.now(zone)
+        val from: java.time.Instant? = when (period) {
+            1 -> today.atStartOfDay(zone).toInstant()
+            2 -> today.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY)).atStartOfDay(zone).toInstant()
+            3 -> today.withDayOfMonth(1).atStartOfDay(zone).toInstant()
+            else -> null
+        }
+        val inP = { opened: String -> from == null || (try { !java.time.Instant.parse(opened).isBefore(from) } catch (e: Exception) { false }) }
+        val wins = s.wins.filter { it.asset == asset && inP(it.opened) }
+        val open = s.open.filter { it.asset == asset && inP(it.opened) }
+        val stops = s.stops.filter { it.asset == asset && inP(it.opened) }
+        val smAll = s.byAsset[asset] ?: OurTrades.Sum(0, 0, 0, null, 0.0, 0.0, 0.0)
+        val sm = if (from == null) smAll else OurTrades.Sum(wins.size + stops.size + open.size, wins.size, open.size, null,
+            wins.sumOf { it.pct } + stops.sumOf { it.pct }, 0.0, 0.0, stops.size)
         // owner 2026-12-20: counts only — a circle of won / lost / open, no percentages on this page
         Donut(sm.wins, sm.stopped, sm.open)
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -128,11 +157,19 @@ internal fun OurTradesPage(startAsset: String, onClose: () -> Unit) {
             Box4("${sm.stopped}", stringResource(R.string.ot_lost), Dn, Modifier.weight(1f))
             Box4("${sm.open}", stringResource(R.string.ot_open), WaitGold, Modifier.weight(1f))
         }
+        if (from != null && sm.n > 0) {
+            val nowPct = open.sumOf { o -> (livePx(o.asset) ?: o.now)?.let { p -> (if (side == 1) o.entry / p - 1 else p / o.entry - 1) * 100 } ?: (o.nowPct ?: 0.0) }
+            val pc = { v: Double -> ltr((if (v >= 0) "+" else "−") + String.format(java.util.Locale.US, "%.2f", kotlin.math.abs(v)) + "%") }
+            val rb = RoundedCornerShape(12.dp)
+            Column(Modifier.fillMaxWidth().background(Color(0xFF14240F), rb).border(1.dp, Color(0xFF2E6B42), rb).padding(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(stringResource(R.string.ot_p_net), color = TextDim, fontSize = 12.sp)
+                Text(pc(sm.realized), color = if (sm.realized >= 0) Up else Dn, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                if (open.isNotEmpty()) Text(stringResource(R.string.ot_p_open, open.size, pc(nowPct)), color = TextDim, fontSize = 11.5.sp)
+            }
+        }
         if (sm.n > 0) Text(stringResource(R.string.ot_net_warn), color = TextDim, fontSize = 12.sp,
             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-        val wins = s.wins.filter { it.asset == asset }
-        val open = s.open.filter { it.asset == asset }
-        val stops = s.stops.filter { it.asset == asset }
         Row(Modifier.fillMaxWidth().background(Color(0xFF16140E), RoundedCornerShape(14.dp)).padding(4.dp)) {
             (listOf(stringResource(R.string.ot_tab_won, wins.size), stringResource(R.string.ot_tab_open, open.size)) +
                 listOf(stringResource(R.string.ot_tab_stop, stops.size))).forEachIndexed { k, l ->
@@ -166,12 +203,14 @@ internal fun OurTradesPage(startAsset: String, onClose: () -> Unit) {
         } else {
             if (open.isEmpty()) Empty(stringResource(R.string.ot_none_open))
             open.forEach { o ->
-                val hrs = o.days * 24
+                val seen = tick   // read so the card refreshes every 5 s
+                val nowPx = livePx(o.asset) ?: o.now
+                val hrs = hoursBetween(o.opened, java.time.Instant.ofEpochMilli(maxOf(seen, System.currentTimeMillis())).toString()).takeIf { it > 0 } ?: (o.days * 24)
                 val extra = if (o.sellIf != null) stringResource(R.string.ot_trailing, px(o.target), px(o.sellIf))
                     else com.goldaiquant.app.TradeDuration.doneBy(o.strength, hrs)?.let { stringResource(R.string.td_open_compare, it) }
                 TradeCard(Color(0xFF1D170A), Color(0xFF6B5A22), px(o.entry), stringResource(R.string.ot_open),
                     WaitGold, stringResource(if (side == 1) R.string.os_now_rebuy else R.string.ot_now_target),
-                    (o.now?.let { px(it) } ?: "—") + " · " + px(o.target), stringResource(R.string.ot_since), dur(hrs),
+                    (nowPx?.let { px(it) } ?: "—") + " · " + px(o.target), stringResource(R.string.ot_since), dur(hrs),
                     stringResource(if (side == 1) R.string.os_sold_when else R.string.ot_bought_at, ltr(at(o.opened))) +
                         (strengthText(o.strength)?.let { " · $it" } ?: ""), if (side == 1) null else extra,
                     if (side == 1) stringResource(R.string.os_sold_at) else null, head(o.opened, if (side == 1) null else o.kind))

@@ -1908,4 +1908,10 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="vw_weak_wait_sub">A previsão é de alta, mas fraca, e pode virar na próxima hora. Comprar agora não é recomendado.</string>
     <string name="vw_weak_buy_zone">Compra mais calma: o suporte abaixo</string>
     <string name="vw_weak_up_to">Alta esperada até %1$s</string>
+    <string name="ot_p_all">Tudo</string>
+    <string name="ot_p_today">Hoje</string>
+    <string name="ot_p_week">Esta semana</string>
+    <string name="ot_p_month">Este mês</string>
+    <string name="ot_p_net">Operações fechadas, líquido</string>
+    <string name="ot_p_open">+ %1$d abertas: %2$s agora</string>
 </resources>
