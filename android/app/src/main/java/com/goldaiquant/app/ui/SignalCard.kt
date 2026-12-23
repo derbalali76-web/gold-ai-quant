@@ -287,8 +287,14 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
     // owner 2026-12-23 («نعم»): the grid bot's «real move» measure — the last 3 hours against the usual hourly noise ×√3;
     // ≥ 2 is a real move (not noise). Signed: + up, − down.
     var moveZ by remember(asset) { mutableStateOf<Double?>(null) }
+    val zCtx = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(asset, horizon) {
-        if (horizon == "HOURS") moveZ = com.goldaiquant.app.Market.bars(asset, "H1", 30)?.c?.let { realMoveZ(it) }
+        if (horizon != "HOURS") return@LaunchedEffect
+        val p = zCtx.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)
+        val url = p.getString("server_url", null) ?: return@LaunchedEffect
+        moveZ = try {
+            com.goldaiquant.app.MarketClient(url, p.getString("token", "") ?: "").bars(asset, "H1", 30)?.c?.let { cl: List<Double> -> realMoveZ(cl) }
+        } catch (e: Exception) { null }
     }
     // owner 2026-12-11 (mockup «نعم»): the frame's trend is shown above the card, so the nearest level is never read as a
     // claim about the direction — and a forecast against the trend says so
