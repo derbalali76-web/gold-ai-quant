@@ -1908,4 +1908,10 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="vw_weak_wait_sub">La prévision est haussière mais faible et peut s’inverser à l’heure suivante. Acheter maintenant n’est pas conseillé.</string>
     <string name="vw_weak_buy_zone">Achat plus calme : le support en dessous</string>
     <string name="vw_weak_up_to">Hausse attendue jusqu’à %1$s</string>
+    <string name="ot_p_all">Tout</string>
+    <string name="ot_p_today">Aujourd’hui</string>
+    <string name="ot_p_week">Cette semaine</string>
+    <string name="ot_p_month">Ce mois</string>
+    <string name="ot_p_net">Transactions clôturées, net</string>
+    <string name="ot_p_open">+ %1$d ouvertes : %2$s maintenant</string>
 </resources>

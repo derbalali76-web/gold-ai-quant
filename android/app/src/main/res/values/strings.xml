@@ -1909,4 +1909,10 @@ It usually bounces %2$d%% — your call</string>
     <string name="vw_weak_wait_sub">The forecast points up but it is weak and may turn with the next hour. Buying now is not advised.</string>
     <string name="vw_weak_buy_zone">A calmer buy: the support below</string>
     <string name="vw_weak_up_to">The rise is expected up to %1$s</string>
+    <string name="ot_p_all">All</string>
+    <string name="ot_p_today">Today</string>
+    <string name="ot_p_week">This week</string>
+    <string name="ot_p_month">This month</string>
+    <string name="ot_p_net">Closed trades, net</string>
+    <string name="ot_p_open">+ %1$d open: %2$s now</string>
 </resources>

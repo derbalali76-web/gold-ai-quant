@@ -1908,4 +1908,10 @@
     <string name="vw_weak_wait_sub">التوقع صاعد لكنه ضعيف، وقد ينقلب مع الساعة القادمة. لا ننصح بالشراء الآن.</string>
     <string name="vw_weak_buy_zone">شراء أهدأ: الدعم الأقرب تحت السعر</string>
     <string name="vw_weak_up_to">الصعود المتوقع حتى %1$s</string>
+    <string name="ot_p_all">الكل</string>
+    <string name="ot_p_today">اليوم</string>
+    <string name="ot_p_week">هذا الأسبوع</string>
+    <string name="ot_p_month">هذا الشهر</string>
+    <string name="ot_p_net">صافي الصفقات المغلقة</string>
+    <string name="ot_p_open">+ %1$d معلقة: %2$s الآن</string>
 </resources>

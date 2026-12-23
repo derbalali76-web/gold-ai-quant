@@ -1908,4 +1908,10 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="vw_weak_wait_sub">La previsión es alcista pero débil y puede girar en la próxima hora. No se aconseja comprar ahora.</string>
     <string name="vw_weak_buy_zone">Compra más tranquila: el soporte de abajo</string>
     <string name="vw_weak_up_to">Subida esperada hasta %1$s</string>
+    <string name="ot_p_all">Todo</string>
+    <string name="ot_p_today">Hoy</string>
+    <string name="ot_p_week">Esta semana</string>
+    <string name="ot_p_month">Este mes</string>
+    <string name="ot_p_net">Operaciones cerradas, neto</string>
+    <string name="ot_p_open">+ %1$d abiertas: %2$s ahora</string>
 </resources>
