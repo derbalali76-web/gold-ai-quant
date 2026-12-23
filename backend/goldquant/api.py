@@ -421,6 +421,21 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
             btc = public_snapshot(b, with_bars=False) if b is not None else None
         return cash_hours_idea(a, public_snapshot(d, with_bars=False), btc)
 
+    from . import plan_watch as PW
+    plan_watch = PW.PlanWatch()
+
+    def plan_watch_step():
+        if not plan_watch.enabled and plan_watch.wake_at is None:
+            return
+        prices = {}
+        for a in ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE"):
+            try:
+                d = push_decision(a)
+                prices[a] = getattr(d, "quote", None) if d is not None else None
+            except Exception:  # noqa: BLE001
+                prices[a] = None
+        plan_watch.step(prices, wake=lambda: push.wake_all(str(int(time.time()))))
+
     def live_loop():
         time.sleep(20)
         while True:
@@ -432,6 +447,10 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
                 push.tick(push_decision, buy_idea=push_buy_idea)
             except Exception as exc:  # noqa: BLE001
                 logging.getLogger("goldquant.push").warning("push tick failed: %s", type(exc).__name__)
+            try:  # owner 2026-12-23: a broken plan zone asks the ledger for a run now, then wakes the phones
+                plan_watch_step()
+            except Exception as exc:  # noqa: BLE001
+                logging.getLogger("goldquant.push").warning("plan watch failed: %s", type(exc).__name__)
             time.sleep(max(30.0, LIVE_TTL / 2))
 
     if live_provider is not None and not mem and os.getenv("GOLDQUANT_BG_REFRESH", "1") == "1":

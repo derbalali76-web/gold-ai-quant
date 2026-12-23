@@ -1896,4 +1896,8 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="cz_bell_off">Alerte active · touchez pour annuler</string>
     <string name="vw_zone_buy_at">Premier contact (entrée enregistrée) : %1$s</string>
     <string name="vw_zone_sell_at">Premier contact : %1$s</string>
+    <string name="pz_title">%1$s · la zone d’%2$s a changé</string>
+    <string name="pz_buy">achat</string>
+    <string name="pz_sell">vente</string>
+    <string name="pz_body">Nouvelle : %1$s\nAvant : %2$s\nOuvrez « Que faire ? » pour les détails.</string>
 </resources>

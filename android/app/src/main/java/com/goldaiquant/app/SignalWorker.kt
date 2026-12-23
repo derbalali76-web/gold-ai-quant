@@ -38,6 +38,8 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         if (prefs.getBoolean("te_notify", false)) try { checkTrade(prefs) } catch (e: Exception) { }
         // owner 2026-12-21 (mockup «نعم»): «لماذا تحرّك السعر؟» — one notice per sharp move the market note explains
         try { for (a in alertAssets(prefs)) checkMarketMove(prefs, a) } catch (e: Exception) { }
+        // owner 2026-12-23 («اشعار اذا تغيرت منطقة الشراء او البيع»): the recorded HOURS plan's zone changed
+        try { for (a in alertAssets(prefs)) checkPlanZone(prefs, a) } catch (e: Exception) { }
         // owner 2026-12-21 (mockup «نعم»): the morning summary, whatever the other alert switches say
         try { if (MorningBrief.due(prefs)) sendMorning(prefs) } catch (e: Exception) { }
         // 2026-12-10 (owner «لم يعطي التطبيق اي اشعار ماذا حدث»): news alerts no longer depend on signal alerts
@@ -467,6 +469,35 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             .setContentText(body).setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .coin(applicationContext, asset).setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
         NotificationManagerCompat.from(applicationContext).notify(("lr$asset$hz" + p.seq + ev).hashCode(), n)
+    }
+
+    private fun checkPlanZone(prefs: android.content.SharedPreferences, asset: String) {
+        val hold = prefs.getString("position_$asset", "CASH") == "HOLD"
+        val p = LedgerPlans.current(asset, hold, System.currentTimeMillis(), null, "HOURS", allowLocal = false) ?: return
+        val lv = p.level ?: return
+        val fc = p.forecast ?: return
+        if (!p.view) return
+        val z = { lo: Double, hi: Double -> if (hi > lo) Assets.fmt(lo) + " – " + Assets.fmt(hi) else Assets.fmt(lo) }
+        val now = fc + "|" + z(p.zoneLow ?: lv, p.zoneHigh ?: lv)
+        val k = "plan_zone_${asset}_" + if (hold) "H" else "C"
+        val prev = prefs.getString(k, null)
+        if (prev == now) return
+        val ctx = LanguageStore.wrap(applicationContext, LanguageStore.resolve(applicationContext))
+        if (prev != null && !ready(ctx)) return      // kept until it can be shown
+        prefs.edit().putString(k, now).apply()
+        if (prev == null) return                     // the first plan seen: nothing changed yet
+        val word = ctx.getString(if (fc == "DOWN") R.string.pz_buy else R.string.pz_sell)
+        val title = ctx.getString(R.string.pz_title, ctx.getString(Assets.shortNameRes(asset)), word)
+        val body = ctx.getString(R.string.pz_body, "\u2066" + now.substringAfter('|') + "\u2069",
+            "\u2066" + prev.substringAfter('|') + "\u2069")
+        val open = PendingIntent.getActivity(applicationContext, 12,
+            Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_IMMUTABLE)
+        val n = NotificationCompat.Builder(applicationContext, CHANNEL).setSmallIcon(android.R.drawable.stat_notify_more)
+            .setContentTitle(title).setContentText(body.lineSequence().first())
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body)).coin(applicationContext, asset)
+            .setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
+        NotificationManagerCompat.from(applicationContext).notify(("pz$asset").hashCode(), n)
     }
 
     private fun ready(ctx: Context): Boolean {

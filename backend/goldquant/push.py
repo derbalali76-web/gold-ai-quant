@@ -296,6 +296,25 @@ class PushService:
                     c.execute("delete from devices where token=?", (dv["token"],))
         return {"configured": True, "mode": "wake", "slot": slot, "sent": sent}
 
+    def wake_all(self, tag: str) -> int:
+        """One silent «check» to every phone that follows something (plan watch: the plan on record just changed)."""
+        now = time.time()
+        sent = 0
+        if not self.configured:
+            return 0
+        with self._lock, self._db() as c:
+            for dv in self.devices():
+                assets = set(dv["assets"]) | {al["asset"] for al in dv["alerts"]}
+                if not assets:
+                    continue
+                key = f"plan|{tag}"
+                if self._seen(c, dv["token"], key):
+                    continue
+                if self.send(dv["token"], {"type": "check"}):
+                    c.execute("insert or replace into sent values (?, ?, ?)", (dv["token"], key, now))
+                    sent += 1
+        return sent
+
     @staticmethod
     def _gold_closed(now: float) -> bool:
         t = time.gmtime(now)

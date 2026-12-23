@@ -1897,4 +1897,8 @@ It usually bounces %2$d%% — your call</string>
     <string name="cz_bell_off">Alert on · tap to cancel</string>
     <string name="vw_zone_buy_at">First touch (recorded entry): %1$s</string>
     <string name="vw_zone_sell_at">First touch: %1$s</string>
+    <string name="pz_title">%1$s · the %2$s zone changed</string>
+    <string name="pz_buy">buy</string>
+    <string name="pz_sell">sell</string>
+    <string name="pz_body">New: %1$s\nBefore: %2$s\nOpen «What should I do?» for details.</string>
 </resources>
