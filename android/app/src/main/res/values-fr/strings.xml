@@ -1894,4 +1894,6 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="cz_next_down">Si elle cède : objectif suivant %1$s</string>
     <string name="cz_bell_on">M’alerter quand elle est touchée</string>
     <string name="cz_bell_off">Alerte active · touchez pour annuler</string>
+    <string name="vw_zone_buy_at">Premier contact (entrée enregistrée) : %1$s</string>
+    <string name="vw_zone_sell_at">Premier contact : %1$s</string>
 </resources>

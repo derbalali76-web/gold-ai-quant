@@ -1894,4 +1894,6 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="cz_next_down">Si se rompe: siguiente objetivo %1$s</string>
     <string name="cz_bell_on">Avísame cuando la toque</string>
     <string name="cz_bell_off">Alerta activa · toca para cancelar</string>
+    <string name="vw_zone_buy_at">Primer toque (entrada registrada): %1$s</string>
+    <string name="vw_zone_sell_at">Primer toque: %1$s</string>
 </resources>

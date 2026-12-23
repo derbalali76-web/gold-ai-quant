@@ -397,7 +397,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         if (!hold && down && !stale && (atLevel || (pl.finished == "TARGET" && !broken))) {
             Text(stringResource(R.string.vw_hit_frame, horizonName(horizon)), color = WaitGold, fontSize = 12.sp, textAlign = TextAlign.Center)
             Text(stringResource(R.string.vw_at_buy), color = WaitGold, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-            Text(f(lv), color = OppGreen, fontSize = 30.sp, fontWeight = FontWeight.Black)
+            LevelZone(pl, lv, OppGreen, 30, hold, down)
             if (horizon != "MONTH") BigDownWarning(asset, hold, price)
             NumRow(com.goldaiquant.app.TradeDuration.of(pl.strength).d1, listOf(
                 stringResource(R.string.vw_c_sell) to Pair(ltr(Assets.fmtLike(sellTarget(asset, lv), lv)), Color(0xFF9FD8B0)),
@@ -414,7 +414,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
                 else -> stringResource(R.string.vw_at_sell) to stringResource(R.string.vw_at_sell_sub)
             }
             Text(t, color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-            Text(f(lv), color = if (down) OppGreen else OppRed, fontSize = 36.sp, fontWeight = FontWeight.Black)
+            LevelZone(pl, lv, if (down) OppGreen else OppRed, 36, hold, down)
             strengthText(pl.strength)?.let { Text(it, color = WaitGold, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold) }
             Text(sub, color = TextMain, fontSize = 14.sp, textAlign = TextAlign.Center, lineHeight = 21.sp)
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -516,7 +516,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             else -> stringResource(R.string.vw_sell_at)
         }
         sub?.let { Text(it, color = TextMain, fontSize = 14.sp) }
-        Text(f(lv), color = if (hold && down) OppRed else OppGreen, fontSize = 30.sp, fontWeight = FontWeight.Black)
+        LevelZone(pl, lv, if (hold && down) OppRed else OppGreen, 30, hold, down)
         // owner 2026-12-21 (screenshot): a weak forecast says «الأفضل الانتظار» — no «فالآن أفضل» under it
         if (hold && down && pl.grade != "C") Text(stringResource(R.string.vw_sell_now_better), color = TextMain, fontSize = 14.sp, textAlign = TextAlign.Center)
         // owner 2026-12-20 (mockup «نعم», no scrolling): one row — «نسبة النجاح» and the prices that matter for this choice
@@ -550,6 +550,22 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         Text(stringResource(if (!hold) (if (asset == "XAU") R.string.vw_foot48_gold else R.string.vw_foot48) else R.string.vw_decide),
             color = TextDim, fontSize = 11.5.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
     }
+}
+
+/** owner 2026-12-23 (mockup «نعم»): the level as a ZONE «low – high»; under it the one price «صفقاتنا» records — the first
+ *  touch (top of a buy zone, bottom of a sell zone), which is the plan's level. A plan without its zone: the level alone. */
+@Composable
+internal fun LevelZone(pl: LedgerPlans.Plan, lv: Double, color: Color, size: Int, hold: Boolean, down: Boolean) {
+    val lo = pl.zoneLow; val hi = pl.zoneHigh
+    if (lo == null || hi == null || hi <= lo) {
+        Text(f(lv), color = color, fontSize = size.sp, fontWeight = FontWeight.Black)
+        return
+    }
+    Text(ltr(Assets.fmtLike(lo, lv) + " – " + Assets.fmtLike(hi, lv)), color = color, fontSize = (size - 6).sp,
+        fontWeight = FontWeight.Black, maxLines = 1)
+    val rec = !hold && down      // the cash buy is the one «صفقاتنا» records
+    Text(stringResource(if (rec) R.string.vw_zone_buy_at else R.string.vw_zone_sell_at, ltr(Assets.fmtLike(lv, lv))),
+        color = TextDim, fontSize = 12.sp, textAlign = TextAlign.Center)
 }
 
 /** our-trades-0.4: where the hours buy failed — «اشترِ الآن» at the support under the price (the forecast's other level),
