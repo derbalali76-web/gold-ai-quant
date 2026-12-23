@@ -64,7 +64,10 @@ private fun head(opened: String, kind: String?): String =
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun OurTradesPage(startAsset: String, onClose: () -> Unit) {
+internal fun OurTradesPage(startAsset: String, livePx: (String) -> Double? = { null }, onClose: () -> Unit) {
+    // owner 2026-12-23 («سعر الصفقات لا يتبع السعر اللحظي»): an open trade shows the live price, not the last hourly close
+    var tick by remember { mutableStateOf(0L) }
+    LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(5_000); tick = System.currentTimeMillis() } }
     var st by remember { mutableStateOf<OurTrades.Stats?>(null) }
     var loading by remember { mutableStateOf(true) }
     var side by remember { mutableStateOf(0) }   // 0 = شراء ثم بيع, 1 = بيع ثم إعادة شراء (owner 2026-12-11)
@@ -166,12 +169,14 @@ internal fun OurTradesPage(startAsset: String, onClose: () -> Unit) {
         } else {
             if (open.isEmpty()) Empty(stringResource(R.string.ot_none_open))
             open.forEach { o ->
-                val hrs = o.days * 24
+                val seen = tick   // read so the card refreshes every 5 s
+                val nowPx = livePx(o.asset) ?: o.now
+                val hrs = hoursBetween(o.opened, java.time.Instant.ofEpochMilli(maxOf(seen, System.currentTimeMillis())).toString()).takeIf { it > 0 } ?: (o.days * 24)
                 val extra = if (o.sellIf != null) stringResource(R.string.ot_trailing, px(o.target), px(o.sellIf))
                     else com.goldaiquant.app.TradeDuration.doneBy(o.strength, hrs)?.let { stringResource(R.string.td_open_compare, it) }
                 TradeCard(Color(0xFF1D170A), Color(0xFF6B5A22), px(o.entry), stringResource(R.string.ot_open),
                     WaitGold, stringResource(if (side == 1) R.string.os_now_rebuy else R.string.ot_now_target),
-                    (o.now?.let { px(it) } ?: "—") + " · " + px(o.target), stringResource(R.string.ot_since), dur(hrs),
+                    (nowPx?.let { px(it) } ?: "—") + " · " + px(o.target), stringResource(R.string.ot_since), dur(hrs),
                     stringResource(if (side == 1) R.string.os_sold_when else R.string.ot_bought_at, ltr(at(o.opened))) +
                         (strengthText(o.strength)?.let { " · $it" } ?: ""), if (side == 1) null else extra,
                     if (side == 1) stringResource(R.string.os_sold_at) else null, head(o.opened, if (side == 1) null else o.kind))
