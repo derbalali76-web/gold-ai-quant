@@ -44,15 +44,21 @@ trade; 0.3 held them all behind one old open trade, so it was reset and rebuilt,
 from __future__ import annotations
 
 import json
+
+try:
+    from . import noise
+except ImportError:
+    import noise
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
 from ideas import BARS, FEE, FILE as IDEAS, _append, _load, _ts
+import noise
 
-VERSION = "our-trades-1.2"
+VERSION = "our-trades-1.3"
 # record-1.0 (owner 2026-12-20 «سجل جديد ... نثبته ونقفل عليه»): the rule, locked — tests/test_v62_record_lock.py fails on any change
-RULE = {"record": "1.2", "locked": "2026-12-23", "target": "+0.65 % (gold +15 USD)", "exit_pct": 5, "exit_hours": 48,
+RULE = {"record": "1.3", "locked": "2026-12-24", "noise_filter": True, "target": "+0.65 % (gold +15 USD)", "exit_pct": 5, "exit_hours": 48,
         "weak_now": False, "same_call_hours": 6}
 # record-1.2 (owner 2026-12-23 «نعم ... اريده ان يعطي توصيات جيدة وليس كل لحظات توصية تتغير يسجلها»):
 #  · a WEAK «اشترِ الآن» is not recorded (the app no longer says it either);
@@ -60,11 +66,13 @@ RULE = {"record": "1.2", "locked": "2026-12-23", "target": "+0.65 % (gold +15 US
 #  · an older open trade no longer hides a new strong call (1.0 held every new call behind it).
 # Targets unchanged (owner: «10 دولار فما فوق … وانت قرر» — +15 USD / +0.65 % kept: net of the 0.15 % round-trip fee).
 # The whole record since 2026-12-09 is recomputed under 1.2 in new files (_04); _03 stays as it was, frozen.
+# record-1.3 (owner 2026-12-24 «2»): a «اشترِ الآن» is recorded only when the app shows it — the noise filter
+# (ledger/noise.py, the same numbers as the app). Recomputed again since 2026-12-09 in _05; _04 (1.2) stays, frozen.
 SINCE = "2026-12-09T21:08:56Z"
 SAME_CALL = timedelta(hours=6)
 ASSETS = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
-FILE = Path("studies") / "our_trades_04.jsonl"    # record-1.2 (owner 2026-12-23); _03 (record-1.0) is kept, frozen
-STATE = Path("studies") / "our_trades_04_state.json"
+FILE = Path("studies") / "our_trades_05.jsonl"    # record-1.3 (owner 2026-12-24); _03, _04 are kept, frozen
+STATE = Path("studies") / "our_trades_05_state.json"
 OUT = Path("studies") / "our_trades_v2.json"
 
 
@@ -107,7 +115,8 @@ def _ideas(repo: Path) -> dict:
         out[d["asset"]].append({"seq": e["seq"], "at": _ts(e["recorded_at"]), "exp": _ts(d["expires"]),
                                 "kind": d.get("kind"), "rule": d.get("rule"), "buy_at": d.get("buy_at"),
                                 "strength": d.get("strength"), "price": d.get("price"),
-                                "supports": d.get("supports") or [], "atr": d.get("atr_h1")})
+                                "supports": d.get("supports") or [], "atr": d.get("atr_h1"),
+                                "forecast": d.get("forecast"), "level": d.get("level"), "other": d.get("other")})
     return out
 
 
@@ -144,7 +153,7 @@ def step(repo: Path, lines: list, st: dict, a: str, bar: list, ideas: list, now:
     i = _active(ideas, t)
     if i and not blocked and i["kind"] == "BUY_NOW" and "BUY_NOW" in kinds and str(i.get("rule") or "").startswith("VIEW") \
             and i["buy_at"] is not None and i["seq"] not in st["used"] and t - i["at"] <= timedelta(hours=1) \
-            and i.get("strength") != "WEAK" \
+            and i.get("strength") != "WEAK" and noise.allows(a, bar[0], i) \
             and not any(x["asset"] == a and x.get("kind") == "BUY_NOW" and _ts(x["opened"]) >= i["at"] - SAME_CALL
                         and abs(x["entry"] - float(i["buy_at"])) < target(a, x["entry"]) - x["entry"] for x in st["open"]):
         st["seq"] += 1
@@ -316,6 +325,7 @@ def apply(repo: str = ".", now: Optional[datetime] = None) -> dict:
         bars = json.loads(f.read_text()) if f.exists() else []
         bars = [b for b in bars if _ts(b[0]) + timedelta(hours=1) <= now]
         allb[a] = bars
+    noise.HIST.update(allb)
     correct(rp, lines, st, allb, now)
     if st.get("recalc") is False:          # 0.4.1: once — the whole record again from «since» under 0.4, then on as usual
         for a in ASSETS:
