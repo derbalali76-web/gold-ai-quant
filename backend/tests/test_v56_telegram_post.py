@@ -52,6 +52,8 @@ def _fake(sent, photos):
     def api(token, method, params, photo=None):
         if method == "pinChatMessage":
             return {"ok": True}
+        if method == "getUpdates":
+            return {"ok": True, "result": []}
         sent.append(params.get("text") or params.get("caption") or "")
         if photo is not None:
             photos.append(photo)
@@ -116,3 +118,15 @@ def test_card_renders_when_fonts_and_bars_exist(tmp_path):
     d = {"asset": "XAU", "entry": 3656.48, "exit": 3671.48, "id": 2, "opened": "2026-12-24T07:53:03Z",
          "closed": "2026-12-24T11:00:00Z", "pnl_pct": 0.41}
     assert T.card("b", "WIN", d, bars, tmp_path / "c.png") and (tmp_path / "c.png").stat().st_size > 10000
+
+
+def test_tiktok_caption_and_drafts_channel(monkeypatch):
+    d = {"asset": "XAU", "entry": 3656.48, "exit": 3671.48, "id": 2, "opened": "2026-12-24T07:53:03Z",
+         "closed": "2026-12-24T11:00:00Z", "pnl_pct": 0.41}
+    c = T.tiktok_caption("b", "WIN", d, 0)
+    assert c.startswith("✅") and "#الذهب" in c and "ليس نصيحة مالية" in c
+    upd = {"ok": True, "result": [
+        {"channel_post": {"chat": {"id": -100111, "type": "channel", "username": "ai_quant_record"}}},
+        {"my_chat_member": {"chat": {"id": -100222, "type": "channel"}}}]}
+    monkeypatch.setattr(T, "api", lambda *a, **k: upd)
+    assert T.find_drafts("t", "@ai_quant_record") == -100222
