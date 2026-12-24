@@ -595,7 +595,8 @@ def video(side: str, kind: str, d: dict, bars: list, out: Path) -> bool:
 def find_drafts(token: str, main_chat: str) -> int | None:
     """The private channel the owner added the bot to (no public @name, not the main channel)."""
     j = api(token, "getUpdates", {"allowed_updates": json.dumps(["channel_post", "my_chat_member"]), "limit": "100"})
-    for u in reversed((j or {}).get("result") or []):
+    res = (j or {}).get("result")
+    for u in reversed(res if isinstance(res, list) else []):
         c = ((u.get("channel_post") or {}).get("chat") or (u.get("my_chat_member") or {}).get("chat") or {})
         if c.get("type") != "channel" or c.get("username") or str(c.get("id")) == str(main_chat):
             continue
