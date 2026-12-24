@@ -1919,4 +1919,7 @@ It usually bounces %2$d%% — your call</string>
     <string name="vw_mid_sub">The price is between support and resistance and the move is not enough to tell a direction. Wait for it to near one side.</string>
     <string name="vw_mid_buy">Buy near</string>
     <string name="vw_mid_sell">Sell near</string>
+    <string name="vw_nz_title">Choppy — the bigger trend has not changed</string>
+    <string name="vw_nz_sub_up">The forecast points down but the 2-day trend is still up, and it is not confirmed by two hourly closes under the last low. Better not to act now.</string>
+    <string name="vw_nz_sub_dn">The forecast points up but the 2-day trend is still down, and it is not confirmed by two hourly closes over the last high. Better not to act now.</string>
 </resources>

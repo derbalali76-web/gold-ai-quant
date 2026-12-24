@@ -287,13 +287,15 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
     // owner 2026-12-23 («نعم»): the grid bot's «real move» measure — the last 3 hours against the usual hourly noise ×√3;
     // ≥ 2 is a real move (not noise). Signed: + up, − down.
     var moveZ by remember(asset) { mutableStateOf<Double?>(null) }
+    var noise by remember(asset) { mutableStateOf<com.goldaiquant.app.Noise.R?>(null) }
     val zCtx = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(asset, horizon) {
         if (horizon != "HOURS") return@LaunchedEffect
         val p = zCtx.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)
         val url = p.getString("server_url", null) ?: return@LaunchedEffect
         moveZ = try {
-            com.goldaiquant.app.MarketClient(url, p.getString("token", "") ?: "").bars(asset, "H1", 30)?.c?.let { cl: List<Double> -> realMoveZ(cl) }
+            com.goldaiquant.app.MarketClient(url, p.getString("token", "") ?: "").bars(asset, "H1", 120)?.let { cd ->
+                noise = com.goldaiquant.app.Noise.eval(cd); realMoveZ(cd.c) }
         } catch (e: Exception) { null }
     }
     // owner 2026-12-11 (mockup «نعم»): the frame's trend is shown above the card, so the nearest level is never read as a
@@ -466,7 +468,26 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             val lo = if (down) lv else otM; val hi = if (down) otM else lv
             val pos = if (hi > lo) (price - lo) / (hi - lo) else 0.0
             val real = moveZ?.let { z -> kotlin.math.abs(z) >= 2.0 && (z > 0) == !down } == true
-            if (pos in 0.45..0.55 && !real) {
+            val nz = noise
+            val confirmed = real || (nz != null && (if (down) nz.confirmedDown else nz.confirmedUp))
+            // owner 2026-12-24 («طبق كل ما ذكرته»): a forecast against the higher frame (~2 days) waits for confirmation —
+            // two hourly closes beyond the last swing, or a real move its way
+            val against = nz?.higher != null && ((down && nz.higher == "UP") || (!down && nz.higher == "DOWN"))
+            if (against && !confirmed) {
+                Text(stringResource(R.string.vw_nz_title), color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Center)
+                Text(stringResource(if (nz?.higher == "UP") R.string.vw_nz_sub_up else R.string.vw_nz_sub_dn), color = TextMain,
+                    fontSize = 14.sp, textAlign = TextAlign.Center, lineHeight = 21.sp)
+                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Chance(stringResource(R.string.vw_mid_buy), f(lo), OppGreen)
+                    Chance(stringResource(R.string.vw_mid_sell), f(hi), OppRed)
+                }
+                Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
+                return@Column
+            }
+            // a choppy market (2 of: Choppiness > 61, ADX < 20, ER < 0.30) widens the «middle» to 40–60 %
+            val band = if (nz?.range == true) 0.40..0.60 else 0.45..0.55
+            if (pos in band && !confirmed) {
                 Text(stringResource(R.string.vw_mid_title), color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold,
                     textAlign = TextAlign.Center)
                 Text(stringResource(R.string.vw_mid_sub), color = TextMain, fontSize = 14.sp, textAlign = TextAlign.Center,
