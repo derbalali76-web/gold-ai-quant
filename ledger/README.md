@@ -15,6 +15,7 @@ gold (XAU/USD) and crypto (BTC, ETH, SOL — each with its own record in `stats.
   [OpenTimestamps](https://opentimestamps.org) (anchored in the Bitcoin blockchain, outside GitHub). A rewritten
   history would no longer match an anchor that already exists. Check an anchor: `pip install opentimestamps-client`
   then `ots verify anchors/YYYY-MM-DD.txt.ots` (proofs become verifiable a few hours after stamping).
+- **Frozen:** record 1.3 does not change before 2027-02-04; the live results count from 2026-12-24 (everything before is a recomputation).
 - **Trade records — record 1.3 (2026-12-24, owner decision):** a «buy now» / «sell now» is recorded only when the app shows it — the noise filter in `noise.py` (Choppiness / ADX / Efficiency Ratio, the 2-day trend, two hourly closes beyond the last swing, a real move). Recomputed in `studies/our_trades_05.jsonl` and `studies/our_sells_06.jsonl`; earlier files stay frozen.
 - **Previously — record 1.2 (2026-12-23):** a WEAK «buy now» / «sell now» is not recorded; the same call repeated within 6 h is one trade; an older open trade no longer hides a new call. Recomputed in `studies/our_trades_04.jsonl` (since 2026-12-09) and `studies/our_sells_05.jsonl` (since 2026-12-11); the earlier files stay frozen.
 - **Previously — record 1.0 (locked 2026-12-20):** «صفقاتنا» follows ONE rule: buy when the app said «اشترِ»
