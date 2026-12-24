@@ -58,6 +58,7 @@ fun AccountGate(content: @Composable () -> Unit) {
         st == null && !tried -> Box(Modifier.fillMaxSize().background(ABg), contentAlignment = Alignment.Center) {
             CircularProgressIndicator(color = AGold) }
         st == null -> OfflineScreen { tried = false; signed = Account.signedIn() }
+        st?.state == "other_device" -> OtherPhoneScreen { signed = Account.signedIn() }
         else -> content()
     }
 }
@@ -115,6 +116,45 @@ private fun OfflineScreen(onRetry: () -> Unit) {
         Text(stringResource(R.string.acc_retry), color = Color(0xFF2A2006), fontSize = 15.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 16.dp).background(AGold, RoundedCornerShape(10.dp)).clickable(onClick = onRetry)
                 .padding(horizontal = 22.dp, vertical = 10.dp))
+    }
+}
+
+/** owner 2026-12-24 («ايميل لهاتف واحد»): the account is held by another phone — take it here (once every 30 days)
+ *  or sign out and use another account. */
+@Composable
+private fun OtherPhoneScreen(onSignedOut: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val st by Account.status.collectAsState()
+    var busy by remember { mutableStateOf(false) }
+    var err by remember { mutableStateOf(false) }
+    val wait = st?.moveAfter?.let { try { java.time.Instant.parse(it) } catch (_: Exception) { null } }
+    Column(Modifier.fillMaxSize().background(ABg).padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center) {
+        Text(stringResource(R.string.op_title), color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center)
+        Text(stringResource(R.string.op_sub), color = Color(0xFFD8D2C6), fontSize = 14.sp, textAlign = TextAlign.Center,
+            lineHeight = 22.sp, modifier = Modifier.padding(top = 10.dp))
+        if (wait != null) {
+            val day = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd").format(wait.atZone(java.time.ZoneId.systemDefault()))
+            Text(stringResource(R.string.op_wait, day), color = AGold, fontSize = 14.sp, textAlign = TextAlign.Center,
+                lineHeight = 22.sp, modifier = Modifier.padding(top = 18.dp))
+        } else {
+            Text(stringResource(R.string.op_move), color = Color(0xFF2A2006), fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 18.dp).fillMaxWidth().background(AGold, RoundedCornerShape(10.dp))
+                    .clickable(enabled = !busy) {
+                        busy = true; err = false
+                        scope.launch { val r = Account.movePhone(ctx); busy = false; if (r == null || r == "no_device") err = true }
+                    }.padding(vertical = 11.dp))
+            Text(stringResource(R.string.op_move_note), color = TextDim, fontSize = 12.sp, textAlign = TextAlign.Center,
+                lineHeight = 18.sp, modifier = Modifier.padding(top = 8.dp))
+        }
+        if (busy) CircularProgressIndicator(color = AGold, modifier = Modifier.padding(top = 12.dp).height(22.dp))
+        if (err) Text(stringResource(R.string.acc_offline), color = Color(0xFFFF8A8A), fontSize = 13.sp,
+            textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
+        Text(stringResource(R.string.op_signout), color = AGold, fontSize = 14.sp,
+            modifier = Modifier.padding(top = 22.dp).clickable { Account.signOut(ctx); onSignedOut() }.padding(8.dp))
     }
 }
 

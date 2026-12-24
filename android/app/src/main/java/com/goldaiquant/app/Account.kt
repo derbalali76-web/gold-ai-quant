@@ -23,7 +23,8 @@ import org.json.JSONObject
 object Account {
     data class Status(val state: String, val trialDaysLeft: Int?, val trialEnds: String?, val subExpires: String?,
                       val plan: String?, val checkedAt: Long, val email: String?,
-                      val refCode: String? = null, val refSigned: Int = 0, val refPaid: Int = 0, val referred: Boolean = false) {
+                      val refCode: String? = null, val refSigned: Int = 0, val refPaid: Int = 0, val referred: Boolean = false,
+                      val moveAfter: String? = null) {
         val entitled: Boolean get() = state == "trial" || state == "subscribed"
     }
 
@@ -60,7 +61,7 @@ object Account {
         if (o.isNull("trial_days_left")) null else o.optInt("trial_days_left"), o.optString("trial_ends").ifBlank { null },
         o.optString("sub_expires").ifBlank { null }, o.optString("plan").ifBlank { null }, at, email,
         o.optString("ref_code").ifBlank { null }?.takeIf { it != "null" }, o.optInt("ref_signed"), o.optInt("ref_paid"),
-        o.optBoolean("referred"))
+        o.optBoolean("referred"), o.optString("move_after").ifBlank { null }?.takeIf { it != "null" })
 
     @SuppressLint("HardwareIds")
     private fun androidId(ctx: Context): String = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ANDROID_ID) ?: ""
@@ -129,6 +130,19 @@ object Account {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("status", txt).putLong("checked_at", now).apply()
         _status.value = parse(o, now, email())
         return o.optString("referral")
+    }
+
+    /** owner 2026-12-24 («ايميل لهاتف واحد»): this phone takes the account — «ok», «wait», «no_device», or null (no server). */
+    suspend fun movePhone(ctx: Context): String? {
+        val tok = idToken() ?: return null
+        val (c, txt) = try { post(ctx, "/account/move", JSONObject().put("id_token", tok).put("android_id", androidId(ctx))) }
+            catch (_: Exception) { return null }
+        if (c !in 200..299) return null
+        val o = JSONObject(txt)
+        val now = System.currentTimeMillis()
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("status", txt).putLong("checked_at", now).apply()
+        _status.value = parse(o, now, email())
+        return o.optString("move")
     }
 
     /** «حذف حسابي»: the server forgets the account, then the phone signs out. */

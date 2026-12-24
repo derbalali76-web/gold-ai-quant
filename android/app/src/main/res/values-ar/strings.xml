@@ -1921,4 +1921,10 @@
     <string name="vw_nz_title">تذبذب — الاتجاه الأكبر لم يتغيّر</string>
     <string name="vw_nz_sub_up">التوقع هابط لكن اتجاه اليومين ما زال صاعداً، ولم يتأكد بإغلاق ساعتين تحت آخر قاع. الأفضل عدم التصرف الآن.</string>
     <string name="vw_nz_sub_dn">التوقع صاعد لكن اتجاه اليومين ما زال هابطاً، ولم يتأكد بإغلاق ساعتين فوق آخر قمة. الأفضل عدم التصرف الآن.</string>
+    <string name="op_title">هذا الحساب مستعمل على هاتف آخر</string>
+    <string name="op_sub">حساب AI QUANT الواحد يعمل على هاتف واحد فقط.</string>
+    <string name="op_move">استعمل الحساب على هذا الهاتف</string>
+    <string name="op_move_note">سيتوقف الهاتف الآخر. يمكن نقل الحساب مرة كل 30 يوماً.</string>
+    <string name="op_wait">يمكنك نقل الحساب إلى هذا الهاتف ابتداءً من %1$s.</string>
+    <string name="op_signout">تسجيل الخروج</string>
 </resources>

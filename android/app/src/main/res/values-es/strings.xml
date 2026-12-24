@@ -1921,4 +1921,10 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="vw_nz_title">Agitado — la tendencia mayor no ha cambiado</string>
     <string name="vw_nz_sub_up">La previsión es bajista pero la tendencia de 2 días sigue alcista y no se confirma con dos cierres horarios bajo el último mínimo. Mejor no actuar ahora.</string>
     <string name="vw_nz_sub_dn">La previsión es alcista pero la tendencia de 2 días sigue bajista y no se confirma con dos cierres horarios sobre el último máximo. Mejor no actuar ahora.</string>
+    <string name="op_title">Esta cuenta se usa en otro teléfono</string>
+    <string name="op_sub">Una cuenta de AI QUANT funciona en un solo teléfono.</string>
+    <string name="op_move">Usar la cuenta en este teléfono</string>
+    <string name="op_move_note">El otro teléfono dejará de funcionar. Puedes mover la cuenta una vez cada 30 días.</string>
+    <string name="op_wait">Podrás mover la cuenta a este teléfono a partir del %1$s.</string>
+    <string name="op_signout">Cerrar sesión</string>
 </resources>

@@ -1922,4 +1922,10 @@ It usually bounces %2$d%% — your call</string>
     <string name="vw_nz_title">Choppy — the bigger trend has not changed</string>
     <string name="vw_nz_sub_up">The forecast points down but the 2-day trend is still up, and it is not confirmed by two hourly closes under the last low. Better not to act now.</string>
     <string name="vw_nz_sub_dn">The forecast points up but the 2-day trend is still down, and it is not confirmed by two hourly closes over the last high. Better not to act now.</string>
+    <string name="op_title">This account is in use on another phone</string>
+    <string name="op_sub">One AI QUANT account works on one phone only.</string>
+    <string name="op_move">Use the account on this phone</string>
+    <string name="op_move_note">The other phone will stop working. You can move the account once every 30 days.</string>
+    <string name="op_wait">You can move the account to this phone from %1$s.</string>
+    <string name="op_signout">Sign out</string>
 </resources>
