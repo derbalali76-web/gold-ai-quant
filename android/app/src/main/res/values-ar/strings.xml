@@ -1927,4 +1927,7 @@
     <string name="ph_move_note">سيتوقف الهاتف الآخر. يمكن نقل الحساب مرة كل 30 يوماً.</string>
     <string name="ph_wait">يمكنك نقل الحساب إلى هذا الهاتف ابتداءً من %1$s.</string>
     <string name="ph_signout">تسجيل الخروج</string>
+    <string name="up_title">يلزم تحديث التطبيق</string>
+    <string name="up_sub">حدّث AI QUANT من Google Play لمتابعة الاستعمال.</string>
+    <string name="up_button">حدّث الآن</string>
 </resources>

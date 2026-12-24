@@ -52,6 +52,7 @@ from .risk import EST_SLIPPAGE, EST_SPREAD
 from .store import Store
 
 APP_VERSION = "0.3.0"
+MIN_APP_BUILD = 629   # owner 2026-12-24: the oldest Android build allowed to run (forced update below it)
 
 
 @dataclasses.dataclass
@@ -222,6 +223,16 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
         except Exception:  # noqa: BLE001  (not Linux)
             pass
         return out
+
+    @app.get("/app/min-build")
+    def app_min_build():
+        """owner 2026-12-24 (forced update): phones on an older build must update from Google Play before use.
+        Raise MIN_APP_BUILD in code (or GOLDQUANT_MIN_BUILD on the server) when a release must reach everyone."""
+        try:
+            n = int(os.environ.get("GOLDQUANT_MIN_BUILD", "") or MIN_APP_BUILD)
+        except ValueError:
+            n = MIN_APP_BUILD
+        return {"min_build": n}
 
     @app.get("/health")
     def health():
