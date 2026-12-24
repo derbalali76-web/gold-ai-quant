@@ -478,18 +478,39 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val fc = p.forecast ?: return
         if (!p.view) return
         val z = { lo: Double, hi: Double -> if (hi > lo) Assets.fmt(lo) + " – " + Assets.fmt(hi) else Assets.fmt(lo) }
-        val now = fc + "|" + z(p.zoneLow ?: lv, p.zoneHigh ?: lv)
+        val lo = p.zoneLow ?: lv
+        val hi = p.zoneHigh ?: lv
+        val now = fc + "|" + z(lo, hi)
         val k = "plan_zone_${asset}_" + if (hold) "H" else "C"
+        val kn = k + "_n"                            // the last ANNOUNCED zone in numbers: fc|lo|hi
         val prev = prefs.getString(k, null)
         if (prev == now) return
+        // owner 2026-12-24 («نفس النتيجة»: 3612.59 → 3612.19): a zone edge moving by cents is not news. A notice only
+        // when the forecast side changes or an edge moved by at least max(10 % of the zone, 0.1 % of the price) since
+        // the last notice — the same professional margin as the middle band.
+        val last = prefs.getString(kn, null)?.split('|')
+        if (last == null || last.size != 3) {        // no announced zone in numbers yet (first run, or older build)
+            prefs.edit().putString(k, now).putString(kn, "$fc|$lo|$hi").apply()
+            return
+        }
+        val moved = last[0] != fc || run {
+            val pl = last[1].toDoubleOrNull() ?: return@run true
+            val ph = last[2].toDoubleOrNull() ?: return@run true
+            val m = maxOf(0.10 * maxOf(hi - lo, ph - pl), 0.001 * lv)
+            kotlin.math.abs(lo - pl) >= m || kotlin.math.abs(hi - ph) >= m
+        }
+        if (!moved) {
+            prefs.edit().putString(k, now).apply()   // follow the small drift silently; the notice compares with kn
+            return
+        }
         val ctx = LanguageStore.wrap(applicationContext, LanguageStore.resolve(applicationContext))
         if (prev != null && !ready(ctx)) return      // kept until it can be shown
-        prefs.edit().putString(k, now).apply()
-        if (prev == null) return                     // the first plan seen: nothing changed yet
+        val shown = last[1].toDoubleOrNull()?.let { pl -> last[2].toDoubleOrNull()?.let { ph -> last[0] + "|" + z(pl, ph) } }
+        prefs.edit().putString(k, now).putString(kn, "$fc|$lo|$hi").apply()
         val word = ctx.getString(if (fc == "DOWN") R.string.pz_buy else R.string.pz_sell)
         val title = ctx.getString(R.string.pz_title, ctx.getString(Assets.shortNameRes(asset)), word)
         val body = ctx.getString(R.string.pz_body, "\u2066" + now.substringAfter('|') + "\u2069",
-            "\u2066" + prev.substringAfter('|') + "\u2069")
+            "\u2066" + (shown ?: prev ?: now).substringAfter('|') + "\u2069")
         val open = PendingIntent.getActivity(applicationContext, 12,
             Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE)
