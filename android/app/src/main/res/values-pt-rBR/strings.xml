@@ -1921,4 +1921,10 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="vw_nz_title">Agitado — a tendência maior não mudou</string>
     <string name="vw_nz_sub_up">A previsão é de queda, mas a tendência de 2 dias segue de alta e não foi confirmada por dois fechamentos horários abaixo do último fundo. Melhor não agir agora.</string>
     <string name="vw_nz_sub_dn">A previsão é de alta, mas a tendência de 2 dias segue de queda e não foi confirmada por dois fechamentos horários acima do último topo. Melhor não agir agora.</string>
+    <string name="ph_title">Esta conta está em uso em outro celular</string>
+    <string name="ph_sub">Uma conta AI QUANT funciona em um só celular.</string>
+    <string name="ph_move">Usar a conta neste celular</string>
+    <string name="ph_move_note">O outro celular vai parar de funcionar. Você pode mover a conta uma vez a cada 30 dias.</string>
+    <string name="ph_wait">Você poderá mover a conta para este celular a partir de %1$s.</string>
+    <string name="ph_signout">Sair</string>
 </resources>

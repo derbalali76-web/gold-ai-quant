@@ -23,6 +23,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 TRIAL_DAYS = 30
+MOVE_DAYS = 30                                # owner 2026-12-24 («ايميل لهاتف واحد»): one phone per account, a move every 30 days
 REF_DAYS = 7                                  # owner 2026-12-20: a week for the invited (on sign-up) and for the inviter (when the invited pays)
 PACKAGE = "com.goldaiquant.app"
 PRODUCT = "aiquant_pro"                      # one subscription, three base plans: monthly, quarterly, yearly
@@ -197,6 +198,7 @@ class Status:
     ref_signed: int = 0
     ref_paid: int = 0
     referred: bool = False
+    move_after: Optional[str] = None   # state "other_device": when this phone may take the account (None = now)
 
     def as_dict(self) -> dict:
         days = None
@@ -204,7 +206,8 @@ class Status:
             days = max(0, -int(-(_parse(self.trial_ends) - (self.now or _now())).total_seconds() // 86400))
         return {"state": self.state, "trial_ends": self.trial_ends, "trial_days_left": days,
                 "sub_expires": self.sub_expires, "plan": self.plan, "plans": PLANS, "product": PRODUCT,
-                "ref_code": self.ref_code, "ref_signed": self.ref_signed, "ref_paid": self.ref_paid, "referred": self.referred}
+                "ref_code": self.ref_code, "ref_signed": self.ref_signed, "ref_paid": self.ref_paid, "referred": self.referred,
+                "move_after": self.move_after}
 
 
 class Accounts:
@@ -255,6 +258,14 @@ class Accounts:
         if not u.get("ref_code"):
             u["ref_code"] = self.ref_code(uid)
             self.store.put("aq_users", uid, u)
+        # owner 2026-12-24 («ايميل لهاتف واحد»): the account works on ONE phone. The first phone that signs in holds it;
+        # another phone sees «other_device» and may take it over (move) once every MOVE_DAYS days.
+        if not u.get("phone"):
+            if dk:
+                u["phone"] = dk
+                self.store.put("aq_users", uid, u)
+        elif u.get("phone") != dk:
+            return Status("other_device", None, None, None, now, ref_code=u["ref_code"], move_after=self._move_after(u, now))
         bonus = timedelta(days=self._bonus(u))
         ref = dict(ref_code=u["ref_code"], ref_signed=int(u.get("ref_signed") or 0), ref_paid=int(u.get("ref_paid") or 0),
                    referred=bool(u.get("referred_by")))
@@ -264,6 +275,28 @@ class Accounts:
         # the trial (30 days) and every referral week; a subscriber's weeks come after the paid period
         ends = max(_parse(u["trial_start"]) + timedelta(days=TRIAL_DAYS), exp or datetime.min.replace(tzinfo=timezone.utc)) + bonus
         return Status("trial" if ends > now else "expired", _iso(ends), u.get("sub_expires") or None, None, now, **ref)
+
+    @staticmethod
+    def _move_after(u: dict, now: datetime) -> Optional[str]:
+        last = _parse(u.get("phone_moved"))
+        if last and last + timedelta(days=MOVE_DAYS) > now:
+            return _iso(last + timedelta(days=MOVE_DAYS))
+        return None
+
+    def move_phone(self, uid: str, email: str, android_id: str) -> str:
+        """This phone takes the account: «ok», «wait» (moved less than MOVE_DAYS days ago) or «no_device»."""
+        if not android_id.strip():
+            return "no_device"
+        u = self.store.get("aq_users", uid) or {}
+        dk = device_key(android_id, self.salt)
+        if not u or u.get("phone") in (None, "", dk):
+            return "ok"
+        now = self.clock()
+        if self._move_after(u, now):
+            return "wait"
+        u.update(phone=dk, phone_moved=_iso(now))
+        self.store.put("aq_users", uid, u)
+        return "ok"
 
     def apply_referral(self, uid: str, code: str) -> str:
         """The invited enters a friend's code once: «ok» adds a week to the trial. Refused: no such code, own code,

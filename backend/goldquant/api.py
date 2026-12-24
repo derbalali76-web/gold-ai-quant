@@ -890,6 +890,16 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
         r = accounts.apply_referral(who["uid"], str(body.get("code", ""))[:12])
         return dict(accounts.status(who["uid"], who["email"], str(body.get("android_id", ""))[:64]).as_dict(), referral=r)
 
+    @app.post("/account/move")
+    def account_move(body: dict = Body(...)):
+        """owner 2026-12-24: one phone per account — this phone takes the account (once every 30 days)."""
+        who = _who(body)
+        if not ACC.rate_ok("mv:" + who["uid"], 5):
+            raise HTTPException(429, "too many requests")
+        aid = str(body.get("android_id", ""))[:64]
+        r = accounts.move_phone(who["uid"], who["email"], aid)
+        return dict(accounts.status(who["uid"], who["email"], aid).as_dict(), move=r)
+
     @app.post("/account/delete")
     def account_delete(body: dict = Body(...)):
         who = _who(body)
