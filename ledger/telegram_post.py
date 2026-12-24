@@ -678,8 +678,13 @@ def facebook(text: str, photo: Path | None = None) -> bool:
         with urllib.request.urlopen(req, timeout=90) as r:
             return bool(json.loads(r.read().decode()).get("id"))
     except Exception as exc:  # noqa: BLE001
-        code = getattr(exc, "code", "")
-        print("facebook:", type(exc).__name__, code)
+        code, msg = getattr(exc, "code", ""), ""
+        try:                                     # Graph's own error text (never contains the token)
+            e = json.loads(exc.read().decode()).get("error") or {}
+            msg = f"#{e.get('code')}/{e.get('error_subcode', '')} {str(e.get('message', ''))[:200]}"
+        except Exception:  # noqa: BLE001
+            pass
+        print("facebook:", type(exc).__name__, code, msg)
         return False
 
 
