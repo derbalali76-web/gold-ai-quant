@@ -425,7 +425,7 @@ def tiktok_caption(side: str, kind: str, d: dict, n: int) -> str:
         head = f"❌ صفقة {name} خاسرة {pct(p)} — ننشر الخسائر أيضاً"
     k = n % len(COMMON)
     tags = " ".join([TAGS.get(a, "")] + (COMMON[k:] + COMMON[:k])[:5])
-    return (f"{head}\nكل صفقات السجل العلني تُنشر، الرابحة والخاسرة. القناة في البايو 👆\n"
+    return (f"{head}\nكل صفقات السجل العلني تُنشر، الرابحة والخاسرة.\n📲 القناة على تلغرام: ai_quant_record\n"
             f"ليس نصيحة مالية.\n\n{tags}")
 
 
