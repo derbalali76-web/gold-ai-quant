@@ -488,21 +488,32 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             }
             // a choppy market (2 of: Choppiness > 61, ADX < 20, ER < 0.30) widens the «middle» to 40–60 %
             val band = if (nz?.range == true) 0.40..0.60 else 0.45..0.55
-            // owner 2026-12-24 («قال منطقة شراء ثم بعد لحظات لا منطقة واضحة»): the price sat on the band's edge
-            // (3645.7 = 60 % of 3621.48–3661.93) and the screen flipped with every tick. Hysteresis: once a side is shown for
-            // this plan, the other needs the price 5 % of the range past the edge (≈2 $ on gold). Kept per plan, so a reopened
-            // sheet shows the same thing.
+            // owner 2026-12-24 («قال منطقة شراء ثم بعد لحظات لا منطقة واضحة» → «اريد قرارا احترافيا»): the price sat on
+            // the band's edge (3645.7 = 60 % of 3621.48–3661.93) and the screen flipped with every tick. The shown side
+            // changes only when BOTH hold: the price is past the edge by a real margin — the larger of 10 % of the range and
+            // 0.1 % of the price (≈ 4 $ on gold) — and it has stayed there 15 minutes in a row; coming back cancels it.
+            // Kept per plan, so a reopened sheet shows the same thing.
             val ctxM = androidx.compose.ui.platform.LocalContext.current
             val keyM = "mid_${asset}_${pl.seq}_${if (hold) "h" else "c"}"
             val pM = ctxM.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)
             val wasMid = if (pM.contains(keyM)) pM.getBoolean(keyM, false) else null
-            val m = 0.05
-            val inMid = when (wasMid) {
-                true -> pos >= band.start - m && pos <= band.endInclusive + m
-                false -> pos >= band.start + m && pos <= band.endInclusive - m
-                null -> pos in band
+            val m = maxOf(0.10, if (hi > lo) price * 0.001 / (hi - lo) else 0.10)
+            val inMid = if (wasMid == null) (pos in band).also { pM.edit().putBoolean(keyM, it).apply() } else {
+                val want = if (wasMid) pos >= band.start - m && pos <= band.endInclusive + m   // stays «middle» unless clearly out
+                           else pos >= band.start + m && pos <= band.endInclusive - m          // enters only when clearly in
+                val nowMs = System.currentTimeMillis()
+                val cand = pM.getString(keyM + "_c", null)?.split("|")
+                when {
+                    want == wasMid -> { if (cand != null) pM.edit().remove(keyM + "_c").apply(); wasMid }
+                    cand != null && cand[0] == (if (want) "1" else "0") && nowMs - (cand[1].toLongOrNull() ?: nowMs) >= 15 * 60_000L -> {
+                        pM.edit().putBoolean(keyM, want).remove(keyM + "_c").apply(); want }
+                    else -> {
+                        if (cand == null || cand[0] != (if (want) "1" else "0"))
+                            pM.edit().putString(keyM + "_c", (if (want) "1" else "0") + "|" + nowMs).apply()
+                        wasMid
+                    }
+                }
             }
-            if (wasMid != inMid) pM.edit().putBoolean(keyM, inMid).apply()
             if (inMid && !confirmed) {
                 Text(stringResource(R.string.vw_mid_title), color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold,
                     textAlign = TextAlign.Center)
