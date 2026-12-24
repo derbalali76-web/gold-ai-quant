@@ -52,6 +52,13 @@ for attempt in 1 2 3 4; do
   # «صفقاتنا — بيع ثم إعادة شراء» (our-sells-0.1, 2026-12-11)
   [ -f oursells.py ] && { python3 oursells.py . || true; }
   # 2026-12-24: the Telegram channel posts the official record right after it is written (same hour)
+  # 2026-12-24 (owner: a professional channel): result chart cards need Pillow with Arabic shaping (raqm) — best effort
+  if [ -f telegram_post.py ] && [ "${DRY_RUN:-false}" != "true" ] && [ "${tg_ready:-0}" = 0 ]; then
+    pip install -q pillow arabic-reshaper python-bidi >/dev/null 2>&1 || true
+    python3 -c "from PIL import features; import sys; sys.exit(0 if features.check('raqm') else 1)" 2>/dev/null \
+      || { sudo apt-get install -y -qq libraqm0 >/dev/null 2>&1 || true; }
+    tg_ready=1
+  fi
   [ -f telegram_post.py ] && [ "${DRY_RUN:-false}" != "true" ] && { python3 telegram_post.py . || true; }
   # studies-chain-0.1 (2026-12-20): the trade records join the hash chain (studies/chain.jsonl)
   [ -f studies_chain.py ] && { python3 studies_chain.py update . || true; }
