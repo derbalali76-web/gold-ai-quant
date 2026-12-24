@@ -1940,4 +1940,6 @@
     <string name="gh_closed_holiday">السوق مغلق — عطلة %1$s</string>
     <string name="gh_reopens">آخر سعر قبل الإغلاق · يفتح %1$s</string>
     <string name="gh_paused">السعر متوقف منذ %1$s — قد يكون إغلاقاً مبكراً</string>
+    <string name="ng_title">هذه النسخة من التطبيق ليست من Google Play</string>
+    <string name="ng_sub">ثبّت AI QUANT من Google Play لاستعمال حسابك.</string>
 </resources>

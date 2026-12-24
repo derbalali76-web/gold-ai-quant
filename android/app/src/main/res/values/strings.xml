@@ -1941,4 +1941,6 @@ It usually bounces %2$d%% — your call</string>
     <string name="gh_closed_holiday">Market closed — %1$s holiday</string>
     <string name="gh_reopens">Last price before the close · opens %1$s</string>
     <string name="gh_paused">Price paused since %1$s — maybe an early close</string>
+    <string name="ng_title">This copy of the app is not from Google Play</string>
+    <string name="ng_sub">Install AI QUANT from Google Play to use your account.</string>
 </resources>

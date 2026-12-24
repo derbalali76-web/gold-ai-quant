@@ -43,8 +43,14 @@ object MarketBrief {
         val p = ctx.getSharedPreferences("gold_ai_quant", Context.MODE_PRIVATE)
         val key = "mk_brief_$asset"
         val body = try {
+            // 2026-12-24: the note is for entitled accounts — the server checks the sign-in and this phone
+            val idt = try { Account.idToken() } catch (_: Exception) { null }
             val c = (java.net.URI(server(ctx) + "/market/brief?asset=" + asset).toURL().openConnection() as java.net.HttpURLConnection)
-                .apply { connectTimeout = 15_000; readTimeout = 60_000 }
+                .apply {
+                    connectTimeout = 15_000; readTimeout = 60_000
+                    idt?.let { setRequestProperty("Authorization", "Bearer $it") }
+                    setRequestProperty("X-AQ-Device", Account.androidId(ctx))
+                }
             c.inputStream.bufferedReader().use { it.readText() }.also { body ->
                 if (parse(body, "en") != null) p.edit().putString(key, body).apply()
                 status = try {

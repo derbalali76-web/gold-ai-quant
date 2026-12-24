@@ -53,6 +53,8 @@ from .store import Store
 
 APP_VERSION = "0.3.0"
 MIN_APP_BUILD = 629   # owner 2026-12-24: the oldest Android build allowed to run (forced update below it)
+INTEGRITY_FROM_BUILD = 641   # 2026-12-24: builds from here send a Play Integrity token with the account check
+MARKET_GATE_FROM = "2027-01-05"   # 2026-12-24: from this day «ماذا يقول السوق» answers entitled accounts only
 
 
 @dataclasses.dataclass
@@ -872,14 +874,48 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
         who = _who(body)
         if not ACC.rate_ok("st:" + who["uid"]):
             raise HTTPException(429, "too many requests")
-        if os.environ.get("GOLDQUANT_INTEGRITY", "") == "enforce":
+        # 2026-12-24 (owner «نعم ابدأ به الان»): Play Integrity. Builds from INTEGRITY_FROM_BUILD send a token; a modified
+        # app or a non-genuine device is refused. Older builds (no «build» field) pass only while the minimum build
+        # is below INTEGRITY_FROM_BUILD — raising the minimum (forced update) closes that door; a lower build number
+        # sent on purpose is refused by the minimum. GOLDQUANT_INTEGRITY=off turns it off; =enforce asks every call.
+        try:
+            build = int(body.get("build") or 0)
+        except (TypeError, ValueError):
+            build = 0
+        min_b = app_min_build()["min_build"]
+        if build and build < min_b:
+            raise HTTPException(426, "update the app from Google Play")
+        mode = os.environ.get("GOLDQUANT_INTEGRITY", "")
+        free = (who.get("email") or "").strip().lower() in ACC.FREE_EMAILS
+        need = mode == "enforce" or (mode != "off" and not free and (build >= INTEGRITY_FROM_BUILD or
+                                                                       (not build and min_b >= INTEGRITY_FROM_BUILD)))
+        if need:
             try:
                 ok, why = ACC.integrity_ok(str(body.get("integrity_token", "")), str(body.get("nonce", "")))
             except Exception:  # noqa: BLE001
                 ok, why = False, "unavailable"
             if not ok:
                 raise HTTPException(403, f"integrity: {why}")
+            accounts.mark_genuine(who["uid"])
+        elif free:
+            accounts.mark_genuine(who["uid"])
         return accounts.status(who["uid"], who["email"], str(body.get("android_id", ""))[:64]).as_dict()
+
+    def entitled_caller(authorization: str | None, device: str | None) -> bool:
+        """2026-12-24: a gated endpoint answers a signed-in account that is in its trial or subscribed, on its own
+        phone, and (once integrity is on for it) seen recently from a genuine Play app."""
+        if not authorization or not authorization.startswith("Bearer "):
+            return False
+        try:
+            who = ACC.verify_id_token(authorization[7:].strip(), fb_project)
+        except Exception:  # noqa: BLE001
+            return False
+        st_ = accounts.status(who["uid"], who["email"], (device or "")[:64])
+        if st_.state not in ("trial", "subscribed"):
+            return False
+        if app_min_build()["min_build"] >= INTEGRITY_FROM_BUILD and os.environ.get("GOLDQUANT_INTEGRITY", "") != "off":
+            return accounts.genuine_recently(who["uid"])
+        return True
 
     @app.post("/account/purchase")
     def account_purchase(body: dict = Body(...)):
@@ -1061,7 +1097,12 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
     market_ai.start()
 
     @app.get("/market/brief")
-    def market_brief(asset: str = Query("XAU")):
+    def market_brief(asset: str = Query("XAU"), authorization: str | None = Header(default=None),
+                     x_aq_device: str | None = Header(default=None)):
+        # 2026-12-24: the AI market note is a paid part — from MARKET_GATE_FROM only for entitled accounts (old builds,
+        # which send no sign-in, keep it until then; the forced update moves them on)
+        if utcnow().date().isoformat() >= MARKET_GATE_FROM and not entitled_caller(authorization, x_aq_device):
+            raise HTTPException(402, "subscription required")
         b = market_ai.get(asset)
         err = None if b is not None else market_ai.errors.get(asset.upper())
         return {"available": b is not None, "enabled": market_ai.enabled, "brief": b, "error": err,
