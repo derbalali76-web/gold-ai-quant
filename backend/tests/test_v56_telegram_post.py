@@ -52,6 +52,8 @@ def _fake(sent, photos):
     def api(token, method, params, photo=None):
         if method == "pinChatMessage":
             return {"ok": True}
+        if method == "getUpdates":
+            return {"ok": True, "result": []}
         sent.append(params.get("text") or params.get("caption") or "")
         if photo is not None:
             photos.append(photo)
