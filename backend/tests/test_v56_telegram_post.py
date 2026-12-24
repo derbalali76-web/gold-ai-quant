@@ -130,3 +130,18 @@ def test_tiktok_caption_and_drafts_channel(monkeypatch):
         {"my_chat_member": {"chat": {"id": -100222, "type": "channel"}}}]}
     monkeypatch.setattr(T, "api", lambda *a, **k: upd)
     assert T.find_drafts("t", "@ai_quant_record") == -100222
+
+
+def test_facebook_only_with_secrets(monkeypatch):
+    calls = []
+    monkeypatch.delenv("FACEBOOK_PAGE_TOKEN", raising=False)
+    assert T.facebook("x") is False
+    monkeypatch.setenv("FACEBOOK_PAGE_TOKEN", "tok"); monkeypatch.setenv("FACEBOOK_PAGE_ID", "123")
+
+    class R:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return b'{"id": "1"}'
+    monkeypatch.setattr(T.urllib.request, "urlopen", lambda req, timeout=0: (calls.append(req), R())[1])
+    assert T.facebook("hello") is True
+    assert calls[0].full_url.endswith("/123/feed") and b"tok" in calls[0].data and "tok" not in calls[0].full_url

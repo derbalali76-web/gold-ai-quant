@@ -644,6 +644,37 @@ def send(token: str, chat: str, text: str, silent: bool = False, photo: Path | N
     return (j or {}).get("result", {}).get("message_id") if j else None
 
 
+FB_API = "https://graph.facebook.com/v23.0"
+
+
+def facebook(text: str, photo: Path | None = None) -> bool:
+    """The same post on the AI QUANT Facebook Page (owner 2026-12-24). Needs the ledger repository secrets
+    FACEBOOK_PAGE_TOKEN (a never-expiring Page token) and FACEBOOK_PAGE_ID; without them nothing happens. The token
+    goes in the request body, never in a URL or a log. A failure never stops the Telegram post."""
+    tok, pid = os.environ.get("FACEBOOK_PAGE_TOKEN", ""), os.environ.get("FACEBOOK_PAGE_ID", "")
+    if not tok or not pid:
+        return False
+    try:
+        if photo is None:
+            req = urllib.request.Request(f"{FB_API}/{pid}/feed",
+                                         urllib.parse.urlencode({"message": text, "access_token": tok}).encode())
+        else:
+            bnd = uuid.uuid4().hex
+            parts = [f"--{bnd}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode()
+                     for k, v in (("caption", text), ("access_token", tok), ("published", "true"))]
+            parts.append(f"--{bnd}\r\nContent-Disposition: form-data; name=\"source\"; filename=\"card.png\"\r\n"
+                         "Content-Type: image/png\r\n\r\n".encode() + photo.read_bytes() + b"\r\n")
+            parts.append(f"--{bnd}--\r\n".encode())
+            req = urllib.request.Request(f"{FB_API}/{pid}/photos", b"".join(parts),
+                                         {"Content-Type": f"multipart/form-data; boundary={bnd}"})
+        with urllib.request.urlopen(req, timeout=90) as r:
+            return bool(json.loads(r.read().decode()).get("id"))
+    except Exception as exc:  # noqa: BLE001
+        code = getattr(exc, "code", "")
+        print("facebook:", type(exc).__name__, code)
+        return False
+
+
 def weekly(events: list, now: datetime) -> str | None:
     """Friday after 21:00 UTC: the trades CLOSED this week (Monday 00:00 UTC on)."""
     start = (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
@@ -694,6 +725,8 @@ def main(argv, now: datetime | None = None, feed=None) -> int:
         except Exception as exc:  # noqa: BLE001
             print("telegram: card", type(exc).__name__, exc)
         mid = send(token, chat, text, silent, img if ok else None)
+        if mid is not None:
+            facebook(text.replace("تُنشر هنا", "تُنشر في صفحتنا وقناة تلغرام ai_quant_record"), img if ok else None)
         if ok:
             img.unlink(missing_ok=True)
         if mid is None:
@@ -739,6 +772,7 @@ def main(argv, now: datetime | None = None, feed=None) -> int:
             continue
         if send(token, chat, text, silent and n.get("kind") != "pre") is None:
             break
+        facebook(text)
         notes.append(nid)
         sent += 1
     # a quiet day: one line in the afternoon when no result went out today
