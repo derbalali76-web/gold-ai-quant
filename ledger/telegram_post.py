@@ -719,6 +719,12 @@ def main(argv, now: datetime | None = None, feed=None) -> int:
         api(token, "pinChatMessage", {"chat_id": chat, "message_id": mid, "disable_notification": "true"})
         st["pinned"] = mid
         posted |= {e[0] for e in events}         # a new channel starts from now
+    # the Facebook Page's first post: what the page is (once, when the Page secrets first work)
+    if not st.get("fb_intro") and os.environ.get("FACEBOOK_PAGE_TOKEN"):
+        intro = PINNED.replace("📌 ما هذه القناة؟", "📌 ما هذه الصفحة؟").replace(
+            "تحليل للمعلومة", f"📲 القناة على تلغرام: {CHANNEL}\n\nتحليل للمعلومة")
+        if facebook(intro):
+            st["fb_intro"] = now.isoformat()
     sent = 0
     for i, (key, side, kind, d, _) in enumerate(events):
         if key in posted or sent >= MAX_PER_RUN:
