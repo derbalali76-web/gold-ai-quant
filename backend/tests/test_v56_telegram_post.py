@@ -145,3 +145,22 @@ def test_facebook_only_with_secrets(monkeypatch):
     monkeypatch.setattr(T.urllib.request, "urlopen", lambda req, timeout=0: (calls.append(req), R())[1])
     assert T.facebook("hello") is True
     assert calls[0].full_url.endswith("/123/feed") and b"tok" in calls[0].data and "tok" not in calls[0].full_url
+
+
+def test_facebook_gold_only(monkeypatch):
+    posts, sent, photos = [], [], []
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "t"); monkeypatch.setenv("TELEGRAM_CHAT_ID", "@c")
+    monkeypatch.setenv("FACEBOOK_PAGE_TOKEN", "x"); monkeypatch.setenv("FACEBOOK_PAGE_ID", "1")
+    monkeypatch.setattr(T, "api", _fake(sent, photos))
+    monkeypatch.setattr(T, "facebook", lambda text, photo=None: posts.append(text) or True)
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d); _write(root, BUYS, SELLS)
+        (root / T.STATE).write_text(json.dumps({"v": 3, "posted": [], "pinned": 1, "week": None, "notes": [],
+                                                "quiet": "2026-12-26", "last_post": None, "fb_intro": "x", "drafts": 5}))
+        feed = [{"id": "daily-20261226", "kind": "daily", "mood": "m", "today": "",
+                 "assets": {"XAU": {"line": "ذهب", "price": 3630.0}, "BTC": {"line": "بيتكوين", "price": 49000.0}}}]
+        T.main(["x", str(root)], now=datetime(2026, 12, 26, 13, tzinfo=timezone.utc), feed=feed)
+        assert any("الذهب" in p and "سجل الذهب الحي" in p for p in posts)          # the gold trade
+        assert not any("BTC (بيع" in p for p in posts)                             # no crypto trade
+        daily = [p for p in posts if p.startswith("☀️")][0]
+        assert "3,630.00" in daily and "49,000.00" not in daily

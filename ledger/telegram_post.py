@@ -299,9 +299,9 @@ def _src(n: dict) -> str:
     return ("\n🔎 المصادر: " + " · ".join(s)) if s else ""
 
 
-def daily_text(n: dict, now: datetime) -> str:
+def daily_text(n: dict, now: datetime, only: tuple = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")) -> str:
     lines = [f"☀️ السوق اليوم — {AR_DAYS[now.weekday()]} {date_ar(now)}", "", n.get("mood", ""), ""]
-    for a in ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE"):
+    for a in only:
         x = (n.get("assets") or {}).get(a)
         if not x or not x.get("line"):
             continue
@@ -356,11 +356,13 @@ def move_text(n: dict) -> str:
     return "\n".join(x for x in lines if x is not None) + _src(n)
 
 
-def note_text(n: dict, now: datetime) -> str | None:
+def note_text(n: dict, now: datetime, fb: bool = False) -> str | None:
     k = n.get("kind")
     try:
         if k == "daily":
-            return daily_text(n, now)
+            return daily_text(n, now, FB_ASSETS) if fb else daily_text(n, now)
+        if k == "move" and fb and n.get("asset") not in FB_ASSETS:
+            return None
         if k == "pre":
             return pre_text(n)
         if k == "post":
@@ -651,6 +653,8 @@ def send(token: str, chat: str, text: str, silent: bool = False, photo: Path | N
 
 
 FB_API = "https://graph.facebook.com/v23.0"
+# owner 2026-12-25: the Facebook Page is gold only (results, the daily note's gold line, gold moves) — no crypto there
+FB_ASSETS = ("XAU",)
 
 
 def facebook(text: str, photo: Path | None = None) -> bool:
@@ -744,8 +748,11 @@ def main(argv, now: datetime | None = None, feed=None) -> int:
         except Exception as exc:  # noqa: BLE001
             print("telegram: card", type(exc).__name__, exc)
         mid = send(token, chat, text, silent, img if ok else None)
-        if mid is not None:
-            facebook(text.replace("تُنشر هنا", "تُنشر في صفحتنا وقناة تلغرام ai_quant_record"), img if ok else None)
+        if mid is not None and d["asset"] in FB_ASSETS:
+            gold = [e for e in events[:i + 1] if e[3]["asset"] in FB_ASSETS]
+            fb_text = caption(side, kind, d, tally(gold)).replace("السجل الحي", "سجل الذهب الحي").replace(
+                "تُنشر هنا", "تُنشر في صفحتنا وقناة تلغرام ai_quant_record")
+            facebook(fb_text, img if ok else None)
         if ok:
             img.unlink(missing_ok=True)
         if mid is None:
@@ -786,7 +793,7 @@ def main(argv, now: datetime | None = None, feed=None) -> int:
             today = nid.startswith("daily-") and nid.endswith(now.strftime("%Y%m%d"))
             fresh = n.get("kind") in ("post", "move") and now - _ts(n.get("at") or "2000-01-01") < timedelta(hours=6)
             if today or fresh:
-                t = note_text(n, now)
+                t = note_text(n, now, fb=True)
                 if t and facebook(t):
                     fbn.append(nid)
         if not nid or nid in notes or sent >= MAX_PER_RUN:
@@ -800,7 +807,8 @@ def main(argv, now: datetime | None = None, feed=None) -> int:
             continue
         if send(token, chat, text, silent and n.get("kind") != "pre") is None:
             break
-        if facebook(text):
+        fb_t = note_text(n, now, fb=True)
+        if fb_t and facebook(fb_t):
             fbn.append(nid)
         notes.append(nid)
         sent += 1
