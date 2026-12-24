@@ -53,6 +53,7 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(
                     LocalLayoutDirection provides if (lang.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
                 ) {
+                    com.goldaiquant.app.ui.UpdateGate {   // owner 2026-12-24: an old build must update from Google Play first
                     com.goldaiquant.app.ui.AccountGate {   // owner 2026-12-20: Google sign-in, trial, subscription
                         GoldScreen(vm, lang) { chosen ->
                             if (chosen != lang) {
@@ -61,6 +62,7 @@ class MainActivity : ComponentActivity() {
                                 recreate() // reload resources and layout direction in the new language
                             }
                         }
+                    }
                     }
                 }
             }

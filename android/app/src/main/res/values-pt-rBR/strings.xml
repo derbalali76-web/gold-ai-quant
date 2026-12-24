@@ -1927,4 +1927,7 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="ph_move_note">O outro celular vai parar de funcionar. Você pode mover a conta uma vez a cada 30 dias.</string>
     <string name="ph_wait">Você poderá mover a conta para este celular a partir de %1$s.</string>
     <string name="ph_signout">Sair</string>
+    <string name="up_title">É necessária uma nova versão</string>
+    <string name="up_sub">Atualize o AI QUANT pelo Google Play para continuar usando.</string>
+    <string name="up_button">Atualizar agora</string>
 </resources>

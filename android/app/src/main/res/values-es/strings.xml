@@ -1927,4 +1927,7 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="ph_move_note">El otro teléfono dejará de funcionar. Puedes mover la cuenta una vez cada 30 días.</string>
     <string name="ph_wait">Podrás mover la cuenta a este teléfono a partir del %1$s.</string>
     <string name="ph_signout">Cerrar sesión</string>
+    <string name="up_title">Se requiere una nueva versión</string>
+    <string name="up_sub">Actualiza AI QUANT desde Google Play para seguir usándola.</string>
+    <string name="up_button">Actualizar ahora</string>
 </resources>

@@ -1928,4 +1928,7 @@ It usually bounces %2$d%% — your call</string>
     <string name="ph_move_note">The other phone will stop working. You can move the account once every 30 days.</string>
     <string name="ph_wait">You can move the account to this phone from %1$s.</string>
     <string name="ph_signout">Sign out</string>
+    <string name="up_title">A new version is required</string>
+    <string name="up_sub">Update AI QUANT from Google Play to keep using it.</string>
+    <string name="up_button">Update now</string>
 </resources>
