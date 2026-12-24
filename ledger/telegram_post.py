@@ -657,7 +657,9 @@ def facebook(text: str, photo: Path | None = None) -> bool:
     """The same post on the AI QUANT Facebook Page (owner 2026-12-24). Needs the ledger repository secrets
     FACEBOOK_PAGE_TOKEN (a never-expiring Page token) and FACEBOOK_PAGE_ID; without them nothing happens. The token
     goes in the request body, never in a URL or a log. A failure never stops the Telegram post."""
-    tok, pid = os.environ.get("FACEBOOK_PAGE_TOKEN", ""), os.environ.get("FACEBOOK_PAGE_ID", "")
+    # pasted values may carry spaces, new lines or quotes (2026-12-24: «InvalidURL»)
+    tok = os.environ.get("FACEBOOK_PAGE_TOKEN", "").strip().strip('"').strip()
+    pid = "".join(ch for ch in os.environ.get("FACEBOOK_PAGE_ID", "") if ch.isdigit())
     if not tok or not pid:
         return False
     try:
