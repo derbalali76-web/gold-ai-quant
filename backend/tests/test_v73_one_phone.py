@@ -57,3 +57,9 @@ def test_owner_is_free_on_any_phone():
     c = Clock(); acc = A.Accounts(A.MemoryStore(), "s", c)
     assert acc.status("o", "derbalali76@gmail.com", "p1").state == "subscribed"
     assert acc.status("o", "derbalali76@gmail.com", "p2").state == "subscribed"
+
+
+def test_play_review_account_is_free_on_any_phone():
+    c = Clock(); acc = A.Accounts(A.MemoryStore(), "s", c)
+    assert acc.status("r", "aiquant.review@gmail.com", "p1").state == "subscribed"
+    assert acc.status("r", "AIQuant.Review@gmail.com", "p2").state == "subscribed"
