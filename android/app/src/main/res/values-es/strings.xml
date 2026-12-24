@@ -1918,4 +1918,7 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="vw_mid_sub">El precio está entre soporte y resistencia y el movimiento no basta para dar una dirección. Espera a que se acerque a un lado.</string>
     <string name="vw_mid_buy">Comprar cerca de</string>
     <string name="vw_mid_sell">Vender cerca de</string>
+    <string name="vw_nz_title">Agitado — la tendencia mayor no ha cambiado</string>
+    <string name="vw_nz_sub_up">La previsión es bajista pero la tendencia de 2 días sigue alcista y no se confirma con dos cierres horarios bajo el último mínimo. Mejor no actuar ahora.</string>
+    <string name="vw_nz_sub_dn">La previsión es alcista pero la tendencia de 2 días sigue bajista y no se confirma con dos cierres horarios sobre el último máximo. Mejor no actuar ahora.</string>
 </resources>
