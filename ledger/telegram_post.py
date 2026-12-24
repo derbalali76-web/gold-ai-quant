@@ -593,14 +593,18 @@ def video(side: str, kind: str, d: dict, bars: list, out: Path) -> bool:
 
 
 def find_drafts(token: str, main_chat: str) -> int | None:
-    """The private channel the owner added the bot to (no public @name, not the main channel)."""
-    j = api(token, "getUpdates", {"allowed_updates": json.dumps(["channel_post", "my_chat_member"]), "limit": "100"})
+    """The owner's private channel or group the bot was added to (no public @name, not the main channel)."""
+    j = api(token, "getUpdates", {"allowed_updates": json.dumps(["channel_post", "message", "my_chat_member"]),
+                                  "limit": "100"})
     res = (j or {}).get("result")
     for u in reversed(res if isinstance(res, list) else []):
-        c = ((u.get("channel_post") or {}).get("chat") or (u.get("my_chat_member") or {}).get("chat") or {})
-        if c.get("type") != "channel" or c.get("username") or str(c.get("id")) == str(main_chat):
+        c = ((u.get("channel_post") or u.get("message") or u.get("my_chat_member") or {}).get("chat") or {})
+        if c.get("type") not in ("channel", "group", "supergroup") or c.get("username") \
+                or str(c.get("id")) == str(main_chat):
             continue
+        print("telegram: drafts chat found:", c.get("type"))
         return int(c["id"])
+    print("telegram: no drafts chat in", len(res) if isinstance(res, list) else "no", "updates")
     return None
 
 
