@@ -1931,4 +1931,8 @@ It usually bounces %2$d%% — your call</string>
     <string name="up_title">A new version is required</string>
     <string name="up_sub">Update AI QUANT from Google Play to keep using it.</string>
     <string name="up_button">Update now</string>
+    <string name="vw_c_trade" formatted="false">Trade success</string>
+    <string name="vw_trade_how" formatted="false">Price reaches the zone, then rebounds to the sell zone</string>
+    <string name="vw_trade_at" formatted="false">Price rebounds from the zone to the sell zone</string>
+    <string name="vw_wait_below" formatted="false">⏳ Wait — the buy zone is lower</string>
 </resources>

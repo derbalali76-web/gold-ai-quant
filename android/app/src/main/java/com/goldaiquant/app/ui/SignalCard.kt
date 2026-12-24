@@ -415,7 +415,8 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             if (horizon != "MONTH") BigDownWarning(asset, hold, price)
             NumRow(com.goldaiquant.app.TradeDuration.of(pl.strength).d1, listOf(
                 stringResource(R.string.vw_c_sell) to Pair(ltr(Assets.fmtLike(sellTarget(asset, lv), lv)), Color(0xFF9FD8B0)),
-                stringResource(R.string.vw_c_exit) to Pair(ltr(Assets.fmtLike(lv * 0.95, lv)), Color(0xFFF5B5B5))))
+                stringResource(R.string.vw_c_exit) to Pair(ltr(Assets.fmtLike(lv * 0.95, lv)), Color(0xFFF5B5B5))), trade = true)
+            Text(stringResource(R.string.vw_trade_at), color = TextDim, fontSize = 11.5.sp, textAlign = TextAlign.Center)
             Text(stringResource(if (asset == "XAU") R.string.vw_foot48_gold else R.string.vw_foot48), color = TextDim, fontSize = 11.5.sp,
                 textAlign = TextAlign.Center)
             return@Column
@@ -576,7 +577,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             return@Column
         }
         val (title, col) = when {
-            !hold && down -> stringResource(R.string.vw_wait) to WaitGold
+            !hold && down -> stringResource(R.string.vw_wait_below) to WaitGold   // owner 2026-12-24: not «لا منطقة واضحة» over a zone
             !hold && against -> stringResource(R.string.vw_against_buy) to WaitGold   // 2026-12-11: buying against the trend
             !hold -> stringResource(R.string.vw_buy_now) to OppGreen
             down -> stringResource(R.string.vw_down) to OppRed
@@ -613,7 +614,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         when {
             !hold && down -> NumRow(reach?.let { Math.round(it * d1).toInt() }, listOf(
                 stringResource(R.string.vw_c_sell) to Pair(fmtP(sellTarget(asset, lv)), Color(0xFF9FD8B0)),
-                stringResource(R.string.vw_c_exit) to Pair(fmtP(lv * 0.95), Color(0xFFF5B5B5))))
+                stringResource(R.string.vw_c_exit) to Pair(fmtP(lv * 0.95), Color(0xFFF5B5B5))), trade = true)
             !hold -> NumRow(reach?.let { Math.round(it * 100).toInt() }, listOfNotNull(price?.let {
                 stringResource(R.string.vw_c_exit) to Pair(ltr(Assets.fmtLike(it * 0.95, it)), Color(0xFFF5B5B5)) }))
             down -> NumRow(reach?.let { Math.round(it * 100).toInt() }, listOf(
@@ -621,6 +622,8 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             else -> NumRow(reach?.let { Math.round(it * 100).toInt() }, listOf(
                 stringResource(R.string.vw_c_sell) to Pair(fmtP(lv), Color(0xFF9FD8B0))))
         }
+        if (!hold && down && reach != null) Text(stringResource(R.string.vw_trade_how), color = TextDim, fontSize = 11.5.sp,
+            textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
         // 2026-12-11 (owner mockup): the level that ends the forecast, and how far it is
         ot?.let { o -> pctTo(o)?.let { pc ->
             val rb = RoundedCornerShape(10.dp)
@@ -758,13 +761,14 @@ internal fun BigDownWarning(asset: String, hold: Boolean, price: Double?) {
 
 /** owner 2026-12-20 (mockup «نعم»): «نسبة النجاح» first, then the prices — one row, no scrolling. */
 @Composable
-internal fun NumRow(success: Int?, cells: List<Pair<String, Pair<String, Color>>>) {
+internal fun NumRow(success: Int?, cells: List<Pair<String, Pair<String, Color>>>, trade: Boolean = false) {
     val rb = RoundedCornerShape(10.dp)
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         success?.let {
             Column(Modifier.weight(1f).background(Color(0xFF13241A), rb).border(1.dp, Color(0xFF2E6B42), rb).padding(vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(stringResource(R.string.vw_c_success), color = TextDim, fontSize = 11.sp, maxLines = 1)
+                // owner 2026-12-24 (mockup «نعم»): the cash buyer's figure is the TRADE's success, not the forecast's strength
+                Text(stringResource(if (trade) R.string.vw_c_trade else R.string.vw_c_success), color = TextDim, fontSize = 11.sp, maxLines = 1)
                 Text(ltr("$it%"), color = OppGreen, fontSize = 17.sp, fontWeight = FontWeight.Black)
             }
         }

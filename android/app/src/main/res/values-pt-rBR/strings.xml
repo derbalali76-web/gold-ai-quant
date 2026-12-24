@@ -1930,4 +1930,8 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="up_title">É necessária uma nova versão</string>
     <string name="up_sub">Atualize o AI QUANT pelo Google Play para continuar usando.</string>
     <string name="up_button">Atualizar agora</string>
+    <string name="vw_c_trade" formatted="false">Sucesso da operação</string>
+    <string name="vw_trade_how" formatted="false">O preço chega à zona e volta até a zona de venda</string>
+    <string name="vw_trade_at" formatted="false">O preço volta da zona até a zona de venda</string>
+    <string name="vw_wait_below" formatted="false">⏳ Aguarde — a zona de compra está mais abaixo</string>
 </resources>

@@ -1930,4 +1930,8 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="up_title">Se requiere una nueva versión</string>
     <string name="up_sub">Actualiza AI QUANT desde Google Play para seguir usándola.</string>
     <string name="up_button">Actualizar ahora</string>
+    <string name="vw_c_trade" formatted="false">Éxito de la operación</string>
+    <string name="vw_trade_how" formatted="false">El precio llega a la zona y rebota hasta la zona de venta</string>
+    <string name="vw_trade_at" formatted="false">El precio rebota desde la zona hasta la zona de venta</string>
+    <string name="vw_wait_below" formatted="false">⏳ Espera — la zona de compra está más abajo</string>
 </resources>

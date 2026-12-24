@@ -1930,4 +1930,8 @@
     <string name="up_title">يلزم تحديث التطبيق</string>
     <string name="up_sub">حدّث AI QUANT من Google Play لمتابعة الاستعمال.</string>
     <string name="up_button">حدّث الآن</string>
+    <string name="vw_c_trade" formatted="false">نجاح الصفقة</string>
+    <string name="vw_trade_how" formatted="false">يصل السعر إلى المنطقة ثم يرتد إلى منطقة البيع</string>
+    <string name="vw_trade_at" formatted="false">يرتد السعر من المنطقة إلى منطقة البيع</string>
+    <string name="vw_wait_below" formatted="false">⏳ انتظر — منطقة الشراء أدنى</string>
 </resources>
