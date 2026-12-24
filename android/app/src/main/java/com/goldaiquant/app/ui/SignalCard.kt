@@ -488,7 +488,22 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             }
             // a choppy market (2 of: Choppiness > 61, ADX < 20, ER < 0.30) widens the «middle» to 40–60 %
             val band = if (nz?.range == true) 0.40..0.60 else 0.45..0.55
-            if (pos in band && !confirmed) {
+            // owner 2026-12-24 («قال منطقة شراء ثم بعد لحظات لا منطقة واضحة»): the price sat on the band's edge
+            // (3645.7 = 60 % of 3621.48–3661.93) and the screen flipped with every tick. Hysteresis: once a side is shown for
+            // this plan, the other needs the price 5 % of the range past the edge (≈2 $ on gold). Kept per plan, so a reopened
+            // sheet shows the same thing.
+            val ctxM = androidx.compose.ui.platform.LocalContext.current
+            val keyM = "mid_${asset}_${pl.seq}_${if (hold) "h" else "c"}"
+            val pM = ctxM.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)
+            val wasMid = if (pM.contains(keyM)) pM.getBoolean(keyM, false) else null
+            val m = 0.05
+            val inMid = when (wasMid) {
+                true -> pos >= band.start - m && pos <= band.endInclusive + m
+                false -> pos >= band.start + m && pos <= band.endInclusive - m
+                null -> pos in band
+            }
+            if (wasMid != inMid) pM.edit().putBoolean(keyM, inMid).apply()
+            if (inMid && !confirmed) {
                 Text(stringResource(R.string.vw_mid_title), color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold,
                     textAlign = TextAlign.Center)
                 Text(stringResource(R.string.vw_mid_sub), color = TextMain, fontSize = 14.sp, textAlign = TextAlign.Center,
