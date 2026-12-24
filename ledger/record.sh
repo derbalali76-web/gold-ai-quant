@@ -40,7 +40,6 @@ for attempt in 1 2 3 4; do
   [ -f ideas.py ] && { python3 ideas.py "$IN" . || true; }
   # lean-targets-0.1 (pre-registered 2026-11-26): does «صعود / هبوط نحو X» come true, and how fast?
   [ -f weekly_check.py ] && { python3 weekly_check.py . || true; }
-  [ -f telegram_post.py ] && [ "${DRY_RUN:-false}" != "true" ] && { python3 telegram_post.py . || true; }
   [ -f lean.py ] && { python3 lean.py "$IN" . || true; }
   # forecast-0.1 (pre-registered 2026-11-28): multi-horizon direction forecasts that learn from their own results
   [ -f forecast.py ] && { python3 forecast.py . || true; }
@@ -52,6 +51,8 @@ for attempt in 1 2 3 4; do
   [ -f ourtrades.py ] && { python3 ourtrades.py . || true; }
   # «صفقاتنا — بيع ثم إعادة شراء» (our-sells-0.1, 2026-12-11)
   [ -f oursells.py ] && { python3 oursells.py . || true; }
+  # 2026-12-24: the Telegram channel posts the official record right after it is written (same hour)
+  [ -f telegram_post.py ] && [ "${DRY_RUN:-false}" != "true" ] && { python3 telegram_post.py . || true; }
   # studies-chain-0.1 (2026-12-20): the trade records join the hash chain (studies/chain.jsonl)
   [ -f studies_chain.py ] && { python3 studies_chain.py update . || true; }
   # the public results page (results-page-0.1, 2026-12-10): per-frame forecast results, latest and running ones
