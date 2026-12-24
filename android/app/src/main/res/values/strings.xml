@@ -1935,4 +1935,10 @@ It usually bounces %2$d%% — your call</string>
     <string name="vw_trade_how" formatted="false">Price reaches the zone, then rebounds to the sell zone</string>
     <string name="vw_trade_at" formatted="false">Price rebounds from the zone to the sell zone</string>
     <string name="vw_wait_below" formatted="false">⏳ Wait — the buy zone is lower</string>
+    <string name="hol_christmas">Christmas</string>
+    <string name="hol_new_year">New Year</string>
+    <string name="hol_good_friday">Good Friday</string>
+    <string name="gh_closed_holiday">Market closed — %1$s holiday</string>
+    <string name="gh_reopens">Last price before the close · opens %1$s</string>
+    <string name="gh_paused">Price paused since %1$s — maybe an early close</string>
 </resources>

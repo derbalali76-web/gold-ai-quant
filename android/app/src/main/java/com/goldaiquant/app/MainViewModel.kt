@@ -321,7 +321,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         LedgerPlans.refresh()   // 2026-12-08: the recorded plan (at most once a minute)
         val a = _state.value.asset
         val p = MarketClient.livePrice(a) ?: return
-        _state.update { it.copy(live = it.live + (a to LiveTick(p, System.currentTimeMillis()))) }
+        val nowMs = System.currentTimeMillis()
+        _state.update { st ->
+            val prev = st.live[a]
+            val since = if (prev != null && prev.price == p) prev.since else nowMs
+            st.copy(live = st.live + (a to LiveTick(p, nowMs, since)))
+        }
         prefs.edit().putString("live_$a", "$p,${System.currentTimeMillis()}").apply()   // 2026-12-16: shown at once next start
         // automatic test buys: sell at once while the app is open (owner 2026-11-27: «لحظياً»)
         try {

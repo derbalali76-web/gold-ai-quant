@@ -37,6 +37,7 @@ from . import outlook as OL
 from .msg import M as Mg, cut_short, ref_dict as _ref_dict
 from .levels import LevelService, compute_levels as compute_sr
 from .trend import market_trend
+from .market_hours import gold_holiday
 from .features import frame_features, session_of
 from . import data_quality as DQ
 from .providers.base import MarketDataProvider, Quote
@@ -316,6 +317,8 @@ class DecisionEngine:
         self.store.save_snapshot(snap_hash, as_of.isoformat(), snap)
         spot = SpotOrProxy(provider.meta.spot_or_proxy)
         session = session_of(pd.Timestamp(as_of))
+        if gold_holiday(as_of):   # owner 2026-12-24: an exchange holiday is a closed market, like the weekend
+            session = "CLOSED"
         try:  # automatic data-quality gate on the bars this decision would use
             self._dq = DQ.decision_gate(bars, as_of, session not in ("CLOSED", "DAILY_BREAK"))
         except Exception:  # noqa: BLE001 — a failing check must never crash the engine; report it as unknown

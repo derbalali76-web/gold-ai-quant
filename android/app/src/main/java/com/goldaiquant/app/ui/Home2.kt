@@ -279,7 +279,25 @@ internal fun H2PriceCard(d: Decision?, s: UiState, modifier: Modifier, onChart: 
                     Text(ltr("${if (up) "+" else ""}${Assets.fmtLike(ch, price ?: ch)}$pct ${if (up) "▲" else "▼"}"), color = if (up) H2Green else H2Red,
                         fontFamily = Cairo, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, lineHeight = 17.sp, maxLines = 1)
                 }
-                if (tick != null) Text(stringResource(R.string.live_badge), color = H2Green, fontFamily = Cairo, fontSize = 10.sp,
+                // owner 2026-12-24 (mockup «نعم»): an exchange holiday says so, with the reopening; a gold price that has
+                // not moved for 30 minutes while the market should be open is «paused», not «مباشر»
+                val nowS = System.currentTimeMillis() / 1000
+                val hol = if (s.asset == "XAU" && d?.marketClosed == true) com.goldaiquant.app.GoldHours.holidayNear(nowS) else null
+                val hm = { ms: Long -> ltr(java.time.format.DateTimeFormatter.ofPattern("HH:mm").format(
+                    java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneId.systemDefault()))) }
+                val paused = s.asset == "XAU" && tick != null && System.currentTimeMillis() - tick.since > com.goldaiquant.app.GoldHours.PAUSE_MS
+                if (hol != null) {
+                    Text(stringResource(R.string.gh_closed_holiday, stringResource(hol)), color = Color(0xFFCFC7B6), fontFamily = Cairo,
+                        fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1)
+                    com.goldaiquant.app.GoldHours.reopens(nowS)?.let { r ->
+                        val z = java.time.Instant.ofEpochSecond(r).atZone(java.time.ZoneId.systemDefault())
+                        val day = z.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())
+                        Text(stringResource(R.string.gh_reopens, day + " " + hm(r * 1000)), color = Color(0xFFA3A3A8), fontFamily = Cairo,
+                            fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1)
+                    }
+                } else if (paused) Text(stringResource(R.string.gh_paused, hm(tick!!.since)), color = WaitGold, fontFamily = Cairo,
+                    fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1)
+                else if (tick != null) Text(stringResource(R.string.live_badge), color = H2Green, fontFamily = Cairo, fontSize = 10.sp,
                     lineHeight = 12.sp)
                 else (d?.quoteTime ?: s.receivedAt)?.let { t ->
                     Text(stringResource(if (d?.marketClosed == true) R.string.closed_price_at else R.string.updated_at,
