@@ -182,8 +182,10 @@ def integrity_ok(token: str, nonce: str) -> tuple[bool, str]:
     return True, "ok"
 
 
-# owner's own account(s), free for good; more can be added with GOLDQUANT_FREE_EMAILS (comma-separated) on the server
-FREE_EMAILS = {e.strip().lower() for e in ("derbalali76@gmail.com," + os.environ.get("GOLDQUANT_FREE_EMAILS", "")).split(",") if e.strip()}
+# owner's own account(s), free for good; more can be added with GOLDQUANT_FREE_EMAILS (comma-separated) on the server.
+# 2026-12-24: + the Google Play review account (reviewers may not use a free trial or buy, and may use several devices)
+FREE_EMAILS = {e.strip().lower() for e in ("derbalali76@gmail.com,aiquant.review@gmail.com," +
+                                           os.environ.get("GOLDQUANT_FREE_EMAILS", "")).split(",") if e.strip()}
 
 
 # ---------------------------------------------------------------- the rules
