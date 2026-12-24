@@ -65,7 +65,7 @@ def facts(asset: str, snap: dict, events: list) -> dict:
         f["frames"][o.get("horizon")] = {"trend": o.get("trend"), "supports": o.get("supports"),
                                          "resistances": o.get("resistances")}
     f["calendar_next_7d"] = [{"time_utc": e.get("time_utc"), "event": e.get("name"), "importance": e.get("importance")}
-                             for e in (events or []) if (e.get("importance") or "").upper() in ("HIGH", "3", "H")][:8]
+                             for e in (events or []) if str(e.get("importance") or "").upper() in ("HIGH", "3", "H")][:8]
     return f
 
 

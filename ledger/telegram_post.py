@@ -1,12 +1,19 @@
-"""Public Telegram channel @ai_quant_record (owner 2026-12-24): the official record «صفقاتنا» (record-1.3) as it
-happens — every trade when it is recorded, then its result, wins AND losses, nothing chosen afterwards — a pinned
-message that explains the record, and a weekly summary every Friday after the gold close.
+"""Public Telegram channel @ai_quant_record — a professional market channel (owner 2026-12-24, mockups «نعم»):
 
-Runs after the record is committed (record.yml → record.sh). Needs two repository secrets: TELEGRAM_BOT_TOKEN (from
-@BotFather) and TELEGRAM_CHAT_ID (@ai_quant_record; the bot is an admin that may post and edit). Without them it
-does nothing. Only trades opened from LIVE_SINCE (the start of the live record) are posted. State:
-studies/telegram_state.json (what was posted), committed with the next record run. The first run pins the
-explanation and starts from there: the trades already recorded that day are counted in one line, not flooded.
+- RESULT  every trade of the official record «صفقاتنا» (record-1.3, all assets, buys and sells) the moment it CLOSES,
+          win or loss, as a chart card (entry zone, entry, exit, result before / after fees) with a short marketing
+          caption and the live record's running count. Nothing is posted when a trade opens; nothing is chosen.
+- DAILY   «السوق اليوم» every morning (from 07:00 Algiers), from the server's /channel/feed (Gemini + search).
+- PRE     before a high-impact US release: what is expected and what a higher / lower number usually does.
+- POST    after the release: the published number, gold's real move, what it may mean.
+- MOVE    gold or bitcoin moved sharply: why.
+- QUIET   a day with no closed trade: one short afternoon line on what the app is watching (no numbers).
+- WEEK    a summary every Friday after the gold close; the pinned message explains the record.
+
+Night (22:00–06:00 UTC) posts are sent silently. Runs after the record is written (record.sh). Needs the repository
+secrets TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID; without them it does nothing. State: studies/telegram_state.json.
+Chart cards need Pillow, arabic-reshaper and python-bidi and the Cairo fonts (the app's, from the checkout of
+gold-ai-quant the workflow already makes); without them the result goes out as text.
 """
 from __future__ import annotations
 
@@ -15,6 +22,7 @@ import os
 import sys
 import urllib.parse
 import urllib.request
+import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -22,15 +30,27 @@ FILES = {"b": "studies/our_trades_05.jsonl", "s": "studies/our_sells_06.jsonl"}
 STATE = "studies/telegram_state.json"
 LIVE_SINCE = "2026-12-24"
 LINK = "https://github.com/derbalali76-web/ai-quant-ledger"
-NAMES = {"XAU": "الذهب XAU/USD", "BTC": "بيتكوين BTC", "ETH": "إيثريوم ETH", "SOL": "سولانا SOL", "XRP": "XRP",
+CHANNEL = "t.me/ai_quant_record"
+FEED = os.environ.get("CHANNEL_FEED_URL", "https://gold-ai-quant.onrender.com/channel/feed")
+# set when the app is public on Google Play (closed testing until then)
+APP_LINK = os.environ.get("APP_LINK", "")
+NAMES = {"XAU": "الذهب XAU/USD", "BTC": "بيتكوين BTC", "ETH": "إيثريوم ETH", "SOL": "سولانا SOL", "XRP": "ريبل XRP",
          "BNB": "BNB", "DOGE": "دوجكوين DOGE"}
-MAX_PER_RUN = 12
+ICON = {"XAU": "🟡", "BTC": "🟠", "ETH": "🔷", "SOL": "🟣", "XRP": "⚪", "BNB": "🟨", "DOGE": "🐕"}
+BARS = {"XAU": "bars_H1.json", "BTC": "bars_BTC_H1.json", "ETH": "bars_ETH_H1.json", "SOL": "bars_SOL_H1.json",
+        "XRP": "bars_XRP_H1.json", "BNB": "bars_BNB_H1.json", "DOGE": "bars_DOGE_H1.json"}
+MAX_PER_RUN = 8
+QUIET_HOUR = 14            # UTC: the quiet-day line
+AR_MONTHS = ("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر",
+             "ديسمبر")
+AR_DAYS = ("الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد")
+DISCLAIMER = "⚠️ ليس نصيحة مالية. النتائج السابقة لا تضمن المستقبل."
 
 PINNED = (
     "📌 ما هذه القناة؟\n\n"
-    "هنا تُنشر كل صفقة يسجّلها «السجل العلني» لتحليل AI QUANT لحظة تسجيلها، ثم نتيجتها: الرابحة والخاسرة، "
-    "دون حذف أو اختيار.\n\n"
-    "القواعد ثابتة ومنشورة:\n"
+    "هنا تُنشر كل صفقة يسجّلها «السجل العلني» لتحليل AI QUANT فور انتهائها: الرابحة والخاسرة، دون حذف أو "
+    "اختيار. ومعها كل صباح «السوق اليوم»، وتنبيه قبل البيانات الاقتصادية المهمة وتحليل بعد صدورها.\n\n"
+    "قواعد السجل ثابتة ومنشورة:\n"
     "• الهدف: 15$ في الذهب، و0.65% في العملات الرقمية\n"
     "• الخروج عند خسارة 5%، أو بسعر السوق بعد 48 ساعة تداول\n"
     "• النتائج تُعرض قبل الرسوم وبعدها\n\n"
@@ -40,6 +60,7 @@ PINNED = (
 )
 
 
+# ---------------------------------------------------------------- numbers and words
 def px(v) -> str:
     v = float(v)
     return f"{v:,.2f}" if v >= 10 else (f"{v:,.4f}" if v >= 1 else f"{v:,.6f}")
@@ -53,36 +74,42 @@ def fee_pct(asset: str, entry: float) -> float:
     return 2 / entry * 100 if asset == "XAU" else 0.15          # gold: 2 $ buy + sell; crypto: 0.15 % both sides
 
 
-def target(side: str, asset: str, entry: float) -> float:
-    if asset == "XAU":
-        return entry + 15 if side == "b" else entry - 15
-    return entry * (1.0065 if side == "b" else 0.9935)
+def _ts(s) -> datetime:
+    t = datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
 
 
-def open_text(side: str, d: dict) -> str:
-    a, e = NAMES.get(d["asset"], d["asset"]), float(d["entry"])
-    stop = e * (0.95 if side == "b" else 1.05)
-    head = f"🟢 {a} — شراء مسجّل" if side == "b" else f"🔴 {a} — بيع مسجّل (لمن يملك الأصل: بيع ثم إعادة شراء أدنى)"
-    return "\n".join([head, f"الدخول {px(e)} · الهدف {px(target(side, d['asset'], e))}",
-                      f"الخروج عند {px(stop)} (5%) أو بعد 48 ساعة تداول",
-                      f"رقم {d['id']} — النتيجة تُنشر هنا ربحاً كانت أو خسارة. ليس نصيحة مالية."])
+def duration(d: dict) -> str:
+    h = max(1, round((_ts(d["closed"]) - _ts(d["opened"])).total_seconds() / 3600))
+    if h == 1:
+        return "ساعة واحدة"
+    if h == 2:
+        return "ساعتين"
+    if h <= 10:
+        return f"{h} ساعات"
+    if h < 24:
+        return f"{h} ساعة"
+    days = round(h / 24)
+    return "يوم واحد" if days == 1 else ("يومين" if days == 2 else f"{days} أيام")
 
 
-def close_text(side: str, kind: str, d: dict) -> str:
-    a, p = NAMES.get(d["asset"], d["asset"]), float(d["pnl_pct"])
-    net = p - fee_pct(d["asset"], float(d["entry"]))
-    if kind == "WIN":
-        head = "✅ ربح"
-    elif d.get("why") == "time":
-        head = "⌛ انتهت 48 ساعة"
-    else:
-        head = "❌ خسارة"
-    word = "شراء" if side == "b" else "بيع"
-    return f"{head} — {a} ({word} رقم {d['id']}): {pct(p)} قبل الرسوم، {pct(net)} بعدها"
+def date_ar(t: datetime) -> str:
+    return f"{t.day} {AR_MONTHS[t.month - 1]} {t.year}"
 
 
+def outcome(kind: str, d: dict) -> str:
+    return "WIN" if kind == "WIN" else ("TIME" if d.get("why") == "time" else "LOSS")
+
+
+def cta() -> str:
+    if APP_LINK:
+        return f"📲 تريد أن ترى المنطقة القادمة قبل أن تتحقق؟\nحمّل AI QUANT — تجربة مجانية 30 يوماً 👇\n{APP_LINK}"
+    return "📲 AI QUANT قريباً على Google Play — تابع القناة لتصلك أول دعوة 🔔"
+
+
+# ---------------------------------------------------------------- the record
 def load(root: Path) -> list:
-    """(key, side, kind, data, recorded_at) for live trades, in the order they were recorded."""
+    """(key, side, kind, data, recorded_at) for the live trades that CLOSED, in the order they closed."""
     out = []
     for side, f in FILES.items():
         p = root / f
@@ -93,32 +120,306 @@ def load(root: Path) -> list:
                 continue
             e = json.loads(x)
             d = e.get("data") or {}
-            if str(d.get("opened", "")) < LIVE_SINCE or e.get("kind") not in ("OPEN", "WIN", "STOP"):
+            if str(d.get("opened", "")) < LIVE_SINCE or e.get("kind") not in ("WIN", "STOP"):
                 continue
-            out.append((f"{side}:{d['id']}:{'OPEN' if e['kind'] == 'OPEN' else 'CLOSE'}", side, e["kind"], d,
-                        e.get("recorded_at", "")))
-    out.sort(key=lambda t: (t[4], 0 if t[2] == "OPEN" else 1))
+            out.append((f"{side}:{d['id']}:CLOSE", side, e["kind"], d, e.get("recorded_at", "")))
+    out.sort(key=lambda t: t[4])
     return out
 
 
-def weekly(events: list, now: datetime) -> str | None:
-    """Friday after 21:00 UTC: the trades CLOSED this week (Monday 00:00 UTC on)."""
-    start = (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
-    closed = [(s, k, d) for _, s, k, d, _ in events if k != "OPEN" and str(d.get("closed", "")) >= start.isoformat()[:19]]
-    if not closed:
-        return None
-    wins = sum(1 for _, k, _ in closed if k == "WIN")
-    nets = [float(d["pnl_pct"]) - fee_pct(d["asset"], float(d["entry"])) for _, _, d in closed]
-    return (f"📊 ملخص الأسبوع (من {start:%Y-%m-%d})\n"
-            f"صفقات أُغلقت: {len(closed)} — رابحة {wins}، غير رابحة {len(closed) - wins}\n"
-            f"مجموع النتائج بعد الرسوم: {pct(sum(nets))} (كل صفقة بنفس الحجم)\n"
-            "كل الصفقات منشورة أعلاه، والسجل كاملاً في الرابط. ليس نصيحة مالية.")
+def tally(events: list, upto: int | None = None) -> tuple[int, int, float]:
+    """(wins, not wins, sum after fees) of the live closed trades (the first [upto])."""
+    ev = events[:upto] if upto is not None else events
+    w = sum(1 for e in ev if e[2] == "WIN")
+    net = sum(float(e[3]["pnl_pct"]) - fee_pct(e[3]["asset"], float(e[3]["entry"])) for e in ev)
+    return w, len(ev) - w, net
 
 
-def api(token: str, method: str, params: dict) -> dict | None:
-    body = urllib.parse.urlencode(params).encode()
+def caption(side: str, kind: str, d: dict, t: tuple) -> str:
+    a = d["asset"]
+    name, p = NAMES.get(a, a), float(d["pnl_pct"])
+    net = p - fee_pct(a, float(d["entry"]))
+    o = outcome(kind, d)
+    word = "شراء" if side == "b" else "بيع"
+    w, l, s = t
+    record = f"📈 السجل الحي منذ {LIVE_SINCE}: {w + l} صفقة — {w} ✅ و{l} ❌ · المجموع بعد الرسوم {pct(s)}"
+    if o == "WIN":
+        how = ("اشترينا من منطقة" if side == "b" else "بعنا من منطقة") + f" {px(d['entry'])} "
+        how += f"وتحقق الهدف عند {px(d['exit'])} بعد {duration(d)} 🎯"
+        lines = [f"✅ صفقة ناجحة — {name} ({word} رقم {d['id']})", "", how,
+                 f"الربح: {pct(p)} · وبعد الرسوم {pct(net)}", "",
+                 "📊 حدّد التطبيق المنطقة قبل أن يصلها السعر، ثم جاء الهدف.", "", record,
+                 "كل الصفقات تُنشر هنا، الرابحة والخاسرة. لا نحذف شيئاً.", "", cta(), "", DISCLAIMER]
+    else:
+        head = (f"⌛ انتهت مدة الصفقة (48 ساعة) — {name} ({word} رقم {d['id']})" if o == "TIME"
+                else f"❌ صفقة خاسرة — {name} ({word} رقم {d['id']})")
+        why = ("أُغلقت بسعر السوق بعد 48 ساعة تداول كما تنص القاعدة." if o == "TIME"
+               else "وصل السعر إلى حد الخروج (5%) كما تنص القاعدة.")
+        lines = [head, "", f"الدخول {px(d['entry'])} · الخروج {px(d['exit'])} بعد {duration(d)}", why,
+                 f"النتيجة: {pct(p)} · وبعد الرسوم {pct(net)}", "",
+                 "الخسارة جزء من التداول. ننشر كل صفقة بصدق، ولهذا تستطيع أن تثق بالأرقام 💪", "", record, "",
+                 cta(), "", DISCLAIMER]
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------- the chart card
+GOLD, BG, GREEN, RED, DIM, GRID = (232, 190, 74), (13, 12, 10), (61, 220, 106), (255, 90, 90), (169, 163, 154), (42, 39, 34)
+
+
+def _fonts_dir() -> Path | None:
+    c = [os.environ.get("AQ_FONTS", ""),
+         os.path.join(os.environ.get("RUNNER_TEMP", "/nonexistent"), "gq/android/app/src/main/res/font"),
+         str(Path(__file__).resolve().parent.parent / "android/app/src/main/res/font")]
+    for p in c:
+        if p and (Path(p) / "cairo_bold.ttf").exists():
+            return Path(p)
+    return None
+
+
+def card(side: str, kind: str, d: dict, bars: list, out: Path) -> bool:
+    """The result card (1080×1080 PNG). False when anything needed is missing — the caption then goes as text."""
+    fd = _fonts_dir()
     try:
-        with urllib.request.urlopen(f"https://api.telegram.org/bot{token}/{method}", body, timeout=20) as r:
+        from PIL import Image, ImageDraw, ImageFont
+        import arabic_reshaper
+        from bidi.algorithm import get_display
+    except Exception:  # noqa: BLE001
+        return False
+    if fd is None:
+        return False
+    t0, t1 = _ts(d["opened"]), _ts(d["closed"])
+    w = [b for b in bars if t0 - timedelta(hours=14) <= _ts(b[0]) <= t1 + timedelta(hours=4)]
+    if len(w) < 5:
+        return False
+    w = w[-80:]
+    entry, exitp, a = float(d["entry"]), float(d["exit"]), d["asset"]
+    o = outcome(kind, d)
+    col = GREEN if o == "WIN" else (DIM if o == "TIME" else RED)
+    W = 1080
+    im = Image.new("RGB", (W, W), BG)
+    dr = ImageDraw.Draw(im)
+    from PIL import features
+    raqm = features.check("raqm")               # real Arabic shaping; else reshaped forms (some glyphs may be missing)
+    eng = ImageFont.Layout.RAQM if raqm else ImageFont.Layout.BASIC
+    F = lambda n, wt="bold": ImageFont.truetype(str(fd / f"cairo_{wt}.ttf"), n, layout_engine=eng)  # noqa: E731
+
+    def txt(x, y, s, n, c, wt="bold", anchor="ra"):
+        if raqm:
+            rtl = any("\u0600" <= ch <= "\u06ff" for ch in s)
+            dr.text((x, y), s, font=F(n, wt), fill=c, anchor=anchor, direction="rtl" if rtl else None)
+        else:
+            dr.text((x, y), get_display(arabic_reshaper.reshape(s)), font=F(n, wt), fill=c, anchor=anchor)
+
+    # chart area
+    L, R, T, B = 80, 860, 165, 805
+    zone_w = entry * 0.0012                       # the entry zone drawn around the recorded entry price
+    zlo, zhi = (entry - zone_w, entry) if side == "b" else (entry, entry + zone_w)
+    lo = min(min(float(b[3]) for b in w), zlo, exitp)
+    hi = max(max(float(b[2]) for b in w), zhi, exitp)
+    pad = (hi - lo) * 0.08 or entry * 0.002
+    lo, hi = lo - pad, hi + pad
+    Y = lambda v: B - (v - lo) / (hi - lo) * (B - T)  # noqa: E731
+    n = len(w)
+    step = (R - L) / n
+    X = lambda i: L + step * (i + 0.5)  # noqa: E731
+    # grid + price labels
+    for k in range(6):
+        v = lo + (hi - lo) * k / 5
+        dr.line((L, Y(v), R, Y(v)), fill=GRID, width=1)
+        dr.text((L - 10, Y(v)), px(v), font=F(15, "semibold"), fill=DIM, anchor="rm")
+    i0 = next((i for i, b in enumerate(w) if _ts(b[0]) + timedelta(hours=1) > t0), 0)
+    i1 = next((i for i, b in enumerate(w) if _ts(b[0]) + timedelta(hours=1) >= t1), n - 1)
+    # trade span shading, entry zone
+    over = Image.new("RGBA", (W, W), (0, 0, 0, 0))
+    od = ImageDraw.Draw(over)
+    od.rectangle((X(i0) - step / 2, T - 10, X(i1) + step / 2, B + 10), fill=(255, 255, 255, 14))
+    zc = GREEN if side == "b" else RED
+    od.rectangle((L, Y(zhi), R, Y(zlo)), fill=zc + (36,))
+    im.paste(Image.alpha_composite(im.convert("RGBA"), over).convert("RGB"))
+    dr = ImageDraw.Draw(im)
+    # candles
+    bw = max(3, step * 0.62)
+    for i, b in enumerate(w):
+        o_, h_, l_, c_ = (float(v) for v in b[1:5])
+        cc = GREEN if c_ >= o_ else RED
+        dr.line((X(i), Y(h_), X(i), Y(l_)), fill=cc, width=2)
+        y1, y2 = sorted((Y(o_), Y(c_)))
+        dr.rectangle((X(i) - bw / 2, y1, X(i) + bw / 2, max(y2, y1 + 2)), fill=cc)
+    # entry line, exit line (dashed), arrow, markers
+    dr.line((L, Y(entry), R, Y(entry)), fill=zc, width=3)
+    for x in range(L, R, 18):
+        dr.line((x, Y(exitp), min(x + 10, R), Y(exitp)), fill=GOLD, width=3)
+    dr.line((X(i0), Y(entry), X(i1), Y(exitp)), fill=GOLD, width=4)
+    for (x, y, c) in ((X(i0), Y(entry), zc), (X(i1), Y(exitp), GOLD)):
+        dr.ellipse((x - 11, y - 11, x + 11, y + 11), fill=c, outline=(255, 255, 255), width=3)
+    # time labels
+    for i, b in enumerate(w):
+        tb = _ts(b[0])
+        if tb.hour % 6 == 0:
+            dr.text((X(i), B + 22), tb.strftime("%H:%M"), font=F(15, "semibold"), fill=DIM, anchor="ma")
+    dr.text((R, B + 48), "UTC", font=F(13, "semibold"), fill=DIM, anchor="ra")
+    # right labels
+    txt(1045, Y(entry) - 16, f"دخول {px(entry)}", 20, zc)
+    txt(1045, Y(exitp) - 16, f"خروج {px(exitp)}", 20, GOLD)
+    txt(1045, (Y(zlo) if side == "b" else Y(zhi)) + (4 if side == "b" else -34),
+        "منطقة الشراء" if side == "b" else "منطقة البيع", 18, zc, "semibold")
+    # header
+    txt(1030, 26, f"{NAMES.get(a, a)} — {'شراء' if side == 'b' else 'بيع'}", 44, (255, 255, 255), "black")
+    txt(1030, 92, f"سجل AI QUANT العلني · صفقة رقم {d['id']} · {date_ar(t1)}", 22, DIM, "semibold")
+    bg = {"WIN": (19, 36, 26), "LOSS": (40, 18, 18), "TIME": (30, 29, 27)}[o]
+    dr.rounded_rectangle((50, 30, 330, 125), 18, fill=bg, outline=col, width=3)
+    txt(190, 32, {"WIN": "ربح", "LOSS": "خسارة", "TIME": "انتهت 48 ساعة"}[o], 34 if o != "TIME" else 26, col,
+        "black", "ma")
+    dr.text((190, 88), pct(float(d["pnl_pct"])), font=F(24, "black"), fill=col, anchor="ma")
+    # footer
+    dr.line((50, 870, 1030, 870), fill=GRID, width=2)
+    net = float(d["pnl_pct"]) - fee_pct(a, entry)
+    for xc, label, val, c in ((890, "الدخول", px(entry), (255, 255, 255)), (660, "الخروج", px(exitp), GOLD),
+                              (430, "المدة", duration(d), (255, 255, 255)),
+                              (190, "بعد الرسوم", pct(net), GREEN if net >= 0 else RED)):
+        txt(xc, 885, label, 22, DIM, "semibold", "ma")
+        txt(xc, 922, val, 30, c, "black", "ma")
+    txt(1030, 1028, "كل الصفقات تُنشر، الرابحة والخاسرة · ليس نصيحة مالية", 19, DIM, "semibold")
+    dr.text((50, 1030), CHANNEL, font=F(19, "semibold"), fill=GOLD)
+    im.save(out)
+    return True
+
+
+def bars_of(root: Path, a: str) -> list:
+    p = root / BARS.get(a, "")
+    try:
+        return json.loads(p.read_text()) if p.is_file() else []
+    except Exception:  # noqa: BLE001
+        return []
+
+
+# ---------------------------------------------------------------- market posts (from the server's feed)
+def _src(n: dict) -> str:
+    s = [x.get("title", "") for x in (n.get("sources") or [])[:2] if x.get("title")]
+    return ("\n🔎 المصادر: " + " · ".join(s)) if s else ""
+
+
+def daily_text(n: dict, now: datetime) -> str:
+    lines = [f"☀️ السوق اليوم — {AR_DAYS[now.weekday()]} {date_ar(now)}", "", n.get("mood", ""), ""]
+    for a in ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE"):
+        x = (n.get("assets") or {}).get(a)
+        if not x or not x.get("line"):
+            continue
+        p = f" {px(x['price'])}$" if x.get("price") else ""
+        ch = f" ({pct(x['change_24h_pct'])} في 24 ساعة)" if x.get("change_24h_pct") is not None else ""
+        closed = " · السوق مغلق" if x.get("closed") else ""
+        lines.append(f"{ICON.get(a, '•')} {NAMES.get(a, a)}{p}{ch}{closed}\n{x['line']}")
+    if n.get("today"):
+        lines += ["", f"📅 ما يجب مراقبته اليوم:\n{n['today']}"]
+    lines += ["", "🔔 المناطق الدقيقة والتنبيهات لحظة ظهورها في التطبيق.", cta(), "", DISCLAIMER]
+    return "\n".join(lines) + _src(n)
+
+
+def pre_text(n: dict) -> str:
+    t = _ts(n["time_utc"])
+    alg = t + timedelta(hours=1)
+    lines = [f"⏰ بعد قليل: {n.get('event', '')}", f"🕐 الساعة {t:%H:%M} بتوقيت غرينتش ({alg:%H:%M} بتوقيت الجزائر)", "",
+             n.get("what", "")]
+    fp = [f"المتوقع: {n['forecast']}" if n.get("forecast") else "", f"السابق: {n['previous']}" if n.get("previous") else ""]
+    if any(fp):
+        lines += ["", "📊 " + " · ".join(x for x in fp if x)]
+    lines += ["", f"🎯 {n.get('expect', '')}", "", f"⬆️ إذا جاء الرقم أعلى: {n.get('if_higher', '')}",
+              f"⬇️ إذا جاء أقل: {n.get('if_lower', '')}", "",
+              "⚠️ وقت صدور البيانات تتحرك الأسعار بسرعة وقد تتسع الفروق. تابعونا للتحليل بعد الصدور.", "", DISCLAIMER]
+    return "\n".join(lines) + _src(n)
+
+
+def post_text(n: dict) -> str:
+    lines = [f"📢 صدرت الآن: {n.get('event', '')}", ""]
+    nums = [f"الفعلي: {n['actual']}" if n.get("actual") else "", f"المتوقع: {n['forecast']}" if n.get("forecast") else "",
+            f"السابق: {n['previous']}" if n.get("previous") else ""]
+    if any(nums):
+        lines.append("📊 " + " · ".join(x for x in nums if x))
+    lines += [f"🧭 {n.get('verdict', '')}", ""]
+    mv = n.get("gold_move") or {}
+    if mv.get("change_usd") is not None:
+        lines.append(f"🟡 الذهب منذ الصدور: {'+' if mv['change_usd'] >= 0 else '−'}{abs(mv['change_usd']):.2f}$ "
+                     f"({pct(mv['change_pct'])}) — الآن {px(mv['price_now'])}")
+    lines += [f"📉📈 {n.get('reaction', '')}", "", f"🔭 {n.get('impact', '')}", "", cta(), "", DISCLAIMER]
+    return "\n".join(lines) + _src(n)
+
+
+def move_text(n: dict) -> str:
+    a = n.get("asset", "XAU")
+    arrow = "🚀" if n.get("state") == "MOVE_UP" else "🔻"
+    mp = f" ({pct(n['move_pct'])} في ساعة)" if n.get("move_pct") is not None else ""
+    lines = [f"{arrow} {n.get('title') or NAMES.get(a, a)}", f"{NAMES.get(a, a)} الآن {px(n['price'])}{mp}" if n.get("price") else "",
+             "", n.get("why", "")]
+    if n.get("expect"):
+        lines += ["", f"🔭 {n['expect']}"]
+    lines += ["", cta(), "", DISCLAIMER]
+    return "\n".join(x for x in lines if x is not None) + _src(n)
+
+
+def note_text(n: dict, now: datetime) -> str | None:
+    k = n.get("kind")
+    try:
+        if k == "daily":
+            return daily_text(n, now)
+        if k == "pre":
+            return pre_text(n)
+        if k == "post":
+            return post_text(n)
+        if k == "move":
+            return move_text(n)
+    except Exception:  # noqa: BLE001
+        return None
+    return None
+
+
+def fetch_feed() -> list:
+    try:
+        with urllib.request.urlopen(FEED, timeout=150) as r:
+            return (json.loads(r.read().decode()) or {}).get("items") or []
+    except Exception as exc:  # noqa: BLE001
+        print("telegram: feed", type(exc).__name__)
+        return []
+
+
+def quiet_text(root: Path) -> str | None:
+    """A day with no closed trade: what the app is watching now (no levels — those are for the app)."""
+    try:
+        s = json.loads((root / "decision/state.json").read_text())["assets"]
+    except Exception:  # noqa: BLE001
+        return None
+    watch = []
+    for a in ("XAU", "BTC", "ETH", "SOL"):
+        x = s.get(a) or {}
+        act = ((x.get("actions") or {}).get("cash") or {}).get("advice", "")
+        likely = ((x.get("scenario") or {}).get("hours") or {}).get("likely")
+        if act == "WAIT_BUY_LOWER" or likely == "DOWN":
+            watch.append(f"{ICON[a]} {NAMES[a]}: يراقب التطبيق منطقة شراء أدنى من السعر الحالي")
+        elif likely == "UP":
+            watch.append(f"{ICON[a]} {NAMES[a]}: ميل للصعود، والتطبيق يراقب أقرب منطقة دخول")
+    if not watch:
+        return None
+    return "\n".join(["📍 ماذا يراقب التطبيق الآن؟", ""] + watch[:3] +
+                     ["", "🔔 لحظة دخول السعر المنطقة يصل التنبيه في التطبيق، والنتيجة تُنشر هنا ربحاً كانت أو خسارة.",
+                      "", DISCLAIMER])
+
+
+# ---------------------------------------------------------------- Telegram
+def api(token: str, method: str, params: dict, photo: Path | None = None) -> dict | None:
+    url = f"https://api.telegram.org/bot{token}/{method}"
+    try:
+        if photo is None:
+            req = urllib.request.Request(url, urllib.parse.urlencode(params).encode())
+        else:
+            bnd = uuid.uuid4().hex
+            parts = []
+            for k, v in params.items():
+                parts.append(f"--{bnd}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode())
+            parts.append(f"--{bnd}\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"card.png\"\r\n"
+                         "Content-Type: image/png\r\n\r\n".encode() + photo.read_bytes() + b"\r\n")
+            parts.append(f"--{bnd}--\r\n".encode())
+            req = urllib.request.Request(url, b"".join(parts),
+                                         {"Content-Type": f"multipart/form-data; boundary={bnd}"})
+        with urllib.request.urlopen(req, timeout=40) as r:
             j = json.loads(r.read().decode())
             return j if j.get("ok") else None
     except Exception as exc:  # noqa: BLE001
@@ -126,53 +427,104 @@ def api(token: str, method: str, params: dict) -> dict | None:
         return None
 
 
-def send(token: str, chat: str, text: str, link: bool = True) -> int | None:
-    j = api(token, "sendMessage", {"chat_id": chat, "text": text + (f"\n{LINK}" if link else ""),
-                                   "disable_web_page_preview": "true"})
+def send(token: str, chat: str, text: str, silent: bool = False, photo: Path | None = None) -> int | None:
+    p = {"chat_id": chat, "disable_web_page_preview": "true"}
+    if silent:
+        p["disable_notification"] = "true"
+    if photo is not None:
+        j = api(token, "sendPhoto", dict(p, caption=text[:1024]), photo)
+    else:
+        j = api(token, "sendMessage", dict(p, text=text[:4096]))
     return (j or {}).get("result", {}).get("message_id") if j else None
 
 
-def main(argv, now: datetime | None = None) -> int:
+def weekly(events: list, now: datetime) -> str | None:
+    """Friday after 21:00 UTC: the trades CLOSED this week (Monday 00:00 UTC on)."""
+    start = (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+    closed = [(s, k, d) for _, s, k, d, _ in events if str(d.get("closed", "")) >= start.isoformat()[:19]]
+    if not closed:
+        return None
+    wins = sum(1 for _, k, _ in closed if k == "WIN")
+    nets = [float(d["pnl_pct"]) - fee_pct(d["asset"], float(d["entry"])) for _, _, d in closed]
+    return (f"📊 ملخص الأسبوع (من {date_ar(start)})\n\n"
+            f"صفقات أُغلقت: {len(closed)} — رابحة {wins} ✅، غير رابحة {len(closed) - wins} ❌\n"
+            f"مجموع النتائج بعد الرسوم: {pct(sum(nets))} (كل صفقة بنفس الحجم)\n\n"
+            f"كل الصفقات منشورة في القناة، والسجل كاملاً هنا:\n{LINK}\n\n{cta()}\n\n{DISCLAIMER}")
+
+
+def main(argv, now: datetime | None = None, feed=None) -> int:
     root = Path(argv[1]) if len(argv) > 1 else Path(".")
     token, chat = os.environ.get("TELEGRAM_BOT_TOKEN", ""), os.environ.get("TELEGRAM_CHAT_ID", "")
     if not token or not chat:
         print("telegram: no secrets, nothing posted")
         return 0
     now = now or datetime.now(timezone.utc)
+    silent = now.hour >= 22 or now.hour < 6
     events = load(root)
     st_path = root / STATE
     st = json.loads(st_path.read_text()) if st_path.exists() else {}
-    if st.get("v") != 2:                        # the old poster's state, or none: start the channel
-        st = {"v": 2, "posted": [], "pinned": None, "week": None}
-    posted = set(st["posted"])
+    if st.get("v") not in (2, 3):
+        st = {"v": 3, "posted": [], "pinned": None, "week": None}
+    if st.get("v") == 2:                        # 2 → 3: open trades are no longer posted; results from now on
+        st.update(v=3, posted=[k for k in st["posted"] if k.endswith(":CLOSE")], notes=[], quiet=None, last_post=None)
+    st.setdefault("notes", []); st.setdefault("quiet", None); st.setdefault("last_post", None)
+    posted, notes = set(st["posted"]), list(st["notes"])
     if not st["pinned"]:
-        mid = send(token, chat, PINNED, link=False)
+        mid = send(token, chat, PINNED)
         if mid is None:
             return 0
         api(token, "pinChatMessage", {"chat_id": chat, "message_id": mid, "disable_notification": "true"})
         st["pinned"] = mid
-        if events:
-            n_open = sum(1 for e in events if e[2] == "OPEN")
-            send(token, chat, f"بدأ السجل الحي في {LIVE_SINCE}: {n_open} صفقة سُجّلت حتى الآن، "
-                              "وكلها في الرابط. من الآن تُنشر كل صفقة هنا لحظة تسجيلها.")
-            posted |= {e[0] for e in events}
+        posted |= {e[0] for e in events}         # a new channel starts from now
     sent = 0
-    for key, side, kind, d, _ in events:
-        if key in posted:
+    for i, (key, side, kind, d, _) in enumerate(events):
+        if key in posted or sent >= MAX_PER_RUN:
             continue
-        if sent >= MAX_PER_RUN:
-            break
-        text = open_text(side, d) if kind == "OPEN" else close_text(side, kind, d)
-        if send(token, chat, text) is None:
+        text = caption(side, kind, d, tally(events, i + 1))
+        img = root / f".tg_{side}_{d['id']}.png"
+        ok = False
+        try:
+            ok = card(side, kind, d, bars_of(root, d["asset"]), img)
+        except Exception as exc:  # noqa: BLE001
+            print("telegram: card", type(exc).__name__, exc)
+        mid = send(token, chat, text, silent, img if ok else None)
+        if ok:
+            img.unlink(missing_ok=True)
+        if mid is None:
             break
         posted.add(key)
         sent += 1
+        st["last_post"] = now.isoformat()
+    # market posts: daily, before / after US data, sharp moves (each once)
+    for n in (feed if feed is not None else fetch_feed()):
+        nid = str(n.get("id", ""))
+        if not nid or nid in notes or sent >= MAX_PER_RUN:
+            continue
+        if n.get("kind") == "pre" and _ts(n["time_utc"]) <= now:
+            notes.append(nid); continue           # too late for a preview
+        if n.get("kind") == "daily" and not nid.endswith(now.strftime("%Y%m%d")):
+            notes.append(nid); continue
+        text = note_text(n, now)
+        if not text:
+            continue
+        if send(token, chat, text, silent and n.get("kind") != "pre") is None:
+            break
+        notes.append(nid)
+        sent += 1
+    # a quiet day: one line in the afternoon when no result went out today
+    today = now.strftime("%Y-%m-%d")
+    last = st.get("last_post") or ""
+    if now.hour >= QUIET_HOUR and now.hour < 20 and st.get("quiet") != today and not last.startswith(today):
+        t = quiet_text(root)
+        if t is None or send(token, chat, t) is not None:
+            st["quiet"] = today
     wk = now.strftime("%G-W%V")
     if now.weekday() == 4 and now.hour >= 21 and st.get("week") != wk:
         t = weekly(events, now)
         if t is None or send(token, chat, t) is not None:
             st["week"] = wk
     st["posted"] = sorted(posted)
+    st["notes"] = notes[-300:]
     st_path.write_text(json.dumps(st, ensure_ascii=False) + "\n")
     print("telegram: sent", sent)
     return 0

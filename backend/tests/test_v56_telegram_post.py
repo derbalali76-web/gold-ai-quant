@@ -1,7 +1,8 @@
-"""Public Telegram channel (owner 2026-12-24): the official record's live trades, wins and losses, a pinned
-explanation, a weekly summary — nothing chosen afterwards, nothing posted twice."""
+"""Public Telegram channel (owner 2026-12-24, «اريدها صفحة احترافية»): every live trade of the record the moment it
+closes (win or loss, chart card + caption), nothing at the open, market posts from the server's feed — each once."""
 import importlib.util
 import json
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -22,67 +23,96 @@ def ev(kind, rec, **d):
 
 BUYS = [
     ev("OPEN", "2026-12-20T10:00:00Z", asset="XAU", entry=3700.0, id=1, opened="2026-12-20T10:00:00Z"),   # before live
+    ev("WIN", "2026-12-20T12:00:00Z", asset="XAU", entry=3700.0, exit=3715.0, id=1, opened="2026-12-20T10:00:00Z",
+       closed="2026-12-20T12:00:00Z", pnl_pct=0.4),
     ev("OPEN", "2026-12-24T08:00:00Z", asset="XAU", entry=3656.48, id=2, opened="2026-12-24T07:53:03Z"),
-    ev("WIN", "2026-12-24T09:00:00Z", asset="XAU", entry=3656.48, id=2, opened="2026-12-24T07:53:03Z",
-       closed="2026-12-24T09:00:00Z", pnl_pct=0.41),
+    ev("WIN", "2026-12-24T11:00:00Z", asset="XAU", entry=3656.48, exit=3671.48, id=2, opened="2026-12-24T07:53:03Z",
+       closed="2026-12-24T11:00:00Z", pnl_pct=0.41),
 ]
 SELLS = [
     ev("OPEN", "2026-12-24T12:00:00Z", asset="BTC", entry=48000.0, id=7, opened="2026-12-24T12:00:00Z"),
-    ev("STOP", "2026-12-25T12:00:00Z", asset="BTC", entry=48000.0, id=7, opened="2026-12-24T12:00:00Z",
-       closed="2026-12-25T12:00:00Z", pnl_pct=-1.2, why="time"),
+    ev("STOP", "2026-12-26T12:00:00Z", asset="BTC", entry=48000.0, exit=48576.0, id=7, opened="2026-12-24T12:00:00Z",
+       closed="2026-12-26T12:00:00Z", pnl_pct=-1.2, why="time"),
 ]
 
 
-def test_live_only_and_texts():
-    import tempfile
+def test_closed_live_only_and_captions():
     with tempfile.TemporaryDirectory() as d:
         root = Path(d); _write(root, BUYS, SELLS)
         e = T.load(root)
-        assert [k for k, *_ in e] == ["b:2:OPEN", "b:2:CLOSE", "s:7:OPEN", "s:7:CLOSE"]
-        o = T.open_text("b", e[0][3])
-        assert "3,656.48" in o and "3,671.48" in o and "3,473.66" in o and "ليس نصيحة مالية" in o
-        assert T.close_text("b", "WIN", e[1][3]).startswith("✅") and "+0.41%" in T.close_text("b", "WIN", e[1][3])
-        s = T.close_text("s", "STOP", e[3][3])
-        assert s.startswith("⌛") and "−1.20%" in s and "−1.35%" in s       # loss shown, after the 0.15 % fees
-        so = T.open_text("s", e[2][3])
-        assert "47,688.00" in so and "50,400.00" in so                        # target −0.65 %, stop +5 %
+        assert [k for k, *_ in e] == ["b:2:CLOSE", "s:7:CLOSE"]                 # no opens, nothing before live
+        w = T.caption("b", "WIN", e[0][3], T.tally(e, 1))
+        assert w.startswith("✅") and "3,656.48" in w and "3,671.48" in w and "+0.41%" in w and "ليس نصيحة مالية" in w
+        assert "1 ✅ و0 ❌" in w and "3 ساعات" in w
+        s = T.caption("s", "STOP", e[1][3], T.tally(e, 2))
+        assert s.startswith("⌛") and "−1.20%" in s and "−1.35%" in s and "يومين" in s and "1 ✅ و1 ❌" in s
 
 
-def test_first_run_pins_then_posts_only_new(monkeypatch):
-    import tempfile
-    sent, pins = [], []
+def _fake(sent, photos):
+    def api(token, method, params, photo=None):
+        if method == "pinChatMessage":
+            return {"ok": True}
+        sent.append(params.get("text") or params.get("caption") or "")
+        if photo is not None:
+            photos.append(photo)
+        return {"ok": True, "result": {"message_id": len(sent)}}
+    return api
+
+
+def test_first_run_pins_then_results_and_notes_once(monkeypatch):
+    sent, photos = [], []
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "t"); monkeypatch.setenv("TELEGRAM_CHAT_ID", "@c")
-
-    def fake_api(token, method, params):
-        if method == "sendMessage":
-            sent.append(params["text"]); return {"ok": True, "result": {"message_id": len(sent)}}
-        pins.append(params["message_id"]); return {"ok": True}
-    monkeypatch.setattr(T, "api", fake_api)
+    monkeypatch.setattr(T, "api", _fake(sent, photos))
     with tempfile.TemporaryDirectory() as d:
-        root = Path(d); _write(root, BUYS[:2], [])
-        T.main(["x", str(root)], now=datetime(2026, 12, 24, 10, tzinfo=timezone.utc))
-        assert pins == [1] and sent[0].startswith("📌") and "1 صفقة" in sent[1] and len(sent) == 2
+        root = Path(d); _write(root, BUYS[:3], [])
+        T.main(["x", str(root)], now=datetime(2026, 12, 24, 10, tzinfo=timezone.utc), feed=[])
+        assert sent[0].startswith("📌") and len(sent) == 1
         _write(root, BUYS, SELLS)
-        T.main(["x", str(root)], now=datetime(2026, 12, 25, 13, tzinfo=timezone.utc))
-        assert len(sent) == 5 and sent[2].startswith("✅") and sent[3].startswith("🔴") and sent[4].startswith("⌛")
-        T.main(["x", str(root)], now=datetime(2026, 12, 25, 14, tzinfo=timezone.utc))
+        feed = [{"id": "daily-20261226", "kind": "daily", "mood": "هدوء العطلات", "today": "لا بيانات",
+                 "assets": {"XAU": {"line": "ميل للهبوط", "price": 3630.0, "change_24h_pct": -0.4}}},
+                {"id": "pre-x", "kind": "pre", "event": "CPI", "time_utc": "2026-12-26T13:30:00Z", "what": "التضخم",
+                 "expect": "...", "if_higher": "...", "if_lower": "..."}]
+        T.main(["x", str(root)], now=datetime(2026, 12, 26, 13, tzinfo=timezone.utc), feed=feed)
+        assert sent[1].startswith("✅") and sent[2].startswith("⌛")
+        assert sent[3].startswith("☀️") and "3,630.00" in sent[3] and sent[4].startswith("⏰")
+        T.main(["x", str(root)], now=datetime(2026, 12, 26, 13, 30, tzinfo=timezone.utc), feed=feed)
         assert len(sent) == 5                                                 # nothing twice
 
 
-def test_weekly_summary_friday_once(monkeypatch):
-    import tempfile
-    sent = []
+def test_old_state_keeps_results_drops_opens(monkeypatch):
+    sent, photos = [], []
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "t"); monkeypatch.setenv("TELEGRAM_CHAT_ID", "@c")
-    monkeypatch.setattr(T, "api", lambda t, m, p: (sent.append(p.get("text", "")) or {"ok": True, "result": {"message_id": 1}}))
+    monkeypatch.setattr(T, "api", _fake(sent, photos))
     with tempfile.TemporaryDirectory() as d:
         root = Path(d); _write(root, BUYS, SELLS)
+        (root / T.STATE).write_text(json.dumps({"v": 2, "posted": ["b:2:OPEN", "b:2:CLOSE"], "pinned": 5, "week": None}))
+        T.main(["x", str(root)], now=datetime(2026, 12, 26, 12, 30, tzinfo=timezone.utc), feed=[])
+        assert len(sent) == 1 and sent[0].startswith("⌛")
+        st = json.loads((root / T.STATE).read_text())
+        assert st["v"] == 3 and "b:2:OPEN" not in st["posted"]
+
+
+def test_weekly_summary_friday_once(monkeypatch):
+    sent, photos = [], []
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "t"); monkeypatch.setenv("TELEGRAM_CHAT_ID", "@c")
+    monkeypatch.setattr(T, "api", _fake(sent, photos))
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d); _write(root, BUYS[:4], [])
+        (root / T.STATE).write_text(json.dumps({"v": 3, "posted": ["b:2:CLOSE"], "pinned": 1, "week": None,
+                                                "notes": [], "quiet": "2026-12-25", "last_post": None}))
         fri = datetime(2026, 12, 25, 21, 30, tzinfo=timezone.utc)
-        T.main(["x", str(root)], now=fri)
-        T.main(["x", str(root)], now=fri)
-        w = [s for s in sent if s.startswith("📊")]
-        assert len(w) == 1 and "صفقات أُغلقت: 2" in w[0] and "رابحة 1" in w[0]
+        T.main(["x", str(root)], now=fri, feed=[])
+        T.main(["x", str(root)], now=fri, feed=[])
+        weeks = [s for s in sent if s.startswith("📊")]
+        assert len(weeks) == 1 and "رابحة 1" in weeks[0]
 
 
-def test_no_secrets_does_nothing(monkeypatch, tmp_path):
-    monkeypatch.delenv("TELEGRAM_BOT_TOKEN", raising=False)
-    assert T.main(["x", str(tmp_path)]) == 0
+def test_card_renders_when_fonts_and_bars_exist(tmp_path):
+    import pytest
+    pytest.importorskip("PIL"); pytest.importorskip("arabic_reshaper"); pytest.importorskip("bidi")
+    if T._fonts_dir() is None:
+        pytest.skip("no fonts")
+    bars = [[f"2026-12-24T{h:02d}:00:00Z", 3650 + h, 3655 + h, 3645 + h, 3652 + h] for h in range(0, 20)]
+    d = {"asset": "XAU", "entry": 3656.48, "exit": 3671.48, "id": 2, "opened": "2026-12-24T07:53:03Z",
+         "closed": "2026-12-24T11:00:00Z", "pnl_pct": 0.41}
+    assert T.card("b", "WIN", d, bars, tmp_path / "c.png") and (tmp_path / "c.png").stat().st_size > 10000

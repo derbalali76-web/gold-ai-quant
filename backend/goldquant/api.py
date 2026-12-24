@@ -1112,6 +1112,16 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
         return {"available": b is not None, "enabled": market_ai.enabled, "brief": b, "error": err,
                 "model": market_ai.model if market_ai.enabled else None}
 
+    # 2026-12-24 (owner «اريدها صفحة احترافية»): the Telegram channel's market posts — daily, before / after US data,
+    # sharp moves. Public: every note is written once and kept, so calling it cannot cost more than the notes.
+    from . import channel as CH
+    channel = CH.Channel(market_ai, lambda a: public_snapshot_ep(a), lambda: calendar_endpoint().get("events", []),
+                         store=_notes_store)
+
+    @app.get("/channel/feed")
+    def channel_feed():
+        return channel.feed()
+
     @app.get("/market/stats", dependencies=[Depends(auth)])
     def market_stats():
         return market_ai.stats()
