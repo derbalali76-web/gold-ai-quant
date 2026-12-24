@@ -12,6 +12,11 @@
         android:supportsRtl="true"
         android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@style/Theme.GoldAiQuant">
+        <!-- 2026-12-24: the AI QUANT notification icon and gold colour also for FCM notifications shown by the system -->
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_aiquant" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/aq_notif_gold" />
         <!-- 2026-12-07: crash reports start OFF until the app reads the user's setting (on by default, switch in Settings) -->
         <meta-data android:name="firebase_crashlytics_collection_enabled" android:value="false" />
         <activity

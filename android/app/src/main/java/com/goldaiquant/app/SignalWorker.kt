@@ -89,7 +89,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE)
         for (n in notes) {
-            val b = NotificationCompat.Builder(applicationContext, CHANNEL).setSmallIcon(android.R.drawable.stat_notify_more)
+            val b = NotificationCompat.Builder(applicationContext, CHANNEL).setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt())
                 .setSubText(ctx.getString(R.string.nw_sub)).setContentTitle(n.title).setContentText(n.text.lineSequence().first())
                 .setStyle(NotificationCompat.BigTextStyle().bigText(n.text)).setContentIntent(open).setAutoCancel(true)
                 .private(applicationContext).build()
@@ -226,7 +226,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE)
         val n2 = NotificationCompat.Builder(applicationContext, CHANNEL)
-            .setSmallIcon(android.R.drawable.stat_notify_more).setContentTitle(title)
+            .setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt()).setContentTitle(title)
             .setContentText(body).setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .coin(applicationContext, asset).setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
         NotificationManagerCompat.from(applicationContext).notify("idea$asset${a.at}$m".hashCode(), n2)
@@ -257,7 +257,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             PendingIntent.FLAG_IMMUTABLE)
         hit.forEach { a ->
             val n = NotificationCompat.Builder(applicationContext, CHANNEL)
-                .setSmallIcon(android.R.drawable.stat_notify_more)
+                .setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt())
                 .setContentTitle(ctx.getString(R.string.notif_price_title, label, p2(a.price)))
                 .setContentText(ctx.getString(R.string.notif_price_text, a.label, p2(price)))
                 .setStyle(NotificationCompat.BigTextStyle().bigText(ctx.getString(R.string.notif_price_text, a.label, p2(price))))
@@ -282,7 +282,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(applicationContext, CHANNEL)
-            .setSmallIcon(android.R.drawable.stat_notify_more).setContentTitle(ctx.getString(R.string.te_notif_title))
+            .setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt()).setContentTitle(ctx.getString(R.string.te_notif_title))
             .setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .coin(applicationContext, "BTC").setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
         NotificationManagerCompat.from(applicationContext).notify(("te" + o.seq).hashCode(), n)
@@ -316,7 +316,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(applicationContext, CHANNEL)
-            .setSmallIcon(android.R.drawable.stat_notify_more).setContentTitle(title)
+            .setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt()).setContentTitle(title)
             .setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .coin(applicationContext, asset).setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
         NotificationManagerCompat.from(applicationContext).notify(("vw$asset" + p.seq).hashCode(), n)
@@ -365,7 +365,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(applicationContext, CHANNEL)
-            .setSmallIcon(android.R.drawable.stat_notify_more).setContentTitle(title)
+            .setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt()).setContentTitle(title)
             .setContentText(lines.first()).setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .coin(applicationContext, first).setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
         NotificationManagerCompat.from(applicationContext).notify(7001, n)
@@ -414,7 +414,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                 Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
                 PendingIntent.FLAG_IMMUTABLE)
             val n = NotificationCompat.Builder(applicationContext, CHANNEL)
-                .setSmallIcon(android.R.drawable.stat_notify_more).setContentTitle(title)
+                .setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt()).setContentTitle(title)
                 .setContentText(body.lineSequence().first()).setStyle(NotificationCompat.BigTextStyle().bigText(body))
                 .coin(applicationContext, asset).setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
             NotificationManagerCompat.from(applicationContext).notify(("tr$asset$hold" + p.seq + ev).hashCode(), n)
@@ -465,7 +465,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(applicationContext, CHANNEL)
-            .setSmallIcon(android.R.drawable.stat_notify_more).setContentTitle(title)
+            .setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt()).setContentTitle(title)
             .setContentText(body).setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .coin(applicationContext, asset).setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
         NotificationManagerCompat.from(applicationContext).notify(("lr$asset$hz" + p.seq + ev).hashCode(), n)
@@ -514,7 +514,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val open = PendingIntent.getActivity(applicationContext, 12,
             Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE)
-        val n = NotificationCompat.Builder(applicationContext, CHANNEL).setSmallIcon(android.R.drawable.stat_notify_more)
+        val n = NotificationCompat.Builder(applicationContext, CHANNEL).setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt())
             .setContentTitle(title).setContentText(body.lineSequence().first())
             .setStyle(NotificationCompat.BigTextStyle().bigText(body)).coin(applicationContext, asset)
             .setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
@@ -554,10 +554,10 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val open = PendingIntent.getActivity(applicationContext, 8,
             Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE)
-        val n = NotificationCompat.Builder(applicationContext, "signals").setSmallIcon(android.R.drawable.stat_notify_more)
+        val n = NotificationCompat.Builder(applicationContext, "signals").setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt())
             .setContentTitle(title).setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .coin(applicationContext, asset).setContentIntent(open).setAutoCancel(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .setPublicVersion(NotificationCompat.Builder(applicationContext, "signals").setSmallIcon(android.R.drawable.stat_notify_more)
+            .setPublicVersion(NotificationCompat.Builder(applicationContext, "signals").setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt())
                 .setContentTitle("AI QUANT").setContentText(ctx.getString(R.string.notif_locked)).build())
             .build()
         NotificationManagerCompat.from(applicationContext).notify("costnear$asset".hashCode(), n)
@@ -586,10 +586,10 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val open = PendingIntent.getActivity(applicationContext, 7,
             Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE)
-        val n = NotificationCompat.Builder(applicationContext, "signals").setSmallIcon(android.R.drawable.stat_notify_more)
+        val n = NotificationCompat.Builder(applicationContext, "signals").setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt())
             .setContentTitle(title).setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .coin(applicationContext, asset).setContentIntent(open).setAutoCancel(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .setPublicVersion(NotificationCompat.Builder(applicationContext, "signals").setSmallIcon(android.R.drawable.stat_notify_more)
+            .setPublicVersion(NotificationCompat.Builder(applicationContext, "signals").setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt())
                 .setContentTitle("AI QUANT").setContentText(ctx.getString(R.string.notif_locked)).build())
             .build()
         NotificationManagerCompat.from(applicationContext).notify("zone$asset$key".hashCode(), n)
@@ -614,10 +614,10 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP), PendingIntent.FLAG_IMMUTABLE)
         val title = (if (n.state == "MOVE_UP") "⬆ " else "⬇ ") + ctx.getString(Assets.nameRes(asset)) +
             (n.movePct?.let { String.format(java.util.Locale.US, " %+.1f%%", it) } ?: "")
-        val b = NotificationCompat.Builder(ctx, "signals").setSmallIcon(android.R.drawable.stat_notify_more)
+        val b = NotificationCompat.Builder(ctx, "signals").setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt())
             .setContentTitle(title).setContentText(n.why).setStyle(NotificationCompat.BigTextStyle().bigText(n.whyTitle + "\n" + n.why))
             .coin(ctx, asset).setContentIntent(open).setAutoCancel(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .setPublicVersion(NotificationCompat.Builder(ctx, "signals").setSmallIcon(android.R.drawable.stat_notify_more)
+            .setPublicVersion(NotificationCompat.Builder(ctx, "signals").setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt())
                 .setContentTitle("AI QUANT").setContentText(ctx.getString(R.string.notif_locked)).build())
             .build()
         NotificationManagerCompat.from(ctx).notify("mk$asset".hashCode(), b)
@@ -637,7 +637,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             val h = ctx.getString(when (sg.horizon) { "WEEK" -> R.string.h_week; "MONTH" -> R.string.h_month; else -> R.string.h_hours })
             val a = ctx.getString(if (sg.action == Action.BUY) R.string.a_buy else R.string.a_sell)
             val n = NotificationCompat.Builder(applicationContext, CHANNEL)
-                .setSmallIcon(android.R.drawable.stat_notify_more)
+                .setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt())
                 .setContentTitle("$label · " + ctx.getString(R.string.notif_title, a, h))
                 .setContentText(ctx.getString(R.string.notif_text))
                 .setStyle(NotificationCompat.BigTextStyle().bigText(ctx.getString(R.string.notif_text)))
@@ -658,7 +658,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             PendingIntent.FLAG_IMMUTABLE)
         val text = ctx.getString(if (sc.kind == "BULL") R.string.notif_level_up else R.string.notif_level_down)
         val n = NotificationCompat.Builder(applicationContext, CHANNEL)
-            .setSmallIcon(android.R.drawable.stat_notify_more)
+            .setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt())
             .setContentTitle(ctx.getString(Assets.nameRes(label.substringBefore("/"))) + " · " + ctx.getString(R.string.nlevel_title, Assets.fmt(sc.trigger)))
             .setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .coin(applicationContext, label.substringBefore("/")).setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
@@ -688,7 +688,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(applicationContext, CHANNEL)
-            .setSmallIcon(android.R.drawable.stat_notify_more)
+            .setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt())
             .setContentTitle(ctx.getString(Assets.nameRes(label.substringBefore("/"))) + " · " + ctx.getString(R.string.nbrief_title))
             .setContentText(lines.getOrElse(1) { lines[0] })
             .setStyle(NotificationCompat.BigTextStyle().bigText(lines.joinToString("\n")))
@@ -752,5 +752,5 @@ internal fun NotificationCompat.Builder.coin(ctx: android.content.Context, asset
 
 internal fun NotificationCompat.Builder.private(ctx: android.content.Context): NotificationCompat.Builder =
     setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(
-        NotificationCompat.Builder(ctx, "signals").setSmallIcon(android.R.drawable.stat_notify_more)
+        NotificationCompat.Builder(ctx, "signals").setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt())
             .setContentTitle("AI QUANT").setContentText(ctx.getString(R.string.notif_locked)).build())
