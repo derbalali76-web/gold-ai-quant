@@ -57,6 +57,7 @@ for attempt in 1 2 3 4; do
     pip install -q pillow arabic-reshaper python-bidi >/dev/null 2>&1 || true
     python3 -c "from PIL import features; import sys; sys.exit(0 if features.check('raqm') else 1)" 2>/dev/null \
       || { sudo apt-get install -y -qq libraqm0 >/dev/null 2>&1 || true; }
+    command -v ffmpeg >/dev/null 2>&1 || { sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true; }   # TikTok drafts
     tg_ready=1
   fi
   [ -f telegram_post.py ] && [ "${DRY_RUN:-false}" != "true" ] && { python3 telegram_post.py . || true; }

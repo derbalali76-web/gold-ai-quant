@@ -403,8 +403,208 @@ def quiet_text(root: Path) -> str | None:
                       "", DISCLAIMER])
 
 
+# ---------------------------------------------------------------- TikTok drafts (owner 2026-12-24)
+# Every result also becomes a vertical video (1080×1920, 13 s, royalty-free music made here) with a TikTok caption and
+# hashtags, sent to the owner's PRIVATE drafts channel (found by the bot: the private channel it was added to). The owner
+# posts it on TikTok with a trending sound (automatic TikTok posting needs TikTok's app audit; until then posts are private).
+TAGS = {"XAU": "#الذهب #تداول_الذهب #XAUUSD #سعر_الذهب #gold", "BTC": "#بيتكوين #البيتكوين #BTC #bitcoin",
+        "ETH": "#إيثريوم #ETH #ethereum", "SOL": "#سولانا #SOL #solana", "XRP": "#ريبل #XRP",
+        "BNB": "#BNB #بينانس", "DOGE": "#دوجكوين #DOGE"}
+COMMON = ["#تداول", "#فوركس", "#عملات_رقمية", "#trading", "#forex", "#crypto", "#تحليل_فني", "#استثمار"]
+
+
+def tiktok_caption(side: str, kind: str, d: dict, n: int) -> str:
+    a, p = d["asset"], float(d["pnl_pct"])
+    o = outcome(kind, d)
+    name = NAMES.get(a, a).split(" ")[0]
+    if o == "WIN":
+        head = f"✅ صفقة {name} ناجحة {pct(p)} في {duration(d)} 🎯"
+    elif o == "TIME":
+        head = f"⌛ صفقة {name} انتهت مدتها: {pct(p)}"
+    else:
+        head = f"❌ صفقة {name} خاسرة {pct(p)} — ننشر الخسائر أيضاً"
+    k = n % len(COMMON)
+    tags = " ".join([TAGS.get(a, "")] + (COMMON[k:] + COMMON[:k])[:5])
+    return (f"{head}\nكل صفقات السجل العلني تُنشر، الرابحة والخاسرة. القناة في البايو 👆\n"
+            f"ليس نصيحة مالية.\n\n{tags}")
+
+
+def music(path: Path, dur: float = 13.0) -> bool:
+    """A soft royalty-free loop made here (pad chords + kick + hat), no outside file, no rights to clear."""
+    try:
+        import numpy as np
+        import wave
+    except Exception:  # noqa: BLE001
+        return False
+    sr = 44100
+    t = np.arange(int(sr * dur)) / sr
+    chords = [[220, 277.18, 329.63], [196, 246.94, 293.66], [174.61, 220, 261.63], [196, 246.94, 293.66]] * 2
+    y = np.zeros_like(t)
+    seg = dur / len(chords)
+    for k, ch in enumerate(chords):
+        m = (t >= k * seg) & (t < (k + 1) * seg)
+        tt = t[m] - k * seg
+        env = np.minimum(1, tt / 0.3) * np.minimum(1, (seg - tt) / 0.3)
+        for f in ch:
+            y[m] += (np.sin(2 * np.pi * f * tt) * 0.12 + np.sin(4 * np.pi * f * tt) * 0.03) * env
+    for b in np.arange(0, dur, 0.5):
+        m = (t >= b) & (t < b + 0.25)
+        tt = t[m] - b
+        y[m] += np.sin(2 * np.pi * (50 + 80 * np.exp(-tt * 30)) * tt) * np.exp(-tt * 12) * 0.5
+    rng = np.random.default_rng(1)
+    for b in np.arange(0.25, dur, 0.5):
+        m = (t >= b) & (t < b + 0.05)
+        y[m] += rng.normal(0, 1, int(m.sum())) * np.exp(-(t[m] - b) * 80) * 0.05
+    y *= np.minimum(1, t / 1) * np.minimum(1, (dur - t) / 1.5)
+    y = y / (np.abs(y).max() or 1) * 0.6
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+        w.writeframes((y * 32767).astype(np.int16).tobytes())
+    return True
+
+
+def video(side: str, kind: str, d: dict, bars: list, out: Path) -> bool:
+    """The TikTok video of a result: the chart builds up, the entry, the arrow to the exit, the result."""
+    import shutil
+    import subprocess
+    fd = _fonts_dir()
+    if fd is None or not shutil.which("ffmpeg"):
+        return False
+    try:
+        from PIL import Image, ImageDraw, ImageFont, features
+    except Exception:  # noqa: BLE001
+        return False
+    if not features.check("raqm"):
+        return False
+    t0, t1 = _ts(d["opened"]), _ts(d["closed"])
+    w = [b for b in bars if t0 - timedelta(hours=14) <= _ts(b[0]) <= t1 + timedelta(hours=3)][-60:]
+    if len(w) < 5:
+        return False
+    W, H, FPS = 1080, 1920, 30
+    WHITE = (255, 255, 255)
+    F = lambda n, wt="bold": ImageFont.truetype(str(fd / f"cairo_{wt}.ttf"), n, layout_engine=ImageFont.Layout.RAQM)  # noqa: E731
+
+    def txt(dr, xy, s, n, c, wt="bold", anchor="ma"):
+        rtl = any("\u0600" <= ch <= "\u06ff" for ch in s)
+        dr.text(xy, s, font=F(n, wt), fill=c, anchor=anchor, direction="rtl" if rtl else None)
+
+    ease = lambda x: 1 - (1 - max(0.0, min(1.0, x))) ** 3  # noqa: E731
+    entry, exitp, a = float(d["entry"]), float(d["exit"]), d["asset"]
+    o = outcome(kind, d)
+    col = GREEN if o == "WIN" else (DIM if o == "TIME" else RED)
+    zc = GREEN if side == "b" else RED
+    L, R, TOP, B = 90, 990, 520, 1380
+    zw = entry * 0.0012
+    zlo, zhi = (entry - zw, entry) if side == "b" else (entry, entry + zw)
+    lo = min(min(float(b[3]) for b in w), zlo, exitp)
+    hi = max(max(float(b[2]) for b in w), zhi, exitp)
+    pad = (hi - lo) * 0.08 or entry * 0.002
+    lo, hi = lo - pad, hi + pad
+    Y = lambda v: B - (v - lo) / (hi - lo) * (B - TOP)  # noqa: E731
+    n = len(w)
+    step = (R - L) / n
+    X = lambda i: L + step * (i + 0.5)  # noqa: E731
+    i0 = next((i for i, b in enumerate(w) if _ts(b[0]) + timedelta(hours=1) > t0), 0)
+    i1 = next((i for i, b in enumerate(w) if _ts(b[0]) + timedelta(hours=1) >= t1), n - 1)
+    net = float(d["pnl_pct"]) - fee_pct(a, entry)
+    base = Image.new("RGB", (W, H), BG)
+    bd = ImageDraw.Draw(base)
+    txt(bd, (W // 2, 150), NAMES.get(a, a), 70, WHITE, "black")
+    txt(bd, (W // 2, 250), f"صفقة {'شراء' if side == 'b' else 'بيع'} رقم {d['id']} · {date_ar(t1)}", 34, DIM, "semibold")
+    txt(bd, (W // 2, 320), "من السجل العلني لـ AI QUANT", 32, GOLD, "semibold")
+    for k in range(6):
+        v = lo + (hi - lo) * k / 5
+        bd.line((L, Y(v), R, Y(v)), fill=GRID, width=1)
+    txt(bd, (W // 2, 1840), CHANNEL, 34, GOLD, "semibold")
+    raw = out.with_suffix(".raw.mp4")
+    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+                          "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+                          "-pix_fmt", "yuv420p", str(raw)], stdin=subprocess.PIPE)
+    bw = max(4, step * 0.62)
+    for f in range(FPS * 13):
+        t = f / FPS
+        if t < 4:
+            shown = int(ease(t / 4) * (i0 + 1))
+        elif t < 5.5:
+            shown = i0 + 1
+        else:
+            shown = min(n, i0 + 1 + int(ease((t - 5.5) / 2.5) * (i1 - i0)) + (int((t - 9) * 4) if t > 9 else 0))
+        im = base.copy()
+        if t >= 3.2:
+            ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            ImageDraw.Draw(ov).rectangle((L, Y(zhi), R, Y(zlo)), fill=zc + (int(40 * ease((t - 3.2) / 0.6)),))
+            im = Image.alpha_composite(im.convert("RGBA"), ov).convert("RGB")
+        dr = ImageDraw.Draw(im)
+        if t >= 3.2:
+            dr.line((L, Y(entry), R, Y(entry)), fill=zc, width=4)
+            txt(dr, (R, Y(entry) + (12 if side == "b" else -52)),
+                ("منطقة الشراء " if side == "b" else "منطقة البيع ") + px(entry), 32, zc, "bold", "ra")
+        for i, b in enumerate(w[:shown]):
+            o_, h_, l_, c_ = (float(v) for v in b[1:5])
+            cc = GREEN if c_ >= o_ else RED
+            dr.line((X(i), Y(h_), X(i), Y(l_)), fill=cc, width=3)
+            y1, y2 = sorted((Y(o_), Y(c_)))
+            dr.rectangle((X(i) - bw / 2, y1, X(i) + bw / 2, max(y2, y1 + 3)), fill=cc)
+        if 4 <= t < 5.5:
+            txt(dr, (W // 2, 420), "السعر يصل إلى المنطقة...", 44, zc, "black")
+        if t >= 4:
+            r = 14 + 6 * (1 - ease((t - 4) / 0.4))
+            dr.ellipse((X(i0) - r, Y(entry) - r, X(i0) + r, Y(entry) + r), fill=zc, outline=WHITE, width=4)
+        if t >= 5.5:
+            k = ease((t - 5.5) / 2.5)
+            dr.line((X(i0), Y(entry), X(i0) + (X(i1) - X(i0)) * k, Y(entry) + (Y(exitp) - Y(entry)) * k), fill=GOLD, width=6)
+            if t < 8:
+                txt(dr, (W // 2, 420), "الصفقة مفتوحة...", 44, GOLD, "black")
+        if t >= 8:
+            for x in range(L, R, 22):
+                dr.line((x, Y(exitp), min(x + 12, R), Y(exitp)), fill=GOLD, width=4)
+            dr.ellipse((X(i1) - 16, Y(exitp) - 16, X(i1) + 16, Y(exitp) + 16), fill=GOLD, outline=WHITE, width=4)
+            lab = "خروج " + px(exitp)
+            ly = Y(exitp) + (-56 if side == "b" else 14)
+            bb = dr.textbbox((L, ly), lab, font=F(32), anchor="la", direction="rtl")
+            dr.rounded_rectangle((bb[0] - 8, bb[1] - 6, bb[2] + 8, bb[3] + 6), 8, fill=BG)
+            txt(dr, (L, ly), lab, 32, GOLD, "bold", "la")
+        if t >= 8.2:
+            s_ = ease((t - 8.2) / 0.5)
+            dr.rounded_rectangle((W // 2 - int(330 * s_), 1440, W // 2 + int(330 * s_), 1640), 30,
+                                 fill={"WIN": (19, 36, 26), "LOSS": (40, 18, 18), "TIME": (30, 29, 27)}[o],
+                                 outline=col, width=5)
+            if s_ > 0.9:
+                lab = {"WIN": "ربح", "LOSS": "خسارة", "TIME": "انتهت 48 ساعة"}[o]
+                txt(dr, (W // 2, 1455), f"{lab}  {pct(float(d['pnl_pct']))}", 64 if o != "TIME" else 52, col, "black")
+                txt(dr, (W // 2, 1560), f"بعد الرسوم {pct(net)} · المدة {duration(d)}", 34, WHITE, "semibold")
+        if t >= 10:
+            txt(dr, (W // 2, 1690), "كل الصفقات تُنشر، الرابحة والخاسرة", 40, WHITE, "bold")
+            txt(dr, (W // 2, 1755), "ليس نصيحة مالية", 30, DIM, "semibold")
+        p.stdin.write(im.tobytes())
+    p.stdin.close()
+    if p.wait() != 0:
+        return False
+    wav = out.with_suffix(".wav")
+    if music(wav):
+        ok = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-i", str(wav), "-c:v", "copy",
+                             "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", str(out)]).returncode == 0
+        wav.unlink(missing_ok=True)
+        if ok:
+            raw.unlink(missing_ok=True)
+            return True
+    raw.replace(out)
+    return True
+
+
+def find_drafts(token: str, main_chat: str) -> int | None:
+    """The private channel the owner added the bot to (no public @name, not the main channel)."""
+    j = api(token, "getUpdates", {"allowed_updates": json.dumps(["channel_post", "my_chat_member"]), "limit": "100"})
+    for u in reversed((j or {}).get("result") or []):
+        c = ((u.get("channel_post") or {}).get("chat") or (u.get("my_chat_member") or {}).get("chat") or {})
+        if c.get("type") != "channel" or c.get("username") or str(c.get("id")) == str(main_chat):
+            continue
+        return int(c["id"])
+    return None
+
+
 # ---------------------------------------------------------------- Telegram
-def api(token: str, method: str, params: dict, photo: Path | None = None) -> dict | None:
+def api(token: str, method: str, params: dict, photo: Path | None = None, field: str = "photo") -> dict | None:
     url = f"https://api.telegram.org/bot{token}/{method}"
     try:
         if photo is None:
@@ -414,12 +614,13 @@ def api(token: str, method: str, params: dict, photo: Path | None = None) -> dic
             parts = []
             for k, v in params.items():
                 parts.append(f"--{bnd}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode())
-            parts.append(f"--{bnd}\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"card.png\"\r\n"
-                         "Content-Type: image/png\r\n\r\n".encode() + photo.read_bytes() + b"\r\n")
+            mime = "video/mp4" if field == "video" else "image/png"
+            parts.append(f"--{bnd}\r\nContent-Disposition: form-data; name=\"{field}\"; filename=\"{photo.name}\"\r\n"
+                         f"Content-Type: {mime}\r\n\r\n".encode() + photo.read_bytes() + b"\r\n")
             parts.append(f"--{bnd}--\r\n".encode())
             req = urllib.request.Request(url, b"".join(parts),
                                          {"Content-Type": f"multipart/form-data; boundary={bnd}"})
-        with urllib.request.urlopen(req, timeout=40) as r:
+        with urllib.request.urlopen(req, timeout=120) as r:
             j = json.loads(r.read().decode())
             return j if j.get("ok") else None
     except Exception as exc:  # noqa: BLE001
@@ -495,6 +696,30 @@ def main(argv, now: datetime | None = None, feed=None) -> int:
         posted.add(key)
         sent += 1
         st["last_post"] = now.isoformat()
+    # TikTok drafts to the owner's private channel (each result once, a few per run: a video takes ~20 s)
+    if not st.get("drafts"):
+        st["drafts"] = find_drafts(token, chat)
+    if st.get("drafts"):
+        videos, made = set(st.get("videos") or []), 0
+        for i, (key, side, kind, d, _) in enumerate(events):
+            if key not in posted or key in videos or made >= 3:
+                continue
+            mp4 = root / f".tt_{side}_{d['id']}.mp4"
+            ok = False
+            try:
+                ok = video(side, kind, d, bars_of(root, d["asset"]), mp4)
+            except Exception as exc:  # noqa: BLE001
+                print("telegram: video", type(exc).__name__, exc)
+            if not ok:
+                break
+            j = api(token, "sendVideo", {"chat_id": str(st["drafts"]), "caption": tiktok_caption(side, kind, d, i)[:1024],
+                                         "supports_streaming": "true"}, mp4, "video")
+            mp4.unlink(missing_ok=True)
+            if not j:
+                break
+            videos.add(key)
+            made += 1
+        st["videos"] = sorted(videos)
     # market posts: daily, before / after US data, sharp moves (each once)
     for n in (feed if feed is not None else fetch_feed()):
         nid = str(n.get("id", ""))
