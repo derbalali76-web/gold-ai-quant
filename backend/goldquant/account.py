@@ -173,8 +173,14 @@ def integrity_ok(token: str, nonce: str) -> tuple[bool, str]:
                json={"integrity_token": token}, timeout=15)
     r.raise_for_status()
     p = r.json().get("tokenPayloadExternal", {})
-    if p.get("requestDetails", {}).get("nonce") != nonce:
+    rd = p.get("requestDetails", {})
+    if rd.get("nonce") != nonce:
         return False, "nonce"
+    try:   # 2026-12-24: a token older than 10 minutes is a replay
+        if abs(time.time() * 1000 - int(rd.get("timestampMillis", 0))) > 10 * 60_000:
+            return False, "old"
+    except (TypeError, ValueError):
+        return False, "old"
     if p.get("appIntegrity", {}).get("appRecognitionVerdict") != "PLAY_RECOGNIZED":
         return False, "app"
     if "MEETS_DEVICE_INTEGRITY" not in (p.get("deviceIntegrity", {}).get("deviceRecognitionVerdict") or []):
@@ -299,6 +305,17 @@ class Accounts:
         u.update(phone=dk, phone_moved=_iso(now))
         self.store.put("aq_users", uid, u)
         return "ok"
+
+    def mark_genuine(self, uid: str) -> None:
+        """2026-12-24: the last time this account came from a genuine Play app (Play Integrity), for gated endpoints."""
+        u = self.store.get("aq_users", uid) or {}
+        if u:
+            u["genuine_at"] = _iso(self.clock())
+            self.store.put("aq_users", uid, u)
+
+    def genuine_recently(self, uid: str, hours: int = 24) -> bool:
+        t = _parse((self.store.get("aq_users", uid) or {}).get("genuine_at"))
+        return bool(t and self.clock() - t <= timedelta(hours=hours))
 
     def apply_referral(self, uid: str, code: str) -> str:
         """The invited enters a friend's code once: «ok» adds a week to the trial. Refused: no such code, own code,

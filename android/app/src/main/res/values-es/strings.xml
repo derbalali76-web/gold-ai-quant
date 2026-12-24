@@ -1940,4 +1940,6 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="gh_closed_holiday">Mercado cerrado — %1$s</string>
     <string name="gh_reopens">Último precio antes del cierre · abre %1$s</string>
     <string name="gh_paused">Precio detenido desde %1$s — quizá un cierre anticipado</string>
+    <string name="ng_title">Esta copia de la app no viene de Google Play</string>
+    <string name="ng_sub">Instala AI QUANT desde Google Play para usar tu cuenta.</string>
 </resources>

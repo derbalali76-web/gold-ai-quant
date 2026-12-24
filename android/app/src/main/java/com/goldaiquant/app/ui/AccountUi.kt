@@ -53,7 +53,9 @@ fun AccountGate(content: @Composable () -> Unit) {
     LaunchedEffect(signed) {
         if (signed) { Account.load(ctx); Billing.start(ctx); Account.refresh(ctx); tried = true }
     }
+    val fake by Account.notGenuine.collectAsState()
     when {
+        fake -> NotGenuineScreen()
         !signed -> SignInScreen { signed = true }
         st == null && !tried -> Box(Modifier.fillMaxSize().background(ABg), contentAlignment = Alignment.Center) {
             CircularProgressIndicator(color = AGold) }
@@ -155,6 +157,26 @@ private fun OtherPhoneScreen(onSignedOut: () -> Unit) {
             textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
         Text(stringResource(R.string.ph_signout), color = AGold, fontSize = 14.sp,
             modifier = Modifier.padding(top = 22.dp).clickable { Account.signOut(ctx); onSignedOut() }.padding(8.dp))
+    }
+}
+
+/** 2026-12-24: the server refused this copy (Play Integrity): install the app from Google Play. */
+@Composable
+private fun NotGenuineScreen() {
+    val ctx = LocalContext.current
+    Column(Modifier.fillMaxSize().background(ABg).padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center) {
+        Text(stringResource(R.string.ng_title), color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center)
+        Text(stringResource(R.string.ng_sub), color = Color(0xFFD8D2C6), fontSize = 14.sp, textAlign = TextAlign.Center,
+            lineHeight = 22.sp, modifier = Modifier.padding(top = 10.dp))
+        Text(stringResource(R.string.up_button), color = Color(0xFF2A2006), fontSize = 15.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(top = 20.dp).background(AGold, RoundedCornerShape(10.dp)).clickable {
+                val pkg = ctx.packageName
+                try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=$pkg"))) }
+                catch (_: Exception) { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                    android.net.Uri.parse("https://play.google.com/store/apps/details?id=$pkg"))) }
+            }.padding(horizontal = 26.dp, vertical = 11.dp))
     }
 }
 

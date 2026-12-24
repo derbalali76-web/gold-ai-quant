@@ -64,7 +64,7 @@ object Account {
         o.optBoolean("referred"), o.optString("move_after").ifBlank { null }?.takeIf { it != "null" })
 
     @SuppressLint("HardwareIds")
-    private fun androidId(ctx: Context): String = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ANDROID_ID) ?: ""
+    internal fun androidId(ctx: Context): String = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ANDROID_ID) ?: ""
 
     private fun server(ctx: Context): String = (ctx.getSharedPreferences("gold_ai_quant", Context.MODE_PRIVATE)
         .getString("server_url", null) ?: "https://gold-ai-quant.onrender.com").trimEnd('/')
@@ -81,15 +81,38 @@ object Account {
         } finally { c.disconnect() }
     }
 
-    private suspend fun idToken(): String? = FirebaseAuth.getInstance().currentUser?.getIdToken(false)?.await()?.token
+    internal suspend fun idToken(): String? = FirebaseAuth.getInstance().currentUser?.getIdToken(false)?.await()?.token
+
+    /** 2026-12-24: a Play Integrity token for this request (classic API, a fresh random nonce), or null when the
+     *  phone cannot give one (no Play services, offline) — the server then decides. */
+    private suspend fun integrity(ctx: Context): Pair<String, String>? = try {
+        val raw = ByteArray(24).also { java.security.SecureRandom().nextBytes(it) }
+        val nonce = android.util.Base64.encodeToString(raw, android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP or android.util.Base64.NO_PADDING)
+        val r = com.google.android.play.core.integrity.IntegrityManagerFactory.create(ctx.applicationContext)
+            .requestIntegrityToken(com.google.android.play.core.integrity.IntegrityTokenRequest.builder()
+                .setNonce(nonce).setCloudProjectNumber(605245533936L).build()).await()
+        r.token() to nonce
+    } catch (_: Exception) { null }
+
+    /** «not_genuine»: the server refused this copy of the app (not from Google Play, or a modified one). */
+    val notGenuine = MutableStateFlow(false)
 
     /** Asks the server; returns null when it could not be reached (the cached state stays). */
     suspend fun refresh(ctx: Context): Status? {
         val tok = idToken() ?: return null
-        val (code, txt) = try { post(ctx, "/account/status", JSONObject().put("id_token", tok).put("android_id", androidId(ctx))) }
+        val body = JSONObject().put("id_token", tok).put("android_id", androidId(ctx)).put("build", BuildConfig.VERSION_CODE)
+        integrity(ctx)?.let { (t, n) -> body.put("integrity_token", t).put("nonce", n) }
+        val (code, txt) = try { post(ctx, "/account/status", body) }
             catch (_: Exception) { return null }
         if (code == 401) { signOut(ctx); return null }
+        if (code == 403 && txt.contains("integrity")) {
+            notGenuine.value = true
+            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove("status").apply()
+            _status.value = null
+            return null
+        }
         if (code !in 200..299) return null
+        notGenuine.value = false
         val now = System.currentTimeMillis()
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("status", txt).putLong("checked_at", now).apply()
         return parse(JSONObject(txt), now, email()).also { _status.value = it }
