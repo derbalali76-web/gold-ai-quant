@@ -66,3 +66,10 @@ def test_market_note_gate(client, monkeypatch):
     assert r.status_code == 200
     r = c.get("/market/brief?asset=XAU", headers={"Authorization": "Bearer tok-a", "X-AQ-Device": "p2"})
     assert r.status_code == 402                                        # another phone
+
+
+def test_google_outage_does_not_lock_out(client, monkeypatch):
+    c, _ = client
+    def boom(t, n): raise RuntimeError("api off")
+    monkeypatch.setattr(ACC, "integrity_ok", boom)
+    assert st(c, "tok-a", build=api.INTEGRITY_FROM_BUILD, integrity_token="x", nonce="n").status_code == 200

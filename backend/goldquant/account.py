@@ -169,9 +169,13 @@ def play_subscription(purchase_token: str) -> dict:
 def integrity_ok(token: str, nonce: str) -> tuple[bool, str]:
     """Play Integrity decodeIntegrityToken: the genuine app from Google Play, on a genuine device, for this request."""
     s = _sa_session("https://www.googleapis.com/auth/playintegrity")
+    if not token:
+        return False, "no_token"
     r = s.post(f"https://playintegrity.googleapis.com/v1/{PACKAGE}:decodeIntegrityToken",
                json={"integrity_token": token}, timeout=15)
-    r.raise_for_status()
+    if r.status_code == 400:          # Google says the token itself is not valid
+        return False, "bad_token"
+    r.raise_for_status()              # our side (API off, quota, outage): the caller decides
     p = r.json().get("tokenPayloadExternal", {})
     rd = p.get("requestDetails", {})
     if rd.get("nonce") != nonce:
