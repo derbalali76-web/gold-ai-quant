@@ -16,7 +16,8 @@ data class Candles(val tf: String, val t: List<Long>, val o: List<Double>, val h
 
 data class CalEvent(val time: Instant, val name: String, val importance: Int)
 data class CalendarInfo(val state: String, val updatedAt: Instant?, val events: List<CalEvent>)
-data class LiveTick(val price: Double, val at: Long)
+/** [since]: when the price last changed (owner 2026-12-24: a gold price that stops moving is shown as paused). */
+data class LiveTick(val price: Double, val at: Long, val since: Long = at)
 
 /** Experimental 80 % interval for the CLOSE (price-range engine; qualified horizons only; never a recommendation). */
 data class RangeH(val horizon: String, val low: Double, val high: Double, val closeAtIssue: Double, val issuedAt: String,

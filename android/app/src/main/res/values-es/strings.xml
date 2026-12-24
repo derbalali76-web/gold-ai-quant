@@ -1934,4 +1934,10 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="vw_trade_how" formatted="false">El precio llega a la zona y rebota hasta la zona de venta</string>
     <string name="vw_trade_at" formatted="false">El precio rebota desde la zona hasta la zona de venta</string>
     <string name="vw_wait_below" formatted="false">⏳ Espera — la zona de compra está más abajo</string>
+    <string name="hol_christmas">Navidad</string>
+    <string name="hol_new_year">Año Nuevo</string>
+    <string name="hol_good_friday">Viernes Santo</string>
+    <string name="gh_closed_holiday">Mercado cerrado — %1$s</string>
+    <string name="gh_reopens">Último precio antes del cierre · abre %1$s</string>
+    <string name="gh_paused">Precio detenido desde %1$s — quizá un cierre anticipado</string>
 </resources>

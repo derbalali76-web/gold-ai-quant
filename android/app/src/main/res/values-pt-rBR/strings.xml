@@ -1934,4 +1934,10 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="vw_trade_how" formatted="false">O preço chega à zona e volta até a zona de venda</string>
     <string name="vw_trade_at" formatted="false">O preço volta da zona até a zona de venda</string>
     <string name="vw_wait_below" formatted="false">⏳ Aguarde — a zona de compra está mais abaixo</string>
+    <string name="hol_christmas">Natal</string>
+    <string name="hol_new_year">Ano-Novo</string>
+    <string name="hol_good_friday">Sexta-feira Santa</string>
+    <string name="gh_closed_holiday">Mercado fechado — %1$s</string>
+    <string name="gh_reopens">Último preço antes do fechamento · abre %1$s</string>
+    <string name="gh_paused">Preço parado desde %1$s — talvez um fechamento antecipado</string>
 </resources>

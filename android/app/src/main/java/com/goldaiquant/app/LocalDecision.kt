@@ -464,12 +464,9 @@ object LocalDecision {
         } catch (e: Exception) { Result.failure(e) }
     }
 
-    /** Gold session (features.session_of): closed from Friday 21:00 to Sunday 22:00 UTC. */
-    fun goldClosed(ns: Long): Boolean {
-        val z = Instant.ofEpochSecond(ns).atZone(java.time.ZoneOffset.UTC)
-        val d = z.dayOfWeek.value; val h = z.hour  // Mon = 1 .. Sun = 7
-        return d == 6 || (d == 7 && h < 22) || (d == 5 && h >= 21)
-    }
+    /** Gold session (features.session_of): closed from Friday 21:00 to Sunday 22:00 UTC, and on exchange holidays
+     *  (owner 2026-12-24, GoldHours). */
+    fun goldClosed(ns: Long): Boolean = GoldHours.closed(ns)
 
     /** One gold fetch at a time (screen, widget and background checks share the 8 calls / minute); a per-minute
      *  refusal from Twelve Data is waited out once (owner 2026-12-22: a new install hit «market 429»). */

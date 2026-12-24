@@ -1934,4 +1934,10 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="vw_trade_how" formatted="false">Le prix atteint la zone puis rebondit vers la zone de vente</string>
     <string name="vw_trade_at" formatted="false">Le prix rebondit de la zone vers la zone de vente</string>
     <string name="vw_wait_below" formatted="false">⏳ Attendez — la zone d’achat est plus bas</string>
+    <string name="hol_christmas">Noël</string>
+    <string name="hol_new_year">Nouvel An</string>
+    <string name="hol_good_friday">Vendredi saint</string>
+    <string name="gh_closed_holiday">Marché fermé — %1$s</string>
+    <string name="gh_reopens">Dernier prix avant la fermeture · ouvre %1$s</string>
+    <string name="gh_paused">Prix figé depuis %1$s — peut-être une clôture anticipée</string>
 </resources>

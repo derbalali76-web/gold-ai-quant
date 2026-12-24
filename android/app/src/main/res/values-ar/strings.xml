@@ -1934,4 +1934,10 @@
     <string name="vw_trade_how" formatted="false">يصل السعر إلى المنطقة ثم يرتد إلى منطقة البيع</string>
     <string name="vw_trade_at" formatted="false">يرتد السعر من المنطقة إلى منطقة البيع</string>
     <string name="vw_wait_below" formatted="false">⏳ انتظر — منطقة الشراء أدنى</string>
+    <string name="hol_christmas">عيد الميلاد</string>
+    <string name="hol_new_year">رأس السنة</string>
+    <string name="hol_good_friday">الجمعة العظيمة</string>
+    <string name="gh_closed_holiday">السوق مغلق — عطلة %1$s</string>
+    <string name="gh_reopens">آخر سعر قبل الإغلاق · يفتح %1$s</string>
+    <string name="gh_paused">السعر متوقف منذ %1$s — قد يكون إغلاقاً مبكراً</string>
 </resources>
