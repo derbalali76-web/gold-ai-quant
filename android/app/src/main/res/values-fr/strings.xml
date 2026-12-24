@@ -1930,4 +1930,8 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="up_title">Une nouvelle version est requise</string>
     <string name="up_sub">Mettez à jour AI QUANT depuis Google Play pour continuer.</string>
     <string name="up_button">Mettre à jour</string>
+    <string name="vw_c_trade" formatted="false">Réussite du trade</string>
+    <string name="vw_trade_how" formatted="false">Le prix atteint la zone puis rebondit vers la zone de vente</string>
+    <string name="vw_trade_at" formatted="false">Le prix rebondit de la zone vers la zone de vente</string>
+    <string name="vw_wait_below" formatted="false">⏳ Attendez — la zone d’achat est plus bas</string>
 </resources>
