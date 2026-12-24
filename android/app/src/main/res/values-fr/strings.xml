@@ -1921,10 +1921,10 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="vw_nz_title">Agité — la grande tendance n’a pas changé</string>
     <string name="vw_nz_sub_up">La prévision est baissière mais la tendance sur 2 jours reste haussière, sans deux clôtures horaires sous le dernier creux. Mieux vaut ne pas agir.</string>
     <string name="vw_nz_sub_dn">La prévision est haussière mais la tendance sur 2 jours reste baissière, sans deux clôtures horaires au-dessus du dernier sommet. Mieux vaut ne pas agir.</string>
-    <string name="op_title">Ce compte est utilisé sur un autre téléphone</string>
-    <string name="op_sub">Un compte AI QUANT ne fonctionne que sur un seul téléphone.</string>
-    <string name="op_move">Utiliser le compte sur ce téléphone</string>
-    <string name="op_move_note">L\'autre téléphone cessera de fonctionner. Le compte peut être déplacé une fois tous les 30 jours.</string>
-    <string name="op_wait">Vous pourrez déplacer le compte sur ce téléphone à partir du %1$s.</string>
-    <string name="op_signout">Se déconnecter</string>
+    <string name="ph_title">Ce compte est utilisé sur un autre téléphone</string>
+    <string name="ph_sub">Un compte AI QUANT ne fonctionne que sur un seul téléphone.</string>
+    <string name="ph_move">Utiliser le compte sur ce téléphone</string>
+    <string name="ph_move_note">L\'autre téléphone cessera de fonctionner. Le compte peut être déplacé une fois tous les 30 jours.</string>
+    <string name="ph_wait">Vous pourrez déplacer le compte sur ce téléphone à partir du %1$s.</string>
+    <string name="ph_signout">Se déconnecter</string>
 </resources>

@@ -131,29 +131,29 @@ private fun OtherPhoneScreen(onSignedOut: () -> Unit) {
     val wait = st?.moveAfter?.let { try { java.time.Instant.parse(it) } catch (_: Exception) { null } }
     Column(Modifier.fillMaxSize().background(ABg).padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center) {
-        Text(stringResource(R.string.op_title), color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold,
+        Text(stringResource(R.string.ph_title), color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center)
-        Text(stringResource(R.string.op_sub), color = Color(0xFFD8D2C6), fontSize = 14.sp, textAlign = TextAlign.Center,
+        Text(stringResource(R.string.ph_sub), color = Color(0xFFD8D2C6), fontSize = 14.sp, textAlign = TextAlign.Center,
             lineHeight = 22.sp, modifier = Modifier.padding(top = 10.dp))
         if (wait != null) {
             val day = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd").format(wait.atZone(java.time.ZoneId.systemDefault()))
-            Text(stringResource(R.string.op_wait, day), color = AGold, fontSize = 14.sp, textAlign = TextAlign.Center,
+            Text(stringResource(R.string.ph_wait, day), color = AGold, fontSize = 14.sp, textAlign = TextAlign.Center,
                 lineHeight = 22.sp, modifier = Modifier.padding(top = 18.dp))
         } else {
-            Text(stringResource(R.string.op_move), color = Color(0xFF2A2006), fontSize = 15.sp, fontWeight = FontWeight.Bold,
+            Text(stringResource(R.string.ph_move), color = Color(0xFF2A2006), fontSize = 15.sp, fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 18.dp).fillMaxWidth().background(AGold, RoundedCornerShape(10.dp))
                     .clickable(enabled = !busy) {
                         busy = true; err = false
                         scope.launch { val r = Account.movePhone(ctx); busy = false; if (r == null || r == "no_device") err = true }
                     }.padding(vertical = 11.dp))
-            Text(stringResource(R.string.op_move_note), color = TextDim, fontSize = 12.sp, textAlign = TextAlign.Center,
+            Text(stringResource(R.string.ph_move_note), color = TextDim, fontSize = 12.sp, textAlign = TextAlign.Center,
                 lineHeight = 18.sp, modifier = Modifier.padding(top = 8.dp))
         }
         if (busy) CircularProgressIndicator(color = AGold, modifier = Modifier.padding(top = 12.dp).height(22.dp))
         if (err) Text(stringResource(R.string.acc_offline), color = Color(0xFFFF8A8A), fontSize = 13.sp,
             textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
-        Text(stringResource(R.string.op_signout), color = AGold, fontSize = 14.sp,
+        Text(stringResource(R.string.ph_signout), color = AGold, fontSize = 14.sp,
             modifier = Modifier.padding(top = 22.dp).clickable { Account.signOut(ctx); onSignedOut() }.padding(8.dp))
     }
 }
