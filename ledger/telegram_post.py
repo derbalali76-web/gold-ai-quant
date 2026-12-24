@@ -657,7 +657,9 @@ def facebook(text: str, photo: Path | None = None) -> bool:
     """The same post on the AI QUANT Facebook Page (owner 2026-12-24). Needs the ledger repository secrets
     FACEBOOK_PAGE_TOKEN (a never-expiring Page token) and FACEBOOK_PAGE_ID; without them nothing happens. The token
     goes in the request body, never in a URL or a log. A failure never stops the Telegram post."""
-    tok, pid = os.environ.get("FACEBOOK_PAGE_TOKEN", ""), os.environ.get("FACEBOOK_PAGE_ID", "")
+    # pasted values may carry spaces, new lines or quotes (2026-12-24: «InvalidURL»)
+    tok = os.environ.get("FACEBOOK_PAGE_TOKEN", "").strip().strip('"').strip()
+    pid = "".join(ch for ch in os.environ.get("FACEBOOK_PAGE_ID", "") if ch.isdigit())
     if not tok or not pid:
         return False
     try:
@@ -771,8 +773,17 @@ def main(argv, now: datetime | None = None, feed=None) -> int:
             made += 1
         st["videos"] = sorted(videos)
     # market posts: daily, before / after US data, sharp moves (each once)
+    fbn = list(st.get("fb_notes") or [])
     for n in (feed if feed is not None else fetch_feed()):
         nid = str(n.get("id", ""))
+        # the Facebook Page gets today's notes even when Telegram already had them (the Page joined later)
+        if nid in notes and nid not in fbn and os.environ.get("FACEBOOK_PAGE_TOKEN"):
+            today = nid.startswith("daily-") and nid.endswith(now.strftime("%Y%m%d"))
+            fresh = n.get("kind") in ("post", "move") and now - _ts(n.get("at") or "2000-01-01") < timedelta(hours=6)
+            if today or fresh:
+                t = note_text(n, now)
+                if t and facebook(t):
+                    fbn.append(nid)
         if not nid or nid in notes or sent >= MAX_PER_RUN:
             continue
         if n.get("kind") == "pre" and _ts(n["time_utc"]) <= now:
@@ -784,7 +795,8 @@ def main(argv, now: datetime | None = None, feed=None) -> int:
             continue
         if send(token, chat, text, silent and n.get("kind") != "pre") is None:
             break
-        facebook(text)
+        if facebook(text):
+            fbn.append(nid)
         notes.append(nid)
         sent += 1
     # a quiet day: one line in the afternoon when no result went out today
@@ -801,6 +813,7 @@ def main(argv, now: datetime | None = None, feed=None) -> int:
             st["week"] = wk
     st["posted"] = sorted(posted)
     st["notes"] = notes[-300:]
+    st["fb_notes"] = fbn[-300:]
     st_path.write_text(json.dumps(st, ensure_ascii=False) + "\n")
     print("telegram: sent", sent)
     return 0

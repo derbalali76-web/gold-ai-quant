@@ -60,7 +60,13 @@ for attempt in 1 2 3 4; do
     command -v ffmpeg >/dev/null 2>&1 || { sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true; }   # TikTok drafts
     tg_ready=1
   fi
-  [ -f telegram_post.py ] && [ "${DRY_RUN:-false}" != "true" ] && { python3 telegram_post.py . || true; }
+  # 2026-12-24 (owner: the same trade posted twice): a rejected push resets the checkout, and with it what was already
+  # posted — the state of the last attempt is kept outside the checkout and restored first, so a retry never reposts
+  if [ -f telegram_post.py ] && [ "${DRY_RUN:-false}" != "true" ]; then
+    [ -f "$IN/tg_state.json" ] && cp "$IN/tg_state.json" studies/telegram_state.json
+    python3 telegram_post.py . || true
+    [ -f studies/telegram_state.json ] && cp studies/telegram_state.json "$IN/tg_state.json"
+  fi
   # studies-chain-0.1 (2026-12-20): the trade records join the hash chain (studies/chain.jsonl)
   [ -f studies_chain.py ] && { python3 studies_chain.py update . || true; }
   # the public results page (results-page-0.1, 2026-12-10): per-frame forecast results, latest and running ones
