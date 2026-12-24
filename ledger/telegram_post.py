@@ -593,19 +593,25 @@ def video(side: str, kind: str, d: dict, bars: list, out: Path) -> bool:
 
 
 def find_drafts(token: str, main_chat: str) -> int | None:
-    """The owner's private channel or group the bot was added to (no public @name, not the main channel)."""
+    """The owner's private channel or group the bot was added to (no public @name, not the main channel); else the
+    private chat where the owner wrote to the bot."""
     j = api(token, "getUpdates", {"allowed_updates": json.dumps(["channel_post", "message", "my_chat_member"]),
                                   "limit": "100"})
     res = (j or {}).get("result")
-    for u in reversed(res if isinstance(res, list) else []):
+    res = res if isinstance(res, list) else []
+    seen, dm = [], None
+    for u in reversed(res):
         c = ((u.get("channel_post") or u.get("message") or u.get("my_chat_member") or {}).get("chat") or {})
+        seen.append(f"{c.get('type')}{'@' if c.get('username') else ''}")
+        if c.get("type") == "private" and dm is None:
+            dm = int(c["id"])
         if c.get("type") not in ("channel", "group", "supergroup") or c.get("username") \
                 or str(c.get("id")) == str(main_chat):
             continue
         print("telegram: drafts chat found:", c.get("type"))
         return int(c["id"])
-    print("telegram: no drafts chat in", len(res) if isinstance(res, list) else "no", "updates")
-    return None
+    print("telegram: drafts chat:", "private chat" if dm else "none", "— updates seen:", ",".join(seen) or "none")
+    return dm
 
 
 # ---------------------------------------------------------------- Telegram
