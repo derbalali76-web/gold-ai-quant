@@ -71,11 +71,11 @@ class FcmService : FirebaseMessagingService() {
         val open = PendingIntent.getActivity(this, 7,
             Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE)
-        val n = NotificationCompat.Builder(this, "signals").setSmallIcon(android.R.drawable.stat_notify_more)
+        val n = NotificationCompat.Builder(this, "signals").setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt())
             .setContentTitle(title).setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(open).setAutoCancel(true)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(
-                NotificationCompat.Builder(this, "signals").setSmallIcon(android.R.drawable.stat_notify_more)
+                NotificationCompat.Builder(this, "signals").setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt())
                     .setContentTitle("AI QUANT").setContentText(ctx.getString(R.string.notif_locked)).build())
             .build()
         NotificationManagerCompat.from(this).notify((d.toString()).hashCode(), n)

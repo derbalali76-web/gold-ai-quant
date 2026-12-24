@@ -26,7 +26,7 @@ object AutoSell {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP), PendingIntent.FLAG_IMMUTABLE)
         try {
             NotificationManagerCompat.from(app).notify(("jsell" + t.id).hashCode(),
-                NotificationCompat.Builder(app, "signals").setSmallIcon(android.R.drawable.stat_notify_more)
+                NotificationCompat.Builder(app, "signals").setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt())
                     .setContentTitle(title).setContentText(body).setStyle(NotificationCompat.BigTextStyle().bigText(body))
                     .setContentIntent(open).setAutoCancel(true).private(app).build())
         } catch (e: SecurityException) { }
