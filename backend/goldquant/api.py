@@ -890,13 +890,17 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
         need = mode == "enforce" or (mode != "off" and not free and (build >= INTEGRITY_FROM_BUILD or
                                                                        (not build and min_b >= INTEGRITY_FROM_BUILD)))
         if need:
+            tok_ = str(body.get("integrity_token", ""))
             try:
-                ok, why = ACC.integrity_ok(str(body.get("integrity_token", "")), str(body.get("nonce", "")))
-            except Exception:  # noqa: BLE001
-                ok, why = False, "unavailable"
-            if not ok:
+                ok, why = ACC.integrity_ok(tok_, str(body.get("nonce", "")))
+            except Exception as exc:  # noqa: BLE001 — Google could not be asked (API off, quota, outage)
+                # never lock out genuine users for our own outage: pass, but not marked genuine (gated parts wait)
+                logging.getLogger("goldquant.account").warning("integrity check unavailable: %s", type(exc).__name__)
+                ok, why = None, "unavailable"
+            if ok is False:
                 raise HTTPException(403, f"integrity: {why}")
-            accounts.mark_genuine(who["uid"])
+            if ok:
+                accounts.mark_genuine(who["uid"])
         elif free:
             accounts.mark_genuine(who["uid"])
         return accounts.status(who["uid"], who["email"], str(body.get("android_id", ""))[:64]).as_dict()
