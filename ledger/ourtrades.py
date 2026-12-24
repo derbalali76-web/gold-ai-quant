@@ -58,7 +58,7 @@ import noise
 
 VERSION = "our-trades-1.3"
 # record-1.0 (owner 2026-12-20 «سجل جديد ... نثبته ونقفل عليه»): the rule, locked — tests/test_v62_record_lock.py fails on any change
-RULE = {"record": "1.3", "locked": "2026-12-24", "noise_filter": True, "target": "+0.65 % (gold +15 USD)", "exit_pct": 5, "exit_hours": 48,
+RULE = {"record": "1.3", "locked": "2026-12-24", "noise_filter": True, "live_since": "2026-12-24", "frozen_until": "2027-02-04", "target": "+0.65 % (gold +15 USD)", "exit_pct": 5, "exit_hours": 48,
         "weak_now": False, "same_call_hours": 6}
 # record-1.2 (owner 2026-12-23 «نعم ... اريده ان يعطي توصيات جيدة وليس كل لحظات توصية تتغير يسجلها»):
 #  · a WEAK «اشترِ الآن» is not recorded (the app no longer says it either);
@@ -66,6 +66,7 @@ RULE = {"record": "1.3", "locked": "2026-12-24", "noise_filter": True, "target":
 #  · an older open trade no longer hides a new strong call (1.0 held every new call behind it).
 # Targets unchanged (owner: «10 دولار فما فوق … وانت قرر» — +15 USD / +0.65 % kept: net of the 0.15 % round-trip fee).
 # The whole record since 2026-12-09 is recomputed under 1.2 in new files (_04); _03 stays as it was, frozen.
+# FROZEN (owner 2026-12-24 «نعم»): record-1.3 does not change before 2027-02-04 — the live results start 2026-12-24.
 # record-1.3 (owner 2026-12-24 «2»): a «اشترِ الآن» is recorded only when the app shows it — the noise filter
 # (ledger/noise.py, the same numbers as the app). Recomputed again since 2026-12-09 in _05; _04 (1.2) stays, frozen.
 SINCE = "2026-12-09T21:08:56Z"

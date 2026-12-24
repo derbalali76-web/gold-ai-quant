@@ -27,3 +27,13 @@ def test_sell_side_rule_is_locked():
     assert S.PCT == 5.0 and S.TMAX == 48
     assert S.target("XAU", 3000.0) == 2985.0 and abs(S.target("BTC", 100.0) - 99.35) < 1e-9
     assert str(S.FILE).endswith("our_sells_06.jsonl") and str(S.STATE).endswith("our_sells_06_state.json")
+
+
+def test_record_13_frozen_until_february():
+    """Owner 2026-12-24: record-1.3 is frozen for 6 weeks — no rule change before 2027-02-04. Changing a rule before then
+    means the owner explicitly lifted the freeze; this test has to be edited with his words."""
+    import datetime as _dt
+    for M in (O, S):
+        assert M.RULE["live_since"] == "2026-12-24" and M.RULE["frozen_until"] == "2027-02-04"
+        if _dt.date.today() < _dt.date(2027, 2, 4):
+            assert M.RULE["record"] == "1.3"

@@ -1,7 +1,7 @@
 {
  "canonical": "derbalali76-web/gold-ai-quant:ledger/",
  "files": {
-  "README.md": "e08414afa3f10d0f4db04e0b3fe6778d25fbaf4dc7f3cdf64b2158be918b3e2e",
+  "README.md": "1dd5a42c43321e9b3a24967a4efecf3b303699f5be6c88ea720e62b0f9115b7b",
   "advice.py": "3364c5d4cec4cc768c15e7e8d02297f2e58105dee65b635ec294f88ff54b788b",
   "advice_units.py": "f8523041f6e6b3d68689557503e897ab55b53c3723895cd30fe8e5f715d18109",
   "chances.py": "cb289ec786e6e8dbd07216d3f38e29b1fac579232b338d502cd1a21204e2c6e9",
@@ -16,8 +16,8 @@
   "market.py": "6582135bed51966ca72aaf2ab9b3ee2ed4c2096c9784461500aeb7036d682f6e",
   "monitor.py": "65cbce117ae5e30bb6a9e72a356b22d3c337b658e341ebb24a192eab52aee841",
   "noise.py": "414d964e4dbd9ae301a72c4d6f80c52201f62fa9607ae8f4ae826aac68d547e7",
-  "oursells.py": "712257085b9db194a7c6bc56fd1d185f39665a7785ef9bbd1caca3726455993d",
-  "ourtrades.py": "327aaf67a1b9f06029fc993604d650f5dc98e096fe89088e3f12ec5b6c9189b6",
+  "oursells.py": "a4c5d69d2d9e1b1c547a96c3c479a1682e8372ec4be263e401a47d9bff5c9cb8",
+  "ourtrades.py": "242e4fb0092ba630e7de5dc6de1a91b7b434fa383751e379615eb3d6715d5933",
   "portfolio.py": "0b069d2fc1968a8e3de66bf932d839084a116099195c15f2b524f626281a162b",
   "privacy.html": "fa4f2b858803a18c42be866e339d8a3875e235af51bae5a12c60776fcce38190",
   "record.sh": "557a9ff3e4cb1907bc680e4bf4b85f1fd9f1f50bace80f4636c130580add84de",
