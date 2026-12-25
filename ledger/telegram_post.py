@@ -318,7 +318,7 @@ def daily_text(n: dict, now: datetime, only: tuple = ("XAU", "BTC", "ETH", "SOL"
 def pre_text(n: dict) -> str:
     t = _ts(n["time_utc"])
     alg = t + timedelta(hours=1)
-    lines = [f"⏰ بعد قليل: {n.get('event', '')}", f"🕐 الساعة {t:%H:%M} بتوقيت غرينتش ({alg:%H:%M} بتوقيت الجزائر)", "",
+    lines = [f"⏰ بعد قليل: {event_ar(n)}", f"🕐 الساعة {t:%H:%M} بتوقيت غرينتش ({alg:%H:%M} بتوقيت الجزائر)", "",
              n.get("what", "")]
     fp = [f"المتوقع: {n['forecast']}" if n.get("forecast") else "", f"السابق: {n['previous']}" if n.get("previous") else ""]
     if any(fp):
@@ -330,7 +330,7 @@ def pre_text(n: dict) -> str:
 
 
 def post_text(n: dict) -> str:
-    lines = [f"📢 صدرت الآن: {n.get('event', '')}", ""]
+    lines = [f"📢 صدرت الآن: {event_ar(n)}", ""]
     nums = [f"الفعلي: {n['actual']}" if n.get("actual") else "", f"المتوقع: {n['forecast']}" if n.get("forecast") else "",
             f"السابق: {n['previous']}" if n.get("previous") else ""]
     if any(nums):
@@ -608,8 +608,29 @@ EDU_ROTATE = ("ETH", "SOL", "XRP", "BNB", "DOGE")   # + one of these each day, i
 NEWS_TAGS = "#أخبار_اقتصادية #الذهب #الدولار #الفيدرالي #اقتصاد #gold #news"
 
 
+EVENT_AR = {"unemployment claims": "طلبات إعانة البطالة", "non-farm employment change": "الوظائف غير الزراعية",
+            "nonfarm payrolls": "الوظائف غير الزراعية", "unemployment rate": "معدل البطالة", "cpi m/m": "التضخم الشهري",
+            "cpi y/y": "التضخم السنوي", "core cpi m/m": "التضخم الأساسي", "ppi m/m": "أسعار المنتجين",
+            "core ppi m/m": "أسعار المنتجين الأساسية", "core pce price index m/m": "مؤشر نفقات الاستهلاك الأساسي",
+            "pce price index m/m": "مؤشر نفقات الاستهلاك", "federal funds rate": "قرار الفائدة الأمريكية",
+            "fomc statement": "بيان الفيدرالي", "fomc press conference": "مؤتمر رئيس الفيدرالي",
+            "fomc meeting minutes": "محضر اجتماع الفيدرالي", "advance gdp q/q": "الناتج المحلي (القراءة الأولى)",
+            "prelim gdp q/q": "الناتج المحلي (القراءة الثانية)", "final gdp q/q": "الناتج المحلي (القراءة النهائية)",
+            "retail sales m/m": "مبيعات التجزئة", "core retail sales m/m": "مبيعات التجزئة الأساسية",
+            "ism manufacturing pmi": "مؤشر مديري المشتريات الصناعي", "ism services pmi": "مؤشر مديري المشتريات الخدمي",
+            "jolts job openings": "فرص العمل JOLTS", "adp non-farm employment change": "توظيف القطاع الخاص ADP",
+            "average hourly earnings m/m": "متوسط الأجر بالساعة", "cb consumer confidence": "ثقة المستهلك",
+            "prelim uom consumer sentiment": "ثقة المستهلك (ميشيغان)", "durable goods orders m/m": "طلبيات السلع المعمرة"}
+
+
+def event_ar(n: dict) -> str:
+    """The release's Arabic name: the server's (Gemini) first, else a known name, else the calendar's English."""
+    en = str(n.get("event", ""))
+    return str(n.get("event_ar") or EVENT_AR.get(en.strip().lower()) or en)
+
+
 def news_caption(n: dict) -> str:
-    return (f"صدر الآن: {n.get('event', '')} 📢\n{n.get('verdict', '')}\n"
+    return (f"صدر الآن: {event_ar(n)} 📢\n{n.get('verdict', '')}\n"
             "محتوى إخباري وليس نصيحة مالية.\n\n" + NEWS_TAGS)
 
 
@@ -1003,7 +1024,7 @@ def main(argv, now: datetime | None = None, feed=None) -> int:
         ok = False
         try:
             ok = edu_video({"assets": {"XAU": {"price": (n.get("gold_move") or {}).get("price_now")}}}, bars_of(root, "XAU"),
-                           mp4, now, "XAU", title=f"صدر الآن: {str(n.get('event', ''))[:40]}", blocks=[b for b in blocks if b[1]])
+                           mp4, now, "XAU", title=f"صدر الآن: {event_ar(n)[:40]}", blocks=[b for b in blocks if b[1]])
         except Exception as exc:  # noqa: BLE001
             print("telegram: news video", type(exc).__name__, exc)
         if ok and api(token, "sendVideo", {"chat_id": str(st["drafts"]), "caption": news_caption(n)[:1024],
