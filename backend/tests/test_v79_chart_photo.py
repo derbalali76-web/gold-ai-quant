@@ -137,3 +137,12 @@ def test_clean_drops_numbers_that_do_not_fit_the_picture():
     assert r["ok"] and r["supports"] == [] and r["resistances"] == [] and r["frame"] is None and r["asset"] is None
     assert CP.clean(dict(GOOD, axis_low=0))["why"] == "UNCLEAR"
     assert CP.clean(dict(GOOD, meaning="Buy now with a stop loss at 3590"))["meaning"] == ""
+
+
+def test_a_moving_average_is_not_a_zone():
+    # the owner's first test, 2026-12-25: SOL daily, EMA 50 at 68.71 came back as a resistance
+    r = CP.clean(dict(GOOD, asset="SOL", frame="D1", axis_low=52.48, axis_high=88.14, last_price=60.88,
+                      averages=[60.46, 68.71, 85.65], supports=[{"low": 52.97, "high": 53.5}],
+                      resistances=[{"low": 62.69, "high": 63.5}, {"low": 68.71, "high": 69.5}]))
+    assert r["resistances"] == [{"low": 62.69, "high": 63.5}] and r["supports"] == [{"low": 52.97, "high": 53.5}]
+    assert CP.clean(dict(GOOD, averages=None))["ok"]
