@@ -1990,8 +1990,16 @@
     <string name="cp_o_sub_sub">كل أجزاء التطبيق</string>
     <string name="cp_o_sub_n">30 يومياً</string>
     <string name="cp_o_tomorrow">أو عُد غداً، ولك تحليل مجاني جديد.</string>
-    <string name="cp_bonus">ربحتها بالدعوة (30 يوماً)</string>
+    <string name="cp_bonus">تحليلات إضافية ربحتها</string>
     <string name="cp_card_try">حلّل شارتك أنت أيضاً</string>
     <string name="cp_card_code">استعمل رمزي واربح 5 تحليلات</string>
     <string name="cp_share_text">صوّر أي شارت وافهمه مع AI QUANT. رمزي %1$s يعطيك 5 تحليلات إضافية وأسبوعاً مجانياً. أدخله عند أول تسجيل دخول.\nhttps://play.google.com/store/apps/details?id=com.goldaiquant.app</string>
+    <string name="cp_o_ad">شاهد إعلاناً</string>
+    <string name="cp_o_ad_sub">إعلانان في اليوم على الأكثر</string>
+    <string name="cp_o_ad_n">تحليل واحد</string>
+    <string name="cp_ad_wait">جارٍ تجهيز الإعلان…</string>
+    <string name="cp_ad_none">لا يوجد إعلان متاح الآن. حاول لاحقاً أو ادعُ صديقاً.</string>
+    <string name="cp_ad_closed">لم يكتمل الإعلان، فلم يُضف التحليل.</string>
+    <string name="cp_ad_late">اكتمل الإعلان. سيصل تحليلك قريباً: أغلق هذه النافذة وافتحها بعد دقيقة.</string>
+    <string name="cp_ad_choices">خيارات خصوصية الإعلانات</string>
 </resources>

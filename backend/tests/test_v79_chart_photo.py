@@ -126,7 +126,7 @@ def test_refusals(app):
 def test_quota_and_no_key(app, monkeypatch):
     c, _ = app
     q = c.post("/chart/quota", json={"id_token": "t0", "android_id": "p0"}).json()
-    assert q == {"enabled": True, "left": 3, "limit": 3, "bonus": 0}
+    assert q == {"enabled": True, "left": 3, "limit": 3, "bonus": 0, "ads": 2}
     monkeypatch.setenv("GEMINI_API_KEY", "")
     assert read(TestClient(api.create_app(":memory:"))).status_code == 503
 

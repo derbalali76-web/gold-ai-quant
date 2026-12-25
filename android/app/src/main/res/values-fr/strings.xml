@@ -1990,8 +1990,16 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="cp_o_sub_sub">Toute l’application</string>
     <string name="cp_o_sub_n">30 par jour</string>
     <string name="cp_o_tomorrow">Ou revenez demain pour une analyse gratuite.</string>
-    <string name="cp_bonus">Gagnées par invitation (30 jours)</string>
+    <string name="cp_bonus">Analyses supplémentaires gagnées</string>
     <string name="cp_card_try">Analysez aussi votre graphique</string>
     <string name="cp_card_code">Utilisez mon code et gagnez 5 analyses</string>
     <string name="cp_share_text">Photographiez un graphique et comprenez-le avec AI QUANT. Mon code %1$s vous offre 5 analyses et une semaine de plus. Saisissez-le à la première connexion.\nhttps://play.google.com/store/apps/details?id=com.goldaiquant.app</string>
+    <string name="cp_o_ad">Regarder une publicité</string>
+    <string name="cp_o_ad_sub">Deux publicités par jour au plus</string>
+    <string name="cp_o_ad_n">1 analyse</string>
+    <string name="cp_ad_wait">Préparation de la publicité…</string>
+    <string name="cp_ad_none">Aucune publicité disponible pour le moment. Réessayez plus tard ou invitez un ami.</string>
+    <string name="cp_ad_closed">La publicité n’a pas été terminée : aucune analyse ajoutée.</string>
+    <string name="cp_ad_late">Publicité terminée. Votre analyse arrive bientôt : fermez cette fenêtre et rouvrez-la dans une minute.</string>
+    <string name="cp_ad_choices">Choix de confidentialité des publicités</string>
 </resources>

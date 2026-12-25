@@ -50,7 +50,9 @@ import com.goldaiquant.app.Assets
 import com.goldaiquant.app.ChartPhoto
 import com.goldaiquant.app.ChartShare
 import com.goldaiquant.app.R
+import com.goldaiquant.app.RewardedAds
 import com.goldaiquant.app.ZoneMap
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** The small button under the chart in the price card (owner 2026-12-25: no extra row on a full screen). */
@@ -76,7 +78,34 @@ internal fun ChartPhotoSheet(asset: String, price: Double?, ours: ZoneMap.Map?, 
     var busy by remember { mutableStateOf(false) }
     var ans by remember { mutableStateOf<ChartPhoto.Answer?>(null) }
     var shot by rememberSaveable { mutableStateOf<String?>(null) }
+    var adBusy by remember { mutableStateOf(false) }
+    var adSaid by remember { mutableStateOf<Int?>(null) }
+    val act = remember(ctx) { ctx.findActivity() }
     LaunchedEffect(Unit) { quota = ChartPhoto.quota(ctx) ?: quota }
+
+    // owner 2026-12-25 (mockup «نعم»): 1 reading for a finished ad; our server gives it after Google's own call
+    val watchAd: () -> Unit = {
+        if (!adBusy && act != null) {
+            adBusy = true; adSaid = null
+            scope.launch {
+                try {
+                    val t = ChartPhoto.adTicket(ctx)
+                    when (if (t == null) RewardedAds.End.NONE else RewardedAds.watch(act, t)) {
+                        RewardedAds.End.NONE -> adSaid = R.string.cp_ad_none
+                        RewardedAds.End.CLOSED -> adSaid = R.string.cp_ad_closed
+                        RewardedAds.End.EARNED -> {
+                            for (i in 1..8) {
+                                delay(1500)
+                                ChartPhoto.quota(ctx)?.let { quota = it }
+                                if (quota?.any == true) break
+                            }
+                            if (quota?.any == true) { if (ans?.reading == null) ans = null } else adSaid = R.string.cp_ad_late
+                        }
+                    }
+                } finally { adBusy = false }
+            }
+        }
+    }
 
     val take: (Uri) -> Unit = { uri ->
         if (!busy) {
@@ -142,9 +171,16 @@ internal fun ChartPhotoSheet(asset: String, price: Double?, ours: ZoneMap.Map?, 
             Text(stringResource(R.string.cp_out), color = GoldLight, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
             Option(stringResource(R.string.cp_o_invite), stringResource(R.string.cp_o_invite_sub), stringResource(R.string.cp_o_invite_n), true) {
                 ChartShare.share(ctx, r, code) }
+            if ((quota?.ads ?: 0) > 0 && act != null)
+                Option(stringResource(R.string.cp_o_ad), stringResource(if (adBusy) R.string.cp_ad_wait else R.string.cp_o_ad_sub),
+                    stringResource(R.string.cp_o_ad_n), false, watchAd)
+            adSaid?.let { Text(stringResource(it), color = WaitGold, fontSize = 12.sp, lineHeight = 18.sp) }
             Option(stringResource(R.string.acc_subscribe), stringResource(R.string.cp_o_sub_sub), stringResource(R.string.cp_o_sub_n), false, onPlans)
             Text(stringResource(R.string.cp_o_tomorrow), color = TextDim, fontSize = 12.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+            if (act != null && RewardedAds.choicesNeeded(act))
+                Text(stringResource(R.string.cp_ad_choices), color = GoldLight, fontSize = 12.sp, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { RewardedAds.choices(act) }.padding(vertical = 8.dp))
         }
         quota?.let { (left, limit, bonus) ->
             Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
