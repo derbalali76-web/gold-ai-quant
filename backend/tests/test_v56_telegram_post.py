@@ -142,6 +142,7 @@ def test_facebook_only_with_secrets(monkeypatch):
         def __enter__(self): return self
         def __exit__(self, *a): return False
         def read(self): return b'{"id": "1"}'
+    monkeypatch.setattr(T, "_page_token", lambda tok, pid: tok)
     monkeypatch.setattr(T.urllib.request, "urlopen", lambda req, timeout=0: (calls.append(req), R())[1])
     assert T.facebook("hello") is True
     assert calls[0].full_url.endswith("/123/feed") and b"tok" in calls[0].data and "tok" not in calls[0].full_url
@@ -164,3 +165,11 @@ def test_facebook_gold_only(monkeypatch):
         assert not any("BTC (بيع" in p for p in posts)                             # no crypto trade
         daily = [p for p in posts if p.startswith("☀️")][0]
         assert "3,630.00" in daily and "49,000.00" not in daily
+
+
+def test_edu_caption_no_results_no_link():
+    n = {"id": "daily-20261226", "kind": "daily", "mood": "m", "today": "t",
+         "assets": {"XAU": {"line": "ميل للهبوط", "price": 3630.0}}}
+    c = T.edu_caption(n, datetime(2026, 12, 26, 8, tzinfo=timezone.utc))
+    assert "لماذا يتحرك الذهب" in c and "ليس نصيحة مالية" in c and "#الذهب" in c
+    assert "%" not in c and "t.me" not in c and "قناة" not in c and "ربح" not in c
