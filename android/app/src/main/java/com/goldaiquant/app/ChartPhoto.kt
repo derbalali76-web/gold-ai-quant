@@ -17,7 +17,11 @@ object ChartPhoto {
     data class Reading(val asset: String?, val frame: String?, val trend: String, val price: Double?, val clarity: String,
                        val supports: List<Zone>, val resistances: List<Zone>, val meaning: String)
     /** [why]: null with a reading; else NOT_CHART, UNCLEAR, LIMIT, TRIES, BUSY, FAILED, OFFLINE, SIGN_IN, PHONE or OFF */
-    data class Answer(val reading: Reading?, val why: String?, val left: Int?, val limit: Int?)
+    data class Answer(val reading: Reading?, val why: String?, val left: Int?, val limit: Int?, val bonus: Int = 0) {
+        val quota: Quota? get() = if (left != null && limit != null) Quota(left, limit, bonus) else null
+    }
+    /** [left] of the day's [limit], then [bonus] readings won by inviting friends (30 days) */
+    data class Quota(val left: Int, val limit: Int, val bonus: Int) { val any: Boolean get() = left > 0 || bonus > 0 }
 
     private const val MAX_SIDE = 1400
 
@@ -35,14 +39,14 @@ object ChartPhoto {
         if (code !in 200..299 || o == null) return Answer(null, "FAILED", null, null)
         val left = if (o.has("left")) o.optInt("left") else null
         val limit = if (o.has("limit")) o.optInt("limit") else null
-        if (!o.optBoolean("ok")) return Answer(null, o.optString("why").ifBlank { "FAILED" }, left, limit)
+        if (!o.optBoolean("ok")) return Answer(null, o.optString("why").ifBlank { "FAILED" }, left, limit, o.optInt("bonus"))
         fun zones(k: String) = o.optJSONArray(k)?.let { a -> (0 until a.length()).mapNotNull { i ->
             a.optJSONObject(i)?.let { z ->
                 val lo = z.num("low"); val hi = z.num("high")
                 if (lo != null && hi != null && lo > 0 && hi >= lo) Zone(lo, hi) else null } } }.orEmpty()
         fun str(k: String) = if (o.isNull(k)) null else o.optString(k).ifBlank { null }
         return Answer(Reading(str("asset"), str("frame"), o.optString("trend", "SIDE"), o.num("price"),
-            o.optString("clarity"), zones("supports"), zones("resistances"), o.optString("meaning")), null, left, limit)
+            o.optString("clarity"), zones("supports"), zones("resistances"), o.optString("meaning")), null, left, limit, o.optInt("bonus"))
     }
 
     enum class Match { NEAR, FAR }
@@ -106,11 +110,11 @@ object ChartPhoto {
         } catch (_: Exception) { null }
     }
 
-    /** What is left today: (left, limit), or null when the server did not answer. */
-    suspend fun quota(ctx: Context): Pair<Int, Int>? {
+    /** What is left today, or null when the server did not answer. */
+    suspend fun quota(ctx: Context): Quota? {
         val (code, txt) = post(ctx, "/chart/quota") {} ?: return null
         if (code !in 200..299) return null
-        return try { JSONObject(txt).let { it.getInt("left") to it.getInt("limit") } } catch (_: Exception) { null }
+        return try { JSONObject(txt).let { Quota(it.getInt("left"), it.getInt("limit"), it.optInt("bonus")) } } catch (_: Exception) { null }
     }
 
     suspend fun read(ctx: Context, bmp: Bitmap): Answer {

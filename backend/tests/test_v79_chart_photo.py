@@ -126,7 +126,7 @@ def test_refusals(app):
 def test_quota_and_no_key(app, monkeypatch):
     c, _ = app
     q = c.post("/chart/quota", json={"id_token": "t0", "android_id": "p0"}).json()
-    assert q == {"enabled": True, "left": 3, "limit": 3}
+    assert q == {"enabled": True, "left": 3, "limit": 3, "bonus": 0}
     monkeypatch.setenv("GEMINI_API_KEY", "")
     assert read(TestClient(api.create_app(":memory:"))).status_code == 503
 
@@ -146,3 +146,40 @@ def test_a_moving_average_is_not_a_zone():
                       resistances=[{"low": 62.69, "high": 63.5}, {"low": 68.71, "high": 69.5}]))
     assert r["resistances"] == [{"low": 62.69, "high": 63.5}] and r["supports"] == [{"low": 52.97, "high": 53.5}]
     assert CP.clean(dict(GOOD, averages=None))["ok"]
+
+
+def _invite(c, tok, phone, code):
+    return c.post("/account/referral", json={"id_token": tok, "android_id": phone, "code": code}).json()
+
+
+def test_inviting_gives_five_to_both_after_the_daily_number(app, monkeypatch):
+    c, g = app
+    code = c.post("/account/referral", json={"id_token": "t0", "android_id": "p0", "code": "AQ-ZZZZ"}).json()["ref_code"]
+    assert _invite(c, "t1", "p1", code)["referral"] == "ok"
+    assert _invite(c, "t1", "p1", code)["referral"] == "already"
+    for tok, ph in (("t0", "p0"), ("t1", "p1")):
+        r = [read(c, tok=tok, phone=ph).json() for _ in range(9)]
+        assert [x["ok"] for x in r] == [True] * 8 + [False]
+        assert r[2]["left"] == 0 and r[2]["bonus"] == 5 and r[7]["bonus"] == 0 and r[8]["why"] == "LIMIT"
+
+
+def test_a_second_account_on_a_used_phone_earns_nothing(app):
+    c, _ = app
+    code = _invite(c, "t0", "p0", "AQ-ZZZZ")["ref_code"]
+    assert _invite(c, "t1", "p0", code)["referral"] == "not_eligible"
+    assert c.post("/chart/quota", json={"id_token": "t0", "android_id": "p0"}).json()["bonus"] == 0
+
+
+def test_bonus_is_returned_when_no_reading_expires_and_is_capped():
+    from datetime import datetime, timedelta, timezone
+    t = [datetime(2026, 12, 25, 12, tzinfo=timezone.utc)]
+    q = CP.Quota(ACC.MemoryStore(), clock=lambda: t[0])
+    assert [q.add_bonus("u", inviter=True) for _ in range(11)] == [True] * 10 + [False]
+    assert q.bonus("u") == 50
+    assert q.take(["u_u"], 1, 99, "u") == (None, None)
+    no, lot = q.take(["u_u"], 1, 99, "u")
+    assert no is None and lot and q.bonus("u") == 49
+    q.give_back(["u_u"], True, "u", lot)
+    assert q.bonus("u") == 50 and q.left(["u_u"], 1) == 0
+    t[0] += timedelta(days=31)
+    assert q.bonus("u") == 0 and q.add_bonus("u", inviter=True)

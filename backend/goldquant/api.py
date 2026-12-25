@@ -939,6 +939,11 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
             raise HTTPException(429, "too many requests")
         accounts.status(who["uid"], who["email"], str(body.get("android_id", ""))[:64])   # the account exists first
         r = accounts.apply_referral(who["uid"], str(body.get("code", ""))[:12])
+        if r == "ok":     # owner 2026-12-25 (mockup «نعم»): 5 chart readings for the friend and for the inviter
+            chart_photo.quota.add_bonus(who["uid"])
+            owner_ = (accounts.store.get("aq_users", who["uid"]) or {}).get("referred_by")
+            if owner_:
+                chart_photo.quota.add_bonus(owner_, inviter=True)
         return dict(accounts.status(who["uid"], who["email"], str(body.get("android_id", ""))[:64]).as_dict(), referral=r)
 
     @app.post("/account/move")
@@ -1117,7 +1122,7 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
     from . import chart_photo as CP
     chart_photo = CP.ChartPhoto(market_ai, _notes_store or ACC.MemoryStore())
 
-    def _chart_caller(body: dict) -> tuple[list, int]:
+    def _chart_caller(body: dict) -> tuple[list, int, str]:
         who = _who(body)
         if not ACC.rate_ok("cp:" + who["uid"], 12):
             raise HTTPException(429, "too many requests")
@@ -1128,12 +1133,12 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
         if st_.state == "other_device":
             raise HTTPException(403, "other device")
         return (["u_" + who["uid"], "d_" + ACC.device_key(aid, accounts.salt)],
-                {"subscribed": CP.SUB_PER_DAY, "trial": CP.TRIAL_PER_DAY}.get(st_.state, CP.FREE_PER_DAY))
+                {"subscribed": CP.SUB_PER_DAY, "trial": CP.TRIAL_PER_DAY}.get(st_.state, CP.FREE_PER_DAY), who["uid"])
 
     @app.post("/chart/quota")
     def chart_quota(body: dict = Body(...)):
-        keys, limit = _chart_caller(body)
-        return {"enabled": chart_photo.enabled, "left": chart_photo.quota.left(keys, limit), "limit": limit}
+        keys, limit, uid = _chart_caller(body)
+        return dict(chart_photo.state(keys, limit, uid), enabled=chart_photo.enabled)
 
     @app.post("/chart/read")
     async def chart_read(request: Request):
@@ -1152,11 +1157,11 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
                 raise HTTPException(422, "bad request")
             if not isinstance(body, dict):
                 raise HTTPException(422, "bad request")
-            keys, limit = _chart_caller(body)
+            keys, limit, uid = _chart_caller(body)
             if not chart_photo.enabled:
                 raise HTTPException(503, "not available")
             try:
-                return chart_photo.read(keys, limit, str(body.get("image", "")), str(body.get("lang", "en"))[:2])
+                return chart_photo.read(keys, limit, str(body.get("image", "")), str(body.get("lang", "en"))[:2], uid)
             except ValueError:
                 raise HTTPException(422, "not an accepted picture")
         from starlette.concurrency import run_in_threadpool

@@ -1806,9 +1806,9 @@ It usually bounces %2$d%% — your call</string>
     <string name="acc_signout">Sign out</string>
     <string name="acc_delete">Delete my account</string>
     <string name="acc_delete_confirm">Your e-mail, trial date and subscription status are deleted; the subscription is not cancelled (cancel it in Google Play). Tap again to confirm.</string>
-    <string name="ref_have_code">🎁 Have a friend’s code? An extra free week</string>
+    <string name="ref_have_code">🎁 Have a friend’s code? An extra free week and 5 chart analyses</string>
     <string name="ref_title">🎁 Invite a friend</string>
-    <string name="ref_sub">Your friend gets an extra week, and you get a free week when they subscribe.</string>
+    <string name="ref_sub">5 chart analyses for each of you when they sign up. Your friend also gets an extra week, and you get a free week when they subscribe.</string>
     <string name="ref_share_text">Try AI QUANT for gold and crypto analysis: 30 days free, plus a week with my code %1$s\nhttps://play.google.com/store/apps/details?id=com.goldaiquant.app</string>
     <string name="ref_share">Share</string>
     <string name="ref_signed">Signed up with your code</string>
@@ -1982,4 +1982,17 @@ It usually bounces %2$d%% — your call</string>
     <string name="pw_weekly">Weekly</string>
     <string name="pw_weekly_sub">To try it · renews every week</string>
     <string name="pw_per_week">per week</string>
+    <string name="cp_share">Share the result and win 5 analyses</string>
+    <string name="cp_share_sub">You win them when your friend signs up with your code, and so do they.</string>
+    <string name="cp_out">Today’s analyses are used up</string>
+    <string name="cp_o_invite">Invite a friend</string>
+    <string name="cp_o_invite_sub">For you and for them, when they sign up</string>
+    <string name="cp_o_invite_n">5 analyses</string>
+    <string name="cp_o_sub_sub">All parts of the app</string>
+    <string name="cp_o_sub_n">30 a day</string>
+    <string name="cp_o_tomorrow">Or come back tomorrow for a new free one.</string>
+    <string name="cp_bonus">Won by inviting (30 days)</string>
+    <string name="cp_card_try">Analyse your own chart</string>
+    <string name="cp_card_code">Use my code and win 5 analyses</string>
+    <string name="cp_share_text">Snap any chart and understand it with AI QUANT. My code %1$s gives you 5 extra analyses and an extra free week. Enter it when you sign in for the first time.\nhttps://play.google.com/store/apps/details?id=com.goldaiquant.app</string>
 </resources>

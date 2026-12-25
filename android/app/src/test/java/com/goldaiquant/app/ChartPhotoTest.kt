@@ -16,6 +16,12 @@ class ChartPhotoTest {
         assertEquals(1, r.resistances.size); assertEquals(3598.0, r.supports[0].low, 0.0)
     }
 
+    @Test fun invitationReadingsCountAfterTheDay() {
+        val q = ChartPhoto.parse(200, """{"ok":false,"why":"LIMIT","left":0,"limit":1,"bonus":5}""").quota!!
+        assertTrue(q.any); assertEquals(5, q.bonus)
+        assertTrue(!ChartPhoto.Quota(0, 1, 0).any)
+    }
+
     @Test fun saysWhyThereIsNoReading() {
         assertEquals("LIMIT", ChartPhoto.parse(200, """{"ok":false,"why":"LIMIT","left":0,"limit":3}""").why)
         assertEquals("SIGN_IN", ChartPhoto.parse(401, "").why)
