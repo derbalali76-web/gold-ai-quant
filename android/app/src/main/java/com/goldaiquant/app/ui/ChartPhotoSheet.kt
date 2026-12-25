@@ -122,7 +122,7 @@ internal fun ChartPhotoSheet(asset: String, price: Double?, ours: ZoneMap.Map?, 
         else {
             val why = ans?.why
             if (why != null) {
-                Text(stringResource(whyText(why)), color = WaitGold, fontSize = 13.sp, lineHeight = 20.sp)
+                Text(stringResource(photoWhy(why)), color = WaitGold, fontSize = 13.sp, lineHeight = 20.sp)
                 if (why == "LIMIT" && quota?.second == 3) Wide(stringResource(R.string.cp_plans), true, onPlans)
             } else Text(stringResource(R.string.cp_hint), color = TextMain, fontSize = 13.sp, lineHeight = 20.sp)
         }
@@ -143,7 +143,7 @@ internal fun ChartPhotoSheet(asset: String, price: Double?, ours: ZoneMap.Map?, 
     }
 }
 
-private fun whyText(why: String): Int = when (why) {
+private fun photoWhy(why: String): Int = when (why) {
     "NOT_CHART" -> R.string.cp_e_not; "UNCLEAR" -> R.string.cp_e_unclear
     "LIMIT" -> R.string.cp_e_limit; "TRIES" -> R.string.cp_e_tries; "BUSY" -> R.string.cp_e_busy
     "OFFLINE" -> R.string.cp_e_offline; "SIGN_IN" -> R.string.cp_e_sign; "PHONE" -> R.string.cp_e_phone
