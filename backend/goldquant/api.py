@@ -21,7 +21,7 @@ from typing import Optional
 
 import numpy as np
 import pandas as pd
-from fastapi import Body, Depends, FastAPI, Header, HTTPException, Query
+from fastapi import Body, Depends, FastAPI, Header, HTTPException, Query, Request
 
 from . import backtest as BT
 from . import cloud
@@ -955,6 +955,7 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
     def account_delete(body: dict = Body(...)):
         who = _who(body)
         accounts.delete(who["uid"])
+        chart_photo.quota.forget(who["uid"])   # the phone's own counter stays for the day
         return {"ok": True}
 
     @app.post("/push/register", dependencies=[Depends(auth)])
@@ -1112,6 +1113,55 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
         return {"available": b is not None, "enabled": market_ai.enabled, "brief": b, "error": err,
                 "model": market_ai.model if market_ai.enabled else None}
 
+    # owner 2026-12-25 (mockup «نعم»): «حلّل صورة شارت» — 3 readings a day free, 30 for subscribers (chart_photo.py)
+    from . import chart_photo as CP
+    chart_photo = CP.ChartPhoto(market_ai, _notes_store or ACC.MemoryStore())
+
+    def _chart_caller(body: dict) -> tuple[list, int]:
+        who = _who(body)
+        if not ACC.rate_ok("cp:" + who["uid"], 12):
+            raise HTTPException(429, "too many requests")
+        aid = str(body.get("android_id", ""))[:64]
+        if not aid.strip():
+            raise HTTPException(422, "no device")
+        st_ = accounts.status(who["uid"], who["email"], aid)
+        if st_.state == "other_device":
+            raise HTTPException(403, "other device")
+        return (["u_" + who["uid"], "d_" + ACC.device_key(aid, accounts.salt)],
+                CP.SUB_PER_DAY if st_.state == "subscribed" else CP.FREE_PER_DAY)
+
+    @app.post("/chart/quota")
+    def chart_quota(body: dict = Body(...)):
+        keys, limit = _chart_caller(body)
+        return {"enabled": chart_photo.enabled, "left": chart_photo.quota.left(keys, limit), "limit": limit}
+
+    @app.post("/chart/read")
+    async def chart_read(request: Request):
+        # the body is read by hand with a ceiling: the free server has little memory
+        raw = bytearray()
+        async for part in request.stream():
+            raw += part
+            if len(raw) > CP.MAX_BODY:
+                raise HTTPException(413, "picture too large")
+
+        def work():
+            import json as _json
+            try:
+                body = _json.loads(raw)
+            except ValueError:
+                raise HTTPException(422, "bad request")
+            if not isinstance(body, dict):
+                raise HTTPException(422, "bad request")
+            keys, limit = _chart_caller(body)
+            if not chart_photo.enabled:
+                raise HTTPException(503, "not available")
+            try:
+                return chart_photo.read(keys, limit, str(body.get("image", "")), str(body.get("lang", "en"))[:2])
+            except ValueError:
+                raise HTTPException(422, "not an accepted picture")
+        from starlette.concurrency import run_in_threadpool
+        return await run_in_threadpool(work)
+
     # 2026-12-24 (owner «اريدها صفحة احترافية»): the Telegram channel's market posts — daily, before / after US data,
     # sharp moves. Public: every note is written once and kept, so calling it cannot cost more than the notes.
     from . import channel as CH
@@ -1124,7 +1174,7 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
 
     @app.get("/market/stats", dependencies=[Depends(auth)])
     def market_stats():
-        return market_ai.stats()
+        return dict(market_ai.stats(), chart_photo=dict(chart_photo.tokens, cap=chart_photo.cap))
 
     @app.get("/history", dependencies=[Depends(auth)])
     def history_ep(limit: int = Query(50, ge=1, le=500)):

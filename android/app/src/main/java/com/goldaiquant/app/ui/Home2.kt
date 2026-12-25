@@ -251,7 +251,7 @@ private fun CandleChart(c: Candles?, modifier: Modifier) {
 }
 
 @Composable
-internal fun H2PriceCard(d: Decision?, s: UiState, modifier: Modifier, onChart: () -> Unit) {
+internal fun H2PriceCard(d: Decision?, s: UiState, modifier: Modifier, onPhoto: () -> Unit = {}, onChart: () -> Unit) {
     val tick = s.live[s.asset]?.takeIf { System.currentTimeMillis() - it.at < 120_000 && d?.marketClosed != true }
     // owner 2026-12-21 «يعرض السعر القديم للحظات ثم ياتي بالسعر الجديد»: a saved analysis from an earlier visit keeps
     // its analysis on screen, but its OLD price is not shown as the price now — «…» until a fresh price arrives
@@ -261,7 +261,11 @@ internal fun H2PriceCard(d: Decision?, s: UiState, modifier: Modifier, onChart: 
     GlowCard(modifier, onClick = onChart) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             // the chart on the right in RTL (first child), the price on the left
-            CandleChart(s.candles["${s.asset}/H1"], Modifier.weight(1f).height(56.dp))
+            // owner 2026-12-25 (mockup «نعم»): «حلّل صورة شارت» in the free room under the chart — no extra row
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                CandleChart(s.candles["${s.asset}/H1"], Modifier.fillMaxWidth().height(56.dp))
+                ChartPhotoChip(onPhoto)
+            }
             Spacer(Modifier.width(10.dp))
             Column(horizontalAlignment = Alignment.Start) {
                 Text(ltr(price?.p2() ?: if (oldSaved) "…" else "—"), color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.Black,
@@ -914,8 +918,9 @@ private fun CoordBar(cp: com.goldaiquant.app.Coord.Plan, asset: String, onClick:
         .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.co_plan) + " ", color = Color(0xFFBBBBBB), fontFamily = Cairo, fontSize = 13.sp)
-        Text(txt, color = col, fontFamily = Cairo, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, maxLines = 1,
-            modifier = Modifier.weight(1f))
+        // owner 2026-12-25 (screenshot): a long plan ran into the tag — it shrinks to fit, with a gap before the tag
+        FitText(txt, col, 14.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+        Spacer(Modifier.width(8.dp))
         Text(stringResource(if (cp.short) R.string.co_short_tag else R.string.co_with_tag), color = Color(0xFF9A9A9A),
             fontFamily = Cairo, fontSize = 11.sp, maxLines = 1)
     }
@@ -1038,7 +1043,9 @@ internal fun PriceBetweenCard(zm: com.goldaiquant.app.ZoneMap.Map?, asset: Strin
                     Box(Modifier.fillMaxHeight().padding(start = maxWidth * f.toFloat()).width(2.dp).background(H2Gold))   // start = right in RTL
                     Text(ltr(px.p2()), color = Color.Black, fontFamily = Cairo, fontWeight = FontWeight.Black, fontSize = 10.sp,
                         lineHeight = 12.sp, maxLines = 1, softWrap = false,
-                        modifier = Modifier.align(Alignment.TopCenter).background(H2Gold, RoundedCornerShape(5.dp)).padding(horizontal = 4.dp))
+                        // 2026-12-25: the price tag sits on its line (it stood in the middle whatever the price)
+                        modifier = Modifier.align(androidx.compose.ui.BiasAlignment((2 * f - 1).toFloat(), -1f))
+                            .background(H2Gold, RoundedCornerShape(5.dp)).padding(horizontal = 4.dp))
                 }
                 ZoneEnd(sup, true, asset, Modifier.weight(0.32f).fillMaxHeight())
             }

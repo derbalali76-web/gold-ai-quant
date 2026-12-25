@@ -37,11 +37,14 @@ small{color:#666}
 <li>إذا تعذّر حساب عملة على الهاتف، يطلب التطبيق تحليلها من الخادم.</li>
 </ul>
 
+<h2>تحليل صورة الشارت</h2>
+<p>إن استعملت «حلّل صورة شارت»، تُرسل الصورة التي تختارها إلى خادمنا ثم إلى Google Gemini لقراءتها، ومعها حسابك ومعرّف الجهاز لحساب عدد المحاولات اليومية. لا نحفظ الصورة ولا نتيجتها على الخادم، ونحفظ عدد المحاولات فقط. لا يصل التطبيق إلى أي صورة أخرى في هاتفك. أخفِ رقم حسابك ورصيدك قبل الإرسال.</p>
+
 <h2>تقارير الأعطال</h2>
 <p>إن كان الخيار مفعّلاً (يمكن إيقافه من الإعدادات)، يُرسل التطبيق عند التعطّل تقريراً مجهول الهوية عبر Firebase Crashlytics: الخطأ نفسه، ونسخة التطبيق، وطراز الهاتف، ونسخة أندرويد. لا يحتوي على حساب أو أسعار أو مفاتيح.</p>
 
 <h2>جهات خارجية</h2>
-<p>Google (تسجيل الدخول، وFirebase للإشعارات وتقارير الأعطال وحفظ الحساب، وGoogle Play للدفع وفحص سلامة التطبيق)، وBinance وOKX (أسعار العملات العامة، بلا حساب)، وTwelve Data (أسعار الذهب بمفتاحك)، وForex Factory (تقويم الأخبار الاقتصادية العام، بلا حساب)، وGitHub (قراءة ملفات السجل العام، بلا حساب). لكل منها سياسة خصوصيتها.</p>
+<p>Google (تسجيل الدخول، وFirebase للإشعارات وتقارير الأعطال وحفظ الحساب، وGoogle Play للدفع وفحص سلامة التطبيق، وGemini لقراءة صورة الشارت)، وBinance وOKX (أسعار العملات العامة، بلا حساب)، وTwelve Data (أسعار الذهب بمفتاحك)، وForex Factory (تقويم الأخبار الاقتصادية العام، بلا حساب)، وGitHub (قراءة ملفات السجل العام، بلا حساب). لكل منها سياسة خصوصيتها.</p>
 
 <h2>السجل العام</h2>
 <p>أفكار التطبيق ونتائجها تُنشر في سجل عام على GitHub (ai-quant-ledger). هو سجل للتطبيق لا للمستخدمين: لا يحتوي على أي بيانات عنك.</p>
@@ -76,10 +79,12 @@ small{color:#666}
 <h2>Sent to our server</h2>
 <ul><li>Your notification token (Firebase Cloud Messaging), the list of assets you follow and your language, so the server can wake the app to check. The wake-up carries no price and no advice; the phone writes its notifications itself.</li>
 <li>If a coin cannot be analysed on the phone, the app asks the server for that analysis.</li></ul>
+<h2>Chart photo reading</h2>
+<p>If you use «Analyse a chart photo», the photo you choose is sent to our server and then to Google Gemini to be read, with your account and device identifier to count the daily number. We do not keep the photo or its result on the server, only the count. The app has no access to any other photo on your phone. Hide your account number and balance before sending.</p>
 <h2>Crash reports</h2>
 <p>If enabled (it can be turned off in Settings), an anonymous report is sent through Firebase Crashlytics when the app crashes: the error, app version, phone model and Android version. No account, prices or keys.</p>
 <h2>Third parties</h2>
-<p>Google (sign-in; Firebase for notifications, crash reports and account storage; Google Play for payment and the app integrity check), Binance and OKX (public coin prices, no account), Twelve Data (gold prices with your key), Forex Factory (the public economic calendar, no account), GitHub (reading the public record files, no account). Each has its own privacy policy.</p>
+<p>Google (sign-in; Firebase for notifications, crash reports and account storage; Google Play for payment and the app integrity check; Gemini to read chart photos), Binance and OKX (public coin prices, no account), Twelve Data (gold prices with your key), Forex Factory (the public economic calendar, no account), GitHub (reading the public record files, no account). Each has its own privacy policy.</p>
 <h2>Public record</h2>
 <p>The app's ideas and their results are published in a public record on GitHub (ai-quant-ledger). It records the app, not its users: nothing about you is in it.</p>
 <p>The «Our trades» and «Forecasts» pages are read by the app from this record. Reading it sends nothing about you beyond what any website normally sees (your network address).</p>
