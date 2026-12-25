@@ -960,6 +960,7 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
     def account_delete(body: dict = Body(...)):
         who = _who(body)
         accounts.delete(who["uid"])
+        chart_photo.ads.forget(who["uid"])
         chart_photo.quota.forget(who["uid"])   # the phone's own counter stays for the day
         return {"ok": True}
 
@@ -1139,6 +1140,28 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
     def chart_quota(body: dict = Body(...)):
         keys, limit, uid = _chart_caller(body)
         return dict(chart_photo.state(keys, limit, uid), enabled=chart_photo.enabled)
+
+    # owner 2026-12-25 (mockup «نعم»): used up → a rewarded ad instead of an invitation, 1 reading, 2 a day (ads.py)
+    from . import ads as ADS
+    ad_verifier = ADS.Verifier()
+
+    @app.post("/chart/ad")
+    def chart_ad(body: dict = Body(...)):
+        keys, limit, uid = _chart_caller(body)
+        if not chart_photo.enabled:
+            raise HTTPException(503, "not available")
+        return chart_photo.ad(keys, limit, uid)
+
+    @app.get("/ads/ssv")
+    def ads_ssv(request: Request):
+        """Google calls this after a finished ad; the signature covers the raw query string."""
+        try:
+            q = ad_verifier.check(request.scope.get("query_string", b"").decode("ascii", "replace"))
+        except ADS.KeysDown:
+            raise HTTPException(503, "keys")
+        if q is None:
+            raise HTTPException(403, "bad signature")
+        return {"result": chart_photo.ads.reward(q)}
 
     @app.post("/chart/read")
     async def chart_read(request: Request):

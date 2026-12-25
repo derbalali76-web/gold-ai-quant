@@ -19,6 +19,7 @@ android {
         // Grows with every CI build, so each new APK installs as an update over the previous one.
         versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0) + 100
         versionName = "0.3.0"
+        buildConfigField("boolean", "FROM_PLAY", (project.findProperty("upload") == "true").toString())
         resourceConfigurations += listOf("en", "ar", "fr", "es", "pt-rBR")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -92,6 +93,8 @@ dependencies {
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     implementation("com.android.billingclient:billing-ktx:8.0.0")
     implementation("com.google.android.play:app-update-ktx:2.1.0")
+    implementation("com.google.android.gms:play-services-ads:24.8.0")   // 2026-12-25: rewarded ad (owner «نعم»); 25.x needs a newer Kotlin
+    implementation("com.google.android.ump:user-messaging-platform:3.2.0")
     implementation("com.google.android.play:integrity:1.4.0")   // 2026-12-24: Play Integrity with the account check   // 2026-12-24: forced update (owner «نعم»)
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")
     debugImplementation("androidx.compose.ui:ui-tooling")

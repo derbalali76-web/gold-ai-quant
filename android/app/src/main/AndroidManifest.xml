@@ -12,6 +12,9 @@
         android:supportsRtl="true"
         android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@style/Theme.GoldAiQuant">
+        <!-- 2026-12-25 (owner): rewarded ad for a chart reading; the ads library starts only after the user's tap -->
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-2543802268630336~9433847203" />
         <!-- 2026-12-24: the AI QUANT notification icon and gold colour also for FCM notifications shown by the system -->
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_stat_aiquant" />

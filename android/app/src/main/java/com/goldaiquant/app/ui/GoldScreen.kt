@@ -1772,7 +1772,7 @@ private fun ScenarioSection(t: Trust, position: String) {
 }
 
 /** Dialog windows get a wrapped context: walk the wrappers to reach the Activity. */
-private fun android.content.Context.findActivity(): android.app.Activity? {
+internal fun android.content.Context.findActivity(): android.app.Activity? {
     var c: android.content.Context? = this
     while (c is android.content.ContextWrapper) {
         if (c is android.app.Activity) return c

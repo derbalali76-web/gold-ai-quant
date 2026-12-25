@@ -1991,8 +1991,16 @@ It usually bounces %2$d%% — your call</string>
     <string name="cp_o_sub_sub">All parts of the app</string>
     <string name="cp_o_sub_n">30 a day</string>
     <string name="cp_o_tomorrow">Or come back tomorrow for a new free one.</string>
-    <string name="cp_bonus">Won by inviting (30 days)</string>
+    <string name="cp_bonus">Extra analyses you won</string>
     <string name="cp_card_try">Analyse your own chart</string>
     <string name="cp_card_code">Use my code and win 5 analyses</string>
     <string name="cp_share_text">Snap any chart and understand it with AI QUANT. My code %1$s gives you 5 extra analyses and an extra free week. Enter it when you sign in for the first time.\nhttps://play.google.com/store/apps/details?id=com.goldaiquant.app</string>
+    <string name="cp_o_ad">Watch an ad</string>
+    <string name="cp_o_ad_sub">Up to two ads a day</string>
+    <string name="cp_o_ad_n">1 analysis</string>
+    <string name="cp_ad_wait">Preparing the ad…</string>
+    <string name="cp_ad_none">No ad is available right now. Try again later or invite a friend.</string>
+    <string name="cp_ad_closed">The ad was not finished, so no analysis was added.</string>
+    <string name="cp_ad_late">The ad was finished. Your analysis will arrive shortly: close this window and open it again in a minute.</string>
+    <string name="cp_ad_choices">Ad privacy choices</string>
 </resources>

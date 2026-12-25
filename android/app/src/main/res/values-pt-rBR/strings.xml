@@ -1990,8 +1990,16 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="cp_o_sub_sub">Todo o aplicativo</string>
     <string name="cp_o_sub_n">30 por dia</string>
     <string name="cp_o_tomorrow">Ou volte amanhã para uma grátis.</string>
-    <string name="cp_bonus">Ganhas por convite (30 dias)</string>
+    <string name="cp_bonus">Análises extras ganhas</string>
     <string name="cp_card_try">Analise também o seu gráfico</string>
     <string name="cp_card_code">Use meu código e ganhe 5 análises</string>
     <string name="cp_share_text">Fotografe um gráfico e entenda-o com o AI QUANT. Meu código %1$s dá 5 análises e mais uma semana grátis. Digite-o no primeiro login.\nhttps://play.google.com/store/apps/details?id=com.goldaiquant.app</string>
+    <string name="cp_o_ad">Assistir a um anúncio</string>
+    <string name="cp_o_ad_sub">No máximo dois anúncios por dia</string>
+    <string name="cp_o_ad_n">1 análise</string>
+    <string name="cp_ad_wait">Preparando o anúncio…</string>
+    <string name="cp_ad_none">Nenhum anúncio disponível agora. Tente mais tarde ou convide um amigo.</string>
+    <string name="cp_ad_closed">O anúncio não terminou, então nenhuma análise foi adicionada.</string>
+    <string name="cp_ad_late">Anúncio concluído. Sua análise chegará em breve: feche esta janela e abra de novo em um minuto.</string>
+    <string name="cp_ad_choices">Opções de privacidade dos anúncios</string>
 </resources>

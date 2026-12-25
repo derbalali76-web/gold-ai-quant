@@ -1,6 +1,7 @@
 """«حلّل صورة شارت» (owner 2026-12-25, mockup «نعم»): Gemini reads a chart picture the user sends.
 
-- 3 readings a day in the trial, 1 after it without a subscription (owner 2026-12-25), 30 with one; no ads. Counted per account AND per phone, so a second account
+- 3 readings a day in the trial, 1 after it without a subscription (owner 2026-12-25), 30 with one. Used up: a friend
+  invited (5 each) or a rewarded ad (1 reading, 2 a day; ads.py). Counted per account AND per phone, so a second account
   on the same phone gets no second free quota. The day is the UTC day.
 - What comes back is a READING (trend, support / resistance zones, what it means) — never an entry, target or stop.
 - An unclear picture or one that is not a chart says so and is not counted; the number of attempts is capped all the
@@ -19,6 +20,8 @@ import re
 import threading
 from datetime import datetime, timedelta, timezone
 from typing import Optional
+
+from . import ads
 
 TRIAL_PER_DAY = 3
 FREE_PER_DAY = 1                  # after the trial, without a subscription
@@ -160,7 +163,11 @@ class Quota:
         with self.lock:
             return max(0, limit - max(self._get(k)["n"] for k in keys))
 
-    # ---- invitation readings: lots [last day, number] per account, the oldest used first
+    def busy(self, cap: int) -> bool:
+        with self.lock:
+            return self._get("_all")["t"] >= cap
+
+    # ---- readings won (invitations, ads): lots [last day, number] per account, the oldest used first
     def _lots(self, uid: str) -> tuple[dict, list]:
         d = self.store.get(STORE_COL, "b_" + uid) or {}
         try:
@@ -176,7 +183,7 @@ class Quota:
         with self.lock:
             return sum(x[1] for x in self._lots(uid)[1])
 
-    def add_bonus(self, uid: str, n: int = INVITE_BONUS, inviter: bool = False) -> bool:
+    def add_bonus(self, uid: str, n: int = INVITE_BONUS, inviter: bool = False, days: int = BONUS_DAYS) -> bool:
         """False when the inviter's monthly number of rewarded friends is reached."""
         with self.lock:
             d, lots = self._lots(uid)
@@ -186,7 +193,7 @@ class Quota:
                 if m >= INVITES_PER_MONTH:
                     return False
                 d = dict(d, month=month, m=m + 1)
-            lots.append([(self.clock() + timedelta(days=BONUS_DAYS)).strftime("%Y-%m-%d"), n])
+            lots.append([(self.clock() + timedelta(days=days)).strftime("%Y-%m-%d"), n])
             self._save_lots(uid, d, lots)
             return True
 
@@ -232,6 +239,7 @@ class ChartPhoto:
     def __init__(self, ai, store):
         self.ai = ai                                     # MarketAI: the key, the models and the HTTP call
         self.quota = Quota(store)
+        self.ads = ads.Ads(store, self.quota, STORE_COL)
         self.slots = threading.BoundedSemaphore(3)
         try:
             self.cap = int(os.environ.get("GOLDQUANT_CHART_DAILY_CAP", "") or 200)
@@ -276,7 +284,15 @@ class ChartPhoto:
         return None, False
 
     def state(self, keys: list, limit: int, uid: str) -> dict:
-        return {"left": self.quota.left(keys, limit), "limit": limit, "bonus": self.quota.bonus(uid)}
+        return {"left": self.quota.left(keys, limit), "limit": limit, "bonus": self.quota.bonus(uid),
+                "ads": 0 if limit >= SUB_PER_DAY else self.ads.left(keys)}
+
+    def ad(self, keys: list, limit: int, uid: str) -> dict:
+        """A ticket for one rewarded ad, only when nothing else is left and a reading could be given today."""
+        st = self.state(keys, limit, uid)
+        why = ("NOT_NEEDED" if limit >= SUB_PER_DAY or st["left"] or st["bonus"] else "ADS_LIMIT" if not st["ads"]
+               else "BUSY" if self.quota.busy(self.cap) else None)
+        return dict(st, ok=False, why=why) if why else dict(st, ok=True, ticket=self.ads.ticket(keys, uid))
 
     def read(self, keys: list, limit: int, b64: str, lang: str, uid: str = "") -> dict:
         _, kind = decode(b64)                            # ValueError → 422 by the caller, nothing counted
