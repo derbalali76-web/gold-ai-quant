@@ -807,8 +807,8 @@ def facebook(text: str, photo: Path | None = None) -> bool:
         print("facebook:", type(exc).__name__, code, msg)
         if code == 403:                          # whose token is it? (a name, never the token)
             try:
-                q = urllib.parse.urlencode({"fields": "id,name", "access_token": tok})
-                with urllib.request.urlopen(f"{FB_API}/me?{q}", timeout=30) as r:
+                rq = urllib.request.Request(f"{FB_API}/me?fields=id,name", headers={"Authorization": f"Bearer {tok}"})
+                with urllib.request.urlopen(rq, timeout=30) as r:
                     me = json.loads(r.read().decode())
                 print("facebook: the token belongs to", "the Page" if str(me.get("id")) == pid else "a USER, not the Page",
                       f"({me.get('name', '')})")
