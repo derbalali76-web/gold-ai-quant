@@ -594,13 +594,17 @@ def video(side: str, kind: str, d: dict, bars: list, out: Path) -> bool:
     return True
 
 
-EDU_TAGS = "#الذهب #سعر_الذهب #أخبار_اقتصادية #اقتصاد #تعلم_التداول #gold #XAUUSD"
+EDU_TAGS = {"XAU": "#الذهب #سعر_الذهب #أخبار_اقتصادية #اقتصاد #تعلم_التداول #gold #XAUUSD",
+            "BTC": "#بيتكوين #العملات_الرقمية #أخبار_الكريبتو #تعلم_التداول #bitcoin #crypto #BTC"}
+EDU_NAME = {"XAU": "الذهب", "BTC": "البيتكوين"}
+EDU_ASSETS = ("XAU", "BTC")          # owner 2026-12-25: gold and crypto news videos (no results, no links)
 
 
-def edu_caption(n: dict, now: datetime) -> str:
-    return (f"لماذا يتحرك الذهب اليوم؟ ({AR_DAYS[now.weekday()]} {date_ar(now)}) 🟡\n"
-            f"{(n.get('assets') or {}).get('XAU', {}).get('line', '')}\n"
-            "محتوى تعليمي وليس نصيحة مالية.\n\n" + EDU_TAGS)
+def edu_caption(n: dict, now: datetime, a: str = "XAU") -> str:
+    icon = "🟡" if a == "XAU" else "🟠"
+    return (f"لماذا يتحرك {EDU_NAME[a]} اليوم؟ ({AR_DAYS[now.weekday()]} {date_ar(now)}) {icon}\n"
+            f"{(n.get('assets') or {}).get(a, {}).get('line', '')}\n"
+            "محتوى تعليمي وإخباري وليس نصيحة مالية.\n\n" + EDU_TAGS[a])
 
 
 def _wrap(draw, text: str, font, width: int) -> list:
@@ -617,7 +621,7 @@ def _wrap(draw, text: str, font, width: int) -> list:
     return lines
 
 
-def edu_video(n: dict, bars: list, out: Path, now: datetime) -> bool:
+def edu_video(n: dict, bars: list, out: Path, now: datetime, a: str = "XAU") -> bool:
     """«لماذا يتحرك الذهب اليوم؟» — 15 s vertical: the last 2 days of gold build up, then the morning note's mood, gold's
     line and what to watch, written in; royalty-free music made here. No trade, no result, no link."""
     import shutil
@@ -649,14 +653,14 @@ def edu_video(n: dict, bars: list, out: Path, now: datetime) -> bool:
     X = lambda i: L + step * (i + 0.5)  # noqa: E731
     base = Image.new("RGB", (W, H), BG)
     bd = ImageDraw.Draw(base)
-    txt(bd, (W // 2, 110), "لماذا يتحرك الذهب اليوم؟", 66, GOLD, "black")
+    txt(bd, (W // 2, 110), f"لماذا يتحرك {EDU_NAME[a]} اليوم؟", 66, GOLD, "black")
     txt(bd, (W // 2, 215), f"{AR_DAYS[now.weekday()]} {date_ar(now)} · آخر يومين على شارت الساعة", 32, DIM, "semibold")
     for k in range(6):
         v = lo + (hi - lo) * k / 5
         bd.line((L, Y(v), R, Y(v)), fill=GRID, width=1)
         bd.text((L - 8, Y(v)), px(v), font=F(20, "semibold"), fill=DIM, anchor="rm")
-    x = (n.get("assets") or {}).get("XAU") or {}
-    blocks = [("المزاج العام", n.get("mood", "")), ("الذهب", x.get("line", "")), ("ما يجب مراقبته", n.get("today", ""))]
+    x = (n.get("assets") or {}).get(a) or {}
+    blocks = [("المزاج العام", n.get("mood", "")), (EDU_NAME[a], x.get("line", "")), ("ما يجب مراقبته", n.get("today", ""))]
     body = []
     for head, t in blocks:
         if t:
@@ -949,19 +953,26 @@ def main(argv, now: datetime | None = None, feed=None) -> int:
     if not st.get("drafts"):
         st["drafts"] = find_drafts(token, chat)
     dn = next((n for n in items if n.get("kind") == "daily" and str(n.get("id", "")).endswith(now.strftime("%Y%m%d"))), None)
-    if st.get("drafts") and dn and st.get("edu") != dn["id"] and (dn.get("assets") or {}).get("XAU"):
-        mp4 = root / ".tt_edu.mp4"
+    done = st.get("edu") if isinstance(st.get("edu"), list) else ([st["edu"]] if st.get("edu") else [])
+    for a in EDU_ASSETS:
+        key = f"{dn['id']}:{a}" if dn else ""
+        if not (st.get("drafts") and dn and key not in done and (dn.get("assets") or {}).get(a)):
+            continue
+        if a == "XAU" and dn["id"] in done:          # sent before this change
+            continue
+        mp4 = root / f".tt_edu_{a}.mp4"
         ok = False
         try:
-            ok = edu_video(dn, bars_of(root, "XAU"), mp4, now)
+            ok = edu_video(dn, bars_of(root, a), mp4, now, a)
         except Exception as exc:  # noqa: BLE001
-            print("telegram: edu video", type(exc).__name__, exc)
+            print("telegram: edu video", a, type(exc).__name__, exc)
         if ok:
-            j = api(token, "sendVideo", {"chat_id": str(st["drafts"]), "caption": edu_caption(dn, now)[:1024],
+            j = api(token, "sendVideo", {"chat_id": str(st["drafts"]), "caption": edu_caption(dn, now, a)[:1024],
                                          "supports_streaming": "true"}, mp4, "video")
             if j:
-                st["edu"] = dn["id"]
+                done.append(key)
         mp4.unlink(missing_ok=True)
+    st["edu"] = done[-20:]
     # market posts: daily, before / after US data, sharp moves (each once)
     fbn = list(st.get("fb_notes") or [])
     for n in items:
