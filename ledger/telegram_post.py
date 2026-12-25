@@ -776,6 +776,21 @@ FB_ASSETS = ("XAU",)
 _FB_PAGE_TOKEN: dict = {}
 
 
+def _fb_pages(tok: str, pid: str) -> None:
+    """Diagnostic: the Pages this token can manage (names only) and whether FACEBOOK_PAGE_ID is one of them."""
+    try:
+        rq = urllib.request.Request(f"{FB_API}/me/accounts?fields=name,id&limit=50",
+                                    headers={"Authorization": f"Bearer {tok}"})
+        with urllib.request.urlopen(rq, timeout=30) as r:
+            data = json.loads(r.read().decode()).get("data") or []
+        names = [str(x.get("name", "")) for x in data]
+        hit = [str(x.get("name", "")) for x in data if str(x.get("id")) == pid]
+        print("facebook: Pages this token manages:", " | ".join(names) or "none",
+              "— FACEBOOK_PAGE_ID is", f"«{hit[0]}»" if hit else "NOT one of them")
+    except Exception as exc:  # noqa: BLE001
+        print("facebook: page list", type(exc).__name__, getattr(exc, "code", ""))
+
+
 def _page_token(tok: str, pid: str) -> str:
     """2026-12-25 («(#200) Permissions error»): the secret may hold the owner's USER token rather than the Page's.
     Then the Page token is asked from Graph with it (the token rides in a header, never a URL or a log)."""
@@ -795,8 +810,10 @@ def _page_token(tok: str, pid: str) -> str:
                 print("facebook: the secret is a user token; using the Page token it gives")
             else:
                 print("facebook: the secret is a user token and gives no Page token (is the Page chosen?)")
+        _fb_pages(tok, pid)
     except Exception as exc:  # noqa: BLE001
         print("facebook: token check", type(exc).__name__, getattr(exc, "code", ""))
+        _fb_pages(tok, pid)
     _FB_PAGE_TOKEN[tok] = out
     return out
 
