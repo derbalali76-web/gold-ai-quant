@@ -594,6 +594,122 @@ def video(side: str, kind: str, d: dict, bars: list, out: Path) -> bool:
     return True
 
 
+EDU_TAGS = "#الذهب #سعر_الذهب #أخبار_اقتصادية #اقتصاد #تعلم_التداول #gold #XAUUSD"
+
+
+def edu_caption(n: dict, now: datetime) -> str:
+    return (f"لماذا يتحرك الذهب اليوم؟ ({AR_DAYS[now.weekday()]} {date_ar(now)}) 🟡\n"
+            f"{(n.get('assets') or {}).get('XAU', {}).get('line', '')}\n"
+            "محتوى تعليمي وليس نصيحة مالية.\n\n" + EDU_TAGS)
+
+
+def _wrap(draw, text: str, font, width: int) -> list:
+    words, lines, cur = str(text).split(), [], ""
+    for w in words:
+        t = (cur + " " + w).strip()
+        if draw.textlength(t, font=font, direction="rtl") <= width or not cur:
+            cur = t
+        else:
+            lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def edu_video(n: dict, bars: list, out: Path, now: datetime) -> bool:
+    """«لماذا يتحرك الذهب اليوم؟» — 15 s vertical: the last 2 days of gold build up, then the morning note's mood, gold's
+    line and what to watch, written in; royalty-free music made here. No trade, no result, no link."""
+    import shutil
+    import subprocess
+    fd = _fonts_dir()
+    if fd is None or not shutil.which("ffmpeg"):
+        return False
+    from PIL import Image, ImageDraw, ImageFont, features
+    if not features.check("raqm"):
+        return False
+    w = [b for b in bars if _ts(b[0]) >= now - timedelta(hours=48)][-48:]
+    if len(w) < 8:
+        return False
+    W, H, FPS, DUR = 1080, 1920, 30, 15
+    WHITE = (255, 255, 255)
+    F = lambda k, wt="bold": ImageFont.truetype(str(fd / f"cairo_{wt}.ttf"), k, layout_engine=ImageFont.Layout.RAQM)  # noqa: E731
+    ease = lambda x: 1 - (1 - max(0.0, min(1.0, x))) ** 3  # noqa: E731
+
+    def txt(dr, xy, s_, k, c, wt="bold", anchor="ma"):
+        rtl = any("\u0600" <= ch <= "\u06ff" for ch in s_)
+        dr.text(xy, s_, font=F(k, wt), fill=c, anchor=anchor, direction="rtl" if rtl else None)
+
+    L, R, TOP, B = 90, 990, 330, 900
+    lo, hi = min(float(b[3]) for b in w), max(float(b[2]) for b in w)
+    pad = (hi - lo) * 0.08 or 1
+    lo, hi = lo - pad, hi + pad
+    Y = lambda v: B - (v - lo) / (hi - lo) * (B - TOP)  # noqa: E731
+    step = (R - L) / len(w)
+    X = lambda i: L + step * (i + 0.5)  # noqa: E731
+    base = Image.new("RGB", (W, H), BG)
+    bd = ImageDraw.Draw(base)
+    txt(bd, (W // 2, 110), "لماذا يتحرك الذهب اليوم؟", 66, GOLD, "black")
+    txt(bd, (W // 2, 215), f"{AR_DAYS[now.weekday()]} {date_ar(now)} · آخر يومين على شارت الساعة", 32, DIM, "semibold")
+    for k in range(6):
+        v = lo + (hi - lo) * k / 5
+        bd.line((L, Y(v), R, Y(v)), fill=GRID, width=1)
+        bd.text((L - 8, Y(v)), px(v), font=F(20, "semibold"), fill=DIM, anchor="rm")
+    x = (n.get("assets") or {}).get("XAU") or {}
+    blocks = [("المزاج العام", n.get("mood", "")), ("الذهب", x.get("line", "")), ("ما يجب مراقبته", n.get("today", ""))]
+    body = []
+    for head, t in blocks:
+        if t:
+            body.append((head, _wrap(bd, t, F(36, "semibold"), 900)[:4]))
+    txt(bd, (W // 2, 1850), "محتوى تعليمي وليس نصيحة مالية", 30, DIM, "semibold")
+    raw = out.with_suffix(".raw.mp4")
+    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+                          "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+                          "-pix_fmt", "yuv420p", str(raw)], stdin=subprocess.PIPE)
+    bw = max(4, step * 0.62)
+    for f in range(FPS * DUR):
+        t = f / FPS
+        im = base.copy()
+        dr = ImageDraw.Draw(im)
+        shown = int(ease(t / 4) * len(w))
+        for i, b in enumerate(w[:shown]):
+            o_, h_, l_, c_ = (float(v) for v in b[1:5])
+            cc = GREEN if c_ >= o_ else RED
+            dr.line((X(i), Y(h_), X(i), Y(l_)), fill=cc, width=3)
+            y1, y2 = sorted((Y(o_), Y(c_)))
+            dr.rectangle((X(i) - bw / 2, y1, X(i) + bw / 2, max(y2, y1 + 3)), fill=cc)
+        if t >= 4 and x.get("price"):
+            txt(dr, (W // 2, 930), f"السعر الآن {px(x['price'])}$", 40, WHITE, "black")
+        y = 1030
+        for bi, (head, lines) in enumerate(body):
+            t0 = 4.5 + bi * 2.8
+            if t < t0:
+                break
+            a = ease((t - t0) / 0.6)
+            col = tuple(int(c * a + BG[j] * (1 - a)) for j, c in enumerate(GOLD))
+            txt(dr, (1000, y), head, 38, col, "black", "ra")
+            y += 58
+            for ln in lines:
+                cw = tuple(int(c * a + BG[j] * (1 - a)) for j, c in enumerate(WHITE))
+                txt(dr, (1000, y), ln, 36, cw, "semibold", "ra")
+                y += 52
+            y += 24
+        p.stdin.write(im.tobytes())
+    p.stdin.close()
+    if p.wait() != 0:
+        return False
+    wav = out.with_suffix(".wav")
+    if music(wav, DUR):
+        ok = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-i", str(wav), "-c:v", "copy",
+                             "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", str(out)]).returncode == 0
+        wav.unlink(missing_ok=True)
+        if ok:
+            raw.unlink(missing_ok=True)
+            return True
+    raw.replace(out)
+    return True
+
+
 def find_drafts(token: str, main_chat: str) -> int | None:
     """The owner's private channel or group the bot was added to (no public @name, not the main channel); else the
     private chat where the owner wrote to the bot."""
@@ -760,33 +876,29 @@ def main(argv, now: datetime | None = None, feed=None) -> int:
         posted.add(key)
         sent += 1
         st["last_post"] = now.isoformat()
-    # TikTok drafts to the owner's private channel (each result once, a few per run: a video takes ~20 s)
+    # TikTok drafts (owner 2026-12-25, after TikTok removed a trade video): no trade videos any more — one daily
+    # EDUCATIONAL video «لماذا يتحرك الذهب اليوم؟» from the morning note: gold's chart and the news, no result, no
+    # profit figure, no link — sent to the owner's private chat with the bot, who posts it on TikTok.
+    items = feed if feed is not None else fetch_feed()
     if not st.get("drafts"):
         st["drafts"] = find_drafts(token, chat)
-    if st.get("drafts"):
-        videos, made = set(st.get("videos") or []), 0
-        for i, (key, side, kind, d, _) in enumerate(events):
-            if key not in posted or key in videos or made >= 3:
-                continue
-            mp4 = root / f".tt_{side}_{d['id']}.mp4"
-            ok = False
-            try:
-                ok = video(side, kind, d, bars_of(root, d["asset"]), mp4)
-            except Exception as exc:  # noqa: BLE001
-                print("telegram: video", type(exc).__name__, exc)
-            if not ok:
-                break
-            j = api(token, "sendVideo", {"chat_id": str(st["drafts"]), "caption": tiktok_caption(side, kind, d, i)[:1024],
+    dn = next((n for n in items if n.get("kind") == "daily" and str(n.get("id", "")).endswith(now.strftime("%Y%m%d"))), None)
+    if st.get("drafts") and dn and st.get("edu") != dn["id"] and (dn.get("assets") or {}).get("XAU"):
+        mp4 = root / ".tt_edu.mp4"
+        ok = False
+        try:
+            ok = edu_video(dn, bars_of(root, "XAU"), mp4, now)
+        except Exception as exc:  # noqa: BLE001
+            print("telegram: edu video", type(exc).__name__, exc)
+        if ok:
+            j = api(token, "sendVideo", {"chat_id": str(st["drafts"]), "caption": edu_caption(dn, now)[:1024],
                                          "supports_streaming": "true"}, mp4, "video")
-            mp4.unlink(missing_ok=True)
-            if not j:
-                break
-            videos.add(key)
-            made += 1
-        st["videos"] = sorted(videos)
+            if j:
+                st["edu"] = dn["id"]
+        mp4.unlink(missing_ok=True)
     # market posts: daily, before / after US data, sharp moves (each once)
     fbn = list(st.get("fb_notes") or [])
-    for n in (feed if feed is not None else fetch_feed()):
+    for n in items:
         nid = str(n.get("id", ""))
         # the Facebook Page gets today's notes even when Telegram already had them (the Page joined later)
         if nid in notes and nid not in fbn and os.environ.get("FACEBOOK_PAGE_TOKEN"):

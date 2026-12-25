@@ -164,3 +164,11 @@ def test_facebook_gold_only(monkeypatch):
         assert not any("BTC (بيع" in p for p in posts)                             # no crypto trade
         daily = [p for p in posts if p.startswith("☀️")][0]
         assert "3,630.00" in daily and "49,000.00" not in daily
+
+
+def test_edu_caption_no_results_no_link():
+    n = {"id": "daily-20261226", "kind": "daily", "mood": "m", "today": "t",
+         "assets": {"XAU": {"line": "ميل للهبوط", "price": 3630.0}}}
+    c = T.edu_caption(n, datetime(2026, 12, 26, 8, tzinfo=timezone.utc))
+    assert "لماذا يتحرك الذهب" in c and "ليس نصيحة مالية" in c and "#الذهب" in c
+    assert "%" not in c and "t.me" not in c and "قناة" not in c and "ربح" not in c
