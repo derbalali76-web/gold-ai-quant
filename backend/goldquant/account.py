@@ -26,8 +26,8 @@ TRIAL_DAYS = 30
 MOVE_DAYS = 30                                # owner 2026-12-24 («ايميل لهاتف واحد»): one phone per account, a move every 30 days
 REF_DAYS = 7                                  # owner 2026-12-20: a week for the invited (on sign-up) and for the inviter (when the invited pays)
 PACKAGE = "com.goldaiquant.app"
-PRODUCT = "aiquant_pro"                      # one subscription, three base plans: monthly, quarterly, yearly
-PLANS = {"monthly": 9.99, "quarterly": 24.99, "yearly": 79.99}   # USD, shown as Google Play returns them
+PRODUCT = "aiquant_pro"                      # one subscription, base plans: weekly (2026-12-25), monthly, quarterly, yearly
+PLANS = {"weekly": 3.99, "monthly": 9.99, "quarterly": 24.99, "yearly": 79.99}   # USD, shown as Google Play returns them
 
 
 def _now() -> datetime:

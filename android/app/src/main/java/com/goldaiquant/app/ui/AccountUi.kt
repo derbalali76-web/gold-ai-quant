@@ -258,7 +258,11 @@ fun PaywallDialog(onClose: () -> Unit) {
             "$6.67", perMonth, badge = stringResource(R.string.pw_best), strike = "$119.88")
         PlanRow("quarterly", stringResource(R.string.pw_quarterly), stringResource(R.string.pw_quarterly_sub, ltr(price("quarterly", "$24.99"))),
             "$8.33", perMonth)
-        val chosen = when (pick) { "monthly" -> price("monthly", "$9.99"); "quarterly" -> price("quarterly", "$24.99"); else -> price("yearly", "$79.99") }
+        // owner 2026-12-25 (mockup «نعم»): a weekly plan to try, last in the list; shown only once Google Play sells it
+        val weekly = plans.firstOrNull { it.id == "weekly" }
+        if (weekly != null) PlanRow("weekly", stringResource(R.string.pw_weekly), stringResource(R.string.pw_weekly_sub),
+            weekly.price, stringResource(R.string.pw_per_week))
+        val chosen = when (pick) { "weekly" -> weekly?.price ?: "$3.99"; "monthly" -> price("monthly", "$9.99"); "quarterly" -> price("quarterly", "$24.99"); else -> price("yearly", "$79.99") }
         Text(stringResource(R.string.pw_buy, ltr(chosen)), color = Color(0xFF2A2006), fontSize = 17.sp, fontWeight = FontWeight.Black,
             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).background(AGold, RoundedCornerShape(14.dp))
                 .clickable { unavailable = !Billing.buy(act, pick) }.padding(14.dp))
