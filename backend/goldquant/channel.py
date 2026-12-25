@@ -46,7 +46,8 @@ PRE_P = """A high-impact US release is coming: «{name}» at {time} UTC (in abou
 for the consensus forecast and the previous value, and for what the market expects.
 The app's numbers for gold: {facts}
 {rules}
-Shape: {{"what": "one line: what this data is, for a beginner", "forecast": "the forecast (or empty)",
+Shape: {{"event_ar": "the release's usual Arabic name (e.g. طلبات إعانة البطالة الأسبوعية)",
+ "what": "one line: what this data is, for a beginner", "forecast": "the forecast (or empty)",
  "previous": "the previous value (or empty)", "expect": "one line: what the market expects and why it matters now",
  "if_higher": "one line: a stronger number usually does what to the dollar, gold and crypto",
  "if_lower": "one line: a weaker number usually does what"}}"""
@@ -55,7 +56,8 @@ POST_P = """The US release «{name}» came out at {time} UTC. Use Google Search 
 the forecast and the previous value, and for the first market reaction.
 The app's numbers: gold's move since the release: {move}. Gold facts: {facts}
 {rules}
-Shape: {{"actual": "the published number (empty if not found yet)", "forecast": "...", "previous": "...",
+Shape: {{"event_ar": "the release's usual Arabic name (e.g. مؤشر أسعار المستهلكين)",
+ "actual": "the published number (empty if not found yet)", "forecast": "...", "previous": "...",
  "verdict": "one line: better / worse / in line with the forecast, in plain words",
  "reaction": "one line: what gold, the dollar and crypto did, using only the move above for gold",
  "impact": "one or two lines: what this may mean in the coming hours and days (no certainty)"}}"""

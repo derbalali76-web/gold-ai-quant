@@ -318,7 +318,7 @@ def daily_text(n: dict, now: datetime, only: tuple = ("XAU", "BTC", "ETH", "SOL"
 def pre_text(n: dict) -> str:
     t = _ts(n["time_utc"])
     alg = t + timedelta(hours=1)
-    lines = [f"⏰ بعد قليل: {n.get('event', '')}", f"🕐 الساعة {t:%H:%M} بتوقيت غرينتش ({alg:%H:%M} بتوقيت الجزائر)", "",
+    lines = [f"⏰ بعد قليل: {event_ar(n)}", f"🕐 الساعة {t:%H:%M} بتوقيت غرينتش ({alg:%H:%M} بتوقيت الجزائر)", "",
              n.get("what", "")]
     fp = [f"المتوقع: {n['forecast']}" if n.get("forecast") else "", f"السابق: {n['previous']}" if n.get("previous") else ""]
     if any(fp):
@@ -330,7 +330,7 @@ def pre_text(n: dict) -> str:
 
 
 def post_text(n: dict) -> str:
-    lines = [f"📢 صدرت الآن: {n.get('event', '')}", ""]
+    lines = [f"📢 صدرت الآن: {event_ar(n)}", ""]
     nums = [f"الفعلي: {n['actual']}" if n.get("actual") else "", f"المتوقع: {n['forecast']}" if n.get("forecast") else "",
             f"السابق: {n['previous']}" if n.get("previous") else ""]
     if any(nums):
@@ -594,13 +594,51 @@ def video(side: str, kind: str, d: dict, bars: list, out: Path) -> bool:
     return True
 
 
-EDU_TAGS = "#الذهب #سعر_الذهب #أخبار_اقتصادية #اقتصاد #تعلم_التداول #gold #XAUUSD"
+EDU_TAGS = {"XAU": "#الذهب #سعر_الذهب #أخبار_اقتصادية #اقتصاد #تعلم_التداول #gold #XAUUSD",
+            "BTC": "#بيتكوين #العملات_الرقمية #أخبار_الكريبتو #تعلم_التداول #bitcoin #crypto #BTC"}
+EDU_TAGS.update({"ETH": "#إيثريوم #العملات_الرقمية #أخبار_الكريبتو #ethereum #crypto #ETH",
+                 "SOL": "#سولانا #العملات_الرقمية #أخبار_الكريبتو #solana #crypto #SOL",
+                 "XRP": "#ريبل #العملات_الرقمية #أخبار_الكريبتو #XRP #crypto",
+                 "BNB": "#BNB #بينانس #العملات_الرقمية #أخبار_الكريبتو #crypto",
+                 "DOGE": "#دوجكوين #العملات_الرقمية #أخبار_الكريبتو #dogecoin #crypto"})
+EDU_NAME = {"XAU": "الذهب", "BTC": "البيتكوين", "ETH": "الإيثريوم", "SOL": "سولانا", "XRP": "الريبل", "BNB": "BNB",
+            "DOGE": "الدوجكوين"}
+EDU_ASSETS = ("XAU", "BTC")          # owner 2026-12-25: gold and crypto news videos (no results, no links)
+EDU_ROTATE = ("ETH", "SOL", "XRP", "BNB", "DOGE")   # + one of these each day, in turn
+NEWS_TAGS = "#أخبار_اقتصادية #الذهب #الدولار #الفيدرالي #اقتصاد #gold #news"
 
 
-def edu_caption(n: dict, now: datetime) -> str:
-    return (f"لماذا يتحرك الذهب اليوم؟ ({AR_DAYS[now.weekday()]} {date_ar(now)}) 🟡\n"
-            f"{(n.get('assets') or {}).get('XAU', {}).get('line', '')}\n"
-            "محتوى تعليمي وليس نصيحة مالية.\n\n" + EDU_TAGS)
+EVENT_AR = {"unemployment claims": "طلبات إعانة البطالة", "non-farm employment change": "الوظائف غير الزراعية",
+            "nonfarm payrolls": "الوظائف غير الزراعية", "unemployment rate": "معدل البطالة", "cpi m/m": "التضخم الشهري",
+            "cpi y/y": "التضخم السنوي", "core cpi m/m": "التضخم الأساسي", "ppi m/m": "أسعار المنتجين",
+            "core ppi m/m": "أسعار المنتجين الأساسية", "core pce price index m/m": "مؤشر نفقات الاستهلاك الأساسي",
+            "pce price index m/m": "مؤشر نفقات الاستهلاك", "federal funds rate": "قرار الفائدة الأمريكية",
+            "fomc statement": "بيان الفيدرالي", "fomc press conference": "مؤتمر رئيس الفيدرالي",
+            "fomc meeting minutes": "محضر اجتماع الفيدرالي", "advance gdp q/q": "الناتج المحلي (القراءة الأولى)",
+            "prelim gdp q/q": "الناتج المحلي (القراءة الثانية)", "final gdp q/q": "الناتج المحلي (القراءة النهائية)",
+            "retail sales m/m": "مبيعات التجزئة", "core retail sales m/m": "مبيعات التجزئة الأساسية",
+            "ism manufacturing pmi": "مؤشر مديري المشتريات الصناعي", "ism services pmi": "مؤشر مديري المشتريات الخدمي",
+            "jolts job openings": "فرص العمل JOLTS", "adp non-farm employment change": "توظيف القطاع الخاص ADP",
+            "average hourly earnings m/m": "متوسط الأجر بالساعة", "cb consumer confidence": "ثقة المستهلك",
+            "prelim uom consumer sentiment": "ثقة المستهلك (ميشيغان)", "durable goods orders m/m": "طلبيات السلع المعمرة"}
+
+
+def event_ar(n: dict) -> str:
+    """The release's Arabic name: the server's (Gemini) first, else a known name, else the calendar's English."""
+    en = str(n.get("event", ""))
+    return str(n.get("event_ar") or EVENT_AR.get(en.strip().lower()) or en)
+
+
+def news_caption(n: dict) -> str:
+    return (f"صدر الآن: {event_ar(n)} 📢\n{n.get('verdict', '')}\n"
+            "محتوى إخباري وليس نصيحة مالية.\n\n" + NEWS_TAGS)
+
+
+def edu_caption(n: dict, now: datetime, a: str = "XAU") -> str:
+    icon = "🟡" if a == "XAU" else "🟠"
+    return (f"لماذا يتحرك {EDU_NAME[a]} اليوم؟ ({AR_DAYS[now.weekday()]} {date_ar(now)}) {icon}\n"
+            f"{(n.get('assets') or {}).get(a, {}).get('line', '')}\n"
+            "محتوى تعليمي وإخباري وليس نصيحة مالية.\n\n" + EDU_TAGS[a])
 
 
 def _wrap(draw, text: str, font, width: int) -> list:
@@ -617,7 +655,8 @@ def _wrap(draw, text: str, font, width: int) -> list:
     return lines
 
 
-def edu_video(n: dict, bars: list, out: Path, now: datetime) -> bool:
+def edu_video(n: dict, bars: list, out: Path, now: datetime, a: str = "XAU", title: str | None = None,
+              blocks: list | None = None) -> bool:
     """«لماذا يتحرك الذهب اليوم؟» — 15 s vertical: the last 2 days of gold build up, then the morning note's mood, gold's
     line and what to watch, written in; royalty-free music made here. No trade, no result, no link."""
     import shutil
@@ -649,14 +688,17 @@ def edu_video(n: dict, bars: list, out: Path, now: datetime) -> bool:
     X = lambda i: L + step * (i + 0.5)  # noqa: E731
     base = Image.new("RGB", (W, H), BG)
     bd = ImageDraw.Draw(base)
-    txt(bd, (W // 2, 110), "لماذا يتحرك الذهب اليوم؟", 66, GOLD, "black")
+    head = title or f"لماذا يتحرك {EDU_NAME[a]} اليوم؟"
+    txt(bd, (W // 2, 110), head, 66 if len(head) < 26 else 50, GOLD, "black")
     txt(bd, (W // 2, 215), f"{AR_DAYS[now.weekday()]} {date_ar(now)} · آخر يومين على شارت الساعة", 32, DIM, "semibold")
     for k in range(6):
         v = lo + (hi - lo) * k / 5
         bd.line((L, Y(v), R, Y(v)), fill=GRID, width=1)
         bd.text((L - 8, Y(v)), px(v), font=F(20, "semibold"), fill=DIM, anchor="rm")
-    x = (n.get("assets") or {}).get("XAU") or {}
-    blocks = [("المزاج العام", n.get("mood", "")), ("الذهب", x.get("line", "")), ("ما يجب مراقبته", n.get("today", ""))]
+    x = (n.get("assets") or {}).get(a) or {}
+    if blocks is None:
+        blocks = [("المزاج العام", n.get("mood", "")), (EDU_NAME[a], x.get("line", "")),
+                  ("ما يجب مراقبته", n.get("today", ""))]
     body = []
     for head, t in blocks:
         if t:
@@ -949,19 +991,47 @@ def main(argv, now: datetime | None = None, feed=None) -> int:
     if not st.get("drafts"):
         st["drafts"] = find_drafts(token, chat)
     dn = next((n for n in items if n.get("kind") == "daily" and str(n.get("id", "")).endswith(now.strftime("%Y%m%d"))), None)
-    if st.get("drafts") and dn and st.get("edu") != dn["id"] and (dn.get("assets") or {}).get("XAU"):
-        mp4 = root / ".tt_edu.mp4"
+    done = st.get("edu") if isinstance(st.get("edu"), list) else ([st["edu"]] if st.get("edu") else [])
+    alt = EDU_ROTATE[now.timetuple().tm_yday % len(EDU_ROTATE)]
+    for a in EDU_ASSETS + (alt,):
+        key = f"{dn['id']}:{a}" if dn else ""
+        if not (st.get("drafts") and dn and key not in done and (dn.get("assets") or {}).get(a)):
+            continue
+        if a == "XAU" and dn["id"] in done:          # sent before this change
+            continue
+        mp4 = root / f".tt_edu_{a}.mp4"
         ok = False
         try:
-            ok = edu_video(dn, bars_of(root, "XAU"), mp4, now)
+            ok = edu_video(dn, bars_of(root, a), mp4, now, a)
         except Exception as exc:  # noqa: BLE001
-            print("telegram: edu video", type(exc).__name__, exc)
+            print("telegram: edu video", a, type(exc).__name__, exc)
         if ok:
-            j = api(token, "sendVideo", {"chat_id": str(st["drafts"]), "caption": edu_caption(dn, now)[:1024],
+            j = api(token, "sendVideo", {"chat_id": str(st["drafts"]), "caption": edu_caption(dn, now, a)[:1024],
                                          "supports_streaming": "true"}, mp4, "video")
             if j:
-                st["edu"] = dn["id"]
+                done.append(key)
         mp4.unlink(missing_ok=True)
+    # a news video after each high-impact US release (the «post» note): the numbers, what they mean, gold's reaction
+    for n in items:
+        if n.get("kind") != "post" or not st.get("drafts") or f"news:{n.get('id')}" in done:
+            continue
+        nums = " · ".join(x for x in (f"الفعلي {n['actual']}" if n.get("actual") else "",
+                                      f"المتوقع {n['forecast']}" if n.get("forecast") else "",
+                                      f"السابق {n['previous']}" if n.get("previous") else "") if x)
+        blocks = [("الأرقام", nums), ("ماذا يعني", n.get("verdict", "")), ("رد فعل الأسواق", n.get("reaction", "")),
+                  ("الساعات والأيام القادمة", n.get("impact", ""))]
+        mp4 = root / ".tt_news.mp4"
+        ok = False
+        try:
+            ok = edu_video({"assets": {"XAU": {"price": (n.get("gold_move") or {}).get("price_now")}}}, bars_of(root, "XAU"),
+                           mp4, now, "XAU", title=f"صدر الآن: {event_ar(n)[:40]}", blocks=[b for b in blocks if b[1]])
+        except Exception as exc:  # noqa: BLE001
+            print("telegram: news video", type(exc).__name__, exc)
+        if ok and api(token, "sendVideo", {"chat_id": str(st["drafts"]), "caption": news_caption(n)[:1024],
+                                           "supports_streaming": "true"}, mp4, "video"):
+            done.append(f"news:{n.get('id')}")
+        mp4.unlink(missing_ok=True)
+    st["edu"] = done[-40:]
     # market posts: daily, before / after US data, sharp moves (each once)
     fbn = list(st.get("fb_notes") or [])
     for n in items:

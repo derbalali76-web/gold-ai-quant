@@ -173,3 +173,11 @@ def test_edu_caption_no_results_no_link():
     c = T.edu_caption(n, datetime(2026, 12, 26, 8, tzinfo=timezone.utc))
     assert "لماذا يتحرك الذهب" in c and "ليس نصيحة مالية" in c and "#الذهب" in c
     assert "%" not in c and "t.me" not in c and "قناة" not in c and "ربح" not in c
+
+
+def test_event_names_in_arabic():
+    assert T.event_ar({"event": "Unemployment Claims"}) == "طلبات إعانة البطالة"
+    assert T.event_ar({"event": "CPI m/m", "event_ar": "مؤشر أسعار المستهلكين"}) == "مؤشر أسعار المستهلكين"
+    assert T.event_ar({"event": "Some New Thing"}) == "Some New Thing"
+    assert "طلبات إعانة البطالة" in T.pre_text({"event": "Unemployment Claims", "time_utc": "2026-12-26T13:30:00Z",
+                                                "what": "w", "expect": "e", "if_higher": "h", "if_lower": "l"})
