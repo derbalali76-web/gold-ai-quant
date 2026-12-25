@@ -52,7 +52,7 @@ from .risk import EST_SLIPPAGE, EST_SPREAD
 from .store import Store
 
 APP_VERSION = "0.3.0"
-MIN_APP_BUILD = 629   # owner 2026-12-24: the oldest Android build allowed to run (forced update below it)
+MIN_APP_BUILD = 644   # owner 2026-12-25: 644 accepted on Play (integrity, new icon) — older builds must update
 INTEGRITY_FROM_BUILD = 641   # 2026-12-24: builds from here send a Play Integrity token with the account check
 MARKET_GATE_FROM = "2027-01-05"   # 2026-12-24: from this day «ماذا يقول السوق» answers entitled accounts only
 

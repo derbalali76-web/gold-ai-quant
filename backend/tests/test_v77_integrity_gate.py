@@ -14,7 +14,7 @@ USERS = {"tok-a": {"uid": "ua", "email": "a@x.com"}, "tok-o": {"uid": "uo", "ema
 @pytest.fixture
 def client(monkeypatch):
     monkeypatch.delenv("GOLDQUANT_INTEGRITY", raising=False)
-    monkeypatch.delenv("GOLDQUANT_MIN_BUILD", raising=False)
+    monkeypatch.setenv("GOLDQUANT_MIN_BUILD", "629")   # these cases are about a low minimum; the raised one is tested below
     monkeypatch.setattr(ACC, "verify_id_token", lambda t, p: dict(USERS[t]) if t in USERS else (_ for _ in ()).throw(ValueError()))
     seen = {}
     monkeypatch.setattr(ACC, "integrity_ok", lambda t, n: (t == "good", "ok" if t == "good" else "app"))
