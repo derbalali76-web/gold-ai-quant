@@ -787,6 +787,11 @@ def _fb_pages(tok: str, pid: str) -> None:
         hit = [str(x.get("name", "")) for x in data if str(x.get("id")) == pid]
         print("facebook: Pages this token manages:", " | ".join(names) or "none",
               "— FACEBOOK_PAGE_ID is", f"«{hit[0]}»" if hit else "NOT one of them")
+        rq = urllib.request.Request(f"{FB_API}/me/permissions", headers={"Authorization": f"Bearer {tok}"})
+        with urllib.request.urlopen(rq, timeout=30) as r:
+            perms = json.loads(r.read().decode()).get("data") or []
+        print("facebook: granted:", ", ".join(f"{p.get('permission')}={p.get('status')}" for p in perms) or "none",
+              "— the secret has", len(tok), "characters, starts with", tok[:3])
     except Exception as exc:  # noqa: BLE001
         print("facebook: page list", type(exc).__name__, getattr(exc, "code", ""))
 
@@ -812,7 +817,13 @@ def _page_token(tok: str, pid: str) -> str:
                 print("facebook: the secret is a user token and gives no Page token (is the Page chosen?)")
         _fb_pages(tok, pid)
     except Exception as exc:  # noqa: BLE001
-        print("facebook: token check", type(exc).__name__, getattr(exc, "code", ""))
+        why = ""
+        try:
+            e = json.loads(exc.read().decode()).get("error") or {}
+            why = f"#{e.get('code')}/{e.get('error_subcode', '')} {str(e.get('message', ''))[:160]}"
+        except Exception:  # noqa: BLE001
+            pass
+        print("facebook: token check", type(exc).__name__, getattr(exc, "code", ""), why)
         _fb_pages(tok, pid)
     _FB_PAGE_TOKEN[tok] = out
     return out
