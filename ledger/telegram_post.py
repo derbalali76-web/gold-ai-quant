@@ -773,6 +773,34 @@ FB_API = "https://graph.facebook.com/v23.0"
 FB_ASSETS = ("XAU",)
 
 
+_FB_PAGE_TOKEN: dict = {}
+
+
+def _page_token(tok: str, pid: str) -> str:
+    """2026-12-25 («(#200) Permissions error»): the secret may hold the owner's USER token rather than the Page's.
+    Then the Page token is asked from Graph with it (the token rides in a header, never a URL or a log)."""
+    if tok in _FB_PAGE_TOKEN:
+        return _FB_PAGE_TOKEN[tok]
+    out = tok
+    try:
+        rq = urllib.request.Request(f"{FB_API}/me?fields=id", headers={"Authorization": f"Bearer {tok}"})
+        with urllib.request.urlopen(rq, timeout=30) as r:
+            me = json.loads(r.read().decode())
+        if str(me.get("id")) != pid:
+            rq = urllib.request.Request(f"{FB_API}/{pid}?fields=access_token", headers={"Authorization": f"Bearer {tok}"})
+            with urllib.request.urlopen(rq, timeout=30) as r:
+                pt = json.loads(r.read().decode()).get("access_token")
+            if pt:
+                out = pt
+                print("facebook: the secret is a user token; using the Page token it gives")
+            else:
+                print("facebook: the secret is a user token and gives no Page token (is the Page chosen?)")
+    except Exception as exc:  # noqa: BLE001
+        print("facebook: token check", type(exc).__name__, getattr(exc, "code", ""))
+    _FB_PAGE_TOKEN[tok] = out
+    return out
+
+
 def facebook(text: str, photo: Path | None = None) -> bool:
     """The same post on the AI QUANT Facebook Page (owner 2026-12-24). Needs the ledger repository secrets
     FACEBOOK_PAGE_TOKEN (a never-expiring Page token) and FACEBOOK_PAGE_ID; without them nothing happens. The token
@@ -782,6 +810,7 @@ def facebook(text: str, photo: Path | None = None) -> bool:
     pid = "".join(ch for ch in os.environ.get("FACEBOOK_PAGE_ID", "") if ch.isdigit())
     if not tok or not pid:
         return False
+    tok = _page_token(tok, pid)
     try:
         if photo is None:
             req = urllib.request.Request(f"{FB_API}/{pid}/feed",

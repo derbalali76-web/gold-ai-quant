@@ -142,6 +142,7 @@ def test_facebook_only_with_secrets(monkeypatch):
         def __enter__(self): return self
         def __exit__(self, *a): return False
         def read(self): return b'{"id": "1"}'
+    monkeypatch.setattr(T, "_page_token", lambda tok, pid: tok)
     monkeypatch.setattr(T.urllib.request, "urlopen", lambda req, timeout=0: (calls.append(req), R())[1])
     assert T.facebook("hello") is True
     assert calls[0].full_url.endswith("/123/feed") and b"tok" in calls[0].data and "tok" not in calls[0].full_url
