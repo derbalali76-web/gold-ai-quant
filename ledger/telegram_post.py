@@ -805,6 +805,15 @@ def facebook(text: str, photo: Path | None = None) -> bool:
         except Exception:  # noqa: BLE001
             pass
         print("facebook:", type(exc).__name__, code, msg)
+        if code == 403:                          # whose token is it? (a name, never the token)
+            try:
+                q = urllib.parse.urlencode({"fields": "id,name", "access_token": tok})
+                with urllib.request.urlopen(f"{FB_API}/me?{q}", timeout=30) as r:
+                    me = json.loads(r.read().decode())
+                print("facebook: the token belongs to", "the Page" if str(me.get("id")) == pid else "a USER, not the Page",
+                      f"({me.get('name', '')})")
+            except Exception:  # noqa: BLE001
+                print("facebook: the token could not be read")
         return False
 
 
