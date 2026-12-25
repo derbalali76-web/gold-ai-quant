@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.goldaiquant.app.Assets
 import com.goldaiquant.app.ChartPhoto
+import com.goldaiquant.app.ChartShare
 import com.goldaiquant.app.R
 import com.goldaiquant.app.ZoneMap
 import kotlinx.coroutines.launch
@@ -70,7 +71,7 @@ internal fun ChartPhotoChip(onClick: () -> Unit) {
 internal fun ChartPhotoSheet(asset: String, price: Double?, ours: ZoneMap.Map?, onPlans: () -> Unit, onClose: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    var quota by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var quota by remember { mutableStateOf<ChartPhoto.Quota?>(null) }
     var pic by remember { mutableStateOf<Bitmap?>(null) }
     var busy by remember { mutableStateOf(false) }
     var ans by remember { mutableStateOf<ChartPhoto.Answer?>(null) }
@@ -84,7 +85,7 @@ internal fun ChartPhotoSheet(asset: String, price: Double?, ours: ZoneMap.Map?, 
                 val b = ChartPhoto.load(ctx, uri)
                 pic = b
                 val a = if (b == null) ChartPhoto.Answer(null, "UNCLEAR", null, null) else ChartPhoto.read(ctx, b)
-                if (a.left != null && a.limit != null) quota = a.left to a.limit
+                a.quota?.let { quota = it }
                 ans = a; busy = false
             }
         }
@@ -118,26 +119,43 @@ internal fun ChartPhotoSheet(asset: String, price: Double?, ours: ZoneMap.Map?, 
             }
             return@DialogFrame
         }
-        if (r != null) Reading(r, asset, price, ours)
+        val code = com.goldaiquant.app.Account.status.value?.refCode
+        if (r != null) {
+            Reading(r, asset, price, ours)
+            // owner 2026-12-25 (mockup «نعم»): the reading as a picture with the user's code — 5 readings for both
+            Wide(stringResource(R.string.cp_share), true) { ChartShare.share(ctx, r, code) }
+            Text(stringResource(R.string.cp_share_sub), color = TextDim, fontSize = 11.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth())
+        }
         else {
             val why = ans?.why
             if (why != null) {
                 Text(stringResource(photoWhy(why)), color = WaitGold, fontSize = 13.sp, lineHeight = 20.sp)
-                if (why == "LIMIT" && (quota?.second ?: 30) < 30) Wide(stringResource(R.string.cp_plans), true, onPlans)
             } else Text(stringResource(R.string.cp_hint), color = TextMain, fontSize = 13.sp, lineHeight = 20.sp)
         }
-        val out = quota?.first == 0
+        val out = quota?.any == false
         if (!out) {
-            Wide(stringResource(if (r != null) R.string.cp_again else R.string.cp_pick), true, openPick)
+            Wide(stringResource(if (r != null) R.string.cp_again else R.string.cp_pick), r == null, openPick)
             Wide(stringResource(R.string.cp_camera), false, openCamera)
         }
-        quota?.let { (left, limit) ->
+        else if ((quota?.limit ?: 30) < 30) {
+            Text(stringResource(R.string.cp_out), color = GoldLight, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
+            Option(stringResource(R.string.cp_o_invite), stringResource(R.string.cp_o_invite_sub), stringResource(R.string.cp_o_invite_n), true) {
+                ChartShare.share(ctx, r, code) }
+            Option(stringResource(R.string.acc_subscribe), stringResource(R.string.cp_o_sub_sub), stringResource(R.string.cp_o_sub_n), false, onPlans)
+            Text(stringResource(R.string.cp_o_tomorrow), color = TextDim, fontSize = 12.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+        }
+        quota?.let { (left, limit, bonus) ->
             Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
                 Text(stringResource(R.string.cp_left), color = TextDim, fontSize = 12.sp, modifier = Modifier.weight(1f))
                 Text(stringResource(R.string.cp_left_n, left, limit), color = GoldLight, fontSize = 12.sp)
             }
+            if (bonus > 0) Row(Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.cp_bonus), color = TextDim, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                Text(ltr("+$bonus"), color = GoldLight, fontSize = 12.sp)
+            }
         }
-        if (out && ans?.why == null && r == null) Text(stringResource(R.string.cp_e_limit), color = WaitGold, fontSize = 13.sp)
         Text(stringResource(if (r != null) R.string.cp_foot else R.string.cp_privacy), color = Color(0xFF888888), fontSize = 11.sp,
             lineHeight = 16.sp, modifier = Modifier.padding(top = 4.dp))
     }
@@ -158,6 +176,21 @@ private fun Wide(text: String, main: Boolean, onClick: () -> Unit) {
         textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.dp).clip(shape)
             .background(if (main) Gold else Color.Transparent).border(1.dp, Gold, shape)
             .clickable(role = Role.Button, onClick = onClick).padding(vertical = 11.dp))
+}
+
+@Composable
+private fun Option(title: String, sub: String, gain: String, first: Boolean, onClick: () -> Unit) {
+    val s = RoundedCornerShape(12.dp)
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp).clip(s).background(if (first) Color(0xFF2A230F) else Color.Transparent)
+        .border(if (first) 2.dp else 1.dp, if (first) Gold else CardEdge, s).clickable(role = Role.Button, onClick = onClick).padding(11.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, color = TextMain, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(sub, color = TextDim, fontSize = 12.sp, lineHeight = 16.sp)
+        }
+        Spacer(Modifier.width(8.dp))
+        Text(gain, color = GoldLight, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+    }
 }
 
 @Composable

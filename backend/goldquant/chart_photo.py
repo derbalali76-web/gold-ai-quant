@@ -17,12 +17,15 @@ import json
 import os
 import re
 import threading
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 TRIAL_PER_DAY = 3
 FREE_PER_DAY = 1                  # after the trial, without a subscription
 SUB_PER_DAY = 30
+INVITE_BONUS = 5                  # owner 2026-12-25 (mockup «نعم»): readings for the inviter and for the invited friend
+BONUS_DAYS = 30                   # they last 30 days
+INVITES_PER_MONTH = 10            # rewarded friends a month at most
 TRIES_X = 3                       # attempts (unclear pictures included) at most this × the daily number
 MAX_IMAGE = 2_000_000             # bytes after base64; the phone sends about 200-400 KB
 MAX_BODY = 3_000_000
@@ -157,29 +160,72 @@ class Quota:
         with self.lock:
             return max(0, limit - max(self._get(k)["n"] for k in keys))
 
-    def take(self, keys: list, limit: int, cap: int) -> Optional[str]:
-        """Books one reading before the paid call: None, or why not («LIMIT», «TRIES», «BUSY»)."""
+    # ---- invitation readings: lots [last day, number] per account, the oldest used first
+    def _lots(self, uid: str) -> tuple[dict, list]:
+        d = self.store.get(STORE_COL, "b_" + uid) or {}
+        try:
+            lots = [[str(x[0]), int(x[1])] for x in json.loads(d.get("lots") or "[]")]
+        except (ValueError, TypeError, IndexError):
+            lots = []
+        return d, sorted(x for x in lots if x[1] > 0 and x[0] >= self._day())
+
+    def _save_lots(self, uid: str, d: dict, lots: list) -> None:
+        self.store.put(STORE_COL, "b_" + uid, dict(d, lots=json.dumps(lots)))
+
+    def bonus(self, uid: str) -> int:
+        with self.lock:
+            return sum(x[1] for x in self._lots(uid)[1])
+
+    def add_bonus(self, uid: str, n: int = INVITE_BONUS, inviter: bool = False) -> bool:
+        """False when the inviter's monthly number of rewarded friends is reached."""
+        with self.lock:
+            d, lots = self._lots(uid)
+            if inviter:
+                month = self._day()[:7]
+                m = int(d.get("m") or 0) if d.get("month") == month else 0
+                if m >= INVITES_PER_MONTH:
+                    return False
+                d = dict(d, month=month, m=m + 1)
+            lots.append([(self.clock() + timedelta(days=BONUS_DAYS)).strftime("%Y-%m-%d"), n])
+            self._save_lots(uid, d, lots)
+            return True
+
+    def take(self, keys: list, limit: int, cap: int, uid: str = "") -> tuple[Optional[str], Optional[str]]:
+        """Books one reading before the paid call: (why not, the invitation lot used). Why not: None, «LIMIT», «TRIES»
+        or «BUSY». The day's free number goes first, then the readings won by inviting."""
         with self.lock:
             cur = {k: self._get(k) for k in keys + ["_all"]}
-            if any(cur[k]["n"] >= limit for k in keys):
-                return "LIMIT"
-            if any(cur[k]["t"] >= limit * TRIES_X for k in keys):
-                return "TRIES"
+            d, lots = self._lots(uid) if uid else ({}, [])
+            daily = all(cur[k]["n"] < limit for k in keys)
+            if not daily and not lots:
+                return "LIMIT", None
+            if any(cur[k]["t"] >= (limit + sum(x[1] for x in lots)) * TRIES_X for k in keys):
+                return "TRIES", None
             if cur["_all"]["t"] >= cap:
-                return "BUSY"
+                return "BUSY", None
+            lot = None
+            if not daily:
+                lot = lots[0][0]
+                lots[0][1] -= 1
+                self._save_lots(uid, d, lots)
             for k, v in cur.items():
-                self._put(k, {"n": v["n"] + 1, "t": v["t"] + 1})
-            return None
+                self._put(k, {"n": v["n"] + (1 if daily or k == "_all" else 0), "t": v["t"] + 1})
+            return None, lot
 
-    def give_back(self, keys: list, paid: bool = True) -> None:
+    def give_back(self, keys: list, paid: bool = True, uid: str = "", lot: Optional[str] = None) -> None:
         """No reading was given: the user's number returns; the attempt stays counted when Gemini was paid."""
         with self.lock:
+            if lot:
+                d, lots = self._lots(uid)
+                self._save_lots(uid, d, lots + [[lot, 1]])
             for k in keys + ["_all"]:
                 v = self._get(k)
-                self._put(k, {"n": max(0, v["n"] - 1), "t": v["t"] if paid else max(0, v["t"] - 1)})
+                back = 0 if lot and k != "_all" else 1
+                self._put(k, {"n": max(0, v["n"] - back), "t": v["t"] if paid else max(0, v["t"] - 1)})
 
     def forget(self, uid: str) -> None:
         self.store.delete(STORE_COL, "u_" + uid)
+        self.store.delete(STORE_COL, "b_" + uid)
 
 
 class ChartPhoto:
@@ -229,11 +275,14 @@ class ChartPhoto:
                 break
         return None, False
 
-    def read(self, keys: list, limit: int, b64: str, lang: str) -> dict:
+    def state(self, keys: list, limit: int, uid: str) -> dict:
+        return {"left": self.quota.left(keys, limit), "limit": limit, "bonus": self.quota.bonus(uid)}
+
+    def read(self, keys: list, limit: int, b64: str, lang: str, uid: str = "") -> dict:
         _, kind = decode(b64)                            # ValueError → 422 by the caller, nothing counted
-        no = self.quota.take(keys, limit, self.cap)
+        no, lot = self.quota.take(keys, limit, self.cap, uid)
         if no:
-            return {"ok": False, "why": no, "left": self.quota.left(keys, limit), "limit": limit}
+            return dict(self.state(keys, limit, uid), ok=False, why=no)
         paid = True                                      # a timeout may have been paid for: the attempt stays counted
         try:
             with self.slots:
@@ -242,5 +291,5 @@ class ChartPhoto:
         except Exception:  # noqa: BLE001 — a timeout or an odd answer: said plainly, not counted
             out = {"ok": False, "why": "FAILED"}
         if not out["ok"]:
-            self.quota.give_back(keys, paid)
-        return dict(out, left=self.quota.left(keys, limit), limit=limit)
+            self.quota.give_back(keys, paid, uid, lot)
+        return dict(out, **self.state(keys, limit, uid))

@@ -1695,9 +1695,9 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="acc_signout">Sair</string>
     <string name="acc_delete">Excluir minha conta</string>
     <string name="acc_delete_confirm">Seu e-mail, a data do teste e o status da assinatura são excluídos; a assinatura não é cancelada (cancele no Google Play). Toque de novo para confirmar.</string>
-    <string name="ref_have_code">🎁 Tem o código de um amigo? Uma semana grátis a mais</string>
+    <string name="ref_have_code">🎁 Código de um amigo? Mais uma semana e 5 análises</string>
     <string name="ref_title">🎁 Convide um amigo</string>
-    <string name="ref_sub">Seu amigo ganha uma semana a mais, e você ganha uma semana grátis quando ele assinar.</string>
+    <string name="ref_sub">5 análises para cada um no cadastro. Seu amigo ganha também uma semana, e você uma semana grátis quando ele assinar.</string>
     <string name="ref_share_text">Experimente o AI QUANT para analisar ouro e cripto: 30 dias grátis, mais uma semana com meu código %1$s\nhttps://play.google.com/store/apps/details?id=com.goldaiquant.app</string>
     <string name="ref_share">Compartilhar</string>
     <string name="ref_signed">Cadastrados com seu código</string>
@@ -1981,4 +1981,17 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="pw_weekly">Semanal</string>
     <string name="pw_weekly_sub">Para experimentar · renova toda semana</string>
     <string name="pw_per_week">por semana</string>
+    <string name="cp_share">Compartilhe e ganhe 5 análises</string>
+    <string name="cp_share_sub">Você ganha quando seu amigo se cadastra com seu código, e ele também.</string>
+    <string name="cp_out">Suas análises de hoje acabaram</string>
+    <string name="cp_o_invite">Convide um amigo</string>
+    <string name="cp_o_invite_sub">Para você e para ele, no cadastro</string>
+    <string name="cp_o_invite_n">5 análises</string>
+    <string name="cp_o_sub_sub">Todo o aplicativo</string>
+    <string name="cp_o_sub_n">30 por dia</string>
+    <string name="cp_o_tomorrow">Ou volte amanhã para uma grátis.</string>
+    <string name="cp_bonus">Ganhas por convite (30 dias)</string>
+    <string name="cp_card_try">Analise também o seu gráfico</string>
+    <string name="cp_card_code">Use meu código e ganhe 5 análises</string>
+    <string name="cp_share_text">Fotografe um gráfico e entenda-o com o AI QUANT. Meu código %1$s dá 5 análises e mais uma semana grátis. Digite-o no primeiro login.\nhttps://play.google.com/store/apps/details?id=com.goldaiquant.app</string>
 </resources>

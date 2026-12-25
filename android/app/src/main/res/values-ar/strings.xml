@@ -1805,9 +1805,9 @@
     <string name="acc_signout">تسجيل الخروج</string>
     <string name="acc_delete">حذف حسابي</string>
     <string name="acc_delete_confirm">يُحذف بريدك وتاريخ تجربتك وحالة اشتراكك، ولا يُلغى الاشتراك تلقائيا (ألغه من Google Play). اضغط مرة ثانية للتأكيد.</string>
-    <string name="ref_have_code">🎁 لديك رمز من صديق؟ أسبوع إضافي مجانا</string>
+    <string name="ref_have_code">🎁 لديك رمز من صديق؟ أسبوع إضافي مجانا و5 تحليلات</string>
     <string name="ref_title">🎁 ادعُ صديقا</string>
-    <string name="ref_sub">صديقك يحصل على أسبوع إضافي، وأنت تحصل على أسبوع مجاني حين يشترك.</string>
+    <string name="ref_sub">5 تحليلات صور لكل منكما عند تسجيله. ويحصل صديقك على أسبوع إضافي، وأنت على أسبوع مجاني حين يشترك.</string>
     <string name="ref_share_text">جرّب AI QUANT لتحليل الذهب والعملات: 30 يوما مجانا، وأسبوع إضافي برمزي %1$s\nhttps://play.google.com/store/apps/details?id=com.goldaiquant.app</string>
     <string name="ref_share">مشاركة</string>
     <string name="ref_signed">سجّلوا برمزك</string>
@@ -1981,4 +1981,17 @@
     <string name="pw_weekly">أسبوعي</string>
     <string name="pw_weekly_sub">للتجربة · يتجدد كل أسبوع</string>
     <string name="pw_per_week">في الأسبوع</string>
+    <string name="cp_share">شارك النتيجة واربح 5 تحليلات</string>
+    <string name="cp_share_sub">تربحها عندما يسجّل صديقك برمزك، ويربح مثلك.</string>
+    <string name="cp_out">انتهت تحليلاتك اليوم</string>
+    <string name="cp_o_invite">ادعُ صديقاً</string>
+    <string name="cp_o_invite_sub">لك وله عند تسجيله</string>
+    <string name="cp_o_invite_n">5 تحليلات</string>
+    <string name="cp_o_sub_sub">كل أجزاء التطبيق</string>
+    <string name="cp_o_sub_n">30 يومياً</string>
+    <string name="cp_o_tomorrow">أو عُد غداً، ولك تحليل مجاني جديد.</string>
+    <string name="cp_bonus">ربحتها بالدعوة (30 يوماً)</string>
+    <string name="cp_card_try">حلّل شارتك أنت أيضاً</string>
+    <string name="cp_card_code">استعمل رمزي واربح 5 تحليلات</string>
+    <string name="cp_share_text">صوّر أي شارت وافهمه مع AI QUANT. رمزي %1$s يعطيك 5 تحليلات إضافية وأسبوعاً مجانياً. أدخله عند أول تسجيل دخول.\nhttps://play.google.com/store/apps/details?id=com.goldaiquant.app</string>
 </resources>
