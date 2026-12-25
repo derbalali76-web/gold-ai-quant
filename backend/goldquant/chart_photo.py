@@ -41,21 +41,27 @@ Return one JSON object:
 - frame: one of M1, M5, M15, M30, H1, H4, D1, W1, MN when the picture shows it, else "".
 - axis_low, axis_high: the lowest and highest price printed on the price scale (0 when not readable).
 - last_price: the last price shown (0 when not readable).
-- trend: "UP", "DOWN" or "SIDE" for the visible candles.
+- averages: every moving-average value printed in the picture (EMA, MA, SMA, Bollinger), as numbers; [] when none.
+- trend: "UP", "DOWN" or "SIDE" for the visible candles: compare the last price with where the visible candles start
+  and with their highs and lows. "SIDE" only when the last price is near where they started.
 - supports, resistances: at most 2 zones each, nearest to the last price first, as {{"low": number, "high": number}},
-  read from places where the price clearly turned. Supports are below the last price, resistances above. Leave a list
-  empty rather than guess.
+  read ONLY from candle highs and lows where the price clearly turned. A moving average or another indicator line is
+  never a zone. The first support is the nearest turning low under the last price, even when a deeper low is labelled;
+  a deeper low can be the second. Supports are below the last price, resistances above. low and high are the prices of
+  the turning candles themselves; when only one price is clear, give it as both low and high instead of inventing a
+  width. Leave a list empty rather than guess.
 - meaning: 2 or 3 short sentences in {lang}: what the price is doing between these zones and what would change this
-  reading. Describe only. Never tell anyone to buy or sell, never give an entry, a target or a stop, never promise."""
+  reading. Use only the zones you listed. Describe only. Never tell anyone to buy or sell, never give an entry, a target or a stop, never promise."""
 
 _NUM = {"type": "NUMBER"}
 _ZONES = {"type": "ARRAY", "items": {"type": "OBJECT", "properties": {"low": _NUM, "high": _NUM}, "required": ["low", "high"]}}
 SCHEMA = {"type": "OBJECT",
           "properties": {"is_chart": {"type": "BOOLEAN"}, "clarity": {"type": "STRING"}, "asset": {"type": "STRING"},
                          "frame": {"type": "STRING"}, "axis_low": _NUM, "axis_high": _NUM, "last_price": _NUM,
+                         "averages": {"type": "ARRAY", "items": _NUM},
                          "trend": {"type": "STRING"}, "supports": _ZONES, "resistances": _ZONES,
                          "meaning": {"type": "STRING"}},
-          "required": ["is_chart", "clarity", "asset", "frame", "axis_low", "axis_high", "last_price", "trend",
+          "required": ["is_chart", "clarity", "asset", "frame", "axis_low", "axis_high", "last_price", "averages", "trend",
                        "supports", "resistances", "meaning"]}
 
 # an order slipping into the text: the text is dropped, the zones stay
@@ -100,6 +106,8 @@ def clean(r: dict) -> dict:
     if clarity == "poor" or not 0 < lo < hi:
         return {"ok": False, "why": "UNCLEAR"}
     span = hi - lo
+    # 2026-12-25 (owner's first test: «68.71 – 69.50» was the EMA 50): a zone that starts or ends on a printed average goes
+    avgs = [a for a in map(_f, (r.get("averages") or [])[:12]) if a]
     if px and not lo - span * 0.1 <= px <= hi + span * 0.1:
         px = 0.0
 
@@ -113,6 +121,8 @@ def clean(r: dict) -> dict:
                 continue
             if px and ((support and a > px) or (not support and b < px)):
                 continue                                 # a support above the price, a resistance under it
+            if any(abs(e / m - 1) < 0.0002 for e in (a, b) for m in avgs):
+                continue
             out.append({"low": a, "high": b})
         return out[:2]
 
