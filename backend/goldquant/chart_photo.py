@@ -1,6 +1,6 @@
 """«حلّل صورة شارت» (owner 2026-12-25, mockup «نعم»): Gemini reads a chart picture the user sends.
 
-- 3 readings a day without a subscription, 30 with one; no ads. Counted per account AND per phone, so a second account
+- 3 readings a day in the trial, 1 after it without a subscription (owner 2026-12-25), 30 with one; no ads. Counted per account AND per phone, so a second account
   on the same phone gets no second free quota. The day is the UTC day.
 - What comes back is a READING (trend, support / resistance zones, what it means) — never an entry, target or stop.
 - An unclear picture or one that is not a chart says so and is not counted; the number of attempts is capped all the
@@ -20,7 +20,8 @@ import threading
 from datetime import datetime, timezone
 from typing import Optional
 
-FREE_PER_DAY = 3
+TRIAL_PER_DAY = 3
+FREE_PER_DAY = 1                  # after the trial, without a subscription
 SUB_PER_DAY = 30
 TRIES_X = 3                       # attempts (unclear pictures included) at most this × the daily number
 MAX_IMAGE = 2_000_000             # bytes after base64; the phone sends about 200-400 KB

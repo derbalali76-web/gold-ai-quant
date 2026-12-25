@@ -77,6 +77,14 @@ def test_subscriber_has_thirty(app, monkeypatch):
     assert read(c).json()["limit"] == 30
 
 
+def test_one_a_day_after_the_trial(app, monkeypatch):
+    c, _ = app
+    monkeypatch.setattr(ACC, "TRIAL_DAYS", 0)
+    r = read(c).json()
+    assert r["ok"] and r["limit"] == 1 and r["left"] == 0
+    assert read(c).json()["why"] == "LIMIT"
+
+
 def test_unclear_and_not_a_chart_are_not_counted_but_attempts_are_capped(app):
     c, g = app
     g["out"] = dict(GOOD, is_chart=False)

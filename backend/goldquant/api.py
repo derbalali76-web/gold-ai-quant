@@ -1113,7 +1113,7 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
         return {"available": b is not None, "enabled": market_ai.enabled, "brief": b, "error": err,
                 "model": market_ai.model if market_ai.enabled else None}
 
-    # owner 2026-12-25 (mockup «نعم»): «حلّل صورة شارت» — 3 readings a day free, 30 for subscribers (chart_photo.py)
+    # owner 2026-12-25 (mockup «نعم»): «حلّل صورة شارت» — 3 readings a day in the trial, 1 after it, 30 for subscribers (chart_photo.py)
     from . import chart_photo as CP
     chart_photo = CP.ChartPhoto(market_ai, _notes_store or ACC.MemoryStore())
 
@@ -1128,7 +1128,7 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
         if st_.state == "other_device":
             raise HTTPException(403, "other device")
         return (["u_" + who["uid"], "d_" + ACC.device_key(aid, accounts.salt)],
-                CP.SUB_PER_DAY if st_.state == "subscribed" else CP.FREE_PER_DAY)
+                {"subscribed": CP.SUB_PER_DAY, "trial": CP.TRIAL_PER_DAY}.get(st_.state, CP.FREE_PER_DAY))
 
     @app.post("/chart/quota")
     def chart_quota(body: dict = Body(...)):

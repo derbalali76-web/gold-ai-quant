@@ -11,7 +11,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /** owner 2026-12-25 (mockup «نعم»): «حلّل صورة شارت» — the server reads a chart picture (trend, zones, what it means;
- *  never an entry, target or stop). 3 a day free, 30 for subscribers; the server counts. Outside «صفقاتنا» and the record. */
+ *  never an entry, target or stop). 3 a day in the trial, 1 after it, 30 for subscribers; the server counts. Outside «صفقاتنا» and the record. */
 object ChartPhoto {
     data class Zone(val low: Double, val high: Double)
     data class Reading(val asset: String?, val frame: String?, val trend: String, val price: Double?, val clarity: String,

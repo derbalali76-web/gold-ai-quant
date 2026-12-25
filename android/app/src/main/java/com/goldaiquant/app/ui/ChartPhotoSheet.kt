@@ -123,7 +123,7 @@ internal fun ChartPhotoSheet(asset: String, price: Double?, ours: ZoneMap.Map?, 
             val why = ans?.why
             if (why != null) {
                 Text(stringResource(photoWhy(why)), color = WaitGold, fontSize = 13.sp, lineHeight = 20.sp)
-                if (why == "LIMIT" && quota?.second == 3) Wide(stringResource(R.string.cp_plans), true, onPlans)
+                if (why == "LIMIT" && (quota?.second ?: 30) < 30) Wide(stringResource(R.string.cp_plans), true, onPlans)
             } else Text(stringResource(R.string.cp_hint), color = TextMain, fontSize = 13.sp, lineHeight = 20.sp)
         }
         val out = quota?.first == 0
