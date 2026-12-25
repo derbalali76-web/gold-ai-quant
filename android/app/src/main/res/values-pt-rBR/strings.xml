@@ -1978,4 +1978,7 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="cp_e_phone">Esta conta é usada em outro telefone.</string>
     <string name="cp_e_off">Este recurso não está disponível agora.</string>
     <string name="cp_e_camera">Não foi possível abrir a câmera. Escolha uma foto.</string>
+    <string name="pw_weekly">Semanal</string>
+    <string name="pw_weekly_sub">Para experimentar · renova toda semana</string>
+    <string name="pw_per_week">por semana</string>
 </resources>

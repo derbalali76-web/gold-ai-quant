@@ -1978,4 +1978,7 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="cp_e_phone">Ce compte est utilisé sur un autre téléphone.</string>
     <string name="cp_e_off">Cette fonction n’est pas disponible pour le moment.</string>
     <string name="cp_e_camera">Impossible d’ouvrir l’appareil photo. Choisissez une photo.</string>
+    <string name="pw_weekly">Hebdomadaire</string>
+    <string name="pw_weekly_sub">Pour essayer · renouvelé chaque semaine</string>
+    <string name="pw_per_week">par semaine</string>
 </resources>

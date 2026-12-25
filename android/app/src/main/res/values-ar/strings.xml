@@ -1978,4 +1978,7 @@
     <string name="cp_e_phone">هذا الحساب مستعمل على هاتف آخر.</string>
     <string name="cp_e_off">هذه الميزة غير متاحة الآن.</string>
     <string name="cp_e_camera">تعذّر فتح الكاميرا. اختر من الصور بدلاً منها.</string>
+    <string name="pw_weekly">أسبوعي</string>
+    <string name="pw_weekly_sub">للتجربة · يتجدد كل أسبوع</string>
+    <string name="pw_per_week">في الأسبوع</string>
 </resources>

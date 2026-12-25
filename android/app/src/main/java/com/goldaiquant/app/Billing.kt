@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-/** Google Play Billing (owner 2026-12-20): one subscription «aiquant_pro», base plans monthly / quarterly / yearly.
+/** Google Play Billing (owner 2026-12-20): one subscription «aiquant_pro», base plans weekly (2026-12-25) / monthly / quarterly / yearly.
  *  Every purchase goes to the server, which checks it with Google before unlocking anything. */
 object Billing {
     const val PRODUCT = "aiquant_pro"

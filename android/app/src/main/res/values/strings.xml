@@ -1979,4 +1979,7 @@ It usually bounces %2$d%% — your call</string>
     <string name="cp_e_phone">This account is used on another phone.</string>
     <string name="cp_e_off">This feature is not available right now.</string>
     <string name="cp_e_camera">The camera could not be opened. Choose a photo instead.</string>
+    <string name="pw_weekly">Weekly</string>
+    <string name="pw_weekly_sub">To try it · renews every week</string>
+    <string name="pw_per_week">per week</string>
 </resources>
