@@ -46,13 +46,13 @@ class SchoolsShots {
         for (id in listOf("all") + Schools.Id.entries.map { it.name }) {
             rule.onNodeWithTag("sch_$id").performScrollTo().performClick()
             rule.waitUntilAtLeastOneExists(hasTestTag("sch_chart"), 40_000); Thread.sleep(2500); shot(id)
-            if (id == "CLASSIC") { for (y in 1..18) { rule.onNodeWithTag("sch_chart").performTouchInput { click(Offset(width * 0.72f, height * y / 20f)) }; Thread.sleep(500); rule.waitForIdle()
+            if (id == "CLASSIC") { for (y in 1..18) { rule.onNodeWithTag("sch_chart").performTouchInput { click(Offset(width * 0.72f, height * y / 20f)) }; rule.mainClock.advanceTimeBy(800); rule.waitForIdle()
                     if (rule.onAllNodes(hasText(c.getString(R.string.sch_why), substring = true)).fetchSemanticsNodes().isNotEmpty()) break }
                 shot("why")
-                rule.onNode(hasText("⚙ " + c.getString(R.string.sch_edit))).performScrollTo().performClick(); shot("numbers"); rule.onNode(hasText(c.getString(R.string.sch_done))).performScrollTo().performClick()
+                rule.onNode(hasText("⚙ " + c.getString(R.string.sch_edit))).performScrollTo().performClick(); shot("numbers"); rule.onNode(hasText(inst.targetContext.getString(R.string.sch_done))).performScrollTo().performClick()
                 rule.onNode(hasText("🧪 " + c.getString(R.string.sch_test))).performScrollTo().performClick()
-                rule.waitUntilAtLeastOneExists(hasText(c.getString(R.string.sch_test_note)), 60_000); shot("test")
-                rule.onNode(androidx.compose.ui.test.hasContentDescription(c.getString(R.string.close))).performClick() }
+                rule.waitUntilAtLeastOneExists(hasText(inst.targetContext.getString(R.string.sch_test_note)), 60_000); shot("test")
+                rule.onNode(androidx.compose.ui.test.hasContentDescription(inst.targetContext.getString(R.string.close))).performClick() }
             back(c)
         }
         rule.onNode(hasText("⭐ " + c.getString(R.string.sch_mine))).performClick(); shot("mine")

@@ -2240,4 +2240,5 @@
     <string name="sch_v_better">أفضل من الصدفة بوضوح في هذه الفترة.</string>
     <string name="sch_v_worse">أسوأ من الصدفة بوضوح في هذه الفترة.</string>
     <string name="sch_test_note">الماضي لا يضمن المستقبل. وتغيير الأرقام حتى يتحسن الاختبار يخدعك فقط.</string>
+    <string name="sch_closed">القراءة من الشموع المغلقة فقط. الشمعة المفرغة ما زالت جارية.</string>
 </resources>

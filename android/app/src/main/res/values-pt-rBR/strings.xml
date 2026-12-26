@@ -2240,4 +2240,5 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="sch_v_better">Claramente melhor que o acaso neste período.</string>
     <string name="sch_v_worse">Claramente pior que o acaso neste período.</string>
     <string name="sch_test_note">O passado não garante o futuro. Mudar os números até o teste ficar bom só engana você.</string>
+    <string name="sch_closed">Leitura só de velas fechadas. A vela vazada ainda está em andamento.</string>
 </resources>

@@ -280,6 +280,7 @@ private fun SchoolView(asset: String, frame: String, key: String, ids: List<Scho
                     // one line that compares the three frames
                     T(SchoolStore.FRAMES.map { f -> stringResource(SchoolStore.frameName(f)) + ": " + (reads[f]?.let { x -> stringResource(if (x.one?.seen == false) R.string.sch_nothing else SchoolStore.view(x.vote)) } ?: "…") }
                         .joinToString("  ·  "), SDim, 11.5.sp)
+                    T(stringResource(R.string.sch_closed), SDim, 11.sp)
                     if (why == null && draws.isNotEmpty()) T("👆 " + stringResource(R.string.sch_why_hint), SDim, 11.sp)
                     if (single != null && Schools.PARAMS[single] != null) Chip("⚙ " + stringResource(R.string.sch_edit), false, Modifier.fillMaxWidth()) { numbers = true }
                     if (single != null) Chip("🧪 " + stringResource(R.string.sch_test), false, Modifier.fillMaxWidth()) { test = true }

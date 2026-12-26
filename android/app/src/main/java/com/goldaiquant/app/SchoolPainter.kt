@@ -102,6 +102,9 @@ object SchoolPainter {
         for (i in a..z) { val up = b.c[i] >= b.o[i]; val col = if (up) UP else Color.rgb(229, 72, 77); val x = g.x(i)
             line(col, 255, 1f); c.drawLine(x, g.y(b.h[i]), x, g.y(b.l[i]), p)
             fill(col, 255); val y0 = g.y(max(b.o[i], b.c[i])); val y1 = g.y(min(b.o[i], b.c[i])); c.drawRect(x - bw / 2, y0, x + bw / 2, max(y1, y0 + 1f), p) }
+        // the running candle, hollow: from the last close to the live price (the schools read closed candles only)
+        if (live != null && z == b.n - 1) { val y0 = g.y(b.c[z]); val y1 = g.y(live); val x = g.x(b.n); line(if (live >= b.c[z]) UP else Color.rgb(229, 72, 77), 255, 1.2f)
+            c.drawRect(x - bw / 2, min(y0, y1), x + bw / 2, max(max(y0, y1), min(y0, y1) + 1f), p) }
         // over the candles: curves, lines, marks
         for (q in draws) {
             val al = if (picked != null && picked !== q) 0.4f else 1f; val col = tone(q.tone); val sw = if (q === picked) 3f else 1.7f

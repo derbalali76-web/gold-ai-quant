@@ -2240,4 +2240,5 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="sch_v_better">Claramente mejor que el azar en este periodo.</string>
     <string name="sch_v_worse">Claramente peor que el azar en este periodo.</string>
     <string name="sch_test_note">El pasado no garantiza el futuro. Cambiar los números hasta que la prueba salga bien solo te engaña.</string>
+    <string name="sch_closed">Lectura solo de velas cerradas. La vela hueca sigue en curso.</string>
 </resources>

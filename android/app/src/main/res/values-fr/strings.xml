@@ -2240,4 +2240,5 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="sch_v_better">Nettement mieux que le hasard sur cette période.</string>
     <string name="sch_v_worse">Nettement moins bien que le hasard sur cette période.</string>
     <string name="sch_test_note">Le passé ne garantit pas l\'avenir. Changer les chiffres jusqu\'à un beau test ne fait que vous tromper.</string>
+    <string name="sch_closed">Lecture sur bougies clôturées uniquement. La bougie creuse est en cours.</string>
 </resources>

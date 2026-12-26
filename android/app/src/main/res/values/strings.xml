@@ -2241,4 +2241,5 @@ It usually bounces %2$d%% — your call</string>
     <string name="sch_v_better">Clearly better than chance in this period.</string>
     <string name="sch_v_worse">Clearly worse than chance in this period.</string>
     <string name="sch_test_note">The past does not promise the future. Changing the numbers until the test looks good only fools you.</string>
+    <string name="sch_closed">Read from closed candles only. The hollow candle is still running.</string>
 </resources>
