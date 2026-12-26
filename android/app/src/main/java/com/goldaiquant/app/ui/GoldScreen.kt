@@ -367,9 +367,9 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                 modifier = Modifier.fillMaxWidth().background(WaitGold, RoundedCornerShape(8.dp)).padding(vertical = 4.dp))
             val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
             // owner 2026-12-21: gold without a working key — the guided card, not a one-line error
+            val keyCard = s.asset == "XAU" && (s.error?.kind == ErrorKind.NEEDS_GOLD_KEY || s.error?.kind == ErrorKind.BAD_GOLD_KEY)
             s.error?.let { e ->
-                if (s.asset == "XAU" && (e.kind == ErrorKind.NEEDS_GOLD_KEY || e.kind == ErrorKind.BAD_GOLD_KEY))
-                    GoldKeyCard(e.kind == ErrorKind.BAD_GOLD_KEY, onTdKey)
+                if (keyCard) GoldKeyCard(e.kind == ErrorKind.BAD_GOLD_KEY, onTdKey, Modifier.weight(1f, fill = false))
                 else ErrorStrip(e, onAsk, onKey = { sheet = Sheet.Settings })
             }
             val card = d?.let { HorizonModel.card(it, selected) }
@@ -417,8 +417,8 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                         com.goldaiquant.app.MarketBrief.parse(jp.getString("mk_brief_" + s.asset, null), "en")?.at
                             ?.atZone(java.time.ZoneId.systemDefault())?.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
                     }?.let { stringResource(R.string.mk_last, it) })
-            } else {
-                // no analysis yet: the same big button loads it
+            } else if (!keyCard) {
+                // no analysis yet: the same big button loads it (with the key card there is nothing to load yet)
                 AskButton(s.loading, compact) { onAsk() }
                 if (s.error == null) Text(stringResource(R.string.prompt_ask), color = TextDim, fontSize = 14.sp,
                     textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(16.dp))

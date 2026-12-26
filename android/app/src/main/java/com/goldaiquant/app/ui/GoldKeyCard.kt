@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -36,7 +37,7 @@ import kotlinx.coroutines.launch
  *  3) back in the app the copied key is found on the clipboard, checked and saved by itself. The clipboard is read
  *  only after the user pressed one of the two buttons, and only a key-shaped text is used. The key stays on the phone. */
 @Composable
-internal fun GoldKeyCard(bad: Boolean, onTdKey: (String?) -> Unit) {
+internal fun GoldKeyCard(bad: Boolean, onTdKey: (String?) -> Unit, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var armed by remember { mutableStateOf(false) }
@@ -45,6 +46,7 @@ internal fun GoldKeyCard(bad: Boolean, onTdKey: (String?) -> Unit) {
     var ok by remember { mutableStateOf<String?>(null) }
     var err by remember { mutableStateOf<String?>(null) }
     var manual by remember { mutableStateOf("") }
+    var returned by remember { mutableIntStateOf(0) }
     val okFmt = stringResource(R.string.gk_found); val badFmt = stringResource(R.string.set_td_bad)
 
     fun check(k: String) {
@@ -67,7 +69,7 @@ internal fun GoldKeyCard(bad: Boolean, onTdKey: (String?) -> Unit) {
     }
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner, armed) {
-        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME && armed) fromClipboard(false) }
+        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME && armed) { returned++; fromClipboard(false) } }
         owner.lifecycle.addObserver(obs)
         onDispose { owner.lifecycle.removeObserver(obs) }
     }
@@ -77,7 +79,12 @@ internal fun GoldKeyCard(bad: Boolean, onTdKey: (String?) -> Unit) {
     }
 
     val shape = RoundedCornerShape(14.dp)
-    Column(Modifier.fillMaxWidth().background(Card, shape).border(1.5.dp, Gold, shape).padding(14.dp),
+    // 2026-12-26 (a tester's phone: step 3 was cut off below the screen): the card scrolls inside the room it has, goes down to
+    // the key box by itself when the user comes back from the key page, and an arrow says there is more below
+    val scroll = androidx.compose.foundation.rememberScrollState()
+    androidx.compose.runtime.LaunchedEffect(returned) { if (returned > 0) { kotlinx.coroutines.delay(300); scroll.animateScrollTo(scroll.maxValue) } }
+    Box(modifier.fillMaxWidth().background(Card, shape).border(1.5.dp, Gold, shape)) {
+    Column(Modifier.fillMaxWidth().verticalScroll(scroll).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("🔑 " + stringResource(R.string.gk_title), color = TextMain, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         Text(stringResource(if (bad) R.string.err_bad_gold_key else R.string.gk_note), color = TextDim, fontSize = 13.sp, lineHeight = 19.sp)
@@ -102,6 +109,10 @@ internal fun GoldKeyCard(bad: Boolean, onTdKey: (String?) -> Unit) {
                 }.padding(horizontal = 12.dp, vertical = 10.dp))
         }
         Text("🔒 " + stringResource(R.string.gk_private), color = TextDim, fontSize = 11.sp)
+    }
+    if (scroll.canScrollForward) Text("⬇", color = Color.Black, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp).background(Gold, CircleShape)
+            .clickable(role = Role.Button) { scope.launch { scroll.animateScrollTo(scroll.maxValue) } }.padding(horizontal = 11.dp, vertical = 5.dp))
     }
 }
 
