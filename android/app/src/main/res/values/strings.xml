@@ -1967,7 +1967,7 @@ It usually bounces %2$d%% — your call</string>
     <string name="cp_c_res_near">The resistance in your photo is close to one of our resistance zones.</string>
     <string name="cp_c_res_far">The resistance in your photo differs from our nearest resistance zones.</string>
     <string name="cp_foot">An automatic reading for learning. It can be wrong. Not financial advice.</string>
-    <string name="cp_privacy">The photo is sent to our server and to Google Gemini to be read. We do not keep it. Hide your account number and balance first.</string>
+    <string name="cp_privacy">Hide your account number and balance before sending.</string>
     <string name="cp_e_not">This does not look like a price chart. It was not counted.</string>
     <string name="cp_e_unclear">The photo is not clear enough to read the prices. Try one with a visible price scale. It was not counted.</string>
     <string name="cp_e_limit">You have used today’s readings. Come back tomorrow.</string>
@@ -2003,4 +2003,17 @@ It usually bounces %2$d%% — your call</string>
     <string name="cp_ad_closed">The ad was not finished, so no analysis was added.</string>
     <string name="cp_ad_late">The ad was finished. Your analysis will arrive shortly: close this window and open it again in a minute.</string>
     <string name="cp_ad_choices">Ad privacy choices</string>
+    <string name="launch_free_before">Free until 3 months after launch</string>
+    <string name="launch_free_until">Free until %1$s</string>
+    <string name="launch_free_sub">For the launch · no card\nAt least 30 full days for you</string>
+    <string name="launch_free_no_need">You do not need to subscribe now. A subscription raises chart photo analyses from 3 to 30 a day, and keeps everything open after the free period.</string>
+    <string name="launch_free_ends">The free period ends on %1$s</string>
+    <string name="launch_free_stays">These stay free for good:</string>
+    <string name="launch_free_s1">Live price</string>
+    <string name="launch_free_s2">News calendar</string>
+    <string name="launch_free_s3">Public record</string>
+    <string name="launch_free_s4">One chart photo analysis a day</string>
+    <string name="launch_free_rest">The rest is for subscribers.</string>
+    <string name="launch_free_ok">OK</string>
+    <string name="launch_free_plans">Prices</string>
 </resources>

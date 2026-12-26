@@ -78,9 +78,20 @@ private fun SignInScreen(onDone: () -> Unit) {
         Text(stringResource(R.string.acc_tagline), color = Color.White, fontSize = 15.sp, textAlign = TextAlign.Center,
             lineHeight = 24.sp, modifier = Modifier.padding(top = 10.dp))
         val rb = RoundedCornerShape(12.dp)
-        Text(stringResource(R.string.acc_trial_free), color = AGreen, fontSize = 16.sp, fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 22.dp)
-                .background(Color(0xFF13241A), rb).border(1.dp, Color(0xFF2E6B42), rb).padding(12.dp))
+        // owner 2026-12-26 (mockup «نعم»): the free launch months; the plain 30 days when the server did not answer
+        val free by MinBuild.free.collectAsState()
+        val lead = when (free) {
+            "" -> null
+            "before" -> stringResource(R.string.launch_free_before)
+            else -> com.goldaiquant.app.FreeUse.day(free, locale())?.let { stringResource(R.string.launch_free_until, it) }
+        }
+        Column(Modifier.fillMaxWidth().padding(vertical = 22.dp).background(Color(0xFF13241A), rb)
+            .border(1.dp, Color(0xFF2E6B42), rb).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(lead?.let { "🎁 $it" } ?: stringResource(R.string.acc_trial_free), color = AGreen, fontSize = 16.sp,
+                fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            if (lead != null) Text(stringResource(R.string.launch_free_sub), color = Color(0xFFD8D2C6), fontSize = 13.sp,
+                textAlign = TextAlign.Center, lineHeight = 20.sp, modifier = Modifier.padding(top = 4.dp))
+        }
         Row(Modifier.fillMaxWidth().background(Color.White, rb).clickable(enabled = !busy) {
             busy = true; err = false
             scope.launch {
@@ -180,6 +191,17 @@ private fun NotGenuineScreen() {
     }
 }
 
+@Composable
+internal fun locale(): java.util.Locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+
+/** «مجاني حتى 30 أبريل» during the free launch months; null for an ordinary 30-day trial (days left, as before). */
+@Composable
+internal fun freeText(s: Account.Status?): String? = when {
+    s == null || !s.launchFree -> null
+    !s.launched -> stringResource(R.string.launch_free_before)
+    else -> com.goldaiquant.app.FreeUse.day(s.trialEnds, locale())?.let { stringResource(R.string.launch_free_until, it) }
+}
+
 /** A thin strip on the home screen while the trial runs. */
 @Composable
 fun TrialBar(onSubscribe: () -> Unit) {
@@ -189,7 +211,7 @@ fun TrialBar(onSubscribe: () -> Unit) {
     val rb = RoundedCornerShape(12.dp)
     Row(Modifier.fillMaxWidth().background(Color(0xFF2A230F), rb).border(1.dp, Color(0xFF6B5A22), rb).clickable(onClick = onSubscribe)
         .padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.acc_trial_left, s.trialDaysLeft), color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        Text(freeText(s)?.let { "🎁 $it" } ?: stringResource(R.string.acc_trial_left, s.trialDaysLeft), color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
         Text(stringResource(R.string.acc_subscribe), color = Color(0xFF2A2006), fontSize = 12.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.background(AGold, RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 3.dp))
     }
@@ -220,7 +242,7 @@ fun PaywallDialog(onClose: () -> Unit) {
     // owner 2026-12-20 (suggestion 6 «نعم»): the record's real result during the user's own trial, good or bad
     val trialRes by androidx.compose.runtime.produceState<Pair<Int, Int>?>(null) {
         val ends = acc?.trialEnds?.let { try { java.time.Instant.parse(it) } catch (_: Exception) { null } } ?: return@produceState
-        val start = ends.minusSeconds(30L * 86400).toString()
+        val start = acc?.trialStart ?: ends.minusSeconds(30L * 86400).toString()
         val st = com.goldaiquant.app.OurTrades.load() ?: return@produceState
         val w = st.wins.count { it.closed >= start }; val l = st.stops.count { it.closed >= start }
         if (w + l > 0) value = w to (w + l)
@@ -228,6 +250,15 @@ fun PaywallDialog(onClose: () -> Unit) {
     DialogFrame(stringResource(R.string.pw_title), onClose) {
         trialRes?.let { (w, n) -> Text(stringResource(R.string.pw_trial_result, w, n), color = Color(0xFFD8D2C6), fontSize = 13.sp,
             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)) }
+        // owner 2026-12-26 (mockup «نعم»): said plainly — no need to subscribe during the free months, and what it adds
+        freeText(acc)?.let {
+            val gb = RoundedCornerShape(12.dp)
+            Column(Modifier.fillMaxWidth().background(Color(0xFF13241A), gb).border(1.dp, Color(0xFF2E6B42), gb).padding(11.dp)) {
+                Text(it, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.launch_free_no_need), color = Color(0xFFD8D2C6), fontSize = 13.sp, lineHeight = 20.sp,
+                    modifier = Modifier.padding(top = 3.dp))
+            }
+        }
         @Composable
         fun PlanRow(id: String, title: String, sub: String, big: String, unit: String, badge: String? = null, strike: String? = null) {
             val on = pick == id
@@ -310,12 +341,36 @@ fun ReferralCard() {
 
 /** owner 2026-12-20 (suggestion 6 «نعم»): the plans screen opens by itself once, when 5 days of the trial are left. */
 @Composable
-fun TrialReminder(onOpen: () -> Unit) {
+fun TrialReminder(onFreeEnds: () -> Unit, onOpen: () -> Unit) {
     val ctx = LocalContext.current
     val st by Account.status.collectAsState()
     val left = st?.takeIf { it.state == "trial" }?.trialDaysLeft ?: return
     LaunchedEffect(left) {
         val p = ctx.getSharedPreferences("account", android.content.Context.MODE_PRIVATE)
+        // owner 2026-12-26: once, a month before the free launch months end — with the date, so a later date is said again
+        if (left > 5 && com.goldaiquant.app.FreeUse.remind(st) && p.getString("free_ends_shown", null) != st?.trialEnds) {
+            p.edit().putString("free_ends_shown", st?.trialEnds).apply(); onFreeEnds(); return@LaunchedEffect
+        }
         if (left <= 5 && !p.getBoolean("day25_shown", false)) { p.edit().putBoolean("day25_shown", true).apply(); onOpen() }
+    }
+}
+
+/** owner 2026-12-26 (mockup «نعم»): what stays free when the launch months end. */
+@Composable
+internal fun FreeEndsDialog(onPlans: () -> Unit, onClose: () -> Unit) {
+    val st by Account.status.collectAsState()
+    val day = com.goldaiquant.app.FreeUse.day(st?.trialEnds, locale()) ?: ""
+    DialogFrame(stringResource(R.string.launch_free_ends, day), onClose) {
+        Text(stringResource(R.string.launch_free_stays), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        for (r in listOf(R.string.launch_free_s1, R.string.launch_free_s2, R.string.launch_free_s3, R.string.launch_free_s4))
+            Text("✓ " + stringResource(r), color = Color(0xFFD8D2C6), fontSize = 14.sp, lineHeight = 22.sp)
+        Text(stringResource(R.string.launch_free_rest), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+        val rb = RoundedCornerShape(12.dp)
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.launch_free_ok), color = Color(0xFF2A2006), fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f).background(AGold, rb).clickable(onClick = onClose).padding(11.dp))
+            Text(stringResource(R.string.launch_free_plans), color = AGold, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f).border(1.dp, AGold, rb).clickable(onClick = onPlans).padding(11.dp))
+        }
     }
 }

@@ -1966,7 +1966,7 @@
     <string name="cp_c_res_near">منطقة المقاومة في صورتك قريبة من منطقة مقاومة عندنا.</string>
     <string name="cp_c_res_far">منطقة المقاومة في صورتك تختلف عن أقرب مناطق المقاومة عندنا.</string>
     <string name="cp_foot">قراءة آلية للتعلّم، قد تخطئ. ليست نصيحة مالية.</string>
-    <string name="cp_privacy">تُرسل الصورة إلى خادمنا وإلى Google Gemini لقراءتها، ولا نحتفظ بها. أخفِ رقم حسابك ورصيدك قبل الإرسال.</string>
+    <string name="cp_privacy">أخفِ رقم حسابك ورصيدك قبل الإرسال.</string>
     <string name="cp_e_not">هذه لا تبدو صورة شارت. لم تُحسب من محاولاتك.</string>
     <string name="cp_e_unclear">الصورة غير واضحة لقراءة الأسعار. جرّب صورة يظهر فيها عمود السعر. لم تُحسب من محاولاتك.</string>
     <string name="cp_e_limit">انتهت محاولاتك اليوم. عُد غداً.</string>
@@ -2002,4 +2002,17 @@
     <string name="cp_ad_closed">لم يكتمل الإعلان، فلم يُضف التحليل.</string>
     <string name="cp_ad_late">اكتمل الإعلان. سيصل تحليلك قريباً: أغلق هذه النافذة وافتحها بعد دقيقة.</string>
     <string name="cp_ad_choices">خيارات خصوصية الإعلانات</string>
+    <string name="launch_free_before">مجاني حتى 3 أشهر بعد الإطلاق</string>
+    <string name="launch_free_until">مجاني حتى %1$s</string>
+    <string name="launch_free_sub">بمناسبة الإطلاق · بلا بطاقة\nولك 30 يوماً كاملة على الأقل</string>
+    <string name="launch_free_no_need">لا تحتاج إلى الاشتراك الآن. الاشتراك يزيد تحليل صور الشارت من 3 إلى 30 في اليوم، ويبقي كل شيء مفتوحاً بعد الفترة المجانية.</string>
+    <string name="launch_free_ends">تنتهي الفترة المجانية في %1$s</string>
+    <string name="launch_free_stays">يبقى مجانياً دائماً:</string>
+    <string name="launch_free_s1">السعر المباشر</string>
+    <string name="launch_free_s2">تقويم الأخبار</string>
+    <string name="launch_free_s3">السجل العلني</string>
+    <string name="launch_free_s4">تحليل صورة شارت واحدة كل يوم</string>
+    <string name="launch_free_rest">والباقي للمشتركين.</string>
+    <string name="launch_free_ok">حسناً</string>
+    <string name="launch_free_plans">الأسعار</string>
 </resources>

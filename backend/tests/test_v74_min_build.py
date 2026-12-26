@@ -9,8 +9,8 @@ from goldquant import api  # noqa: E402
 
 def test_min_build_default_and_override(monkeypatch):
     c = TestClient(api.create_app(":memory:"))
-    assert c.get("/app/min-build").json() == {"min_build": api.MIN_APP_BUILD}
+    assert c.get("/app/min-build").json()["min_build"] == api.MIN_APP_BUILD
     monkeypatch.setenv("GOLDQUANT_MIN_BUILD", "700")
-    assert c.get("/app/min-build").json() == {"min_build": 700}
+    assert c.get("/app/min-build").json()["min_build"] == 700
     monkeypatch.setenv("GOLDQUANT_MIN_BUILD", "x")
-    assert c.get("/app/min-build").json() == {"min_build": api.MIN_APP_BUILD}
+    assert c.get("/app/min-build").json()["min_build"] == api.MIN_APP_BUILD

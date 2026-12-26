@@ -24,7 +24,9 @@ object Account {
     data class Status(val state: String, val trialDaysLeft: Int?, val trialEnds: String?, val subExpires: String?,
                       val plan: String?, val checkedAt: Long, val email: String?,
                       val refCode: String? = null, val refSigned: Int = 0, val refPaid: Int = 0, val referred: Boolean = false,
-                      val moveAfter: String? = null) {
+                      val moveAfter: String? = null, val trialStart: String? = null, val launched: Boolean = true) {
+        /** owner 2026-12-26: the free launch months — a free time longer than the ordinary 30 days (and an invitation week or two) */
+        val launchFree: Boolean get() = state == "trial" && (!launched || FreeUse.isLaunch(trialStart, trialEnds))
         val entitled: Boolean get() = state == "trial" || state == "subscribed"
     }
 
@@ -61,7 +63,8 @@ object Account {
         if (o.isNull("trial_days_left")) null else o.optInt("trial_days_left"), o.optString("trial_ends").ifBlank { null },
         o.optString("sub_expires").ifBlank { null }, o.optString("plan").ifBlank { null }, at, email,
         o.optString("ref_code").ifBlank { null }?.takeIf { it != "null" }, o.optInt("ref_signed"), o.optInt("ref_paid"),
-        o.optBoolean("referred"), o.optString("move_after").ifBlank { null }?.takeIf { it != "null" })
+        o.optBoolean("referred"), o.optString("move_after").ifBlank { null }?.takeIf { it != "null" },
+        o.optString("trial_start").ifBlank { null }?.takeIf { it != "null" }, o.optBoolean("launched", true))
 
     @SuppressLint("HardwareIds")
     internal fun androidId(ctx: Context): String = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ANDROID_ID) ?: ""

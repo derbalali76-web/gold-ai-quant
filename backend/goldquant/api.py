@@ -234,7 +234,9 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
             n = int(os.environ.get("GOLDQUANT_MIN_BUILD", "") or MIN_APP_BUILD)
         except ValueError:
             n = MIN_APP_BUILD
-        return {"min_build": n}
+        # owner 2026-12-26: the free launch months, shown on the sign-in screen
+        from . import account as _acc
+        return {"min_build": n, "free": _acc.free_phase(utcnow())}
 
     @app.get("/health")
     def health():

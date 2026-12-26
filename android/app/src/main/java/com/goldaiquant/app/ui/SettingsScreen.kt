@@ -66,7 +66,7 @@ import com.goldaiquant.app.Lang
 import com.goldaiquant.app.R
 import com.goldaiquant.app.UiState
 
-private const val PRIVACY_URL = "https://derbalali76-web.github.io/ai-quant-ledger/privacy.html"
+internal const val PRIVACY_URL = "https://derbalali76-web.github.io/ai-quant-ledger/privacy.html"
 private val PanelBg = Brush.verticalGradient(listOf(Color(0xFF17140D), Color(0xFF0B0A08)))
 private val RowBg = Color(0xFF0E0D0B)
 
@@ -126,7 +126,7 @@ internal fun SettingsScreen(s: UiState, lang: Lang, onLanguage: (Lang) -> Unit, 
                         val scope = androidx.compose.runtime.rememberCoroutineScope()
                         var askDelete by remember { mutableStateOf(false) }
                         val stateTxt = when (accSt?.state) {
-                            "trial" -> stringResource(R.string.acc_state_trial, accSt?.trialDaysLeft ?: 0)
+                            "trial" -> freeText(accSt) ?: stringResource(R.string.acc_state_trial, accSt?.trialDaysLeft ?: 0)
                             "subscribed" -> if (accSt?.plan == "lifetime") stringResource(R.string.acc_state_free)
                                 else stringResource(R.string.acc_state_sub, accSt?.subExpires?.take(10) ?: "")
                             else -> stringResource(R.string.acc_state_expired)
