@@ -36,7 +36,7 @@ class OursShots {
         val s = UiState(decision = d.decision, asset = "BTC", receivedAt = Instant.now(), selectedHorizon = "HOURS", briefs = Record.parse(body), rangeRows = Record.rangeRows(body),
             live = px?.let { mapOf("BTC" to LiveTick(it, System.currentTimeMillis())) }.orEmpty())
         rule.setContent { CompositionLocalProvider(LocalContext provides c, LocalLayoutDirection provides LayoutDirection.Rtl) { GoldTheme { GoldContent(s, Lang.AR, {}, {}, { _, _ -> }, {}, {}, {}) } } }
-        shot("home")
+        repeat(12) { Thread.sleep(700); rule.waitForIdle() }; shot("home")
         rule.onAllNodes(hasText(c.getString(R.string.sch_ours))).onFirst().performClick(); Thread.sleep(6000); shot("ours_trades")
         rule.onAllNodes(hasText(c.getString(R.string.rec_title))).onFirst().performClick(); shot("ours_calls")
     }
