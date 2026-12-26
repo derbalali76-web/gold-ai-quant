@@ -2385,7 +2385,7 @@
     <string name="sch_g_vol_dn">الاتجاه هابط، والحجم لا يؤكده.</string>
     <string name="sch_g_tm">الاتجاه والزخم متعاكسان.</string>
     <string name="sch_g_ts">الاتجاه والهيكل متعاكسان.</string>
-    <string name="sch_g_weak">الاتجاه ضعيف (ADX %1$s).</string>
+    <string name="sch_g_weak">الاتجاه ضعيف (⁦ADX %1$s⁩).</string>
     <string name="sch_g_ok">لا تضارب بين المجموعات.</string>
     <string name="sch_g_note">هذا عدد المجموعات المتفقة، وليس احتمال نجاح.</string>
     <string name="sch_g_gold">الذهب الفوري بلا حجم تداول مركزي، لذلك لا توجد مجموعة للحجم.</string>

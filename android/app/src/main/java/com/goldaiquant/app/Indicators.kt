@@ -181,7 +181,7 @@ object Indicators {
             Id.VPVR -> { val q = Schools.profile(b, max(0, b.n - n), 40) ?: return null; if (!q.vol) return null; val how = Schools.Msg(R.string.sch_i_h_vp); fun ln(y: Double, nm: String, t: Schools.Tone, w: Schools.Msg, dash: Boolean) = Schools.Seg(q.from, y, z, y, t, nm, w, extend = true, dashed = dash)
                 val e = Schools.Msg(R.string.sch_why_va); Out(id, true, if (px > q.vah) 1 else if (px < q.val0) -1 else 0, 0, "POC " + Assets.fmt(q.pc, true), how, listOf(Schools.Profile(q, how), ln(q.pc, "POC", gold, Schools.Msg(R.string.sch_why_poc_v), false), ln(q.vah, "VAH", Schools.Tone.GREY, e, true), ln(q.val0, "VAL", Schools.Tone.GREY, e, true)), null) }
             Id.OBV -> total(obv(b), "OBV", Schools.Msg(R.string.sch_i_h_obv)); Id.CVD -> total(cvd(b), "CVD", Schools.Msg(R.string.sch_i_h_cvd)); Id.AD -> total(sumUp(money(b)), "A/D", Schools.Msg(R.string.sch_i_h_ad))
-            Id.CMF -> { val y = cmf(b, n); strip(y, "CMF", Schools.Msg(R.string.sch_i_h_cmf, n), side(y[z], 0.05, -0.05), emptyList(), zero = true, value = String.format(java.util.Locale.US, "%.2f", y[z]), tone = Schools.Tone.UP) }
+            Id.CMF -> { val y = cmf(b, n); strip(y, "CMF", Schools.Msg(R.string.sch_i_h_cmf, n), side(y[z], 0.05, -0.05), emptyList(), zero = true, value = String.format(java.util.Locale.US, "%.2f", y[z]).let { if (it == "-0.00") "0.00" else it }, tone = Schools.Tone.UP) }
             else -> null
         }
     }
