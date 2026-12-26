@@ -398,6 +398,44 @@ object LocalDecision {
         return all
     }
 
+    // ---------------------------------------------------------------- «مدارس التحليل» (owner 2026-12-26)
+    private val SC_STEP = mapOf("H1" to ("1h" to 3600L), "H4" to ("4h" to 14_400L), "D1" to ("1d" to 86_400L))
+    private fun schoolBars(asset: String, b: List<LocalEngine.Bar>): Schools.Bars {
+        val vol = asset != "XAU"   // spot gold has no central volume
+        return Schools.open(Schools.Bars(LongArray(b.size) { b[it].t }, DoubleArray(b.size) { b[it].o }, DoubleArray(b.size) { b[it].h },
+            DoubleArray(b.size) { b[it].l }, DoubleArray(b.size) { b[it].c }, if (vol) DoubleArray(b.size) { b[it].v } else null))
+    }
+    /** Closed bars for the schools (up to [KEEP]); throws [ApiException]. Gold uses the user's own key. Blocking. */
+    fun schoolBars(asset: String, tf: String): Schools.Bars {
+        val ns = System.currentTimeMillis() / 1000
+        val sym = Assets.symbol(asset) ?: return schoolBars(asset, goldBars(tdKey?.takeIf { it.isNotBlank() }
+            ?: throw ApiException(ErrorKind.BAD_GOLD_KEY, "no key"), tf, ns))
+        val (iv, step) = SC_STEP.getValue(tf)
+        return schoolBars(asset, bars(sym, iv, step, ns))
+    }
+    private val deep = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, Schools.Bars>>()
+    /** Up to 5000 past bars for «اختبر هذه المدرسة», kept in memory for six hours; the usual bars when more can't be had. Blocking. */
+    fun schoolPast(asset: String, tf: String): Schools.Bars {
+        val ns = System.currentTimeMillis() / 1000; val k = "$asset/$tf"
+        deep[k]?.let { (t, b) -> if (ns - t < 6 * 3600) return b }
+        val sym = Assets.symbol(asset)
+        val got: List<LocalEngine.Bar> = try {
+            if (sym == null) { val (iv, step) = TD_INT.getValue(tf)
+                parseTd(get("$TD/time_series?symbol=XAU/USD&interval=$iv&outputsize=5000&timezone=UTC&apikey=" +
+                    java.net.URLEncoder.encode(tdKey.orEmpty(), "UTF-8"), 40_000), step, ns)
+            } else { val (iv, step) = SC_STEP.getValue(tf); val m = java.util.TreeMap<Long, LocalEngine.Bar>()
+                for (page in 0 until 5) {
+                    val end = if (m.isEmpty()) "" else "&endTime=${m.firstKey() * 1000 - 1}"
+                    val q = parseKlines(get("$HOST/klines?symbol=$sym&interval=$iv&limit=1000$end"), step, ns)
+                    q.forEach { m[it.t] = it }; if (q.size < 900) break
+                }
+                m.values.toList() }
+        } catch (e: ApiException) { emptyList() }
+        val b = if (got.size < 500) return schoolBars(asset, tf) else schoolBars(asset, got)
+        deep[k] = ns to b
+        return b
+    }
+
     /** Recent short bars for price alerts (2026-12-06): crypto 1-minute bars from [since] (the current minute
      *  included, one public call), gold the cached Twelve Data bars (no extra credit). Empty when unavailable. */
     fun alertBars(asset: String, since: Long, ns: Long): List<LocalEngine.Bar> = try {

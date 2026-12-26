@@ -1,0 +1,76 @@
+package com.goldaiquant.app
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Typeface
+import androidx.core.content.FileProvider
+import androidx.core.content.res.ResourcesCompat
+import java.io.File
+
+/** What the trader chose for the schools, kept on the phone: own numbers, «مزيجي», the last asset and frame. */
+object SchoolStore {
+    private fun p(ctx: Context) = ctx.getSharedPreferences("schools", Context.MODE_PRIVATE)
+    fun own(ctx: Context, id: Schools.Id): Map<String, Double> = Schools.PARAMS[id].orEmpty().mapNotNull { q ->
+        p(ctx).getString("own_${id.name}_${q.key}", null)?.toDoubleOrNull()?.let { q.key to it } }.toMap()
+    fun setOwn(ctx: Context, id: Schools.Id, m: Map<String, Double>) {
+        val e = p(ctx).edit()
+        for (q in Schools.PARAMS[id].orEmpty()) m[q.key]?.takeIf { it != q.def }?.let { e.putString("own_${id.name}_${q.key}", it.toString()) }
+            ?: e.remove("own_${id.name}_${q.key}")
+        e.apply()
+    }
+    fun mine(ctx: Context): List<Schools.Id> = parseMine(p(ctx).getString("mine", null))
+    fun parseMine(s: String?): List<Schools.Id> = s.orEmpty().split(',').mapNotNull { n -> Schools.Id.entries.firstOrNull { it.name == n } }.distinct()
+    fun setMine(ctx: Context, l: List<Schools.Id>) = p(ctx).edit().putString("mine", l.joinToString(",") { it.name }).apply()
+    fun frame(ctx: Context) = p(ctx).getString("frame", null)?.takeIf { it in FRAMES } ?: "H1"
+    fun setFrame(ctx: Context, f: String) = p(ctx).edit().putString("frame", f).apply()
+    val FRAMES = listOf("H1", "H4", "D1")
+
+    fun name(id: Schools.Id) = when (id) {
+        Schools.Id.CLASSIC -> R.string.sch_n_classic; Schools.Id.PATTERNS -> R.string.sch_n_patterns; Schools.Id.CANDLES -> R.string.sch_n_candles
+        Schools.Id.FIB -> R.string.sch_n_fib; Schools.Id.MA -> R.string.sch_n_ma; Schools.Id.ICHIMOKU -> R.string.sch_n_ichimoku
+        Schools.Id.MOMENTUM -> R.string.sch_n_momentum; Schools.Id.BOLLINGER -> R.string.sch_n_bollinger; Schools.Id.SMC -> R.string.sch_n_smc
+        Schools.Id.HEAT -> R.string.sch_n_heat; Schools.Id.PIVOT -> R.string.sch_n_pivot; Schools.Id.HARMONIC -> R.string.sch_n_harmonic }
+    fun desc(id: Schools.Id) = when (id) {
+        Schools.Id.CLASSIC -> R.string.sch_d_classic; Schools.Id.PATTERNS -> R.string.sch_d_patterns; Schools.Id.CANDLES -> R.string.sch_d_candles
+        Schools.Id.FIB -> R.string.sch_d_fib; Schools.Id.MA -> R.string.sch_d_ma; Schools.Id.ICHIMOKU -> R.string.sch_d_ichimoku
+        Schools.Id.MOMENTUM -> R.string.sch_d_momentum; Schools.Id.BOLLINGER -> R.string.sch_d_bollinger; Schools.Id.SMC -> R.string.sch_d_smc
+        Schools.Id.HEAT -> R.string.sch_d_heat; Schools.Id.PIVOT -> R.string.sch_d_pivot; Schools.Id.HARMONIC -> R.string.sch_d_harmonic }
+    fun family(f: Schools.Fam) = when (f) { Schools.Fam.LEVELS -> R.string.sch_f_levels; Schools.Fam.TREND -> R.string.sch_f_trend
+        Schools.Fam.MOMENTUM -> R.string.sch_f_momentum; Schools.Fam.LIQUIDITY -> R.string.sch_f_liquidity; Schools.Fam.PATTERNS -> R.string.sch_f_patterns }
+    fun frameName(f: String) = when (f) { "H1" -> R.string.sch_h1; "H4" -> R.string.sch_h4; else -> R.string.sch_d1 }
+    fun view(v: Int) = when { v > 0 -> R.string.sch_up; v < 0 -> R.string.sch_down; else -> R.string.sch_flat }
+
+    /** Always formatted (even without arguments), so «%%» in a text is one %. */
+    fun text(ctx: Context, m: Schools.Msg): String = ctx.getString(m.id, *m.args.map { a -> when (a) {
+        is Schools.Msg -> text(ctx, a); is Double -> "\u2066" + Assets.fmt(a, group = true) + "\u2069"; else -> "\u2066$a\u2069" } }.toTypedArray())
+    fun say(ctx: Context, id: Int, vararg a: Any): String = text(ctx, Schools.Msg(id, *a))
+
+    /** The two strongest meeting places as bands; [of] schools were asked. */
+    fun draws(ctx: Context, m: Schools.Merged): List<Schools.Draw> = listOfNotNull(m.support?.let { it to Schools.Tone.UP }, m.resistance?.let { it to Schools.Tone.DOWN })
+        .map { (z, t) -> Schools.Band(0, z.lo, z.hi, t, "${z.schools.size}/${m.results.size}", Schools.Msg(R.string.sch_seen_by, z.schools.joinToString(" · ") { ctx.getString(name(it)) })) }
+
+    /** The chart with its summary as a picture (screenshots are blocked in the app); no balance, no order. */
+    fun share(ctx: Context, asset: String, frame: String, title: String, lines: List<Pair<String, Int>>, b: Schools.Bars, draws: List<Schools.Draw>,
+              osc: Schools.Osc?, live: Double?, first: Int, count: Int) {
+        val w = 1600; val h = 1000; val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); val c = Canvas(bmp); c.drawColor(Color.rgb(7, 7, 10))
+        val face = try { ResourcesCompat.getFont(ctx, R.font.cairo_bold) } catch (_: Exception) { null } ?: Typeface.DEFAULT_BOLD
+        fun text(s: String, y: Float, size: Float, col: Int) { val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = size; color = col; textAlign = Paint.Align.CENTER; typeface = face }
+            while (p.measureText(s) > w - 60 && p.textSize > 14f) p.textSize *= 0.95f; c.drawText(s, w / 2f, y, p) }
+        text("AI QUANT  ·  " + ctx.getString(Assets.nameRes(asset)) + "  ·  " + ctx.getString(frameName(frame)) + "  ·  " + title, 58f, 40f, Color.rgb(245, 197, 66))
+        val g = SchoolPainter.geo(b, draws, first, count, w - 40f, 700f, 2.2f, osc != null, live)
+        c.save(); c.translate(20f, 82f); SchoolPainter.draw(c, g, b, draws, osc, live, null, face, frame == "D1"); c.restore()
+        var y = 830f; for ((s, col) in lines.take(3)) { text(s, y, 32f, col); y += 48f }
+        text(ctx.getString(R.string.sch_foot), 978f, 24f, Color.rgb(163, 163, 168))
+        val send = Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_TEXT, "AI QUANT\nhttps://play.google.com/store/apps/details?id=com.goldaiquant.app")
+        try {
+            val f = File(File(ctx.cacheDir, "share").apply { mkdirs() }, "ai_quant_school.png")
+            f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            send.setType("image/png").putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(ctx, ctx.packageName + ".share", f)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            ctx.startActivity(Intent.createChooser(send, null))
+        } catch (_: Exception) { }
+    }
+}

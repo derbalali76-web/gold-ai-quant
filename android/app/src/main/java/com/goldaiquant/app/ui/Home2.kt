@@ -645,14 +645,15 @@ private fun BottomTile(icon: Int, title: String, sub: String?, subColor: Color, 
 @Composable
 internal fun H2Bottom(s: UiState, radarText: String, journalText: String, onRadar: () -> Unit, onRecord: () -> Unit,
                       onJournal: () -> Unit, onFollow: () -> Unit = {}, onBest: () -> Unit = {}, onMarket: () -> Unit = {},
-                      marketSub: String? = null) {
+                      marketSub: String? = null, onSchools: () -> Unit = {}) {
+    // owner 2026-12-26 (mockup «نعم»): «مدارس التحليل» first with a gold edge; «سجلنا» is one door to our trades and forecasts
     // 2026-12-02 (owner): «سجل النتائج» without a figure; 2026-12-08: «ماذا لو اتبعت التطبيق؟» beside it, same look, no figure
     // 2026-12-11 (owner mockup «نعم»): «أفضل فرصة شراء» above them
     // owner 2026-12-11: «أفضل فرصة شراء» is a third tile, so «أهم المستويات» keeps its room
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        GlowCard(Modifier.weight(1f).fillMaxHeight()) {
+        GlowCard(Modifier.weight(1f).fillMaxHeight().border(1.5.dp, H2Gold, RoundedCornerShape(16.dp))) {
             Box(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
-                BottomTile(R.drawable.hi_record, stringResource(R.string.rec_title), null, H2Gold, Modifier, onRecord)
+                BottomTile(R.drawable.hi_levels, stringResource(R.string.sch_title), null, H2Gold, Modifier, onSchools)
             }
         }
         // owner 2026-12-21 (mockup «نعم»): «ماذا يقول السوق؟» in the middle, a little wider, gold edge
@@ -663,7 +664,7 @@ internal fun H2Bottom(s: UiState, radarText: String, journalText: String, onRada
         }
         GlowCard(Modifier.weight(1f).fillMaxHeight()) {
             Box(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
-                BottomTile(R.drawable.hi_target, stringResource(R.string.ot_title), null, H2Gold, Modifier, onFollow)
+                BottomTile(R.drawable.hi_record, stringResource(R.string.sch_ours), null, H2Gold, Modifier, onFollow)
             }
         }
     }

@@ -31,6 +31,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- owner 2026-12-26: «مدارس التحليل» in landscape -->
+        <activity
+            android:name=".SchoolsActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden" />
         <receiver
             android:name=".PriceWidget"
             android:label="@string/w_label_wide"
