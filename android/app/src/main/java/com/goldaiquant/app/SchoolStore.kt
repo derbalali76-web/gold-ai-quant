@@ -38,11 +38,13 @@ object SchoolStore {
     }
     fun name(ctx: Context, id: Indicators.Id): String = when (id) {
         Indicators.Id.SUPERTREND -> ctx.getString(R.string.sch_i_n_super); Indicators.Id.STOCH -> ctx.getString(R.string.sch_i_n_stoch); Indicators.Id.SAR -> ctx.getString(R.string.sch_i_n_sar)
-        Indicators.Id.BOLLINGER -> ctx.getString(R.string.sch_n_bollinger); Indicators.Id.ICHIMOKU -> ctx.getString(R.string.sch_n_ichimoku); else -> id.name }
-    fun family(f: Indicators.Fam) = when (f) { Indicators.Fam.TREND -> R.string.sch_f_trend; Indicators.Fam.MOMENTUM -> R.string.sch_f_momentum; Indicators.Fam.VOLUME -> R.string.sch_i_f_volume
+        Indicators.Id.BOLLINGER -> ctx.getString(R.string.sch_n_bollinger); Indicators.Id.ICHIMOKU -> ctx.getString(R.string.sch_n_ichimoku)
+        Indicators.Id.DONCHIAN -> ctx.getString(R.string.sch_i_n_donch); Indicators.Id.KELTNER -> ctx.getString(R.string.sch_i_n_kelt); Indicators.Id.VPVR -> ctx.getString(R.string.sch_i_n_vp)
+        Indicators.Id.WILLR -> "Williams %R"; Indicators.Id.STOCHRSI -> "Stoch RSI"; Indicators.Id.AO -> "Awesome"; Indicators.Id.UO -> "Ultimate"; Indicators.Id.AROON -> "Aroon"; Indicators.Id.VORTEX -> "Vortex"; Indicators.Id.AD -> "A/D"; else -> id.name }
+    fun family(f: Indicators.Fam) = when (f) { Indicators.Fam.TREND -> R.string.sch_f_trend; Indicators.Fam.MOMENTUM -> R.string.sch_f_momentum; Indicators.Fam.VOLUME -> R.string.sch_f_volume
         Indicators.Fam.STRENGTH -> R.string.sch_i_f_strength; Indicators.Fam.VOLATILITY -> R.string.sch_i_f_volatility }
     /** Its view in one word; ADX and ATR say strength and size instead of a direction. */
-    fun word(ctx: Context, o: Indicators.Out): String = ctx.getString(when { !o.ready -> R.string.sch_few; o.id == Indicators.Id.ADX -> if (o.state > 0) R.string.sch_i_strong else R.string.sch_i_weak
+    fun word(ctx: Context, o: Indicators.Out): String = ctx.getString(when { !o.ready -> if (o.id.coins) R.string.sch_i_na else R.string.sch_few; o.id == Indicators.Id.ADX -> if (o.state > 0) R.string.sch_i_strong else R.string.sch_i_weak
         o.id == Indicators.Id.ATR -> if (o.state > 0) R.string.sch_i_high else if (o.state < 0) R.string.sch_i_low else R.string.sch_i_usual; else -> view(o.vote) })
 
     /** What was on the chart last: a school, ALL, MINE or IND. */
@@ -56,9 +58,17 @@ object SchoolStore {
         Schools.Id.CLASSIC -> R.string.sch_n_classic; Schools.Id.PATTERNS -> R.string.sch_n_patterns; Schools.Id.CANDLES -> R.string.sch_n_candles
         Schools.Id.FIB -> R.string.sch_n_fib; Schools.Id.MA -> R.string.sch_n_ma; Schools.Id.ICHIMOKU -> R.string.sch_n_ichimoku
         Schools.Id.MOMENTUM -> R.string.sch_n_momentum; Schools.Id.BOLLINGER -> R.string.sch_n_bollinger; Schools.Id.SMC -> R.string.sch_n_smc
-        Schools.Id.HEAT -> R.string.sch_n_heat; Schools.Id.PIVOT -> R.string.sch_n_pivot; Schools.Id.HARMONIC -> R.string.sch_n_harmonic }
-    fun family(f: Schools.Fam) = when (f) { Schools.Fam.LEVELS -> R.string.sch_f_levels; Schools.Fam.TREND -> R.string.sch_f_trend
-        Schools.Fam.MOMENTUM -> R.string.sch_f_momentum; Schools.Fam.LIQUIDITY -> R.string.sch_f_liquidity; Schools.Fam.PATTERNS -> R.string.sch_f_patterns }
+        Schools.Id.HEAT -> R.string.sch_n_heat; Schools.Id.PIVOT -> R.string.sch_n_pivot; Schools.Id.HARMONIC -> R.string.sch_n_harmonic
+        Schools.Id.ELLIOTT -> R.string.sch_n_elliott; Schools.Id.WYCKOFF -> R.string.sch_n_wyckoff; Schools.Id.GANN -> R.string.sch_n_gann; Schools.Id.CYCLES -> R.string.sch_n_cycles
+        Schools.Id.FLOW -> R.string.sch_n_flow; Schools.Id.PITCHFORK -> R.string.sch_n_pitchfork; Schools.Id.CHANNEL -> R.string.sch_n_channel; Schools.Id.HEIKIN -> R.string.sch_n_heikin }
+    fun family(f: Schools.Fam) = when (f) { Schools.Fam.TREND -> R.string.sch_f_trend; Schools.Fam.MOMENTUM -> R.string.sch_f_momentum
+        Schools.Fam.VOLUME -> R.string.sch_f_volume; Schools.Fam.STRUCTURE -> R.string.sch_f_structure }
+    /** The question each group answers. */
+    fun question(f: Schools.Fam) = when (f) { Schools.Fam.TREND -> R.string.sch_g_q_trend; Schools.Fam.MOMENTUM -> R.string.sch_g_q_momentum
+        Schools.Fam.VOLUME -> R.string.sch_g_q_volume; Schools.Fam.STRUCTURE -> R.string.sch_g_q_structure }
+    /** «3 من 4 مجموعات صاعدة»: groups that agree, never a chance of success. */
+    fun headline(ctx: Context, m: Schools.Merged): String = when { m.up > m.down -> say(ctx, R.string.sch_g_up, m.up, m.fams.size); m.down > m.up -> say(ctx, R.string.sch_g_dn, m.down, m.fams.size)
+        m.up > 0 -> ctx.getString(R.string.sch_g_mix); else -> ctx.getString(R.string.sch_g_quiet) }
     fun frameName(f: String) = when (f) { "H1" -> R.string.sch_h1; "H4" -> R.string.sch_h4; else -> R.string.sch_d1 }
     fun view(v: Int) = when { v > 0 -> R.string.sch_up; v < 0 -> R.string.sch_down; else -> R.string.sch_flat }
 

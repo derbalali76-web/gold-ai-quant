@@ -403,7 +403,9 @@ object LocalDecision {
     private fun schoolBars(asset: String, b: List<LocalEngine.Bar>): Schools.Bars {
         val vol = asset != "XAU"   // spot gold has no central volume
         return Schools.open(Schools.Bars(LongArray(b.size) { b[it].t }, DoubleArray(b.size) { b[it].o }, DoubleArray(b.size) { b[it].h },
-            DoubleArray(b.size) { b[it].l }, DoubleArray(b.size) { b[it].c }, if (vol) DoubleArray(b.size) { b[it].v } else null))
+            DoubleArray(b.size) { b[it].l }, DoubleArray(b.size) { b[it].c }, if (vol) DoubleArray(b.size) { b[it].v } else null,
+            // the takers' share: only where the source gives it (OKX does not)
+            if (vol && b.isNotEmpty() && b.all { it.tbv >= 0 && it.tbv <= it.v * 1.0001 }) DoubleArray(b.size) { b[it].tbv } else null))
     }
     /** Closed bars for the schools (up to [KEEP]); throws [ApiException]. Gold uses the user's own key. Blocking. */
     fun schoolBars(asset: String, tf: String): Schools.Bars {

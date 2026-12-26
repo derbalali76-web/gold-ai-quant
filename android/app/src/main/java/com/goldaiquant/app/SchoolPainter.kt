@@ -33,7 +33,8 @@ object SchoolPainter {
         val s = max(hi - lo, abs(hi) * 1e-6); val l0 = lo; val h0 = hi
         fun take(p: Double) { if (p > l0 - s * 0.22 && p < h0 + s * 0.22) { lo = min(lo, p); hi = max(hi, p) } }
         live?.let { if (z == b.n - 1) take(it) }
-        for (q in draws) when (q) { is Schools.Band -> { take(q.lo); take(q.hi) }; is Schools.Seg -> if (q.extend && q.p0 == q.p1) take(q.p0); else -> {} }
+        for (q in draws) when (q) { is Schools.Band -> { take(q.lo); take(q.hi) }; is Schools.Seg -> if (q.extend && q.p0 == q.p1) take(q.p0)
+            is Schools.Candles -> for (i in a..z) { lo = min(lo, q.l[i]); hi = max(hi, q.h[i]) }; else -> {} }
         val pad = (hi - lo) * 0.04
         return Geo(w, h, d, a, count, b.n, lo - pad, hi + pad, if (osc) 0.72f else 1f - min(0.52f, panels * 0.18f))
     }
@@ -101,12 +102,20 @@ object SchoolPainter {
         }
         // the candles a drawing was read from
         picked?.bars?.forEach { i -> if (i in a..z) { fill(Color.WHITE, 46); c.drawRect(g.x(i) - g.step / 2, 0f, g.x(i) + g.step / 2, g.ph, p) } }
-        val bw = max(1f, g.step * 0.68f)
-        for (i in a..z) { val up = b.c[i] >= b.o[i]; val col = if (up) UP else Color.rgb(229, 72, 77); val x = g.x(i)
-            line(col, 255, 1f); c.drawLine(x, g.y(b.h[i]), x, g.y(b.l[i]), p)
-            fill(col, 255); val y0 = g.y(max(b.o[i], b.c[i])); val y1 = g.y(min(b.o[i], b.c[i])); c.drawRect(x - bw / 2, y0, x + bw / 2, max(y1, y0 + 1f), p) }
+        // the volume at each price, from the right edge (up to a quarter of the chart)
+        for (q in draws) if (q is Schools.Profile) { val m = q.p.w[q.p.poc]; val al = if (picked != null && picked !== q) 0.45f else 1f
+            for (j in q.p.w.indices) { val y1 = g.y(q.p.lo + q.p.step * (j + 1)); val y0 = g.y(q.p.lo + q.p.step * j)
+                fill(if (j == q.p.poc) Color.rgb(245, 197, 66) else if (j in q.p.x..q.p.y) Color.rgb(63, 167, 255) else Color.rgb(125, 127, 138), ((if (j == q.p.poc) 190 else 95) * al).toInt())
+                c.drawRect(right - (right * 0.24f * q.p.w[j] / m).toFloat(), y1 + 0.4f * d, right, max(y1 + 1f, y0 - 0.4f * d), p) } }
+        // moments in time
+        for (q in draws) if (q is Schools.Time && q.i >= a && g.x(q.i) < right) { val x = g.x(q.i); line(tone(q.tone), if (q.i > z) 255 else 120, if (q.i > z || q === picked) 2f else 1.2f, true); c.drawLine(x, 0f, x, g.ph, p) }
+        val bw = max(1f, g.step * 0.68f); val ha = draws.firstOrNull { it is Schools.Candles } as? Schools.Candles
+        val co = ha?.o ?: b.o; val ch = ha?.h ?: b.h; val cl = ha?.l ?: b.l; val cc = ha?.c ?: b.c
+        for (i in a..z) { val up = cc[i] >= co[i]; val col = if (up) UP else Color.rgb(229, 72, 77); val x = g.x(i)
+            line(col, 255, 1f); c.drawLine(x, g.y(ch[i]), x, g.y(cl[i]), p)
+            fill(col, 255); val y0 = g.y(max(co[i], cc[i])); val y1 = g.y(min(co[i], cc[i])); c.drawRect(x - bw / 2, y0, x + bw / 2, max(y1, y0 + 1f), p) }
         // the running candle, hollow: from the last close to the live price (the schools read closed candles only)
-        if (live != null && z == b.n - 1) { val y0 = g.y(b.c[z]); val y1 = g.y(live); val x = g.x(b.n); line(if (live >= b.c[z]) UP else Color.rgb(229, 72, 77), 255, 1.2f)
+        if (live != null && z == b.n - 1 && ha == null) { val y0 = g.y(b.c[z]); val y1 = g.y(live); val x = g.x(b.n); line(if (live >= b.c[z]) UP else Color.rgb(229, 72, 77), 255, 1.2f)
             c.drawRect(x - bw / 2, min(y0, y1), x + bw / 2, max(max(y0, y1), min(y0, y1) + 1f), p) }
         // over the candles: curves, lines, marks
         for (q in draws) {
@@ -135,8 +144,10 @@ object SchoolPainter {
                         if (y in 0f..g.ph) { text(q.label, right - 4 * d, y - 3 * d, col, Paint.Align.RIGHT); if (q.p0 == q.p1) tag(q.p0, col, false) } }
                     else if (q.label.isNotEmpty()) { val mid = q.label.length > 1; val i = if (mid) (q.i0 + q.i1) / 2 else q.i1; val y = g.y(q.p1)
                         if (i in a..z) { val down = !mid && q.p1 < q.p0; text(q.label, g.x(i), if (down) y + 13 * d else y - 5 * d, col, Paint.Align.CENTER, 11f) }
-                        if (q.label == "A" && q.i0 in a..z) text("X", g.x(q.i0), if (q.p0 < q.p1) g.y(q.p0) + 13 * d else g.y(q.p0) - 5 * d, col, Paint.Align.CENTER, 11f) }
+                        if (q.start.isNotEmpty() && q.i0 in a..z) text(q.start, g.x(q.i0), if (q.p0 < q.p1) g.y(q.p0) + 13 * d else g.y(q.p0) - 5 * d, col, Paint.Align.CENTER, 11f) }
                 is Schools.Curve -> if (!q.y[z].isNaN()) tag(q.y[z], col, false)
+                is Schools.Dot -> if (q.label.length > 1 && q.i in a..z) text(q.label, g.x(q.i), if (q.above) g.y(b.h[q.i]) - 15 * d else g.y(b.l[q.i]) + 23 * d, col, Paint.Align.CENTER, 10f)
+                is Schools.Time -> if (q.i in a..z && q.label.isNotEmpty()) text(q.label, g.x(q.i), 12 * d, col, Paint.Align.CENTER)
                 is Schools.Points -> if (!q.y[z].isNaN()) tag(q.y[z], if (q.side[z] > 0) UP else DOWN, false)
                 else -> {}
             }
@@ -159,6 +170,7 @@ object SchoolPainter {
             t.textAlign = Paint.Align.CENTER; t.textSize = 8.5f * d; t.color = Color.rgb(170, 172, 182)
             for (v in q.guides) c.drawText(v.toInt().toString(), right + g.axis / 2, y(v) + 3 * d, t)
             var x = 6 * d
+            if (q.name.isNotEmpty()) { t.textSize = 9 * d; text(q.name, x, top + 9 * d, tone(Schools.Tone.GOLD), Paint.Align.LEFT, 9f) }
             for (l in q.lines) if (l.label.isNotEmpty()) { t.textSize = 9 * d; val tw = t.measureText(l.label); text(l.label, x, top + 9 * d, tone(l.tone), Paint.Align.LEFT, 9f); x += tw + 9 * d }
         }
         // RSI and the MACD histogram
@@ -188,18 +200,21 @@ object SchoolPainter {
         }
         fun bar(x: Float) = (x / g.step - 0.5f + g.first).let { Math.round(it) }.coerceIn(g.first, z)
         // only the last mark of a row of candle patterns, or the chart would be full of them
-        val last = draws.lastOrNull { it is Schools.Dot }
+        val last = draws.lastOrNull { it is Schools.Dot }; val named = draws.any { it is Schools.Dot && it.label.length > 1 }
         for (q in draws) { val at: List<Pair<Float, Float>> = when (q) {
-                is Schools.Dot -> if (q !== last || q.i !in g.first..z) emptyList() else { val y = if (q.above) g.y(b.h[q.i]) - 22 * d else g.y(b.l[q.i]) + 22 * d; listOf(g.x(q.i) to y, g.x(q.i) - 16 * d to y) }
+                is Schools.Dot -> if (q !== last || q.i !in g.first..z) emptyList() else { val far = if (named) 36 * d else 22 * d; val y = if (q.above) g.y(b.h[q.i]) - far else g.y(b.l[q.i]) + far; listOf(g.x(q.i) to y, g.x(q.i) - 16 * d to y) }
                 is Schools.Band -> { val x = max(0f, g.x(q.from)) + 12 * d; (0..8).map { x + it * 20 * d to (g.y(q.lo) + g.y(q.hi)) / 2 } }
                 is Schools.Seg -> { val x0 = g.x(q.i0); val x1 = g.x(q.i1); val k = if (x1 == x0) 0f else (g.y(q.p1) - g.y(q.p0)) / (x1 - x0)
                     if (q.extend) { val x = max(0f, x0) + 12 * d; (0..9).map { x + it * 20 * d }.map { it to g.y(q.p0) + k * (it - x0) } } else listOf(0.5f, 0.35f, 0.65f).map { x0 + (x1 - x0) * it }.map { it to g.y(q.p0) + k * (it - x0) } }
                 is Schools.Curve -> listOf(0.10f, 0.22f, 0.34f, 0.46f, 0.58f, 0.70f, 0.82f).map { bar(it * g.pw) }.filter { !q.y[it].isNaN() }.map { g.x(it) to g.y(q.y[it]) }
                 is Schools.Points -> listOf(0.16f, 0.28f, 0.52f, 0.76f).map { bar(it * g.pw) }.filter { !q.y[it].isNaN() }.map { g.x(it) to g.y(q.y[it]) }
                 is Schools.Cloud -> listOf(0.88f, 0.76f, 0.64f, 0.4f).map { bar(it * g.pw) }.filter { !q.a[it].isNaN() }.map { g.x(it) to (g.y(q.a[it]) + g.y(q.b[it])) / 2 }
-                is Schools.Heat -> listOf(12 * d to 14 * d) }
-            put(q, at, if (q is Schools.Heat) 0f else if (draws.any { it is Schools.Curve && it.label.isNotEmpty() }) 24 * d else 7 * d, g.ph - 8 * d) }
+                is Schools.Heat, is Schools.Candles -> listOf(12 * d to 14 * d)
+                is Schools.Time -> if (g.x(q.i) in 0f..g.pw - 44 * d) listOf(g.x(q.i) to g.ph - 14 * d) else emptyList()
+                is Schools.Profile -> listOf(g.pw - 50 * d to g.y(q.p.pc) - 16 * d, g.pw - 50 * d to g.y(q.p.pc) + 16 * d) }
+            put(q, at, if (q is Schools.Heat || q is Schools.Candles) 0f else if (draws.any { it is Schools.Curve && it.label.isNotEmpty() }) 24 * d else 7 * d, g.ph - 8 * d) }
         for ((k, q) in panels.withIndex()) { val t = g.pTop(k, panels.size); val h = g.pH(panels.size); val (l0, h0) = range(q, g.first, z)
+            q.own?.let { put(it, listOf(0.3f * g.pw to t + 8 * d), t, t + h) }
             for (l in q.lines) put(l, listOf(0.30f, 0.42f, 0.54f, 0.66f, 0.78f).map { bar(it * g.pw) }.filter { !l.y[it].isNaN() }
                 .map { g.x(it) to (t + h * (1 - (l.y[it] - l0) / (h0 - l0))).toFloat().coerceIn(t + 6 * d, max(t + 6 * d, t + h - 6 * d)) }, t, t + h) }
         return out
@@ -240,6 +255,7 @@ object SchoolPainter {
         val i = (x / g.step - 0.5f + g.first).let { Math.round(it) }.coerceIn(0, b.n - 1)
         if (y > g.ph) { val k = panels.indices.firstOrNull { y >= g.pTop(it, panels.size) - 6 * d && y <= g.pTop(it, panels.size) + g.pH(panels.size) } ?: return null
             val q = panels[k]; val a = g.first; val z = min(b.n - 1, g.first + g.count - 1); val (l0, h0) = range(q, a, z); val v = h0 - (y - g.pTop(k, panels.size)) / g.pH(panels.size) * (h0 - l0)
+            if (q.lines.isEmpty()) return q.own
             return q.lines.minByOrNull { l -> l.y[i].let { if (it.isNaN()) 1e18 else abs(it - v) } } }
         fun dist(q: Schools.Draw): Float = when (q) {
             is Schools.Points -> if (q.y[i].isNaN()) 1e9f else abs(g.y(q.y[i]) - y)
@@ -252,6 +268,8 @@ object SchoolPainter {
         draws.map { it to dist(it) }.filter { it.second < 13 * d }.minByOrNull { it.second }?.let { return it.first }
         draws.filterIsInstance<Schools.Band>().filter { x >= g.x(it.from) - 10 * d && y <= g.y(it.lo) + 6 * d && y >= g.y(it.hi) - 6 * d }
             .minByOrNull { it.hi - it.lo }?.let { return it }
-        return draws.firstOrNull { it is Schools.Heat || it is Schools.Cloud && !it.a[i].isNaN() && y <= g.y(min(it.a[i], it.b[i])) + 4 * d && y >= g.y(max(it.a[i], it.b[i])) - 4 * d }
+        draws.firstOrNull { it is Schools.Time && abs(g.x(it.i) - x) < 12 * d }?.let { return it }
+        draws.firstOrNull { it is Schools.Profile && x > g.pw * 0.76f && x <= g.pw && y >= g.y(it.p.lo + it.p.step * it.p.w.size) && y <= g.y(it.p.lo) }?.let { return it }
+        return draws.firstOrNull { it is Schools.Heat || it is Schools.Candles || it is Schools.Cloud && !it.a[i].isNaN() && y <= g.y(min(it.a[i], it.b[i])) + 4 * d && y >= g.y(max(it.a[i], it.b[i])) - 4 * d }
     }
 }
