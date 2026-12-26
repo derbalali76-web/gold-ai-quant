@@ -27,7 +27,10 @@ object SchoolStore {
     fun setMine(ctx: Context, l: List<Schools.Id>) = p(ctx).edit().putString("mine", l.joinToString(",") { it.name }).apply()
     // «مؤشرات»: the chosen ones (EMA and RSI at first) and their own numbers
     fun indicators(ctx: Context): List<Indicators.Id> = p(ctx).getString("inds", null)?.let { parseInds(it) } ?: listOf(Indicators.Id.EMA, Indicators.Id.RSI)
-    fun parseInds(s: String): List<Indicators.Id> = s.split(',').mapNotNull { n -> Indicators.Id.entries.firstOrNull { it.name == n } }.distinct().take(Indicators.MAX)
+    fun parseInds(s: String, most: Int = Indicators.MAX): List<Indicators.Id> = s.split(',').mapNotNull { n -> Indicators.Id.entries.firstOrNull { it.name == n } }.distinct().take(most)
+    /** The trader's own mix of indicators, any number of them. */
+    fun mineInds(ctx: Context): List<Indicators.Id> = parseInds(p(ctx).getString("imine", null).orEmpty(), Int.MAX_VALUE)
+    fun setMineInds(ctx: Context, l: List<Indicators.Id>) = p(ctx).edit().putString("imine", l.joinToString(",") { it.name }).apply()
     fun setIndicators(ctx: Context, l: List<Indicators.Id>) = p(ctx).edit().putString("inds", l.joinToString(",") { it.name }).apply()
     fun own(ctx: Context, id: Indicators.Id): Map<String, Double> = Indicators.PARAMS[id].orEmpty().mapNotNull { q ->
         p(ctx).getString("iown_${id.name}_${q.key}", null)?.toDoubleOrNull()?.let { q.key to it } }.toMap()
@@ -48,7 +51,7 @@ object SchoolStore {
         o.id == Indicators.Id.ATR -> if (o.state > 0) R.string.sch_i_high else if (o.state < 0) R.string.sch_i_low else R.string.sch_i_usual; else -> view(o.vote) })
 
     /** What was on the chart last: a school, ALL, MINE or IND. */
-    fun last(ctx: Context): String? = p(ctx).getString("last", null)?.takeIf { o -> o in listOf("ALL", "MINE", "IND") || Schools.Id.entries.any { it.name == o } }
+    fun last(ctx: Context): String? = p(ctx).getString("last", null)?.takeIf { o -> o in listOf("ALL", "MINE", "IND", "IALL", "IMINE") || Schools.Id.entries.any { it.name == o } }
     fun setLast(ctx: Context, o: String) = p(ctx).edit().putString("last", o).apply()
     fun frame(ctx: Context) = p(ctx).getString("frame", null)?.takeIf { it in FRAMES } ?: "H1"
     fun setFrame(ctx: Context, f: String) = p(ctx).edit().putString("frame", f).apply()
@@ -67,8 +70,9 @@ object SchoolStore {
     fun question(f: Schools.Fam) = when (f) { Schools.Fam.TREND -> R.string.sch_g_q_trend; Schools.Fam.MOMENTUM -> R.string.sch_g_q_momentum
         Schools.Fam.VOLUME -> R.string.sch_g_q_volume; Schools.Fam.STRUCTURE -> R.string.sch_g_q_structure }
     /** «3 من 4 مجموعات صاعدة»: groups that agree, never a chance of success. */
-    fun headline(ctx: Context, m: Schools.Merged): String = when { m.up > m.down -> say(ctx, R.string.sch_g_up, m.up, m.fams.size); m.down > m.up -> say(ctx, R.string.sch_g_dn, m.down, m.fams.size)
-        m.up > 0 -> ctx.getString(R.string.sch_g_mix); else -> ctx.getString(R.string.sch_g_quiet) }
+    fun headline(ctx: Context, m: Schools.Merged) = headline(ctx, m.up, m.down, m.fams.size)
+    fun headline(ctx: Context, up: Int, down: Int, of: Int): String = when { up > down -> say(ctx, R.string.sch_g_up, up, of); down > up -> say(ctx, R.string.sch_g_dn, down, of)
+        up > 0 -> ctx.getString(R.string.sch_g_mix); else -> ctx.getString(R.string.sch_g_quiet) }
     fun frameName(f: String) = when (f) { "H1" -> R.string.sch_h1; "H4" -> R.string.sch_h4; else -> R.string.sch_d1 }
     fun view(v: Int) = when { v > 0 -> R.string.sch_up; v < 0 -> R.string.sch_down; else -> R.string.sch_flat }
 

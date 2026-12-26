@@ -2391,4 +2391,10 @@ It usually bounces %2$d%% — your call</string>
     <string name="sch_g_note">This counts groups that agree. It is not a chance of success.</string>
     <string name="sch_g_gold">Spot gold has no central volume, so there is no volume group.</string>
     <string name="sch_g_open">Touch a group to see who is in it.</string>
+    <string name="sch_g_both">schools and indicators</string>
+    <string name="sch_i_alone">indicators only</string>
+    <string name="sch_i_counts">%1$s upward · %2$s downward · %3$s neutral</string>
+    <string name="sch_i_tap">Open a group and touch a name to draw it. Drawn now: %1$s of %2$s.</string>
+    <string name="sch_i_mine_min">Choose at least two indicators.</string>
+    <string name="sch_i_mine_edit">Change my mix</string>
 </resources>

@@ -2390,4 +2390,10 @@
     <string name="sch_g_note">هذا عدد المجموعات المتفقة، وليس احتمال نجاح.</string>
     <string name="sch_g_gold">الذهب الفوري بلا حجم تداول مركزي، لذلك لا توجد مجموعة للحجم.</string>
     <string name="sch_g_open">المس مجموعة لترى من فيها.</string>
+    <string name="sch_g_both">المدارس والمؤشرات معاً</string>
+    <string name="sch_i_alone">المؤشرات وحدها</string>
+    <string name="sch_i_counts">%1$s صاعدة · %2$s هابطة · %3$s محايدة</string>
+    <string name="sch_i_tap">افتح مجموعة والمس اسم أي مؤشر ليُرسم. المرسوم الآن: %1$s من %2$s.</string>
+    <string name="sch_i_mine_min">اختر مؤشرين على الأقل.</string>
+    <string name="sch_i_mine_edit">غيّر مزيجي</string>
 </resources>

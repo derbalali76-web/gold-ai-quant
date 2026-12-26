@@ -198,4 +198,12 @@ object Indicators {
     }
     fun sum(l: List<Out>): Sum { val ok = l.filter { it.ready }; val g = ok.filter { it.id.fam.votes }.groupBy { it.id.fam }
         return Sum(g.mapValues { (_, q) -> q.sumOf { it.vote }.sign }, ok.firstOrNull { it.id == Id.ADX }?.state ?: 0, g.values.filter { it.size > 1 }.map { q -> q.map { it.id } }) }
+
+    /** «ادمج الكل» / «مزيجي» of the indicators (owner 2026-12-26, mockup «نعم»): three groups, one voice each. */
+    class Merged(val voices: Map<Schools.Fam, List<Out>>, val info: List<Out>, val fams: Map<Schools.Fam, Int>, val notes: List<Schools.Msg>) {
+        val up = fams.values.count { it > 0 }; val down = fams.values.count { it < 0 }; val lean = Schools.leanOf(fams.values) }
+    fun merge(l: List<Out>): Merged { val ok = l.filter { it.ready }; val v = LinkedHashMap<Schools.Fam, List<Out>>()
+        for (f in listOf(Schools.Fam.TREND, Schools.Fam.MOMENTUM, Schools.Fam.VOLUME)) ok.filter { it.id.fam.group == f }.let { if (it.isNotEmpty()) v[f] = it }
+        val g = v.mapValues { (_, q) -> Schools.groupVote(q.map { it.vote }) }
+        return Merged(v, ok.filter { !it.id.fam.votes }, g, Schools.conflicts(g, ok)) }
 }

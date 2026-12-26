@@ -60,6 +60,13 @@ class IndicatorsTest {
         assertTrue(Indicators.sum(listOf(o(Indicators.Id.ADX, 0, 1))).fams.isEmpty())
     }
 
+    @Test fun theMergeOfIndicatorsHasThreeVoices() {
+        val b = walk(300, 4); val l = Indicators.Id.entries.map { Indicators.read(it, b) }; val m = Indicators.merge(l)
+        assertEquals(listOf(Schools.Fam.TREND, Schools.Fam.MOMENTUM, Schools.Fam.VOLUME), m.fams.keys.toList()); assertEquals(28, m.voices.values.sumOf { it.size }); assertEquals(2, m.info.size)
+        val g = Indicators.merge(Indicators.Id.entries.map { Indicators.read(it, bars(b.c, 1.5, vol = false)) }); assertEquals(2, g.fams.size); assertEquals(21, g.voices.values.sumOf { it.size })
+        assertTrue(Indicators.merge(l.filter { !it.id.fam.votes }).fams.isEmpty())
+    }
+
     @Test fun rsiAndStochasticShareAStrip() { val b = walk(300, 1); val l = listOf(Indicators.Id.RSI, Indicators.Id.STOCH, Indicators.Id.ADX, Indicators.Id.EMA).map { Indicators.read(it, b) }
         assertEquals(2, Indicators.panels(l).size); assertEquals(2, Indicators.panels(l)[0].lines.size) }
 }
