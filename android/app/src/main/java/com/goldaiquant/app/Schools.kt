@@ -14,19 +14,25 @@ import kotlin.math.sqrt
  * Pure Kotlin on arrays: tested on the JVM, including on random walks. Outside «صفقاتنا» and the frozen record.
  */
 object Schools {
-    class Bars(val t: LongArray, val o: DoubleArray, val h: DoubleArray, val l: DoubleArray, val c: DoubleArray, val v: DoubleArray?) {
+    class Bars(val t: LongArray, val o: DoubleArray, val h: DoubleArray, val l: DoubleArray, val c: DoubleArray, val v: DoubleArray?, val tb: DoubleArray? = null) {
         val n: Int get() = c.size
         fun slice(from: Int, to: Int) = Bars(t.copyOfRange(from, to), o.copyOfRange(from, to), h.copyOfRange(from, to),
-            l.copyOfRange(from, to), c.copyOfRange(from, to), v?.copyOfRange(from, to))
+            l.copyOfRange(from, to), c.copyOfRange(from, to), v?.copyOfRange(from, to), tb?.copyOfRange(from, to))
     }
 
-    enum class Fam { LEVELS, TREND, MOMENTUM, LIQUIDITY, PATTERNS }
+    /** Four groups, four questions (owner 2026-12-26, mockup «نعم»): where to, how fast, does the volume agree, which prices
+     *  matter. Each has ONE voice, however many schools and indicators are in it. */
+    enum class Fam { TREND, MOMENTUM, VOLUME, STRUCTURE }
     /** [free]: stays open without a subscription after the launch months (owner 2026-12-26). [levels]: judged by its levels in [SchoolTest]. */
     enum class Id(val fam: Fam, val free: Boolean, val levels: Boolean) {
-        CLASSIC(Fam.LEVELS, true, true), PATTERNS(Fam.PATTERNS, false, false), CANDLES(Fam.PATTERNS, false, false),
-        FIB(Fam.LEVELS, false, true), MA(Fam.TREND, true, false), ICHIMOKU(Fam.TREND, false, false),
-        MOMENTUM(Fam.MOMENTUM, false, false), BOLLINGER(Fam.MOMENTUM, false, false), SMC(Fam.LIQUIDITY, false, true),
-        HEAT(Fam.LIQUIDITY, false, true), PIVOT(Fam.LEVELS, false, true), HARMONIC(Fam.PATTERNS, false, false)
+        CLASSIC(Fam.STRUCTURE, true, true), PATTERNS(Fam.STRUCTURE, false, false), CANDLES(Fam.STRUCTURE, false, false),
+        FIB(Fam.STRUCTURE, false, true), MA(Fam.TREND, true, false), ICHIMOKU(Fam.TREND, false, false),
+        MOMENTUM(Fam.MOMENTUM, false, false), BOLLINGER(Fam.MOMENTUM, false, false), SMC(Fam.STRUCTURE, false, true),
+        HEAT(Fam.VOLUME, false, true), PIVOT(Fam.STRUCTURE, false, true), HARMONIC(Fam.STRUCTURE, false, false),
+        ELLIOTT(Fam.STRUCTURE, false, false), WYCKOFF(Fam.STRUCTURE, false, false), GANN(Fam.STRUCTURE, false, false), CYCLES(Fam.STRUCTURE, false, false),
+        FLOW(Fam.VOLUME, false, false), PITCHFORK(Fam.STRUCTURE, false, false), CHANNEL(Fam.TREND, false, false), HEIKIN(Fam.TREND, false, false);
+        /** Needs a traded volume, so not for spot gold. */
+        val coins get() = this == FLOW
     }
 
     /** One number the trader may change. */
@@ -44,7 +50,9 @@ object Schools {
         Id.BOLLINGER to listOf(Param("n", R.string.sch_p_period, 20.0, 10.0, 50.0, 1.0), Param("k", R.string.sch_p_dev, 2.0, 1.0, 3.0, 0.5)),
         Id.SMC to listOf(Param("w", R.string.sch_p_swing, 4.0, 2.0, 10.0, 1.0)),
         Id.HEAT to listOf(Param("n", R.string.sch_p_look, 110.0, 50.0, 250.0, 10.0)),
-        Id.HARMONIC to listOf(Param("e", R.string.sch_p_tol, 5.0, 2.0, 10.0, 1.0)))
+        Id.HARMONIC to listOf(Param("e", R.string.sch_p_tol, 5.0, 2.0, 10.0, 1.0)),
+        Id.GANN to listOf(Param("u", R.string.sch_p_gann, 12.0, 4.0, 40.0, 2.0)), Id.CHANNEL to listOf(Param("n", R.string.sch_p_look, 100.0, 40.0, 250.0, 10.0), Param("k", R.string.sch_p_dev, 2.0, 1.0, 3.0, 0.5)),
+        Id.FLOW to listOf(Param("n", R.string.sch_p_look, 10.0, 5.0, 30.0, 1.0)))
 
     /** A sentence: a string resource and its arguments (Double = a price, Int = a count, Msg = another sentence). */
     class Msg(val id: Int, vararg val args: Any)
@@ -56,11 +64,19 @@ object Schools {
                override val why: Msg, override val bars: List<Int> = emptyList(), val dashed: Boolean = false) : Draw()
     /** A line between two points; [extend] carries it to the right edge. */
     class Seg(val i0: Int, val p0: Double, val i1: Int, val p1: Double, override val tone: Tone, override val label: String,
-              override val why: Msg, override val bars: List<Int> = emptyList(), val extend: Boolean = false, val dashed: Boolean = false) : Draw()
+              override val why: Msg, override val bars: List<Int> = emptyList(), val extend: Boolean = false, val dashed: Boolean = false,
+              /** a name at its first point */ val start: String = "") : Draw()
     class Curve(val y: DoubleArray, override val tone: Tone, override val label: String, override val why: Msg) : Draw() { override val bars = emptyList<Int>() }
     /** Dots at a price (parabolic SAR); [side] 1 = under the candle. */
     class Points(val y: DoubleArray, val side: IntArray, override val why: Msg) : Draw() {
         override val tone = Tone.GOLD; override val label = "SAR"; override val bars = emptyList<Int>() }
+    /** The volume traded at each price, as bars from the right edge; [x]..[y] hold 70 % of it. */
+    class Profile(val p: Prof, override val why: Msg) : Draw() { override val tone = Tone.BLUE; override val label = ""; override val bars = emptyList<Int>() }
+    /** A moment in time; [i] may lie after the last bar. */
+    class Time(val i: Int, override val label: String, override val why: Msg) : Draw() { override val tone = Tone.VIOLET; override val bars = emptyList<Int>() }
+    /** Candles drawn in place of the real ones (Heikin-Ashi). */
+    class Candles(val o: DoubleArray, val h: DoubleArray, val l: DoubleArray, val c: DoubleArray, override val why: Msg) : Draw() {
+        override val tone = Tone.GOLD; override val label = ""; override val bars = emptyList<Int>() }
     class Cloud(val a: DoubleArray, val b: DoubleArray, override val why: Msg) : Draw() {
         override val tone = Tone.GREY; override val label = ""; override val bars = emptyList<Int>() }
     /** A mark over ([above]) or under a candle. */
@@ -73,7 +89,7 @@ object Schools {
     class Level(val lo: Double, val hi: Double)
     /** [vote]: 1 up, -1 down, 0 neutral; [seen] = false: nothing to see now. */
     class Result(val id: Id, val vote: Int, val seen: Boolean, val say: List<Msg>, val cancel: Msg?, val draws: List<Draw>,
-                 val levels: List<Level>, val osc: Osc? = null)
+                 val levels: List<Level>, val osc: Osc? = null, val panel: Indicators.Panel? = null)
 
     // ---------------------------------------------------------------- small tools
     fun atr(b: Bars, n: Int = 14): DoubleArray {
@@ -114,8 +130,8 @@ object Schools {
         }
         return out
     }
-    private fun hh(b: Bars, a: Int, z: Int): Double { var m = b.h[a]; for (i in a..z) m = max(m, b.h[i]); return m }
-    private fun ll(b: Bars, a: Int, z: Int): Double { var m = b.l[a]; for (i in a..z) m = min(m, b.l[i]); return m }
+    internal fun hh(b: Bars, a: Int, z: Int): Double { var m = b.h[a]; for (i in a..z) m = max(m, b.h[i]); return m }
+    internal fun ll(b: Bars, a: Int, z: Int): Double { var m = b.l[a]; for (i in a..z) m = min(m, b.l[i]); return m }
 
     fun params(id: Id, own: Map<String, Double>? = null): Map<String, Double> =
         PARAMS[id].orEmpty().associate { p -> p.key to (own?.get(p.key)?.coerceIn(p.min, p.max) ?: p.def) }
@@ -130,9 +146,11 @@ object Schools {
             Id.CLASSIC -> classic(b, a, p); Id.PATTERNS -> patterns(b, a, p); Id.CANDLES -> candles(b, a); Id.FIB -> fib(b, a, p)
             Id.MA -> ma(b, a, p); Id.ICHIMOKU -> ichimoku(b, p); Id.MOMENTUM -> momentum(b, p); Id.BOLLINGER -> bollinger(b, p)
             Id.SMC -> smc(b, a, p); Id.HEAT -> heat(b, p); Id.PIVOT -> pivot(b, a, frame); Id.HARMONIC -> harmonic(b, a, p)
+            Id.ELLIOTT -> MoreSchools.elliott(b, a); Id.WYCKOFF -> MoreSchools.wyckoff(b, a); Id.GANN -> MoreSchools.gann(b, a, p); Id.CYCLES -> MoreSchools.cycles(b); Id.FLOW -> MoreSchools.flow(b, p)
+            Id.PITCHFORK -> MoreSchools.pitchfork(b, a); Id.CHANNEL -> MoreSchools.channel(b, a, p); Id.HEIKIN -> MoreSchools.heikin(b)
         }
     }
-    private fun none(id: Id, msg: Int, osc: Osc? = null) = Result(id, 0, false, listOf(Msg(msg)), null, emptyList(), emptyList(), osc)
+    internal fun none(id: Id, msg: Int, osc: Osc? = null) = Result(id, 0, false, listOf(Msg(msg)), null, emptyList(), emptyList(), osc)
     private fun Map<String, Double>.i(k: String) = getValue(k).toInt()
 
     // ---------------------------------------------------------------- 1. classic: zones, trend line, structure
@@ -415,9 +433,12 @@ object Schools {
     }
 
     // ---------------------------------------------------------------- 10. heat map: where the price traded (volume) or stayed (time)
-    private fun heat(b: Bars, p: Map<String, Double>): Result {
-        val n = b.n; val from = max(0, n - p.i("n")); val lo = ll(b, from, n - 1); val hi = hh(b, from, n - 1); val k = 44; val st = (hi - lo) / k
-        if (!(st > 0)) return none(Id.HEAT, R.string.sch_few)
+    /** What was traded (or, without a volume, how long the price stayed) at each of [k] prices since bar [from]. */
+    class Prof(val from: Int, val lo: Double, val step: Double, val w: DoubleArray, val poc: Int, val x: Int, val y: Int, val vol: Boolean) {
+        val val0 get() = lo + step * x; val vah get() = lo + step * (y + 1); val pc get() = lo + step * (poc + 0.5) }
+    fun profile(b: Bars, from: Int, k: Int = 44): Prof? {
+        val n = b.n; val lo = ll(b, from, n - 1); val hi = hh(b, from, n - 1); val st = (hi - lo) / k
+        if (!(st > 0)) return null
         val vol = b.v != null && (from until n).all { b.v[it] > 0 }; val w = DoubleArray(k)
         for (i in from until n) { val r = max(b.h[i] - b.l[i], st * 0.01); val m = if (vol) b.v!![i] else 1.0
             val j0 = ((b.l[i] - lo) / st).toInt().coerceIn(0, k - 1); val j1 = ((b.h[i] - lo) / st).toInt().coerceIn(0, k - 1)
@@ -425,7 +446,11 @@ object Schools {
         val poc = w.indices.maxByOrNull { w[it] }!!; val sum = w.sum(); var x = poc; var y = poc; var acc = w[poc]
         while (acc < sum * 0.7 && (x > 0 || y < k - 1)) { val dn = if (x > 0) w[x - 1] else -1.0; val up = if (y < k - 1) w[y + 1] else -1.0
             if (up >= dn) { y++; acc += w[y] } else { x--; acc += w[x] } }
-        val val0 = lo + st * x; val vah = lo + st * (y + 1); val pc = lo + st * (poc + 0.5); val px = b.c.last()
+        return Prof(from, lo, st, w, poc, x, y, vol)
+    }
+    private fun heat(b: Bars, p: Map<String, Double>): Result {
+        val n = b.n; val from = max(0, n - p.i("n")); val q = profile(b, from) ?: return none(Id.HEAT, R.string.sch_few)
+        val k = q.w.size; val lo = q.lo; val st = q.step; val w = q.w; val poc = q.poc; val vol = q.vol; val sum = w.sum(); val val0 = q.val0; val vah = q.vah; val pc = q.pc; val px = b.c.last()
         val vote = if (px > vah) 1 else if (px < val0) -1 else 0
         val d = listOf(Heat(from, lo, st, DoubleArray(k) { w[it] / w[poc] }, Msg(if (vol) R.string.sch_why_heat_v else R.string.sch_why_heat_t)),
             Seg(from, pc, n - 1, pc, Tone.GOLD, "POC", Msg(if (vol) R.string.sch_why_poc_v else R.string.sch_why_poc_t), extend = true),
@@ -492,37 +517,52 @@ object Schools {
         val dd = q[4]; val bull = dd.second < q[3].second; val dead = if (bull) px < dd.second - a * 0.5 else px > dd.second + a * 0.5
         if (dead) return none(Id.HARMONIC, R.string.sch_hm_none)
         val t = if (bull) Tone.UP else Tone.DOWN; val why = Msg(R.string.sch_why_harm, Msg(s.name)); val ix = q.map { it.first }; val nm = "ABCD"
-        val d = ArrayList<Draw>(); for (j in 1..4) d += Seg(q[j - 1].first, q[j - 1].second, q[j].first, q[j].second, t, nm[j - 1].toString(), why, ix)
+        val d = ArrayList<Draw>(); for (j in 1..4) d += Seg(q[j - 1].first, q[j - 1].second, q[j].first, q[j].second, t, nm[j - 1].toString(), why, ix, start = if (j == 1) "X" else "")
         d += Seg(q[0].first, q[0].second, q[2].first, q[2].second, Tone.GREY, "", why, ix, dashed = true); d += Seg(q[2].first, q[2].second, q[4].first, q[4].second, Tone.GREY, "", why, ix, dashed = true)
         return Result(Id.HARMONIC, if (bull) 1 else -1, true, listOf(Msg(R.string.sch_hm_seen, Msg(s.name)), Msg(if (bull) R.string.sch_hm_up else R.string.sch_hm_dn, dd.second)),
             Msg(if (bull) R.string.sch_cancel_below else R.string.sch_cancel_above, dd.second), d, listOf(Level(dd.second - a * 0.15, dd.second + a * 0.15)))
     }
 
     // ---------------------------------------------------------------- all together
-    /** A place several schools see. [schools] of [of] asked; [fams] how many families they come from. */
+    /** A place several schools see; [fams] how many groups they come from. */
     class Meet(val lo: Double, val hi: Double, val schools: List<Id>, val fams: Int)
-    class Merged(val results: List<Result>, val fams: Map<Fam, Int>, val support: Meet?, val resistance: Meet?, val up: Int, val down: Int) {
-        val flat: Int get() = fams.size - up - down
-        /** A clear majority of the families one way and at most one against; else 0. */
-        val lean: Int get() = if (up > fams.size / 2 && down <= 1) 1 else if (down > fams.size / 2 && up <= 1) -1 else 0
+    /** One voice inside a group: a school or an indicator. */
+    class Voice(val school: Id?, val ind: Indicators.Id?, val vote: Int)
+    class Merged(val results: List<Result>, val voices: Map<Fam, List<Voice>>, val fams: Map<Fam, Int>, val support: Meet?, val resistance: Meet?, val notes: List<Msg>) {
+        val up = fams.values.count { it > 0 }; val down = fams.values.count { it < 0 }; val flat: Int get() = fams.size - up - down
+        /** Most groups one way and at most one against; else 0. */
+        val lean: Int get() = if (up * 2 > fams.size && down <= 1) 1 else if (down * 2 > fams.size && up <= 1) -1 else 0
     }
-    fun merge(results: List<Result>, b: Bars): Merged {
-        val a = atr(b).last(); val px = b.c.last(); val ok = results.filter { it.seen }
-        val fams = LinkedHashMap<Fam, Int>(); for (f in Fam.entries) { val q = ok.filter { it.id.fam == f }; if (q.isNotEmpty()) fams[f] = q.sumOf { it.vote }.sign }
+    /** A group speaks when enough of its members take a side and clearly more of them the same way. */
+    fun groupVote(v: List<Int>): Int { val on = v.count { it != 0 }; val s = v.sum(); return if (on == 0 || on * 4 < v.size || abs(s) * 3 < on) 0 else s.sign }
+    /** Indicators a school already speaks for: not counted twice in the merge of everything. */
+    private val SAME = setOf(Indicators.Id.BOLLINGER, Indicators.Id.ICHIMOKU, Indicators.Id.VPVR)
+    /** [inds]: the indicators' readings, for the merge of everything; empty for the trader's own mix of schools. */
+    fun merge(results: List<Result>, b: Bars, inds: List<Indicators.Out> = emptyList()): Merged {
+        val a = atr(b).last(); val px = b.c.last(); val ok = results.filter { it.seen }; val vol = b.v != null
+        val voices = LinkedHashMap<Fam, List<Voice>>()
+        // cycles speak of time, not of a side; without a volume the heat map shows time spent: a matter of prices
+        for (f in Fam.entries) { val q = ok.filter { it.id != Id.CYCLES && (if (it.id == Id.HEAT && !vol) Fam.STRUCTURE else it.id.fam) == f }.map { Voice(it.id, null, it.vote) } +
+            inds.filter { it.ready && it.id !in SAME && it.id.fam.group == f }.map { Voice(null, it.id, it.vote) }; if (q.isNotEmpty()) voices[f] = q }
+        val fams = voices.mapValues { (_, q) -> groupVote(q.map { it.vote }) }
         class P(val y: Double, val id: Id)
         val pts = ok.flatMap { r -> r.levels.map { P((it.lo + it.hi) / 2, r.id) } }
         fun best(below: Boolean): Meet? = pts.mapNotNull { q ->
             val w = pts.filter { abs(it.y - q.y) <= a * 0.45 }; val lo = w.minOf { it.y } - a * 0.1; val hi = w.maxOf { it.y } + a * 0.1; val ids = w.map { it.id }.distinct()
             val side = if (below) hi < px else lo > px; val dist = if (below) px - hi else lo - px
             if (!side || dist > a * 6 || ids.size < 2) null else Triple(Meet(lo, hi, ids.sortedBy { it.ordinal }, ids.map { it.fam }.distinct().size), ids.size, dist)
-        }.maxWithOrNull(compareBy({ it.first.fams }, { it.second }, { -it.third }))?.first
-        return Merged(results, fams, best(true), best(false), fams.values.count { it > 0 }, fams.values.count { it < 0 })
+        }.maxWithOrNull(compareBy({ it.second }, { it.first.fams }, { -it.third }))?.first
+        val t = fams[Fam.TREND] ?: 0; val m = fams[Fam.MOMENTUM] ?: 0; val v = fams[Fam.VOLUME] ?: 0; val s = fams[Fam.STRUCTURE] ?: 0; val notes = ArrayList<Msg>()
+        if (t > 0 && v < 0) notes += Msg(R.string.sch_g_vol_up) else if (t < 0 && v > 0) notes += Msg(R.string.sch_g_vol_dn)
+        if (t * m < 0) notes += Msg(R.string.sch_g_tm); if (t * s < 0) notes += Msg(R.string.sch_g_ts)
+        inds.firstOrNull { it.id == Indicators.Id.ADX && it.ready }?.let { if (it.state < 0) notes += Msg(R.string.sch_g_weak, it.value ?: "") }
+        return Merged(results, voices, fams, best(true), best(false), notes)
     }
 
     /** Flat bars of a closed market (gold at the weekend) are not candles. */
     fun open(b: Bars): Bars {
         val r = (0 until b.n).map { b.h[it] - b.l[it] }.sorted(); val m = r.getOrElse(r.size / 2) { 0.0 }; val k = (0 until b.n).filter { b.h[it] - b.l[it] > m * 0.08 }
         fun q(x: DoubleArray) = DoubleArray(k.size) { x[k[it]] }
-        return Bars(LongArray(k.size) { b.t[k[it]] }, q(b.o), q(b.h), q(b.l), q(b.c), b.v?.let { q(it) })
+        return Bars(LongArray(k.size) { b.t[k[it]] }, q(b.o), q(b.h), q(b.l), q(b.c), b.v?.let { q(it) }, b.tb?.let { q(it) })
     }
 }

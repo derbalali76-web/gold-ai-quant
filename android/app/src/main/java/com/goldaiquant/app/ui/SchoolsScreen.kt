@@ -146,7 +146,7 @@ internal fun SchoolsScreen(startAsset: String, entitledForTest: Boolean? = null,
         CLOSED -> null
         LIST_MINE -> { m -> MineList(m, SchoolStore.mine(ctx), { side = LIST_SCHOOLS }) { SchoolStore.setMine(ctx, it); tick++; show(MINE); side = CLOSED } }
         LIST_IND -> { m -> IndicatorList(m, asset, inds, entitled, { side = LIST_SCHOOLS; show(school) }, { side = CLOSED }, { pay = true }) { SchoolStore.setIndicators(ctx, it); tick++ } }
-        else -> { m -> SchoolList(m, open, entitled, { side = LIST_IND; show(IND) }, { side = CLOSED }) { o ->
+        else -> { m -> SchoolList(m, asset, open, entitled, { side = LIST_IND; show(IND) }, { side = CLOSED }) { o ->
             if (o == MINE && entitled && SchoolStore.mine(ctx).size < 2) side = LIST_MINE else if (!allowed(o)) pay = true else { show(o); side = CLOSED } } } }
     BackHandler(enabled = side == LIST_MINE) { side = LIST_SCHOOLS }
     Box(Modifier.fillMaxSize().background(Color(0xFF07070A)).watermark(LocalWatermark.current)
@@ -185,19 +185,28 @@ private fun SideBox(m: Modifier, tab: Int, onOther: () -> Unit, onClose: () -> U
     }
 }
 
+/** The order of the groups in every list and in the result. */
+private val ORDER_RESULT = listOf(Schools.Fam.TREND, Schools.Fam.MOMENTUM, Schools.Fam.VOLUME, Schools.Fam.STRUCTURE)
+private val ORDER = listOf(Schools.Fam.STRUCTURE, Schools.Fam.TREND, Schools.Fam.MOMENTUM, Schools.Fam.VOLUME)      // the best known schools first
+
+@Composable
+private fun Head(s: String, note: String = "") = Row(Modifier.fillMaxWidth().padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+    T(s, H2Gold, 12.sp, Modifier.weight(1f), FontWeight.ExtraBold); if (note.isNotEmpty()) T(note, SDim, 10.sp) }
+
 /** One name in a list: gold when it is on the chart. */
 @Composable
-private fun Item(name: String, on: Boolean, lock: Boolean, m: Modifier, check: Boolean = false, off: Boolean = false, onClick: () -> Unit) {
+private fun Item(name: String, on: Boolean, lock: Boolean, m: Modifier, check: Boolean = false, off: Boolean = false, tight: Boolean = false, role: Role = if (check) Role.Checkbox else Role.Button, onClick: () -> Unit) {
     val sh = RoundedCornerShape(10.dp)
     Row(m.heightIn(min = 34.dp).clip(sh).background(if (on) Color(0xFF2A220B) else Color(0xFF1A1A20)).border(if (on) 1.5.dp else 1.dp, if (on) H2Gold else SEdge, sh)
-        .clickable(enabled = !off, role = if (check) Role.Checkbox else Role.Button, onClick = onClick).padding(horizontal = 9.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-        FitText(name + if (lock) " 🔒" else "", if (on) H2Gold else if (off) Color(0xFF66666E) else Color.White, 12.5.sp, Modifier.weight(1f), fontWeight = FontWeight.Bold)
+        .clickable(enabled = !off, role = role, onClick = onClick).padding(horizontal = if (tight) 5.dp else 9.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        FitText(name + if (lock) " 🔒" else "", if (on) H2Gold else if (off) Color(0xFF66666E) else Color.White, if (tight) 11.5.sp else 12.5.sp, Modifier.weight(1f), fontWeight = FontWeight.Bold,
+            textAlign = if (tight) TextAlign.Center else null, minSize = if (tight) 8.sp else 9.sp)
         if (check && on) T("✓", H2Gold, 12.sp, w = FontWeight.Black)
     }
 }
 
 @Composable
-private fun SchoolList(m: Modifier, open: String, entitled: Boolean, onOther: () -> Unit, onClose: () -> Unit, onOpen: (String) -> Unit) = SideBox(m, 0, onOther, onClose) {
+private fun SchoolList(m: Modifier, asset: String, open: String, entitled: Boolean, onOther: () -> Unit, onClose: () -> Unit, onOpen: (String) -> Unit) = SideBox(m, 0, onOther, onClose) {
     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         val sh = RoundedCornerShape(10.dp); val lock = if (entitled) "" else " 🔒"
         Box(Modifier.weight(1.4f).heightIn(min = 34.dp).clip(sh).background(Brush.horizontalGradient(listOf(Color(0xFF5B34A8), Color(0xFF9C7A1E)))).border(1.5.dp, if (open == ALL) H2Gold else Color.Transparent, sh)
@@ -205,8 +214,12 @@ private fun SchoolList(m: Modifier, open: String, entitled: Boolean, onOther: ()
         Box(Modifier.weight(1f).heightIn(min = 34.dp).clip(sh).background(if (open == MINE) Color(0xFF2A220B) else Color.Transparent).border(1.dp, H2Gold, sh).clickable(role = Role.Button) { onOpen(MINE) }
             .testTag("sch_mine").padding(horizontal = 6.dp), contentAlignment = Alignment.Center) { FitText("⭐ " + stringResource(R.string.sch_mine) + lock, H2Gold, 12.5.sp, fontWeight = FontWeight.ExtraBold) }
     }
-    Schools.Id.entries.chunked(2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        row.forEach { id -> Item(stringResource(SchoolStore.name(id)), open == id.name, !entitled && !id.free, Modifier.weight(1f).testTag("sch_" + id.name)) { onOpen(id.name) } } } }
+    ORDER.forEach { f -> Head(stringResource(SchoolStore.family(f)))
+        Schools.Id.entries.filter { it.fam == f }.chunked(2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            row.forEach { id -> val off = id.coins && asset == "XAU"
+                Item(stringResource(SchoolStore.name(id)), open == id.name, !entitled && !id.free, Modifier.weight(1f).testTag("sch_" + id.name), off = off) { onOpen(id.name) } }
+            if (row.size < 2) Spacer(Modifier.weight(1f)) } } }
+    if (asset == "XAU") T(stringResource(R.string.sch_n_flow) + ": " + stringResource(R.string.sch_i_coins), SDim, 10.5.sp)
 }
 
 /** «مزيجي»: the trader ticks the schools; the merge appears when saved. */
@@ -238,12 +251,16 @@ private fun IndicatorList(m: Modifier, asset: String, on: List<Indicators.Id>, e
                 modifier = Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(H2Gold).clickable(role = Role.Button, onClick = onRead).testTag("ind_go").padding(vertical = 5.dp))
             Chip(stringResource(R.string.sch_i_clear), false) { full = false; onSet(emptyList()) } }
     }) {
-        Indicators.Id.entries.chunked(2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            row.forEach { id -> val lock = !entitled && !id.free; val off = id.coins && asset == "XAU"
-                Item(SchoolStore.name(ctx, id), id in on, lock, Modifier.weight(1f).testTag("ind_" + id.name), check = true, off = off) {
-                    if (lock) onPay() else if (id in on) { full = false; onSet(on - id) } else if (on.size >= Indicators.MAX) full = true
-                    else onSet(Indicators.Id.entries.filter { it in on || it == id }) } } } }
-        if (asset == "XAU") T("VWAP: " + stringResource(R.string.sch_i_coins), SDim, 10.5.sp)
+        val other = stringResource(R.string.sch_i_s_other)
+        listOf(listOf(Indicators.Fam.TREND), listOf(Indicators.Fam.MOMENTUM), listOf(Indicators.Fam.VOLUME), listOf(Indicators.Fam.STRENGTH, Indicators.Fam.VOLATILITY)).forEach { fs ->
+            Head(if (fs.size > 1) other else stringResource(SchoolStore.family(fs[0])), if (fs[0] == Indicators.Fam.VOLUME) stringResource(R.string.sch_i_coins) else "")
+            Indicators.Id.entries.filter { it.fam in fs }.chunked(3).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                row.forEach { id -> val lock = !entitled && !id.free; val off = id.coins && asset == "XAU"
+                    Item(SchoolStore.name(ctx, id), id in on, lock, Modifier.weight(1f).testTag("ind_" + id.name), tight = true, off = off, role = Role.Checkbox) {
+                        if (lock) onPay() else if (id in on) { full = false; onSet(on - id) } else if (on.size >= Indicators.MAX) full = true
+                        else onSet(Indicators.Id.entries.filter { it in on || it == id }) } }
+                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) } } }
+        }
     }
 }
 
@@ -300,7 +317,7 @@ private fun SchoolView(asset: String, frame: String, key: String, ids: List<Scho
     class Read(val b: Schools.Bars, val one: Schools.Result?, val all: Schools.Merged?) { val vote get() = one?.vote ?: all!!.lean }
     fun read(f: String): Read? { val b = bars["$asset/$f"]?.let { it.slice(maxOf(0, it.n - READ), it.n) } ?: return null
         val r = ids.map { Schools.read(it, b, f, SchoolStore.own(ctx, it)) }
-        return if (single != null) Read(b, r.first(), null) else Read(b, null, Schools.merge(r, b)) }
+        return if (single != null) Read(b, r.first(), null) else Read(b, null, Schools.merge(r, b, if (key == ALL) Indicators.Id.entries.map { Indicators.read(it, b, f, SchoolStore.own(ctx, it)) } else emptyList())) }
     // a reading carries the name of what it was made for: the last school's words never stand under the next one's title
     val want = "$asset/$key/$tick/" + ids.joinToString(",")
     val made by produceState<Pair<String, Map<String, Read>>>("" to emptyMap(), want, locked, bars["$asset/H1"], bars["$asset/H4"], bars["$asset/D1"]) {
@@ -310,6 +327,7 @@ private fun SchoolView(asset: String, frame: String, key: String, ids: List<Scho
     val reads = if (made.first == want) made.second else emptyMap()
     val now = reads[frame]?.takeIf { bars["$asset/$frame"] != null }
     val draws = remember(now) { now?.one?.draws ?: now?.all?.let { SchoolStore.draws(ctx, it) }.orEmpty() }
+    val strips = remember(now) { listOfNotNull(now?.one?.panel) }
     var why by remember(now) { mutableStateOf<Schools.Draw?>(null) }
     var numbers by remember { mutableStateOf(false) }
     var test by remember { mutableStateOf(false) }
@@ -326,7 +344,7 @@ private fun SchoolView(asset: String, frame: String, key: String, ids: List<Scho
             }
             if (now != null) Chip(stringResource(R.string.sch_share), false) {
                 val n = view.count.toInt().coerceIn(30, now.b.n)
-                SchoolStore.share(ctx, asset, frame, title, summary(ctx, now.one, now.all), now.b, draws, now.one?.osc, live, now.b.n - n, n) }
+                SchoolStore.share(ctx, asset, frame, title, summary(ctx, now.one, now.all), now.b, draws, now.one?.osc, live, now.b.n - n, n, strips) }
             Leave(onClose)
         }
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -342,13 +360,13 @@ private fun SchoolView(asset: String, frame: String, key: String, ids: List<Scho
                     now == null && bars["$asset/$frame"] != null -> { val b = remember(bars["$asset/$frame"]) { bars.getValue("$asset/$frame").let { it.slice(maxOf(0, it.n - READ), it.n) } }
                         LiveChart(b, emptyList(), null, emptyList(), live, null, frame == "D1", face, view) {} }
                     now == null -> Column(horizontalAlignment = Alignment.CenterHorizontally) { CircularProgressIndicator(color = H2Gold); T(stringResource(R.string.sch_loading), SDim) }
-                    else -> LiveChart(now.b, draws, now.one?.osc, emptyList(), live, why, frame == "D1", face, view) { why = it; if (it != null) onRead() }
+                    else -> LiveChart(now.b, draws, now.one?.osc, strips, live, why, frame == "D1", face, view) { why = it; if (it != null) onRead() }
                 }
             }
             if (list != null) list(Modifier.width(270.dp).fillMaxHeight().clip(RoundedCornerShape(14.dp)))
             else Column(Modifier.width(270.dp).fillMaxHeight().clip(RoundedCornerShape(14.dp)).background(SCard).border(1.dp, SEdge, RoundedCornerShape(14.dp))
                 .verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                if (now?.all == null) Row(verticalAlignment = Alignment.CenterVertically) {
                     T(title, H2Gold, 16.sp, Modifier.weight(1f), FontWeight.Black)
                     if (now != null && (now.one == null || now.one.seen)) T(stringResource(SchoolStore.view(now.vote)), tone(now.vote), 14.sp, w = FontWeight.ExtraBold)
                 }
@@ -358,7 +376,7 @@ private fun SchoolView(asset: String, frame: String, key: String, ids: List<Scho
                 if (now != null) {
                     now.one?.let { r -> if (!r.seen) T(stringResource(R.string.sch_nothing), SDim, w = FontWeight.Bold)
                         r.say.forEach { T(SchoolStore.text(ctx, it), z = 12.5.sp) }; r.cancel?.let { T(SchoolStore.text(ctx, it), Color(0xFFFFC878), 12.sp) } }
-                    now.all?.let { MergedPanel(it) }
+                    now.all?.let { T((if (key == MINE) "⭐ " else "🧠 ") + title, SDim, 11.sp); MergedPanel(it, now.b.v != null) }
                     // one line that compares the three frames
                     T(SchoolStore.FRAMES.map { f -> stringResource(SchoolStore.frameName(f)) + ": " + (reads[f]?.let { x -> stringResource(if (x.one?.seen == false) R.string.sch_nothing else SchoolStore.view(x.vote)) } ?: "…") }
                         .joinToString("  ·  "), SDim, 11.5.sp)
@@ -378,28 +396,37 @@ private fun summary(ctx: android.content.Context, one: Schools.Result?, all: Sch
     val w = android.graphics.Color.WHITE
     if (one != null) return listOf(ctx.getString(if (one.seen) SchoolStore.view(one.vote) else R.string.sch_nothing) to tone(one.vote).toArgb()) + one.say.take(2).map { SchoolStore.text(ctx, it) to w }
     fun z(id: Int, m: Schools.Meet?, c: Color) = m?.let { ctx.getString(id) + ": \u2066" + Assets.fmt(it.lo, true) + " – " + Assets.fmt(it.hi, true) + "\u2069" to c.toArgb() }
-    return listOfNotNull(ctx.getString(leanText(all!!.lean)) to H2Gold.toArgb(), z(R.string.sch_meet_res, all.resistance, SDn), z(R.string.sch_meet_sup, all.support, SUp))
+    return listOfNotNull(SchoolStore.headline(ctx, all!!) to H2Gold.toArgb(), z(R.string.sch_meet_res, all.resistance, SDn), z(R.string.sch_meet_sup, all.support, SUp))
 }
-private fun leanText(v: Int) = when { v > 0 -> R.string.sch_lean_up; v < 0 -> R.string.sch_lean_dn; else -> R.string.sch_lean_0 }
 
+/** The result (owner 2026-12-26, mockup «نعم»): how many groups agree, each group's answer, what disagrees, and the prices. */
 @Composable
-private fun MergedPanel(m: Schools.Merged) {
+private fun MergedPanel(m: Schools.Merged, volume: Boolean) {
     val ctx = LocalContext.current
+    var open by remember { mutableStateOf<Schools.Fam?>(null) }
+    T(SchoolStore.headline(ctx, m), if (m.lean == 0) H2Gold else tone(m.lean), 16.sp, w = FontWeight.Black)
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { m.fams.values.sortedDescending().forEach { v -> Box(Modifier.weight(1f).height(8.dp).background(if (v == 0) Color(0xFF55555E) else tone(v), RoundedCornerShape(4.dp))) } }
+    ORDER_RESULT.forEach { f -> val v = m.fams[f] ?: return@forEach
+        Column(Modifier.fillMaxWidth().clickable(role = Role.Button) { open = if (open == f) null else f }.testTag("grp_" + f.name)) {
+            Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                T(stringResource(SchoolStore.family(f)), z = 13.sp, w = FontWeight.Bold); Spacer(Modifier.width(6.dp))
+                T(stringResource(SchoolStore.question(f)), SDim, 10.5.sp, Modifier.weight(1f)); T(stringResource(SchoolStore.view(v)), tone(v), 12.5.sp, w = FontWeight.Bold) }
+            if (open == f) m.voices.getValue(f).forEach { x -> Row(Modifier.padding(start = 10.dp)) { T(x.school?.let { stringResource(SchoolStore.name(it)) } ?: SchoolStore.name(ctx, x.ind!!), Color(0xFFD8D8DC), 11.sp, Modifier.weight(1f))
+                T(stringResource(SchoolStore.view(x.vote)), tone(x.vote), 11.sp) } }
+            Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF26221A))) } }
+    val sh = RoundedCornerShape(10.dp)
+    if (m.notes.isEmpty()) T(stringResource(R.string.sch_g_ok), SDim, 11.5.sp)
+    else Column(Modifier.fillMaxWidth().background(Color(0xFF2A1F0D), sh).border(1.dp, Color(0xFFC98A2B), sh).padding(horizontal = 9.dp, vertical = 5.dp)) { m.notes.forEach { T("⚠ " + SchoolStore.text(ctx, it), Color(0xFFFFC878), 12.sp) } }
     @Composable
-    fun place(id: Int, z: Schools.Meet?, c: Color) { val sh = RoundedCornerShape(10.dp)
+    fun place(id: Int, z: Schools.Meet?, c: Color) =
         Column(Modifier.fillMaxWidth().background(c.copy(alpha = 0.10f), sh).border(1.dp, c.copy(alpha = 0.6f), sh).padding(horizontal = 9.dp, vertical = 5.dp)) {
             T(stringResource(id) + if (z == null) "" else ": " + ltr(Assets.fmt(z.lo, true) + " – " + Assets.fmt(z.hi, true)), c, 12.5.sp, w = FontWeight.Bold)
-            T(if (z == null) stringResource(R.string.sch_meet_none) else stringResource(R.string.sch_seen_by, z.schools.map { stringResource(SchoolStore.name(it)) }.joinToString(" · ")), SDim, 11.sp) } }
-    T(stringResource(leanText(m.lean)), z = 13.5.sp, w = FontWeight.Bold)
-    T(SchoolStore.say(ctx, R.string.sch_sum, m.up, m.down, m.flat), SDim, 11.5.sp)
+            T(if (z == null) stringResource(R.string.sch_meet_none) else stringResource(R.string.sch_seen_by, z.schools.map { stringResource(SchoolStore.name(it)) }.joinToString(" · ")), SDim, 11.sp) }
     place(R.string.sch_meet_res, m.resistance, SDn)
     place(R.string.sch_meet_sup, m.support, SUp)
-    for ((f, v) in m.fams) {
-        Row { T(stringResource(SchoolStore.family(f)), H2Gold, 12.sp, Modifier.weight(1f), FontWeight.Bold); T(stringResource(SchoolStore.view(v)), tone(v), 12.sp, w = FontWeight.Bold) }
-        m.results.filter { it.id.fam == f }.forEach { r -> Row(Modifier.padding(start = 10.dp)) { T(stringResource(SchoolStore.name(r.id)), z = 11.5.sp, m = Modifier.weight(1f))
-            T(stringResource(if (r.seen) SchoolStore.view(r.vote) else R.string.sch_nothing), if (r.seen) tone(r.vote) else SDim, 11.sp) } }
-    }
-    T(stringResource(R.string.sch_fam_note), SDim, 10.5.sp)
+    if (!volume) T(stringResource(R.string.sch_g_gold), SDim, 11.sp)
+    T("👆 " + stringResource(R.string.sch_g_open), SDim, 10.5.sp)
+    T(stringResource(R.string.sch_g_note), SDim, 10.5.sp)
 }
 
 @Composable

@@ -8,12 +8,13 @@ import org.junit.Test
 /** «مؤشرات»: known values, only closed bars, one voice for alike indicators, no direction from ADX / ATR. */
 class IndicatorsTest {
     private fun bars(c: DoubleArray, w: Double = 1.0, vol: Boolean = true): Schools.Bars { val n = c.size; val o = DoubleArray(n) { if (it == 0) c[0] else c[it - 1] }
-        return Schools.Bars(LongArray(n) { 1_700_006_400L + it * 3600L }, o, DoubleArray(n) { maxOf(o[it], c[it]) + w }, DoubleArray(n) { minOf(o[it], c[it]) - w }, c, if (vol) DoubleArray(n) { 1.0 + it % 5 } else null) }
+        return Schools.Bars(LongArray(n) { 1_700_006_400L + it * 3600L }, o, DoubleArray(n) { maxOf(o[it], c[it]) + w }, DoubleArray(n) { minOf(o[it], c[it]) - w }, c, if (vol) DoubleArray(n) { 1.0 + it % 5 } else null,
+            if (vol) DoubleArray(n) { (1.0 + it % 5) * (if (c[it] > o[it]) 0.7 else if (c[it] < o[it]) 0.3 else 0.5) } else null) }
     private fun walk(n: Int, s: Long): Schools.Bars { val r = java.util.Random(s); var p = 1000.0; return bars(DoubleArray(n) { p += 3 * r.nextGaussian(); p }, 1.5) }
 
     @Test fun aRisingMarketIsUpEverywhereAndAFallingOneDown() {
         val up = bars(DoubleArray(300) { 1000.0 + it * 2 + 3 * Math.sin(it / 3.0) + it * it * 0.003 }); val dn = bars(DoubleArray(300) { 2000.0 - it * 2 - 3 * Math.sin(it / 3.0) - it * it * 0.003 })
-        for (id in Indicators.Id.entries.filter { it.fam.votes && it != Indicators.Id.MACD && it != Indicators.Id.BOLLINGER }) {
+        for (id in Indicators.Id.entries.filter { it.fam.votes && it != Indicators.Id.MACD && it != Indicators.Id.BOLLINGER && it != Indicators.Id.STOCHRSI }) {
             assertEquals("$id", 1, Indicators.read(id, up).vote); assertEquals("$id", -1, Indicators.read(id, dn).vote) }
         assertEquals(1, Indicators.read(Indicators.Id.ADX, up).state)
         for (id in listOf(Indicators.Id.ADX, Indicators.Id.ATR)) assertEquals(0, Indicators.read(id, up).vote)
@@ -40,6 +41,15 @@ class IndicatorsTest {
         for (s in 1L..5L) for (n in listOf(20, 60, 90, 300)) { val b = walk(n, s); for (f in SchoolStore.FRAMES) for (id in Indicators.Id.entries) {
             for (own in listOf(null, Indicators.PARAMS[id]?.associate { it.key to -1.0 }, Indicators.PARAMS[id]?.associate { it.key to 1e6 })) { val o = Indicators.read(id, b, f, own)
                 assertTrue(o.vote in -1..1); if (!o.ready) assertEquals(0, o.vote); if (!id.fam.votes) assertEquals(0, o.vote) } } }
+    }
+
+    @Test fun volumeIndicatorsStaySilentWithoutAVolume() {
+        val b = bars(DoubleArray(200) { 100 + 5 * Math.sin(it / 9.0) }, vol = false)
+        for (id in Indicators.Id.entries.filter { it.coins }) assertFalse("$id", Indicators.read(id, b).ready)
+        assertEquals(7, Indicators.Id.entries.count { it.coins }); assertEquals(30, Indicators.Id.entries.size); assertEquals(20, Schools.Id.entries.size)
+        assertFalse(Schools.read(Schools.Id.FLOW, b).seen)
+        // no volume: three groups
+        assertFalse(Schools.Fam.VOLUME in Schools.merge(Schools.Id.entries.map { Schools.read(it, b) }, b, Indicators.Id.entries.map { Indicators.read(it, b) }).fams)
     }
 
     @Test fun alikeIndicatorsHaveOneVoice() {

@@ -34,10 +34,23 @@ class SchoolsTest {
             assertEquals(ps.first().max, Schools.params(id, mapOf(ps.first().key to 1e9)).getValue(ps.first().key), 0.0) }
     }
 
-    @Test fun familiesHaveOneVoiceEach() {
+    @Test fun groupsHaveOneVoiceEach() {
         val b = market(300, 3); fun r(id: Schools.Id, v: Int) = Schools.Result(id, v, true, emptyList(), null, emptyList(), emptyList())
-        val m = Schools.merge(listOf(r(Schools.Id.MA, 1), r(Schools.Id.ICHIMOKU, 1), r(Schools.Id.SMC, -1)), b)
-        assertEquals(1, m.up); assertEquals(1, m.down); assertEquals(0, m.lean)
+        val m = Schools.merge(listOf(r(Schools.Id.MA, 1), r(Schools.Id.ICHIMOKU, 1), r(Schools.Id.HEIKIN, 1), r(Schools.Id.FLOW, -1)), b)
+        assertEquals(1, m.up); assertEquals(1, m.down); assertEquals(0, m.lean); assertEquals(listOf(R.string.sch_g_vol_up), m.notes.map { it.id })
+        assertEquals(0, Schools.groupVote(listOf(1, -1, 0))); assertEquals(1, Schools.groupVote(listOf(1, 1, -1))); assertEquals(0, Schools.groupVote(listOf(1, 0, 0, 0, 0))); assertEquals(0, Schools.groupVote(emptyList()))
+    }
+
+    @Test fun elliottKeepsItsThreeRules() {
+        assertTrue(MoreSchools.impulse(listOf(0.0, 10.0, 4.0, 22.0, 13.0, 27.0))); assertTrue(MoreSchools.impulse(listOf(0.0, -10.0, -4.0, -22.0, -13.0, -27.0)))
+        assertFalse(MoreSchools.impulse(listOf(0.0, 10.0, -1.0, 22.0, 13.0, 27.0)))   // 2 passes the start
+        assertFalse(MoreSchools.impulse(listOf(0.0, 10.0, 4.0, 22.0, 9.0, 27.0)))     // 4 enters 1
+        assertFalse(MoreSchools.impulse(listOf(0.0, 14.0, 6.0, 18.0, 15.0, 30.0)))    // 3 is the shortest
+    }
+
+    @Test fun aRhythmIsFound() {
+        val c = DoubleArray(300) { 1000 + 20 * Math.sin(it * 2 * Math.PI / 30) }; val b = Schools.Bars(LongArray(300) { it * 3600L }, c, DoubleArray(300) { c[it] + 1 }, DoubleArray(300) { c[it] - 1 }, c, null)
+        assertTrue(MoreSchools.rhythm(b).first in 29..31); assertTrue(Schools.read(Schools.Id.CYCLES, b).seen); assertEquals(0, Schools.read(Schools.Id.CYCLES, b).vote)
     }
 
     @Test fun twoHighsMakeADoubleTopOnlyAfterTheNeckBreaks() {
