@@ -37,6 +37,13 @@ def minutes(a):
             e=min(T(x['datetime'].replace(' ','T')) for x in v)-60
             if e>=end or len(v)<5000: break
             end=e; time.sleep(9)
+    if a=='XAU':                                       # closed market out: Fri 22:00 - Sun 23:00 UTC, 25 Dec, the daily hour 22, flat hours
+        def shut(k):
+            d=datetime.fromtimestamp(k,timezone.utc); w=d.weekday()
+            return w==5 or (w==4 and d.hour>=22) or (w==6 and d.hour<23) or d.hour==22 or (d.month,d.day)==(12,25)
+        rng=collections.defaultdict(set)
+        for k,b in out.items(): rng[k//3600].update((b[1],b[2]))
+        out={k:b for k,b in out.items() if not shut(k) and len(rng[k//3600])>4}
     ks=sorted(k for k in out if k<NOW-60); return ks,[out[k] for k in ks]
 def pct(a,sd,e,x):
     f=FEE[a]; b,s=(e,x) if sd>0 else (x,e)
@@ -99,6 +106,17 @@ def main():
         for _ in range(2000):
             z=[v for _ in D for v in rg.choice(D)]; m.append(mean(z))
         m.sort(); return f'[{m[50]:+.2f},{m[1949]:+.2f}]'
+    print('SPLIT kind side group n avgTRAIL win day-CI avgPLAIN | same-day random avg (weighted by the same assets and days)')
+    for sd in(1,-1):
+        for nm,g in(('XAU',('XAU',)),('CRYPTO',tuple(a for a in FEE if a!='XAU'))):
+            for kd in(True,False):
+                r=[(a,)+x for a in g for x in R[a,sd] if x[5]==kd]
+                if len(r)<3: continue
+                rd=collections.defaultdict(list)
+                for a in g:
+                    for x in RND[a,sd]: rd[a,x[0]].append(x[1])
+                pr=[(x[1],x[3]-mean(rd[x[0],x[1]])) for x in r if rd.get((x[0],x[1]))]
+                print('NOW' if kd else 'ORDER','BUY' if sd>0 else 'SELL',nm,len(r),f'{mean([x[3] for x in r]):+.3f} {win([x[3] for x in r]):.0f}%',boot(r and [x[1:] for x in r],2),f'{mean([x[4] for x in r]):+.3f}','| minus random same asset+day',f'{mean([x[1] for x in pr]):+.3f}',boot(pr,1),len(pr))
     print('missing',dict(miss)); print('gap entry vs next minute %',{a:round(mean(g),3) for a,g in gap.items()})
     groups=[(a,(a,)) for a in FEE]+[('CRYPTO',tuple(a for a in FEE if a!='XAU')),]
     for sd in(1,-1):
