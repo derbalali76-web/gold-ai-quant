@@ -15,15 +15,18 @@ import kotlin.math.min
 /** Draws a school's chart on any canvas: the landscape screen and the shared picture use the same hand (2026-12-26). */
 object SchoolPainter {
     /** The visible window: bars [first] until [first]+[count], prices [lo]..[hi]; [d] = pixels per dp. */
-    class Geo(val w: Float, val h: Float, val d: Float, val first: Int, val count: Int, val n: Int, val lo: Double, val hi: Double, val osc: Boolean) {
+    class Geo(val w: Float, val h: Float, val d: Float, val first: Int, val count: Int, val n: Int, val lo: Double, val hi: Double, val share: Float) {
         val axis = 58 * d; val foot = 16 * d
-        val pw = w - axis; val ph = (h - foot) * (if (osc) 0.72f else 1f)
+        val pw = w - axis; val ph = (h - foot) * share
         val step = pw / (count + 5)
         fun x(i: Int) = (i - first + 0.5f) * step
         fun y(p: Double) = (4 * d + (hi - p) / (hi - lo) * (ph - 8 * d)).toFloat()
         val oTop = ph + 6 * d; val oH = h - foot - oTop
+        /** Strip [k] of [m]: its top and its height. */
+        fun pTop(k: Int, m: Int) = ph + 6 * d + k * ((h - foot - ph) / m)
+        fun pH(m: Int) = (h - foot - ph) / m - 8 * d
     }
-    fun geo(b: Schools.Bars, draws: List<Schools.Draw>, first: Int, count: Int, w: Float, h: Float, d: Float, osc: Boolean, live: Double?): Geo {
+    fun geo(b: Schools.Bars, draws: List<Schools.Draw>, first: Int, count: Int, w: Float, h: Float, d: Float, osc: Boolean, live: Double?, panels: Int = 0): Geo {
         val a = first.coerceIn(0, b.n - 1); val z = min(b.n - 1, a + count - 1)
         var lo = Double.MAX_VALUE; var hi = -Double.MAX_VALUE
         for (i in a..z) { lo = min(lo, b.l[i]); hi = max(hi, b.h[i]) }
@@ -32,7 +35,7 @@ object SchoolPainter {
         live?.let { if (z == b.n - 1) take(it) }
         for (q in draws) when (q) { is Schools.Band -> { take(q.lo); take(q.hi) }; is Schools.Seg -> if (q.extend && q.p0 == q.p1) take(q.p0); else -> {} }
         val pad = (hi - lo) * 0.04
-        return Geo(w, h, d, a, count, b.n, lo - pad, hi + pad, osc)
+        return Geo(w, h, d, a, count, b.n, lo - pad, hi + pad, if (osc) 0.72f else 1f - min(0.52f, panels * 0.18f))
     }
 
     val UP = Color.rgb(46, 204, 113); val DOWN = Color.rgb(255, 92, 97)
@@ -40,7 +43,7 @@ object SchoolPainter {
         Schools.Tone.BLUE -> Color.rgb(63, 167, 255); Schools.Tone.VIOLET -> Color.rgb(181, 140, 255); Schools.Tone.GREY -> Color.rgb(170, 172, 182) }
 
     fun draw(c: Canvas, g: Geo, b: Schools.Bars, draws: List<Schools.Draw>, osc: Schools.Osc?, live: Double?, picked: Schools.Draw?,
-             face: Typeface?, daily: Boolean) {
+             face: Typeface?, daily: Boolean, panels: List<Indicators.Panel> = emptyList()) {
         val d = g.d; val p = Paint(Paint.ANTI_ALIAS_FLAG)
         val a = g.first; val z = min(b.n - 1, g.first + g.count - 1); val right = g.pw
         fun fill(col: Int, al: Int) { p.style = Paint.Style.FILL; p.pathEffect = null; p.color = col; p.alpha = al }
@@ -114,6 +117,7 @@ object SchoolPainter {
                     c.drawPath(pa, p) }
                 is Schools.Seg -> { line(col, (240 * al).toInt(), sw, q.dashed); val x0 = g.x(q.i0); val x1 = g.x(q.i1); val k = if (x1 == x0) 0f else (g.y(q.p1) - g.y(q.p0)) / (x1 - x0)
                     if (q.extend) c.drawLine(x0, g.y(q.p0), right, g.y(q.p0) + k * (right - x0), p) else c.drawLine(x0, g.y(q.p0), x1, g.y(q.p1), p) }
+                is Schools.Points -> for (i in a..z) if (!q.y[i].isNaN()) { fill(if (q.side[i] > 0) UP else DOWN, (255 * al).toInt()); c.drawCircle(g.x(i), g.y(q.y[i]), (if (q === picked) 2.3f else 1.6f) * d, p) }
                 is Schools.Dot -> if (q.i in a..z) { val y = if (q.above) g.y(b.h[q.i]) - 7 * d else g.y(b.l[q.i]) + 7 * d; fill(col, (255 * al).toInt()); val r = (if (q === picked) 5.5f else 4f) * d; val s = if (q.above) 1 else -1
                     if (q.tone == Schools.Tone.GREY) c.drawCircle(g.x(q.i), y, r * 0.8f, p)
                     else c.drawPath(Path().apply { moveTo(g.x(q.i) - r, y - s * r * 0.7f); lineTo(g.x(q.i) + r, y - s * r * 0.7f); lineTo(g.x(q.i), y + s * r * 0.8f); close() }, p) }
@@ -133,7 +137,7 @@ object SchoolPainter {
                         if (i in a..z) { val down = !mid && q.p1 < q.p0; text(q.label, g.x(i), if (down) y + 13 * d else y - 5 * d, col, Paint.Align.CENTER, 11f) }
                         if (q.label == "A" && q.i0 in a..z) text("X", g.x(q.i0), if (q.p0 < q.p1) g.y(q.p0) + 13 * d else g.y(q.p0) - 5 * d, col, Paint.Align.CENTER, 11f) }
                 is Schools.Curve -> if (!q.y[z].isNaN()) tag(q.y[z], col, false)
-                is Schools.Dot -> {}
+                is Schools.Points -> if (!q.y[z].isNaN()) tag(q.y[z], if (q.side[z] > 0) UP else DOWN, false)
                 else -> {}
             }
         }
@@ -141,6 +145,22 @@ object SchoolPainter {
         for (q in draws) if (q is Schools.Curve && q.label.isNotEmpty()) { t.textSize = 10 * d; val tw = t.measureText(q.label); if (text(q.label, lx, 13 * d, tone(q.tone), Paint.Align.LEFT)) lx += tw + 10 * d }
         for (k in 0..grid) tagFree(g.lo + (g.hi - g.lo) * k / grid, g, taken, c, t, d)
 
+        // the indicators' own strips
+        for ((k, q) in panels.withIndex()) {
+            val top = g.pTop(k, panels.size); val ht = g.pH(panels.size); val (l0, h0) = range(q, a, z); fun y(v: Double) = (top + ht * (1 - (v - l0) / (h0 - l0))).toFloat()
+            line(Color.WHITE, 45, 1f); c.drawLine(0f, top - 3 * d, g.w, top - 3 * d, p)
+            c.save(); c.clipRect(0f, top, right, top + ht)
+            for (v in q.guides + if (q.zero) listOf(0.0) else emptyList()) { line(Color.WHITE, 70, 1f, true); c.drawLine(0f, y(v), right, y(v), p) }
+            q.hist?.let { h -> for (i in a..z) if (!h[i].isNaN()) { val y0 = y(0.0); val y1 = y(h[i]); fill(if (h[i] > 0) UP else DOWN, 110); c.drawRect(g.x(i) - bw / 2, min(y0, y1), g.x(i) + bw / 2, max(y0, y1), p) } }
+            for (l in q.lines) { line(tone(l.tone), 245, if (l === picked) 2.8f else 1.5f); val pa = Path(); var on = false
+                for (i in a..z) { val v = l.y[i]; if (v.isNaN()) { on = false; continue }; if (on) pa.lineTo(g.x(i), y(v)) else pa.moveTo(g.x(i), y(v)); on = true }
+                c.drawPath(pa, p) }
+            c.restore()
+            t.textAlign = Paint.Align.CENTER; t.textSize = 8.5f * d; t.color = Color.rgb(170, 172, 182)
+            for (v in q.guides) c.drawText(v.toInt().toString(), right + g.axis / 2, y(v) + 3 * d, t)
+            var x = 6 * d
+            for (l in q.lines) if (l.label.isNotEmpty()) { t.textSize = 9 * d; val tw = t.measureText(l.label); text(l.label, x, top + 9 * d, tone(l.tone), Paint.Align.LEFT, 9f); x += tw + 9 * d }
+        }
         // RSI and the MACD histogram
         if (osc != null) {
             val top = g.oTop; val oh = g.oH; fun y(v: Double) = top + oh * (1 - (v / 100).toFloat())
@@ -166,11 +186,26 @@ object SchoolPainter {
         t.color = Color.rgb(125, 127, 138); c.drawText(s, (r.left + r.right) / 2, y + 3.4f * d, t)
     }
 
+    /** The visible range of a strip. */
+    private fun range(q: Indicators.Panel, a: Int, z: Int): Pair<Double, Double> {
+        if (q.lo != null && q.hi != null) return q.lo to q.hi
+        var lo = Double.MAX_VALUE; var hi = -Double.MAX_VALUE
+        for (x in q.lines.map { it.y } + listOfNotNull(q.hist)) for (i in a..z) if (!x[i].isNaN()) { lo = min(lo, x[i]); hi = max(hi, x[i]) }
+        for (v in q.guides) { lo = min(lo, v); hi = max(hi, v) }
+        if (lo > hi) return 0.0 to 1.0
+        if (q.zero) { val m = max(abs(lo), abs(hi)); lo = -m; hi = m }
+        val s = max((hi - lo) * 0.08, 1e-12); return lo - s to hi + s
+    }
+
     /** The drawing under the finger: marks and lines first, then the smallest band, then what fills the background. */
-    fun hit(g: Geo, b: Schools.Bars, draws: List<Schools.Draw>, x: Float, y: Float): Schools.Draw? {
-        if (x > g.pw + g.axis || y > g.ph) return null
+    fun hit(g: Geo, b: Schools.Bars, draws: List<Schools.Draw>, x: Float, y: Float, panels: List<Indicators.Panel> = emptyList()): Schools.Draw? {
+        if (x > g.pw + g.axis) return null
         val d = g.d; val i = (x / g.step - 0.5f + g.first).let { Math.round(it) }.coerceIn(0, b.n - 1)
+        if (y > g.ph) { val k = panels.indices.firstOrNull { y >= g.pTop(it, panels.size) - 6 * d && y <= g.pTop(it, panels.size) + g.pH(panels.size) } ?: return null
+            val q = panels[k]; val a = g.first; val z = min(b.n - 1, g.first + g.count - 1); val (l0, h0) = range(q, a, z); val v = h0 - (y - g.pTop(k, panels.size)) / g.pH(panels.size) * (h0 - l0)
+            return q.lines.minByOrNull { l -> l.y[i].let { if (it.isNaN()) 1e18 else abs(it - v) } } }
         fun dist(q: Schools.Draw): Float = when (q) {
+            is Schools.Points -> if (q.y[i].isNaN()) 1e9f else abs(g.y(q.y[i]) - y)
             is Schools.Dot -> hypot(g.x(q.i) - x, (if (q.above) g.y(b.h[q.i]) - 7 * d else g.y(b.l[q.i]) + 7 * d) - y) - 8 * d
             is Schools.Curve -> if (q.y[i].isNaN()) 1e9f else abs(g.y(q.y[i]) - y)
             is Schools.Seg -> { val x0 = g.x(q.i0); val y0 = g.y(q.p0); val x1 = g.x(q.i1); val y1 = g.y(q.p1); val ex = if (q.extend) g.pw else x1
