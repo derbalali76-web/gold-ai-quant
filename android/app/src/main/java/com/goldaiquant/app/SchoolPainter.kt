@@ -43,7 +43,7 @@ object SchoolPainter {
         Schools.Tone.BLUE -> Color.rgb(63, 167, 255); Schools.Tone.VIOLET -> Color.rgb(181, 140, 255); Schools.Tone.GREY -> Color.rgb(170, 172, 182) }
 
     fun draw(c: Canvas, g: Geo, b: Schools.Bars, draws: List<Schools.Draw>, osc: Schools.Osc?, live: Double?, picked: Schools.Draw?,
-             face: Typeface?, daily: Boolean, panels: List<Indicators.Panel> = emptyList()) {
+             face: Typeface?, daily: Boolean, panels: List<Indicators.Panel> = emptyList(), ask: String? = null) {
         val d = g.d; val p = Paint(Paint.ANTI_ALIAS_FLAG)
         val a = g.first; val z = min(b.n - 1, g.first + g.count - 1); val right = g.pw
         fun fill(col: Int, al: Int) { p.style = Paint.Style.FILL; p.pathEffect = null; p.color = col; p.alpha = al }
@@ -177,13 +177,48 @@ object SchoolPainter {
             for (v in listOf(30.0, 70.0)) c.drawText(v.toInt().toString(), right + g.axis / 2, y(v) + 3 * d, t)
             text("RSI · MACD", 6 * d, top + 10 * d, Color.rgb(245, 197, 66), Paint.Align.LEFT, 9f)
         }
+        if (ask != null) drawMarks(c, g, b, draws, panels, picked, ask, face)
     }
+    /** Where each drawing shows its small question mark (one per explanation), apart from each other and from the names. */
+    private fun marks(g: Geo, b: Schools.Bars, draws: List<Schools.Draw>, panels: List<Indicators.Panel>): List<Triple<Schools.Draw, Float, Float>> {
+        val d = g.d; val out = ArrayList<Triple<Schools.Draw, Float, Float>>(); val z = min(b.n - 1, g.first + g.count - 1)
+        fun put(q: Schools.Draw, at: List<Pair<Float, Float>>, top: Float, bottom: Float) {
+            if (out.any { it.first.why === q.why }) return
+            at.firstOrNull { (x, y) -> x >= 9 * d && x <= g.pw - 44 * d && y >= top && y <= bottom && out.none { hypot(it.second - x, it.third - y) < 18 * d } }?.let { out += Triple(q, it.first, it.second) }
+        }
+        fun bar(x: Float) = (x / g.step - 0.5f + g.first).let { Math.round(it) }.coerceIn(g.first, z)
+        // only the last mark of a row of candle patterns, or the chart would be full of them
+        val last = draws.lastOrNull { it is Schools.Dot }
+        for (q in draws) { val at: List<Pair<Float, Float>> = when (q) {
+                is Schools.Dot -> if (q !== last || q.i !in g.first..z) emptyList() else { val y = if (q.above) g.y(b.h[q.i]) - 22 * d else g.y(b.l[q.i]) + 22 * d; listOf(g.x(q.i) to y, g.x(q.i) - 16 * d to y) }
+                is Schools.Band -> { val x = max(0f, g.x(q.from)) + 12 * d; (0..8).map { x + it * 20 * d to (g.y(q.lo) + g.y(q.hi)) / 2 } }
+                is Schools.Seg -> { val x0 = g.x(q.i0); val x1 = g.x(q.i1); val k = if (x1 == x0) 0f else (g.y(q.p1) - g.y(q.p0)) / (x1 - x0)
+                    if (q.extend) { val x = max(0f, x0) + 12 * d; (0..9).map { x + it * 20 * d }.map { it to g.y(q.p0) + k * (it - x0) } } else listOf(0.5f, 0.35f, 0.65f).map { x0 + (x1 - x0) * it }.map { it to g.y(q.p0) + k * (it - x0) } }
+                is Schools.Curve -> listOf(0.10f, 0.22f, 0.34f, 0.46f, 0.58f, 0.70f, 0.82f).map { bar(it * g.pw) }.filter { !q.y[it].isNaN() }.map { g.x(it) to g.y(q.y[it]) }
+                is Schools.Points -> listOf(0.16f, 0.28f, 0.52f, 0.76f).map { bar(it * g.pw) }.filter { !q.y[it].isNaN() }.map { g.x(it) to g.y(q.y[it]) }
+                is Schools.Cloud -> listOf(0.88f, 0.76f, 0.64f, 0.4f).map { bar(it * g.pw) }.filter { !q.a[it].isNaN() }.map { g.x(it) to (g.y(q.a[it]) + g.y(q.b[it])) / 2 }
+                is Schools.Heat -> listOf(12 * d to 14 * d) }
+            put(q, at, if (q is Schools.Heat) 0f else if (draws.any { it is Schools.Curve && it.label.isNotEmpty() }) 24 * d else 7 * d, g.ph - 8 * d) }
+        for ((k, q) in panels.withIndex()) { val t = g.pTop(k, panels.size); val h = g.pH(panels.size); val (l0, h0) = range(q, g.first, z)
+            for (l in q.lines) put(l, listOf(0.30f, 0.42f, 0.54f, 0.66f, 0.78f).map { bar(it * g.pw) }.filter { !l.y[it].isNaN() }
+                .map { g.x(it) to (t + h * (1 - (l.y[it] - l0) / (h0 - l0))).toFloat().coerceIn(t + 6 * d, max(t + 6 * d, t + h - 6 * d)) }, t, t + h) }
+        return out
+    }
+
     private fun tagFree(v: Double, g: Geo, taken: MutableList<RectF>, c: Canvas, t: Paint, d: Float) {
         val y = g.y(v); if (y < 6 * d || y > g.ph - 4 * d) return; val r = RectF(g.pw + 2 * d, y - 7 * d, g.w, y + 7 * d)
         if (taken.any { it.left < r.right && r.left < it.right && it.top < r.bottom && r.top < it.bottom }) return
         taken += r; t.textAlign = Paint.Align.CENTER; t.textSize = 9.5f * d; val s = Assets.fmt(v)
         while (t.measureText(s) > r.right - r.left - 4 * d && t.textSize > 6 * d) t.textSize *= 0.94f
         t.color = Color.rgb(125, 127, 138); c.drawText(s, (r.left + r.right) / 2, y + 3.4f * d, t)
+    }
+
+    private fun drawMarks(c: Canvas, g: Geo, b: Schools.Bars, draws: List<Schools.Draw>, panels: List<Indicators.Panel>, picked: Schools.Draw?, ask: String, face: Typeface?) {
+        val d = g.d; val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        for ((q, x, y) in marks(g, b, draws, panels)) { val on = picked != null && picked.why === q.why
+            p.style = Paint.Style.FILL; p.color = if (on) Color.rgb(245, 197, 66) else Color.rgb(20, 18, 12); p.alpha = if (on) 255 else 225; c.drawCircle(x, y, 6.5f * d, p)
+            p.style = Paint.Style.STROKE; p.strokeWidth = 1.1f * d; p.color = Color.rgb(245, 197, 66); p.alpha = 255; c.drawCircle(x, y, 6.5f * d, p)
+            p.style = Paint.Style.FILL; p.typeface = face; p.textSize = 9.5f * d; p.textAlign = Paint.Align.CENTER; p.color = if (on) Color.BLACK else Color.rgb(245, 197, 66); c.drawText(ask, x, y + 3.4f * d, p) }
     }
 
     /** The visible range of a strip. */
@@ -200,7 +235,9 @@ object SchoolPainter {
     /** The drawing under the finger: marks and lines first, then the smallest band, then what fills the background. */
     fun hit(g: Geo, b: Schools.Bars, draws: List<Schools.Draw>, x: Float, y: Float, panels: List<Indicators.Panel> = emptyList()): Schools.Draw? {
         if (x > g.pw + g.axis) return null
-        val d = g.d; val i = (x / g.step - 0.5f + g.first).let { Math.round(it) }.coerceIn(0, b.n - 1)
+        val d = g.d
+        marks(g, b, draws, panels).map { it.first to hypot(it.second - x, it.third - y) }.filter { it.second < 14 * d }.minByOrNull { it.second }?.let { return it.first }
+        val i = (x / g.step - 0.5f + g.first).let { Math.round(it) }.coerceIn(0, b.n - 1)
         if (y > g.ph) { val k = panels.indices.firstOrNull { y >= g.pTop(it, panels.size) - 6 * d && y <= g.pTop(it, panels.size) + g.pH(panels.size) } ?: return null
             val q = panels[k]; val a = g.first; val z = min(b.n - 1, g.first + g.count - 1); val (l0, h0) = range(q, a, z); val v = h0 - (y - g.pTop(k, panels.size)) / g.pH(panels.size) * (h0 - l0)
             return q.lines.minByOrNull { l -> l.y[i].let { if (it.isNaN()) 1e18 else abs(it - v) } } }

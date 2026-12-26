@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 2026-12-26: the landscape chart must not hide the app from phones without that feature (Play: 16 devices) -->
+    <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application

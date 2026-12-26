@@ -39,16 +39,15 @@ object SchoolStore {
     fun name(ctx: Context, id: Indicators.Id): String = when (id) {
         Indicators.Id.SUPERTREND -> ctx.getString(R.string.sch_i_n_super); Indicators.Id.STOCH -> ctx.getString(R.string.sch_i_n_stoch); Indicators.Id.SAR -> ctx.getString(R.string.sch_i_n_sar)
         Indicators.Id.BOLLINGER -> ctx.getString(R.string.sch_n_bollinger); Indicators.Id.ICHIMOKU -> ctx.getString(R.string.sch_n_ichimoku); else -> id.name }
-    fun desc(id: Indicators.Id) = when (id) {
-        Indicators.Id.EMA -> R.string.sch_i_d_ema; Indicators.Id.SUPERTREND -> R.string.sch_i_d_super; Indicators.Id.RSI -> R.string.sch_i_d_rsi; Indicators.Id.STOCH -> R.string.sch_i_d_stoch
-        Indicators.Id.ADX -> R.string.sch_i_d_adx; Indicators.Id.MACD -> R.string.sch_i_d_macd; Indicators.Id.BOLLINGER -> R.string.sch_d_bollinger; Indicators.Id.ICHIMOKU -> R.string.sch_d_ichimoku
-        Indicators.Id.SAR -> R.string.sch_i_d_sar; Indicators.Id.CCI -> R.string.sch_i_d_cci; Indicators.Id.ATR -> R.string.sch_i_d_atr; Indicators.Id.VWAP -> R.string.sch_i_d_vwap }
     fun family(f: Indicators.Fam) = when (f) { Indicators.Fam.TREND -> R.string.sch_f_trend; Indicators.Fam.MOMENTUM -> R.string.sch_f_momentum; Indicators.Fam.VOLUME -> R.string.sch_i_f_volume
         Indicators.Fam.STRENGTH -> R.string.sch_i_f_strength; Indicators.Fam.VOLATILITY -> R.string.sch_i_f_volatility }
     /** Its view in one word; ADX and ATR say strength and size instead of a direction. */
     fun word(ctx: Context, o: Indicators.Out): String = ctx.getString(when { !o.ready -> R.string.sch_few; o.id == Indicators.Id.ADX -> if (o.state > 0) R.string.sch_i_strong else R.string.sch_i_weak
         o.id == Indicators.Id.ATR -> if (o.state > 0) R.string.sch_i_high else if (o.state < 0) R.string.sch_i_low else R.string.sch_i_usual; else -> view(o.vote) })
 
+    /** What was on the chart last: a school, ALL, MINE or IND. */
+    fun last(ctx: Context): String? = p(ctx).getString("last", null)?.takeIf { o -> o in listOf("ALL", "MINE", "IND") || Schools.Id.entries.any { it.name == o } }
+    fun setLast(ctx: Context, o: String) = p(ctx).edit().putString("last", o).apply()
     fun frame(ctx: Context) = p(ctx).getString("frame", null)?.takeIf { it in FRAMES } ?: "H1"
     fun setFrame(ctx: Context, f: String) = p(ctx).edit().putString("frame", f).apply()
     val FRAMES = listOf("H1", "H4", "D1")
@@ -58,11 +57,6 @@ object SchoolStore {
         Schools.Id.FIB -> R.string.sch_n_fib; Schools.Id.MA -> R.string.sch_n_ma; Schools.Id.ICHIMOKU -> R.string.sch_n_ichimoku
         Schools.Id.MOMENTUM -> R.string.sch_n_momentum; Schools.Id.BOLLINGER -> R.string.sch_n_bollinger; Schools.Id.SMC -> R.string.sch_n_smc
         Schools.Id.HEAT -> R.string.sch_n_heat; Schools.Id.PIVOT -> R.string.sch_n_pivot; Schools.Id.HARMONIC -> R.string.sch_n_harmonic }
-    fun desc(id: Schools.Id) = when (id) {
-        Schools.Id.CLASSIC -> R.string.sch_d_classic; Schools.Id.PATTERNS -> R.string.sch_d_patterns; Schools.Id.CANDLES -> R.string.sch_d_candles
-        Schools.Id.FIB -> R.string.sch_d_fib; Schools.Id.MA -> R.string.sch_d_ma; Schools.Id.ICHIMOKU -> R.string.sch_d_ichimoku
-        Schools.Id.MOMENTUM -> R.string.sch_d_momentum; Schools.Id.BOLLINGER -> R.string.sch_d_bollinger; Schools.Id.SMC -> R.string.sch_d_smc
-        Schools.Id.HEAT -> R.string.sch_d_heat; Schools.Id.PIVOT -> R.string.sch_d_pivot; Schools.Id.HARMONIC -> R.string.sch_d_harmonic }
     fun family(f: Schools.Fam) = when (f) { Schools.Fam.LEVELS -> R.string.sch_f_levels; Schools.Fam.TREND -> R.string.sch_f_trend
         Schools.Fam.MOMENTUM -> R.string.sch_f_momentum; Schools.Fam.LIQUIDITY -> R.string.sch_f_liquidity; Schools.Fam.PATTERNS -> R.string.sch_f_patterns }
     fun frameName(f: String) = when (f) { "H1" -> R.string.sch_h1; "H4" -> R.string.sch_h4; else -> R.string.sch_d1 }
