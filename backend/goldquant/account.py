@@ -23,6 +23,36 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 TRIAL_DAYS = 30
+# owner 2026-12-26 (mockup «نعم»): everything free for the first three months after the public launch, and never less than
+# TRIAL_DAYS for anyone. "" = not launched yet: free, and the end moves ahead day by day. On launch day write the last free
+# day here ("2027-04-30"); GOLDQUANT_FREE_UNTIL on the server wins over it. The date may only ever move later.
+FREE_UNTIL = ""
+LAUNCH_FREE_DAYS = 90
+
+
+def free_until() -> str:
+    """The last free day (UTC), or "" before the launch."""
+    v = os.environ.get("GOLDQUANT_FREE_UNTIL", "").strip() or FREE_UNTIL
+    try:
+        return datetime.strptime(v, "%Y-%m-%d").strftime("%Y-%m-%d") if v else ""
+    except ValueError:
+        return FREE_UNTIL
+
+
+def free_phase(now: datetime) -> str:
+    """What the app says before sign-in: "before" the launch, the last free day, or "" once it is over."""
+    v = free_until()
+    return "before" if not v else v if now < _free_end(v) else ""
+
+
+def _free_end(day: str) -> datetime:
+    return datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=timezone.utc) + timedelta(days=1, seconds=-1)
+
+
+def base_end(trial_start: datetime, now: datetime) -> datetime:
+    """The end of the free use before any invitation week."""
+    v = free_until()
+    return max(trial_start + timedelta(days=TRIAL_DAYS), _free_end(v) if v else now + timedelta(days=LAUNCH_FREE_DAYS))
 MOVE_DAYS = 30                                # owner 2026-12-24 («ايميل لهاتف واحد»): one phone per account, a move every 30 days
 REF_DAYS = 7                                  # owner 2026-12-20: a week for the invited (on sign-up) and for the inviter (when the invited pays)
 PACKAGE = "com.goldaiquant.app"
@@ -210,6 +240,7 @@ class Status:
     ref_signed: int = 0
     ref_paid: int = 0
     referred: bool = False
+    trial_start: Optional[str] = None
     move_after: Optional[str] = None   # state "other_device": when this phone may take the account (None = now)
 
     def as_dict(self) -> dict:
@@ -219,7 +250,8 @@ class Status:
         return {"state": self.state, "trial_ends": self.trial_ends, "trial_days_left": days,
                 "sub_expires": self.sub_expires, "plan": self.plan, "plans": PLANS, "product": PRODUCT,
                 "ref_code": self.ref_code, "ref_signed": self.ref_signed, "ref_paid": self.ref_paid, "referred": self.referred,
-                "move_after": self.move_after}
+                "move_after": self.move_after, "trial_start": self.trial_start,
+                "launched": bool(free_until())}
 
 
 class Accounts:
@@ -280,12 +312,12 @@ class Accounts:
             return Status("other_device", None, None, None, now, ref_code=u["ref_code"], move_after=self._move_after(u, now))
         bonus = timedelta(days=self._bonus(u))
         ref = dict(ref_code=u["ref_code"], ref_signed=int(u.get("ref_signed") or 0), ref_paid=int(u.get("ref_paid") or 0),
-                   referred=bool(u.get("referred_by")))
+                   referred=bool(u.get("referred_by")), trial_start=u.get("trial_start"))
         exp = _parse(u.get("sub_expires"))
         if exp and exp > now:
             return Status("subscribed", None, u["sub_expires"], u.get("plan") or None, now, **ref)
-        # the trial (30 days) and every referral week; a subscriber's weeks come after the paid period
-        ends = max(_parse(u["trial_start"]) + timedelta(days=TRIAL_DAYS), exp or datetime.min.replace(tzinfo=timezone.utc)) + bonus
+        # the free launch months, at least 30 days, and every referral week; a subscriber's weeks come after the paid period
+        ends = max(base_end(_parse(u["trial_start"]), now), exp or datetime.min.replace(tzinfo=timezone.utc)) + bonus
         return Status("trial" if ends > now else "expired", _iso(ends), u.get("sub_expires") or None, None, now, **ref)
 
     @staticmethod
@@ -336,7 +368,7 @@ class Accounts:
             return "own"
         if u.get("new_device") != "1" or u.get("sub_expires"):
             return "not_eligible"
-        if _parse(u["trial_start"]) + timedelta(days=TRIAL_DAYS) <= self.clock():
+        if base_end(_parse(u["trial_start"]), self.clock()) <= self.clock():
             return "not_eligible"
         u.update(referred_by=owner, bonus_days=str(self._bonus(u) + REF_DAYS))
         self.store.put("aq_users", uid, u)

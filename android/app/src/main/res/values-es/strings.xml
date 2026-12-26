@@ -1966,7 +1966,7 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="cp_c_res_near">La resistencia de tu foto está cerca de una de nuestras zonas de resistencia.</string>
     <string name="cp_c_res_far">La resistencia de tu foto difiere de nuestras zonas de resistencia más cercanas.</string>
     <string name="cp_foot">Lectura automática para aprender; puede equivocarse. No es asesoramiento financiero.</string>
-    <string name="cp_privacy">La foto se envía a nuestro servidor y a Google Gemini para leerla. No la guardamos. Oculta tu número de cuenta y tu saldo.</string>
+    <string name="cp_privacy">Oculta tu número de cuenta y tu saldo antes de enviarla.</string>
     <string name="cp_e_not">Esto no parece un gráfico de precios. No se ha descontado.</string>
     <string name="cp_e_unclear">La foto no es lo bastante clara para leer los precios. Prueba con la escala de precios visible. No se ha descontado.</string>
     <string name="cp_e_limit">Has usado los análisis de hoy. Vuelve mañana.</string>
@@ -2002,4 +2002,17 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="cp_ad_closed">El anuncio no terminó, así que no se añadió ningún análisis.</string>
     <string name="cp_ad_late">Anuncio terminado. Tu análisis llegará pronto: cierra esta ventana y ábrela de nuevo en un minuto.</string>
     <string name="cp_ad_choices">Opciones de privacidad de los anuncios</string>
+    <string name="fr_before">Gratis hasta 3 meses después del lanzamiento</string>
+    <string name="fr_until">Gratis hasta el %1$s</string>
+    <string name="fr_sub">Por el lanzamiento · sin tarjeta\nAl menos 30 días completos para ti</string>
+    <string name="fr_no_need">No necesitas suscribirte ahora. La suscripción aumenta los análisis de fotos de 3 a 30 al día y mantiene todo abierto después del periodo gratis.</string>
+    <string name="fr_ends">El periodo gratis termina el %1$s</string>
+    <string name="fr_stays">Siempre gratis:</string>
+    <string name="fr_s1">Precio en directo</string>
+    <string name="fr_s2">Calendario de noticias</string>
+    <string name="fr_s3">Historial público</string>
+    <string name="fr_s4">Un análisis de foto de gráfico al día</string>
+    <string name="fr_rest">El resto es para suscriptores.</string>
+    <string name="fr_ok">Entendido</string>
+    <string name="fr_plans">Precios</string>
 </resources>

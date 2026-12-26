@@ -194,6 +194,11 @@ internal fun ChartPhotoSheet(asset: String, price: Double?, ours: ZoneMap.Map?, 
         }
         Text(stringResource(if (r != null) R.string.cp_foot else R.string.cp_privacy), color = Color(0xFF888888), fontSize = 11.sp,
             lineHeight = 16.sp, modifier = Modifier.padding(top = 4.dp))
+        // owner 2026-12-26: the sentence on where the photo goes left this sheet; the policy says it in full, one tap away
+        if (r == null) Text(stringResource(R.string.st_privacy), color = GoldLight, fontSize = 11.sp,
+            modifier = Modifier.clickable(role = Role.Button) {
+                try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) } catch (_: Exception) {}
+            }.padding(vertical = 6.dp))
     }
 }
 

@@ -310,6 +310,7 @@ private sealed interface Sheet {
     data object Paywall : Sheet
     data object MarketSheet : Sheet
     data object ChartPhotoSheet : Sheet
+    data object FreeEnds : Sheet
     data object CostSheet : Sheet
     data object FollowSheet : Sheet
     data object BestBuy : Sheet
@@ -358,7 +359,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             H2Header(s, onSettings = { sheet = Sheet.Settings }, onCalendar = { onCalendar(); sheet = Sheet.CalendarSheet })
             H2PositionAndAsset(s, onPosition, onAsset = { sheet = Sheet.AssetSheet })
             TrialBar { sheet = Sheet.Paywall }   // owner 2026-12-20: the free trial's days, a tap opens the plans
-            TrialReminder { sheet = Sheet.Paywall }
+            TrialReminder(onFreeEnds = { sheet = Sheet.FreeEnds }) { sheet = Sheet.Paywall }
             // owner 2026-12-21: «احذف ادخال سعر الشراء لترى هدفك» — the buy-price row is gone from the home screen
             H2PriceCard(d, s, Modifier.fillMaxWidth(), onPhoto = { sheet = Sheet.ChartPhotoSheet }) { onBars(s.asset, "H1"); sheet = Sheet.ChartSheet }
             if (d?.isDemo == true) Text(stringResource(R.string.demo_banner),
@@ -459,6 +460,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             onAll = { sheet = Sheet.SignalsSheet }) { sheet = null }
         Sheet.SignalsSheet -> AllSignalsPage { sheet = Sheet.WhatSheet }
         Sheet.Paywall -> PaywallDialog { sheet = null }
+        Sheet.FreeEnds -> FreeEndsDialog(onPlans = { sheet = Sheet.Paywall }) { sheet = null }
         Sheet.MarketSheet -> MarketSheet(s.asset) { sheet = null }
         Sheet.ChartPhotoSheet -> ChartPhotoSheet(s.asset, shownPx(s, d), d?.let { zoneMapOf(it, shownPx(s, it)) },
             onPlans = { sheet = Sheet.Paywall }) { sheet = null }

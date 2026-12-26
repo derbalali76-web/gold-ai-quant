@@ -43,6 +43,8 @@ import org.json.JSONObject
  *  kept, so the rule also holds offline. No answer at all = no block. */
 object MinBuild {
     private const val KEY = "min_build"
+    /** owner 2026-12-26: "before" the launch, the last free day, or "" (not known, or over) — for the sign-in screen */
+    val free = kotlinx.coroutines.flow.MutableStateFlow("")
 
     fun cached(ctx: Context): Int = ctx.getSharedPreferences("gold_ai_quant", Context.MODE_PRIVATE).getInt(KEY, 0)
 
@@ -55,7 +57,8 @@ object MinBuild {
             }
             try {
                 if (c.responseCode !in 200..299) return@withContext null
-                val n = JSONObject(c.inputStream.bufferedReader().readText()).optInt("min_build", 0)
+                val o = JSONObject(c.inputStream.bufferedReader().readText()); val n = o.optInt("min_build", 0)
+                free.value = o.optString("free")
                 ctx.getSharedPreferences("gold_ai_quant", Context.MODE_PRIVATE).edit().putInt(KEY, n).apply()
                 n
             } finally { c.disconnect() }
