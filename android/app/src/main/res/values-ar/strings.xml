@@ -2419,7 +2419,7 @@
     <string name="sch_a_quiet">سُجّل هنا فقط، بلا إشعار.</string>
     <string name="sch_a_over">فوق 70</string>
     <string name="sch_a_under">تحت 30</string>
-    <string name="sch_a_was">(كانت: %1$s)</string>
+    <string name="sch_a_was">(سابقاً: %1$s)</string>
     <string name="sch_a_close">إغلاق الشمعة %1$s · السعر %2$s</string>
     <string name="sch_a_many">تغيّرات في المؤشرات: %1$s</string>
 </resources>
