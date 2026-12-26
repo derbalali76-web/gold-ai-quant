@@ -58,6 +58,9 @@ object Schools {
     class Seg(val i0: Int, val p0: Double, val i1: Int, val p1: Double, override val tone: Tone, override val label: String,
               override val why: Msg, override val bars: List<Int> = emptyList(), val extend: Boolean = false, val dashed: Boolean = false) : Draw()
     class Curve(val y: DoubleArray, override val tone: Tone, override val label: String, override val why: Msg) : Draw() { override val bars = emptyList<Int>() }
+    /** Dots at a price (parabolic SAR); [side] 1 = under the candle. */
+    class Points(val y: DoubleArray, val side: IntArray, override val why: Msg) : Draw() {
+        override val tone = Tone.GOLD; override val label = "SAR"; override val bars = emptyList<Int>() }
     class Cloud(val a: DoubleArray, val b: DoubleArray, override val why: Msg) : Draw() {
         override val tone = Tone.GREY; override val label = ""; override val bars = emptyList<Int>() }
     /** A mark over ([above]) or under a candle. */

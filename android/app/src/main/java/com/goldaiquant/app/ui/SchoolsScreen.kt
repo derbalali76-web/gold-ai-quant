@@ -69,6 +69,7 @@ import com.goldaiquant.app.Account
 import com.goldaiquant.app.ApiException
 import com.goldaiquant.app.Assets
 import com.goldaiquant.app.ErrorKind
+import com.goldaiquant.app.Indicators
 import com.goldaiquant.app.LocalDecision
 import com.goldaiquant.app.LocalWatermark
 import com.goldaiquant.app.R
@@ -97,6 +98,7 @@ private const val SHOW_TEST = false
 /** What is open: a school, everything merged, or the trader's own mix. */
 private const val ALL = "ALL"
 private const val MINE = "MINE"
+private const val IND = "IND"
 
 @Composable
 private fun T(s: String, c: Color = Color.White, z: TextUnit = 13.sp, m: Modifier = Modifier, w: FontWeight = FontWeight.Normal, a: TextAlign? = null) =
@@ -114,6 +116,7 @@ internal fun SchoolsScreen(startAsset: String, entitledForTest: Boolean? = null,
     var asset by rememberSaveable { mutableStateOf(startAsset) }
     var frame by rememberSaveable { mutableStateOf(SchoolStore.frame(ctx)) }
     var open by rememberSaveable { mutableStateOf<String?>(null) }
+    var tab by rememberSaveable { mutableStateOf(0) }                // 0 schools, 1 indicators
     var tick by remember { mutableStateOf(0) }                      // own numbers or the mix changed
     val bars = remember { mutableStateMapOf<String, Schools.Bars>() }
     val fail = remember { mutableStateMapOf<String, ErrorKind>() }
@@ -140,7 +143,10 @@ internal fun SchoolsScreen(startAsset: String, entitledForTest: Boolean? = null,
     Box(Modifier.fillMaxSize().background(Color(0xFF07070A)).watermark(LocalWatermark.current)
         .windowInsetsPadding(WindowInsets.displayCutout).padding(horizontal = 10.dp, vertical = 8.dp).testTag("schools")) {
         val o = open
-        if (o == null) Picker(asset, entitled, { asset = it }, onClose, onMine = { if (SchoolStore.mine(ctx).size >= 2) open = MINE else pickMine = true }) { open = it }
+        if (o == null && tab == 1) IndicatorPicker(asset, entitled, { asset = it }, { tab = it }, onClose, onPay = { pay = true }) { open = IND }
+        else if (o == IND) IndicatorView(asset, frame, SchoolStore.indicators(ctx).filter { (entitled || it.free) && (!it.coins || asset != "XAU") }, entitled, bars, fail["$asset/$frame"], live, tick, onAsset = { asset = it },
+            onFrame = { frame = it; SchoolStore.setFrame(ctx, it) }, onBack = { open = null }, onRetry = { fail.remove("$asset/$frame"); again++ }, onPay = { pay = true }, onNumbers = { tick++ })
+        else if (o == null) Picker(asset, entitled, { asset = it }, { tab = it }, onClose, onMine = { if (SchoolStore.mine(ctx).size >= 2) open = MINE else pickMine = true }) { open = it }
         else {
             val ids = when (o) { ALL -> Schools.Id.entries.toList(); MINE -> SchoolStore.mine(ctx); else -> listOf(Schools.Id.valueOf(o)) }
             val locked = !entitled && (ids.size > 1 || !ids.first().free)
@@ -163,19 +169,27 @@ private fun AssetMenu(asset: String, onAsset: (String) -> Unit) {
     }
 }
 
+/** «التحليل»: the two tabs, the asset and the way out. */
 @Composable
-private fun Picker(asset: String, entitled: Boolean, onAsset: (String) -> Unit, onClose: () -> Unit, onMine: () -> Unit, onOpen: (String) -> Unit) {
+private fun AnalysisTop(tab: Int, asset: String, onAsset: (String) -> Unit, onTab: (Int) -> Unit, onClose: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        T(stringResource(R.string.sch_i_title), H2Gold, 18.sp, w = FontWeight.Black)
+        Row(Modifier.width(270.dp).background(Color(0xFF16161B), RoundedCornerShape(14.dp)).padding(3.dp)) {
+            listOf(R.string.sch_i_tab_s, R.string.sch_i_tab_i).forEachIndexed { k, t -> val on = k == tab
+                T(stringResource(t), if (on) Color(0xFF111111) else SDim, 14.sp, Modifier.weight(1f).clip(RoundedCornerShape(11.dp)).background(if (on) H2Gold else Color.Transparent)
+                    .clickable(role = Role.Tab) { onTab(k) }.testTag("tab_$k").padding(vertical = 4.dp), FontWeight.Bold, TextAlign.Center) } }
+        Spacer(Modifier.weight(1f))
+        AssetMenu(asset, onAsset)
+        val close = stringResource(R.string.close)
+        Text("✕", color = Color(0xFFCCCCCC), fontSize = 20.sp, modifier = Modifier.clickable(role = Role.Button, onClick = onClose)
+            .semantics { contentDescription = close }.padding(horizontal = 12.dp, vertical = 8.dp))
+    }
+}
+
+@Composable
+private fun Picker(asset: String, entitled: Boolean, onAsset: (String) -> Unit, onTab: (Int) -> Unit, onClose: () -> Unit, onMine: () -> Unit, onOpen: (String) -> Unit) {
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Column(Modifier.weight(1f)) {
-                T(stringResource(R.string.sch_title), H2Gold, 18.sp, w = FontWeight.Black)
-                T(stringResource(R.string.sch_pick), SDim, 11.sp)
-            }
-            AssetMenu(asset, onAsset)
-            val close = stringResource(R.string.close)
-            Text("✕", color = Color(0xFFCCCCCC), fontSize = 20.sp, modifier = Modifier.clickable(role = Role.Button, onClick = onClose)
-                .semantics { contentDescription = close }.padding(horizontal = 12.dp, vertical = 8.dp))
-        }
+        AnalysisTop(0, asset, onAsset, onTab, onClose)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val sh = RoundedCornerShape(14.dp)
@@ -202,6 +216,30 @@ private fun Picker(asset: String, entitled: Boolean, onAsset: (String) -> Unit, 
     }
 }
 
+/** How much of the chart is shown: pinch, drag, double tap to reset. */
+private class ChartView { var count by mutableStateOf(SHOWN.toFloat()); var back by mutableStateOf(0f) }
+
+@Composable
+private fun LiveChart(b: Schools.Bars, draws: List<Schools.Draw>, osc: Schools.Osc?, panels: List<Indicators.Panel>, live: Double?, why: Schools.Draw?, daily: Boolean,
+                      face: android.graphics.Typeface?, v: ChartView, onWhy: (Schools.Draw?) -> Unit) {
+    val n = v.count.toInt().coerceIn(30, b.n); val first = (b.n - n - v.back.toInt()).coerceIn(0, b.n - n)
+    var area by remember { mutableStateOf(0f to 0f) }
+    val density = androidx.compose.ui.platform.LocalDensity.current.density
+    val geo = remember(b, draws, panels, first, n, area, live) { if (area.first <= 0f) null else
+        SchoolPainter.geo(b, draws, first, n, area.first, area.second, density, osc != null, live, panels.size) }
+    val g by rememberUpdatedState(geo)
+    // the chart itself is always left (old) to right (new)
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
+        Canvas(Modifier.fillMaxSize().testTag("sch_chart").onSizeChanged { area = it.width.toFloat() to it.height.toFloat() }
+            .pointerInput(b, v) { detectTransformGestures { _, pan, zoom, _ -> val s = g?.step ?: return@detectTransformGestures
+                v.count = (v.count / zoom).coerceIn(30f, b.n.toFloat()); v.back = (v.back + pan.x / s).coerceIn(0f, (b.n - v.count.toInt()).coerceAtLeast(0).toFloat()) } }
+            .pointerInput(b, draws, panels, v) { detectTapGestures(onDoubleTap = { v.count = SHOWN.toFloat(); v.back = 0f }) { p ->
+                onWhy(g?.let { SchoolPainter.hit(it, b, draws, p.x, p.y, panels) }) } }) {
+            geo?.let { q -> drawIntoCanvas { SchoolPainter.draw(it.nativeCanvas, q, b, draws, osc, live, why, face, daily, panels) } }
+        }
+    }
+}
+
 @Composable
 private fun SchoolView(asset: String, frame: String, key: String, ids: List<Schools.Id>, locked: Boolean, bars: Map<String, Schools.Bars>, fail: ErrorKind?, live: Double?, tick: Int,
                        onAsset: (String) -> Unit, onFrame: (String) -> Unit, onBack: () -> Unit, onRetry: () -> Unit, onPay: () -> Unit, onMine: () -> Unit, onNumbers: () -> Unit) {
@@ -220,8 +258,7 @@ private fun SchoolView(asset: String, frame: String, key: String, ids: List<Scho
     var why by remember(now) { mutableStateOf<Schools.Draw?>(null) }
     var numbers by remember { mutableStateOf(false) }
     var test by remember { mutableStateOf(false) }
-    var count by remember(asset, frame) { mutableStateOf(SHOWN.toFloat()) }
-    var back by remember(asset, frame) { mutableStateOf(0f) }
+    val view = remember(asset, frame) { ChartView() }
     if (numbers && single != null) NumbersDialog(single, { numbers = false }) { onNumbers() }
     if (SHOW_TEST && test && single != null) TestDialog(asset, frame, single) { test = false }
 
@@ -233,7 +270,7 @@ private fun SchoolView(asset: String, frame: String, key: String, ids: List<Scho
                 SchoolStore.FRAMES.forEach { f -> Chip(stringResource(SchoolStore.frameName(f)), f == frame, tab = true) { onFrame(f) } }
             }
             if (now != null) Chip(stringResource(R.string.sch_share), false) {
-                val n = count.toInt().coerceIn(30, now.b.n)
+                val n = view.count.toInt().coerceIn(30, now.b.n)
                 SchoolStore.share(ctx, asset, frame, title, summary(ctx, now.one, now.all), now.b, draws, now.one?.osc, live, now.b.n - n, n) }
         }
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -247,24 +284,7 @@ private fun SchoolView(asset: String, frame: String, key: String, ids: List<Scho
                         T(stringResource(if (fail == ErrorKind.BAD_GOLD_KEY) R.string.sch_key else R.string.sch_err), z = 14.sp, a = TextAlign.Center)
                         Chip(stringResource(R.string.sch_retry), true, onClick = onRetry) }
                     now == null -> Column(horizontalAlignment = Alignment.CenterHorizontally) { CircularProgressIndicator(color = H2Gold); T(stringResource(R.string.sch_loading), SDim) }
-                    else -> {
-                        val n = count.toInt().coerceIn(30, now.b.n); val first = (now.b.n - n - back.toInt()).coerceIn(0, now.b.n - n)
-                        var area by remember { mutableStateOf(0f to 0f) }
-                        val density = androidx.compose.ui.platform.LocalDensity.current.density
-                        val geo = remember(now, draws, first, n, area, live) { if (area.first <= 0f) null else
-                            SchoolPainter.geo(now.b, draws, first, n, area.first, area.second, density, now.one?.osc != null, live) }
-                        val g by rememberUpdatedState(geo)
-                        // the chart itself is always left (old) to right (new)
-                        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
-                            Canvas(Modifier.fillMaxSize().testTag("sch_chart").onSizeChanged { area = it.width.toFloat() to it.height.toFloat() }
-                                .pointerInput(now) { detectTransformGestures { _, pan, zoom, _ -> val s = g?.step ?: return@detectTransformGestures
-                                    count = (count / zoom).coerceIn(30f, now.b.n.toFloat()); back = (back + pan.x / s).coerceIn(0f, (now.b.n - count.toInt()).coerceAtLeast(0).toFloat()) } }
-                                .pointerInput(now, draws) { detectTapGestures(onDoubleTap = { count = SHOWN.toFloat(); back = 0f }) { p ->
-                                    why = g?.let { SchoolPainter.hit(it, now.b, draws, p.x, p.y) } } }) {
-                                geo?.let { q -> drawIntoCanvas { SchoolPainter.draw(it.nativeCanvas, q, now.b, draws, now.one?.osc, live, why, face, frame == "D1") } }
-                            }
-                        }
-                    }
+                    else -> LiveChart(now.b, draws, now.one?.osc, emptyList(), live, why, frame == "D1", face, view) { why = it }
                 }
             }
             Column(Modifier.width(270.dp).fillMaxHeight().clip(RoundedCornerShape(14.dp)).background(SCard).border(1.dp, SEdge, RoundedCornerShape(14.dp))
@@ -336,6 +356,17 @@ private fun Box2(title: String, onClose: () -> Unit, content: @Composable Column
     }
 }
 
+@Composable
+private fun NumberRow(p: Schools.Param, v: Double, onSet: (Double) -> Unit) {
+    fun step(k: Int) = Math.round((v + k * p.step) * 100) / 100.0
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        T(SchoolStore.say(LocalContext.current, p.label), m = Modifier.weight(1f))
+        Chip("−", false) { onSet(step(-1).coerceAtLeast(p.min)) }
+        T(ltr(if (p.step % 1.0 == 0.0) v.toInt().toString() else v.toString()), if (v == p.def) Color.White else H2Gold, 15.sp, Modifier.width(48.dp), FontWeight.Bold, TextAlign.Center)
+        Chip("+", false) { onSet(step(1).coerceAtMost(p.max)) }
+    }
+}
+
 /** «عدّل الأرقام»: the school's numbers with − / +, and one button back to the usual ones. */
 @Composable
 private fun NumbersDialog(id: Schools.Id, onClose: () -> Unit, onChange: () -> Unit) {
@@ -343,13 +374,7 @@ private fun NumbersDialog(id: Schools.Id, onClose: () -> Unit, onChange: () -> U
     var m by remember { mutableStateOf(Schools.params(id, SchoolStore.own(ctx, id))) }
     fun set(x: Map<String, Double>) { m = x; SchoolStore.setOwn(ctx, id, x); onChange() }
     Box2(stringResource(SchoolStore.name(id)) + " · " + stringResource(R.string.sch_edit), onClose) {
-        Schools.PARAMS[id].orEmpty().forEach { p -> val v = m.getValue(p.key)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                T(SchoolStore.say(ctx, p.label), m = Modifier.weight(1f))
-                Chip("−", false) { set(m + (p.key to (v - p.step).coerceAtLeast(p.min))) }
-                T(ltr(if (p.step % 1.0 == 0.0) v.toInt().toString() else v.toString()), if (v == p.def) Color.White else H2Gold, 15.sp, Modifier.width(48.dp), FontWeight.Bold, TextAlign.Center)
-                Chip("+", false) { set(m + (p.key to (v + p.step).coerceAtMost(p.max))) }
-            } }
+        Schools.PARAMS[id].orEmpty().forEach { p -> NumberRow(p, m.getValue(p.key)) { set(m + (p.key to it)) } }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Chip(stringResource(R.string.sch_reset), false) { set(Schools.params(id)) }; Chip(stringResource(R.string.sch_done), true, onClick = onClose) }
     }
 }
@@ -396,5 +421,121 @@ private fun TestDialog(asset: String, frame: String, id: Schools.Id, onClose: ()
             if (r.to > 0) T(SchoolStore.say(ctx, R.string.sch_test_n, r.n, day(r.from), day(r.to)), SDim, 12.sp)
             T(stringResource(R.string.sch_test_note), SDim, 11.5.sp)
         }
+    }
+}
+
+// ---------------------------------------------------------------- «مؤشرات» (owner 2026-12-26, mockup «ابني بهذا الشكل»)
+@Composable
+private fun IndicatorPicker(asset: String, entitled: Boolean, onAsset: (String) -> Unit, onTab: (Int) -> Unit, onClose: () -> Unit, onPay: () -> Unit, onGo: () -> Unit) {
+    val ctx = LocalContext.current
+    var on by remember { mutableStateOf(SchoolStore.indicators(ctx).filter { entitled || it.free }) }
+    var full by remember { mutableStateOf(false) }
+    fun save(l: List<Indicators.Id>) { on = l; SchoolStore.setIndicators(ctx, l) }
+    val use = on.filter { !it.coins || asset != "XAU" }
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        AnalysisTop(1, asset, onAsset, onTab, onClose)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Indicators.Id.entries.chunked(4).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                row.forEach { id -> val y = id in use; val off = id.coins && asset == "XAU"; val lock = !entitled && !id.free; val sh = RoundedCornerShape(12.dp)
+                    Row(Modifier.weight(1f).heightIn(min = 56.dp).clip(sh).background(if (y) Color(0xFF211B0B) else SCard).border(if (y) 1.6.dp else 1.dp, if (y) H2Gold else SEdge, sh)
+                        .clickable(enabled = !off, role = Role.Checkbox) { when { lock -> onPay(); id in on -> { full = false; save(on - id) }; use.size >= Indicators.MAX -> full = true
+                            else -> save(Indicators.Id.entries.filter { it in use || it == id }) } }
+                        .testTag("ind_" + id.name).padding(horizontal = 10.dp, vertical = 7.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            FitText(SchoolStore.name(ctx, id) + if (lock) " 🔒" else "", if (off) SDim else Color.White, 14.sp, fontWeight = FontWeight.ExtraBold)
+                            FitText(stringResource(if (off) R.string.sch_i_coins else SchoolStore.desc(id)), SDim, 10.5.sp, maxLines = 2) }
+                        if (y) Text("✓", color = Color(0xFF111111), fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Black, modifier = Modifier.background(H2Gold, RoundedCornerShape(9.dp)).padding(horizontal = 5.dp, vertical = 1.dp))
+                    } }
+            } }
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (use.isNotEmpty()) { Text(SchoolStore.say(ctx, R.string.sch_i_go, use.size, Indicators.MAX), color = Color(0xFF1A1406), fontFamily = Cairo, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, maxLines = 1,
+                    modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(H2Gold).clickable(role = Role.Button, onClick = onGo).testTag("ind_go").padding(horizontal = 22.dp, vertical = 8.dp))
+                Chip(stringResource(R.string.sch_i_clear), false) { full = false; save(emptyList()) } }
+            T(if (full) SchoolStore.say(ctx, R.string.sch_i_full, Indicators.MAX) else if (use.isEmpty()) SchoolStore.say(ctx, R.string.sch_i_pick, Indicators.MAX) else if (!entitled) stringResource(R.string.sch_i_paid) else "",
+                if (full) Color(0xFFFFC878) else SDim, 11.sp, Modifier.weight(1f), a = TextAlign.End)
+        }
+    }
+}
+
+private fun leanInd(m: Indicators.Sum) = when { m.fams.isEmpty() -> R.string.sch_i_only; m.lean > 0 -> R.string.sch_i_up; m.lean < 0 -> R.string.sch_i_dn; m.up > 0 && m.down > 0 -> R.string.sch_i_mix; else -> R.string.sch_i_mix1 }
+private fun strengthInd(m: Indicators.Sum) = when { m.strength > 0 -> R.string.sch_i_t_strong; m.strength < 0 -> R.string.sch_i_t_weak; else -> null }
+
+@Composable
+private fun IndicatorView(asset: String, frame: String, ids: List<Indicators.Id>, entitled: Boolean, bars: Map<String, Schools.Bars>, fail: ErrorKind?, live: Double?, tick: Int, onAsset: (String) -> Unit,
+                          onFrame: (String) -> Unit, onBack: () -> Unit, onRetry: () -> Unit, onPay: () -> Unit, onNumbers: () -> Unit) {
+    val ctx = LocalContext.current
+    class Read(val b: Schools.Bars, val l: List<Indicators.Out>) { val sum = Indicators.sum(l); val draws = l.flatMap { it.draws }; val panels = Indicators.panels(l) }
+    val reads by produceState<Map<String, Read>>(emptyMap(), asset, ids, tick, bars["$asset/H1"], bars["$asset/H4"], bars["$asset/D1"]) {
+        value = withContext(Dispatchers.Default) { SchoolStore.FRAMES.mapNotNull { f -> bars["$asset/$f"]?.let { it.slice(maxOf(0, it.n - READ), it.n) }?.let { b ->
+            f to Read(b, ids.map { Indicators.read(it, b, f, SchoolStore.own(ctx, it)) }) } }.toMap() } }
+    val now = reads[frame]?.takeIf { bars["$asset/$frame"] != null }
+    var why by remember(now) { mutableStateOf<Schools.Draw?>(null) }
+    var numbers by remember { mutableStateOf(false) }
+    val view = remember(asset, frame) { ChartView() }
+    if (numbers) IndicatorNumbers(ids, { numbers = false }, onNumbers)
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Chip("☰ " + stringResource(R.string.sch_i_change), false, Modifier.testTag("ind_back"), onClick = onBack)
+            Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                AssetMenu(asset, onAsset)
+                SchoolStore.FRAMES.forEach { f -> Chip(stringResource(SchoolStore.frameName(f)), f == frame, tab = true) { onFrame(f) } }
+            }
+            if (now != null) Chip(stringResource(R.string.sch_share), false) {
+                val n = view.count.toInt().coerceIn(30, now.b.n); val w = android.graphics.Color.WHITE
+                val head = if (entitled) listOf(listOfNotNull(leanInd(now.sum), strengthInd(now.sum)).joinToString(" ") { ctx.getString(it) } to H2Gold.toArgb()) else emptyList()
+                SchoolStore.share(ctx, asset, frame, ctx.getString(R.string.sch_i_tab_i), head + (now.l.map { o -> SchoolStore.name(ctx, o.id) + ": " + SchoolStore.word(ctx, o) }.chunked(3).map { it.joinToString("  ·  ") to w }),
+                    now.b, now.draws, null, live, now.b.n - n, n, now.panels) }
+        }
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val face = remember { try { ResourcesCompat.getFont(ctx, R.font.cairo_bold) } catch (_: Exception) { null } }
+            Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(14.dp)).background(Color(0xFF0B0C10)), contentAlignment = Alignment.Center) {
+                when {
+                    ids.isEmpty() -> T(SchoolStore.say(ctx, R.string.sch_i_pick, Indicators.MAX), z = 14.sp)
+                    now == null && fail != null -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(16.dp)) {
+                        T(stringResource(if (fail == ErrorKind.BAD_GOLD_KEY) R.string.sch_key else R.string.sch_err), z = 14.sp, a = TextAlign.Center)
+                        Chip(stringResource(R.string.sch_retry), true, onClick = onRetry) }
+                    now == null -> Column(horizontalAlignment = Alignment.CenterHorizontally) { CircularProgressIndicator(color = H2Gold); T(stringResource(R.string.sch_loading), SDim) }
+                    else -> LiveChart(now.b, now.draws, null, now.panels, live, why, frame == "D1", face, view) { why = it }
+                }
+            }
+            Column(Modifier.width(270.dp).fillMaxHeight().clip(RoundedCornerShape(14.dp)).background(SCard).border(1.dp, SEdge, RoundedCornerShape(14.dp))
+                .verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                if (now != null && ids.isNotEmpty()) {
+                    if (entitled) T(listOfNotNull(leanInd(now.sum), strengthInd(now.sum)).map { stringResource(it) }.joinToString(" "), z = 13.5.sp, w = FontWeight.Bold)
+                    else Chip(stringResource(R.string.sch_i_sum_lock), false, Modifier.fillMaxWidth(), onClick = onPay)
+                    why?.let { q -> Column(Modifier.fillMaxWidth().background(Color(0xFF2A230E), RoundedCornerShape(10.dp)).border(1.dp, H2Gold, RoundedCornerShape(10.dp)).padding(8.dp)) {
+                        T(stringResource(R.string.sch_why) + if (q.label.isEmpty()) "" else "  " + ltr(q.label), H2Gold, 13.sp, w = FontWeight.Bold)
+                        T(SchoolStore.text(ctx, q.why), z = 12.5.sp) } }
+                    now.l.groupBy { it.id.fam }.toSortedMap().forEach { (f, l) ->
+                        Row(Modifier.padding(top = 4.dp)) { T(stringResource(SchoolStore.family(f)), H2Gold, 12.5.sp, Modifier.weight(1f), FontWeight.Bold)
+                            if (f.votes) now.sum.fams[f]?.let { v -> T(stringResource(SchoolStore.view(v)), tone(v), 12.sp, w = FontWeight.Bold) } else T(stringResource(R.string.sch_i_nodir), SDim, 11.sp) }
+                        l.forEach { o -> Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { why = o.draws.firstOrNull { it.why === o.how && it.label.isNotEmpty() } ?: o.panel?.lines?.firstOrNull() ?: Schools.Curve(DoubleArray(now.b.n) { Double.NaN }, Schools.Tone.GREY, "", o.how) }
+                            .testTag("row_" + o.id.name).padding(start = 9.dp, top = 1.dp, bottom = 1.dp), verticalAlignment = Alignment.CenterVertically) {
+                            T(SchoolStore.name(ctx, o.id) + (o.value?.let { ": " + ltr(it) } ?: ""), z = 12.sp, m = Modifier.weight(1f))
+                            T(SchoolStore.word(ctx, o), if (o.id.fam.votes) tone(o.vote) else Color(0xFF5AD1D8), 11.5.sp, w = FontWeight.Bold) } }
+                    }
+                    now.sum.twins.forEach { t -> T(SchoolStore.say(ctx, R.string.sch_i_twins, t.joinToString(" · ") { SchoolStore.name(ctx, it) }), SDim, 11.sp, Modifier.padding(top = 3.dp)) }
+                    if (entitled && now.sum.fams.isNotEmpty()) T(SchoolStore.FRAMES.map { f -> stringResource(SchoolStore.frameName(f)) + ": " + (reads[f]?.let { stringResource(SchoolStore.view(it.sum.lean)) } ?: "…") }.joinToString("  ·  "), SDim, 11.5.sp)
+                    T("👆 " + stringResource(R.string.sch_i_hint), SDim, 11.sp)
+                    T(stringResource(R.string.sch_closed), SDim, 11.sp)
+                    if (ids.any { Indicators.PARAMS[it] != null }) Chip("⚙ " + stringResource(R.string.sch_edit), false, Modifier.fillMaxWidth()) { numbers = true }
+                }
+                T(stringResource(R.string.sch_foot), SDim, 10.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun IndicatorNumbers(ids: List<Indicators.Id>, onClose: () -> Unit, onChange: () -> Unit) {
+    val ctx = LocalContext.current
+    var k by remember { mutableStateOf(0) }
+    Box2(stringResource(R.string.sch_edit), onClose) {
+        ids.filter { Indicators.PARAMS[it] != null }.forEach { id -> val m = remember(k) { Indicators.params(id, SchoolStore.own(ctx, id)) }
+            T(SchoolStore.name(ctx, id), H2Gold, 14.sp, w = FontWeight.Bold)
+            Indicators.PARAMS.getValue(id).forEach { p -> NumberRow(p, m.getValue(p.key)) { SchoolStore.setOwn(ctx, id, m + (p.key to it)); k++; onChange() } } }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Chip(stringResource(R.string.sch_reset), false) { ids.forEach { SchoolStore.setOwn(ctx, it, emptyMap()) }; k++; onChange() }
+            Chip(stringResource(R.string.sch_done), true, onClick = onClose) }
     }
 }

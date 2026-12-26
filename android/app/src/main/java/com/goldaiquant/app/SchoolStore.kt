@@ -25,6 +25,30 @@ object SchoolStore {
     fun mine(ctx: Context): List<Schools.Id> = parseMine(p(ctx).getString("mine", null))
     fun parseMine(s: String?): List<Schools.Id> = s.orEmpty().split(',').mapNotNull { n -> Schools.Id.entries.firstOrNull { it.name == n } }.distinct()
     fun setMine(ctx: Context, l: List<Schools.Id>) = p(ctx).edit().putString("mine", l.joinToString(",") { it.name }).apply()
+    // «مؤشرات»: the chosen ones (EMA and RSI at first) and their own numbers
+    fun indicators(ctx: Context): List<Indicators.Id> = p(ctx).getString("inds", null)?.let { parseInds(it) } ?: listOf(Indicators.Id.EMA, Indicators.Id.RSI)
+    fun parseInds(s: String): List<Indicators.Id> = s.split(',').mapNotNull { n -> Indicators.Id.entries.firstOrNull { it.name == n } }.distinct().take(Indicators.MAX)
+    fun setIndicators(ctx: Context, l: List<Indicators.Id>) = p(ctx).edit().putString("inds", l.joinToString(",") { it.name }).apply()
+    fun own(ctx: Context, id: Indicators.Id): Map<String, Double> = Indicators.PARAMS[id].orEmpty().mapNotNull { q ->
+        p(ctx).getString("iown_${id.name}_${q.key}", null)?.toDoubleOrNull()?.let { q.key to it } }.toMap()
+    fun setOwn(ctx: Context, id: Indicators.Id, m: Map<String, Double>) {
+        val e = p(ctx).edit()
+        for (q in Indicators.PARAMS[id].orEmpty()) m[q.key]?.takeIf { it != q.def }?.let { e.putString("iown_${id.name}_${q.key}", it.toString()) } ?: e.remove("iown_${id.name}_${q.key}")
+        e.apply()
+    }
+    fun name(ctx: Context, id: Indicators.Id): String = when (id) {
+        Indicators.Id.SUPERTREND -> ctx.getString(R.string.sch_i_n_super); Indicators.Id.STOCH -> ctx.getString(R.string.sch_i_n_stoch); Indicators.Id.SAR -> ctx.getString(R.string.sch_i_n_sar)
+        Indicators.Id.BOLLINGER -> ctx.getString(R.string.sch_n_bollinger); Indicators.Id.ICHIMOKU -> ctx.getString(R.string.sch_n_ichimoku); else -> id.name }
+    fun desc(id: Indicators.Id) = when (id) {
+        Indicators.Id.EMA -> R.string.sch_i_d_ema; Indicators.Id.SUPERTREND -> R.string.sch_i_d_super; Indicators.Id.RSI -> R.string.sch_i_d_rsi; Indicators.Id.STOCH -> R.string.sch_i_d_stoch
+        Indicators.Id.ADX -> R.string.sch_i_d_adx; Indicators.Id.MACD -> R.string.sch_i_d_macd; Indicators.Id.BOLLINGER -> R.string.sch_d_bollinger; Indicators.Id.ICHIMOKU -> R.string.sch_d_ichimoku
+        Indicators.Id.SAR -> R.string.sch_i_d_sar; Indicators.Id.CCI -> R.string.sch_i_d_cci; Indicators.Id.ATR -> R.string.sch_i_d_atr; Indicators.Id.VWAP -> R.string.sch_i_d_vwap }
+    fun family(f: Indicators.Fam) = when (f) { Indicators.Fam.TREND -> R.string.sch_f_trend; Indicators.Fam.MOMENTUM -> R.string.sch_f_momentum; Indicators.Fam.VOLUME -> R.string.sch_i_f_volume
+        Indicators.Fam.STRENGTH -> R.string.sch_i_f_strength; Indicators.Fam.VOLATILITY -> R.string.sch_i_f_volatility }
+    /** Its view in one word; ADX and ATR say strength and size instead of a direction. */
+    fun word(ctx: Context, o: Indicators.Out): String = ctx.getString(when { !o.ready -> R.string.sch_few; o.id == Indicators.Id.ADX -> if (o.state > 0) R.string.sch_i_strong else R.string.sch_i_weak
+        o.id == Indicators.Id.ATR -> if (o.state > 0) R.string.sch_i_high else if (o.state < 0) R.string.sch_i_low else R.string.sch_i_usual; else -> view(o.vote) })
+
     fun frame(ctx: Context) = p(ctx).getString("frame", null)?.takeIf { it in FRAMES } ?: "H1"
     fun setFrame(ctx: Context, f: String) = p(ctx).edit().putString("frame", f).apply()
     val FRAMES = listOf("H1", "H4", "D1")
@@ -55,14 +79,14 @@ object SchoolStore {
 
     /** The chart with its summary as a picture (screenshots are blocked in the app); no balance, no order. */
     fun share(ctx: Context, asset: String, frame: String, title: String, lines: List<Pair<String, Int>>, b: Schools.Bars, draws: List<Schools.Draw>,
-              osc: Schools.Osc?, live: Double?, first: Int, count: Int) {
+              osc: Schools.Osc?, live: Double?, first: Int, count: Int, panels: List<Indicators.Panel> = emptyList()) {
         val w = 1600; val h = 1000; val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); val c = Canvas(bmp); c.drawColor(Color.rgb(7, 7, 10))
         val face = try { ResourcesCompat.getFont(ctx, R.font.cairo_bold) } catch (_: Exception) { null } ?: Typeface.DEFAULT_BOLD
         fun text(s: String, y: Float, size: Float, col: Int) { val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = size; color = col; textAlign = Paint.Align.CENTER; typeface = face }
             while (p.measureText(s) > w - 60 && p.textSize > 14f) p.textSize *= 0.95f; c.drawText(s, w / 2f, y, p) }
         text("AI QUANT  ·  " + ctx.getString(Assets.nameRes(asset)) + "  ·  " + ctx.getString(frameName(frame)) + "  ·  " + title, 58f, 40f, Color.rgb(245, 197, 66))
-        val g = SchoolPainter.geo(b, draws, first, count, w - 40f, 700f, 2.2f, osc != null, live)
-        c.save(); c.translate(20f, 82f); SchoolPainter.draw(c, g, b, draws, osc, live, null, face, frame == "D1"); c.restore()
+        val g = SchoolPainter.geo(b, draws, first, count, w - 40f, 700f, 2.2f, osc != null, live, panels.size)
+        c.save(); c.translate(20f, 82f); SchoolPainter.draw(c, g, b, draws, osc, live, null, face, frame == "D1", panels); c.restore()
         var y = 830f; for ((s, col) in lines.take(3)) { text(s, y, 32f, col); y += 48f }
         text(ctx.getString(R.string.sch_foot), 978f, 24f, Color.rgb(163, 163, 168))
         val send = Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_TEXT, "AI QUANT\nhttps://play.google.com/store/apps/details?id=com.goldaiquant.app")
