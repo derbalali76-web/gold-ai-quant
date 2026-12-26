@@ -30,3 +30,8 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: shots, path: android/shots }
+      - name: pictures
+        if: always()
+        run: |
+          sudo apt-get install -y -q imagemagick >/dev/null 2>&1 || true
+          cd android/shots && for f in sc_*.png; do convert "$f" -resize 1000x -quality 62 "$f.jpg"; echo "PIC $f"; base64 -w 4000 "$f.jpg" | sed 's/^/B64 /'; done
