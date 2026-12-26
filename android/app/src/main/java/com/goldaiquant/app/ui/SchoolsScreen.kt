@@ -669,9 +669,9 @@ private fun AlertsPage(asset0: String, frame0: String, what0: String, onClose: (
     val v by IndicatorAlerts.version.collectAsState()
     val list = remember(v) { IndicatorAlerts.load(ctx) }; val log = remember(v) { IndicatorAlerts.log(ctx) }
     var beat by remember { mutableStateOf(0) }           // back from the phone's settings: the permission is looked at again
-    val life = (ctx as? androidx.lifecycle.LifecycleOwner ?: (ctx as? android.content.ContextWrapper)?.baseContext as? androidx.lifecycle.LifecycleOwner)?.lifecycle
+    val life = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     androidx.compose.runtime.DisposableEffect(life) { val o = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) beat++ }
-        life?.addObserver(o); onDispose { life?.removeObserver(o) } }
+        life.addObserver(o); onDispose { life.removeObserver(o) } }
     val allowed = remember(beat, v) { IndicatorAlerts.allowed(ctx) }; val sent = remember(beat, v) { IndicatorAlerts.sentToday(ctx) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     fun changed(read: Boolean) { IndicatorAlerts.changed(app); if (read) scope.launch(Dispatchers.IO) { try { IndicatorAlerts.run(app) } catch (_: Exception) { } } }
