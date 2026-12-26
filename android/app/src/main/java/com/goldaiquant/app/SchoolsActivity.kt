@@ -33,6 +33,11 @@ class SchoolsActivity : ComponentActivity() {
         WindowCompat.getInsetsController(window, window.decorView).apply {
             hide(WindowInsetsCompat.Type.systemBars()); systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE }
         val asset = intent.getStringExtra(ASSET)?.takeIf { it in Assets.ALL } ?: "XAU"
+        if (savedInstanceState == null) intent.getStringExtra(WHAT)?.takeIf { AlertRules.known(it) }?.let { w ->   // from a notice: what it was about
+            intent.getStringExtra(FRAME)?.takeIf { it in SchoolStore.FRAMES }?.let { SchoolStore.setFrame(this, it) }
+            val id = AlertRules.indicator(w)
+            if (id != null) { val l = SchoolStore.indicators(this); if (id !in l) SchoolStore.setIndicators(this, listOf(id) + l.take(Indicators.MAX - 1)) }
+            SchoolStore.setLast(this, if (id != null) "IND" else if (w == AlertRules.MINE) w else AlertRules.ALL) }
         setContent {
             GoldTheme {
                 CompositionLocalProvider(LocalLayoutDirection provides if (lang.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
@@ -44,6 +49,9 @@ class SchoolsActivity : ComponentActivity() {
     }
     companion object {
         private const val ASSET = "asset"
+        private const val WHAT = "what"
+        private const val FRAME = "frame"
+        fun intent(ctx: Context, asset: String, what: String, frame: String): Intent = Intent(ctx, SchoolsActivity::class.java).putExtra(ASSET, asset).putExtra(WHAT, what).putExtra(FRAME, frame)
         fun open(ctx: Context, asset: String) = ctx.startActivity(Intent(ctx, SchoolsActivity::class.java).putExtra(ASSET, asset))
     }
 }

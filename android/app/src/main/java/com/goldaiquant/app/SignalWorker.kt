@@ -33,6 +33,12 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
     }
 
     private suspend fun work(): Result {
+        // owner 2026-12-26: «تنبيهات المؤشرات» first (they wait for nothing else), whatever the other switches say
+        if (IndicatorAlerts.assets(applicationContext).isNotEmpty()) try {
+            LocalDecision.load(applicationContext.getSharedPreferences("gold_ai_quant", Context.MODE_PRIVATE), applicationContext)
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { IndicatorAlerts.run(applicationContext) }
+            AlertRules.nextClose(IndicatorAlerts.load(applicationContext), System.currentTimeMillis() / 1000)?.let { wakeAt(applicationContext, it + 60) }
+        } catch (e: Exception) { }
         LedgerPlans.refresh(force = true)   // 2026-12-08: alerts follow the recorded plan too
         val prefs = applicationContext.getSharedPreferences("gold_ai_quant", Context.MODE_PRIVATE)
         if (prefs.getBoolean("te_notify", false)) try { checkTrade(prefs) } catch (e: Exception) { }
@@ -734,7 +740,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             val sp = ctx.getSharedPreferences("gold_ai_quant", Context.MODE_PRIVATE)
             val news = sp.getBoolean("news_notify", true)
             val morning = sp.getBoolean(MorningBrief.ON, true)   // 2026-12-21: the morning summary needs the worker too
-            if (!on && !news && !morning) { wm.cancelUniqueWork(WORK); return }
+            if (!on && !news && !morning && IndicatorAlerts.assets(ctx).isEmpty()) { wm.cancelUniqueWork(WORK); return }
             val req = PeriodicWorkRequestBuilder<SignalWorker>(15, TimeUnit.MINUTES)
                 .setConstraints(androidx.work.Constraints.Builder()
                     .setRequiredNetworkType(androidx.work.NetworkType.CONNECTED).build()).build()
