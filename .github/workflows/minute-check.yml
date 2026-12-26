@@ -1,0 +1,15 @@
+name: minute-check
+on:
+  push:
+    branches: [minute-check]
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone -q --depth 1 https://github.com/derbalali76-web/ai-quant-ledger /tmp/ledger
+      - run: python3 research/minute_check/run.py /tmp/ledger
+        env: { TWELVEDATA_API_KEY: "${{ secrets.TWELVEDATA_API_KEY }}" }
