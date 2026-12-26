@@ -44,7 +44,7 @@ class MergeShots {
     private fun chart() { rule.waitUntilAtLeastOneExists(hasTestTag("sch_chart"), 40_000); Thread.sleep(3000) }
     @Test fun arabic() {
         start(Lang.AR, true); chart(); tap("tab_1"); shot("list"); list("ind_all"); Thread.sleep(3500); shot("all"); list("igrp_TREND"); shot("open")
-        for (x in listOf("SUPERTREND", "HMA", "SAR")) list("mrow_$x"); shot("drawn"); list("mrow_SMA"); shot("full"); list("igrp_VOLUME"); list("mrow_SAR"); list("mrow_VPVR"); shot("vpvr")
+        for (x in listOf("SUPERTREND", "HMA", "SAR")) list("mrow_$x"); shot("drawn"); list("mrow_SMA"); shot("full"); rule.onNodeWithTag("sch_chart").performTouchInput { click(androidx.compose.ui.geometry.Offset(width * .263f, height * .852f)) }; rule.mainClock.advanceTimeBy(800); shot("why"); list("mrow_SAR"); list("igrp_VOLUME"); list("mrow_VPVR"); shot("vpvr")
         tap("menu"); shot("menu_all"); list("ind_mine"); shot("mine"); for (x in listOf("EMA", "MACD", "MFI", "CVD", "OBV", "ADX", "HMA")) list("imine_$x"); shot("mine7"); tap("mine_save"); Thread.sleep(2500); shot("mixed")
         tap("menu"); list("ind_RSI"); shot("back_to_ind"); tap("tab_0"); tap("sch_mine"); shot("school_mine"); list("mine_FIB"); list("mine_GANN"); tap("mine_save"); Thread.sleep(2000); shot("school_mix"); tap("menu"); tap("sch_all"); Thread.sleep(3500); shot("school_all") }
     @Test fun portuguese() { start(Lang.PT, true); chart(); tap("tab_1"); list("ind_all"); Thread.sleep(3500); list("igrp_MOMENTUM"); shot("pt_all") }
