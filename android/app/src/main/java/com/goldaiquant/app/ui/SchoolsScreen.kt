@@ -512,7 +512,7 @@ private fun IndicatorView(asset: String, frame: String, ids: List<Indicators.Id>
                             if (f.votes) now.sum.fams[f]?.let { v -> T(stringResource(SchoolStore.view(v)), tone(v), 12.sp, w = FontWeight.Bold) } else T(stringResource(R.string.sch_i_nodir), SDim, 11.sp) }
                         l.forEach { o -> Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { why = o.draws.firstOrNull { it.why === o.how && it.label.isNotEmpty() } ?: o.panel?.lines?.firstOrNull() ?: Schools.Curve(DoubleArray(now.b.n) { Double.NaN }, Schools.Tone.GREY, "", o.how) }
                             .testTag("row_" + o.id.name).padding(start = 9.dp, top = 1.dp, bottom = 1.dp), verticalAlignment = Alignment.CenterVertically) {
-                            T(SchoolStore.name(ctx, o.id) + (o.value?.let { ": " + ltr(it) } ?: ""), z = 12.sp, m = Modifier.weight(1f))
+                            T((SchoolStore.name(ctx, o.id) + (o.value?.let { ": " + ltr(it) } ?: "")).let { x -> if (SchoolStore.name(ctx, o.id).all { it.code < 128 }) ltr(x) else x }, z = 12.sp, m = Modifier.weight(1f))
                             T(SchoolStore.word(ctx, o), if (o.id.fam.votes) tone(o.vote) else Color(0xFF5AD1D8), 11.5.sp, w = FontWeight.Bold) } }
                     }
                     now.sum.twins.forEach { t -> T(SchoolStore.say(ctx, R.string.sch_i_twins, t.joinToString(" · ") { SchoolStore.name(ctx, it) }), SDim, 11.sp, Modifier.padding(top = 3.dp)) }
