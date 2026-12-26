@@ -530,11 +530,20 @@ object Schools {
     class Voice(val school: Id?, val ind: Indicators.Id?, val vote: Int)
     class Merged(val results: List<Result>, val voices: Map<Fam, List<Voice>>, val fams: Map<Fam, Int>, val support: Meet?, val resistance: Meet?, val notes: List<Msg>) {
         val up = fams.values.count { it > 0 }; val down = fams.values.count { it < 0 }; val flat: Int get() = fams.size - up - down
-        /** Most groups one way and at most one against; else 0. */
-        val lean: Int get() = if (up * 2 > fams.size && down <= 1) 1 else if (down * 2 > fams.size && up <= 1) -1 else 0
+        val lean: Int get() = leanOf(fams.values)
     }
     /** A group speaks when enough of its members take a side and clearly more of them the same way. */
     fun groupVote(v: List<Int>): Int { val on = v.count { it != 0 }; val s = v.sum(); return if (on == 0 || on * 4 < v.size || abs(s) * 3 < on) 0 else s.sign }
+    /** What disagrees, said plainly; the strength of the trend comes from ADX when it was read. */
+    fun conflicts(fams: Map<Fam, Int>, inds: List<Indicators.Out>): List<Msg> {
+        val t = fams[Fam.TREND] ?: 0; val m = fams[Fam.MOMENTUM] ?: 0; val v = fams[Fam.VOLUME] ?: 0; val s = fams[Fam.STRUCTURE] ?: 0; val notes = ArrayList<Msg>()
+        if (t > 0 && v < 0) notes += Msg(R.string.sch_g_vol_up) else if (t < 0 && v > 0) notes += Msg(R.string.sch_g_vol_dn)
+        if (t * m < 0) notes += Msg(R.string.sch_g_tm); if (t * s < 0) notes += Msg(R.string.sch_g_ts)
+        inds.firstOrNull { it.id == Indicators.Id.ADX && it.ready }?.let { if (it.state < 0) notes += Msg(R.string.sch_g_weak, it.value ?: "") }
+        return notes
+    }
+    /** Most groups one way and at most one against; else 0. */
+    fun leanOf(fams: Collection<Int>): Int { val up = fams.count { it > 0 }; val down = fams.count { it < 0 }; return if (up * 2 > fams.size && down <= 1) 1 else if (down * 2 > fams.size && up <= 1) -1 else 0 }
     /** Indicators a school already speaks for: not counted twice in the merge of everything. */
     private val SAME = setOf(Indicators.Id.BOLLINGER, Indicators.Id.ICHIMOKU, Indicators.Id.VPVR)
     /** [inds]: the indicators' readings, for the merge of everything; empty for the trader's own mix of schools. */
@@ -552,10 +561,7 @@ object Schools {
             val side = if (below) hi < px else lo > px; val dist = if (below) px - hi else lo - px
             if (!side || dist > a * 6 || ids.size < 2) null else Triple(Meet(lo, hi, ids.sortedBy { it.ordinal }, ids.map { it.fam }.distinct().size), ids.size, dist)
         }.maxWithOrNull(compareBy({ it.second }, { it.first.fams }, { -it.third }))?.first
-        val t = fams[Fam.TREND] ?: 0; val m = fams[Fam.MOMENTUM] ?: 0; val v = fams[Fam.VOLUME] ?: 0; val s = fams[Fam.STRUCTURE] ?: 0; val notes = ArrayList<Msg>()
-        if (t > 0 && v < 0) notes += Msg(R.string.sch_g_vol_up) else if (t < 0 && v > 0) notes += Msg(R.string.sch_g_vol_dn)
-        if (t * m < 0) notes += Msg(R.string.sch_g_tm); if (t * s < 0) notes += Msg(R.string.sch_g_ts)
-        inds.firstOrNull { it.id == Indicators.Id.ADX && it.ready }?.let { if (it.state < 0) notes += Msg(R.string.sch_g_weak, it.value ?: "") }
+        val notes = conflicts(fams, inds)
         return Merged(results, voices, fams, best(true), best(false), notes)
     }
 

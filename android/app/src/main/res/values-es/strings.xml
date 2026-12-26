@@ -2390,4 +2390,10 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="sch_g_note">Es el número de grupos de acuerdo, no una probabilidad de éxito.</string>
     <string name="sch_g_gold">El oro al contado no tiene volumen centralizado: no hay grupo de volumen.</string>
     <string name="sch_g_open">Toca un grupo para ver quién lo forma.</string>
+    <string name="sch_g_both">escuelas e indicadores</string>
+    <string name="sch_i_alone">solo indicadores</string>
+    <string name="sch_i_counts">%1$s alcistas · %2$s bajistas · %3$s neutrales</string>
+    <string name="sch_i_tap">Abre un grupo y toca un nombre para dibujarlo. Dibujados: %1$s de %2$s.</string>
+    <string name="sch_i_mine_min">Elige al menos dos indicadores.</string>
+    <string name="sch_i_mine_edit">Cambiar mi mezcla</string>
 </resources>

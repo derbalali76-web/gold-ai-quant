@@ -99,6 +99,10 @@ private const val SHOW_TEST = false
 private const val ALL = "ALL"
 private const val MINE = "MINE"
 private const val IND = "IND"
+/** All the indicators merged, and the trader's own mix of them. */
+private const val IALL = "IALL"
+private const val IMINE = "IMINE"
+private fun ofIndicators(o: String) = o == IND || o == IALL || o == IMINE
 
 @Composable
 private fun T(s: String, c: Color = Color.White, z: TextUnit = 13.sp, m: Modifier = Modifier, w: FontWeight = FontWeight.Normal, a: TextAlign? = null) =
@@ -124,10 +128,10 @@ internal fun SchoolsScreen(startAsset: String, entitledForTest: Boolean? = null,
     val entitled = entitledForTest ?: remember(acc) { Account.entitled(ctx) }
     // owner 2026-12-26 («نعم»): straight to the chart with what was used last; the list is beside it, never over it
     fun allowed(o: String) = entitled || o == IND || Schools.Id.entries.any { it.name == o && it.free }
-    var open by rememberSaveable { mutableStateOf(SchoolStore.last(ctx)?.takeIf { allowed(it) && (it != MINE || SchoolStore.mine(ctx).size >= 2) } ?: Schools.Id.CLASSIC.name) }
-    var school by rememberSaveable { mutableStateOf(if (open == IND) Schools.Id.CLASSIC.name else open) }
-    var side by rememberSaveable { mutableStateOf(if (open == IND) LIST_IND else LIST_SCHOOLS) }
-    fun show(o: String) { open = o; if (o != IND) school = o; SchoolStore.setLast(ctx, o) }
+    var open by rememberSaveable { mutableStateOf(SchoolStore.last(ctx)?.takeIf { allowed(it) && (it != MINE || SchoolStore.mine(ctx).size >= 2) && (it != IMINE || SchoolStore.mineInds(ctx).size >= 2) } ?: Schools.Id.CLASSIC.name) }
+    var school by rememberSaveable { mutableStateOf(if (ofIndicators(open)) Schools.Id.CLASSIC.name else open) }
+    var side by rememberSaveable { mutableStateOf(if (ofIndicators(open)) LIST_IND else LIST_SCHOOLS) }
+    fun show(o: String) { open = o; if (!ofIndicators(o)) school = o; SchoolStore.setLast(ctx, o) }
     // the open frame first, then the other two; every minute the closed candles are looked at again
     LaunchedEffect(asset, frame, again) {
         while (true) {
@@ -144,15 +148,21 @@ internal fun SchoolsScreen(startAsset: String, entitledForTest: Boolean? = null,
     val inds = SchoolStore.indicators(ctx).filter { (entitled || it.free) && (!it.coins || asset != "XAU") }
     val list: (@Composable (Modifier) -> Unit)? = when (side) {
         CLOSED -> null
-        LIST_MINE -> { m -> MineList(m, SchoolStore.mine(ctx), { side = LIST_SCHOOLS }) { SchoolStore.setMine(ctx, it); tick++; show(MINE); side = CLOSED } }
-        LIST_IND -> { m -> IndicatorList(m, asset, inds, entitled, { side = LIST_SCHOOLS; show(school) }, { side = CLOSED }, { pay = true }) { SchoolStore.setIndicators(ctx, it); tick++ } }
+        LIST_MINE -> { m -> MineList(m, ORDER.map { f -> stringResource(SchoolStore.family(f)) to Schools.Id.entries.filter { it.fam == f } }, SchoolStore.mine(ctx), { stringResource(SchoolStore.name(it)) }, { "mine_" + it.name }, 2,
+            stringResource(R.string.sch_mine_min), { side = LIST_SCHOOLS }) { on -> SchoolStore.setMine(ctx, Schools.Id.entries.filter { it in on }); tick++; show(MINE); side = CLOSED } }
+        LIST_IMINE -> { m -> MineList(m, SECTIONS.map { fs -> section(fs) to Indicators.Id.entries.filter { it.fam in fs } }, SchoolStore.mineInds(ctx), { SchoolStore.name(ctx, it) }, { "imine_" + it.name }, 3,
+            stringResource(R.string.sch_i_mine_min), { side = LIST_IND }) { on -> SchoolStore.setMineInds(ctx, Indicators.Id.entries.filter { it in on }); tick++; show(IMINE); side = CLOSED } }
+        LIST_IND -> { m -> IndicatorList(m, asset, open, inds, entitled, { side = LIST_SCHOOLS; show(school) }, { side = CLOSED }, { pay = true }, onMerge = { o ->
+            if (!entitled) pay = true else if (o == IMINE && SchoolStore.mineInds(ctx).size < 2) side = LIST_IMINE else { show(o); side = CLOSED } }) { SchoolStore.setIndicators(ctx, it); tick++; if (open != IND) show(IND) } }
         else -> { m -> SchoolList(m, asset, open, entitled, { side = LIST_IND; show(IND) }, { side = CLOSED }) { o ->
             if (o == MINE && entitled && SchoolStore.mine(ctx).size < 2) side = LIST_MINE else if (!allowed(o)) pay = true else { show(o); side = CLOSED } } } }
-    BackHandler(enabled = side == LIST_MINE) { side = LIST_SCHOOLS }
+    BackHandler(enabled = side == LIST_MINE || side == LIST_IMINE) { side = if (side == LIST_MINE) LIST_SCHOOLS else LIST_IND }
     Box(Modifier.fillMaxSize().background(Color(0xFF07070A)).watermark(LocalWatermark.current)
         .windowInsetsPadding(WindowInsets.displayCutout).padding(horizontal = 10.dp, vertical = 8.dp).testTag("schools")) {
-        if (open == IND) IndicatorView(asset, frame, inds, entitled, bars, fail["$asset/$frame"], live, tick, list, onAsset = { asset = it }, onFrame = { frame = it; SchoolStore.setFrame(ctx, it) },
-            onList = { side = if (side == CLOSED) LIST_IND else CLOSED }, onRead = { side = CLOSED }, onClose = onClose, onRetry = { fail.remove("$asset/$frame"); again++ }, onPay = { pay = true }, onNumbers = { tick++ })
+        val shown = if (open == IND || !allowed(open)) IND else open
+        val read = (when (shown) { IALL -> Indicators.Id.entries.toList(); IMINE -> SchoolStore.mineInds(ctx); else -> inds }).filter { !it.coins || asset != "XAU" }
+        if (ofIndicators(open)) IndicatorView(asset, frame, shown, read, entitled, bars, fail["$asset/$frame"], live, tick, list, onAsset = { asset = it }, onFrame = { frame = it; SchoolStore.setFrame(ctx, it) },
+            onList = { side = if (side == CLOSED) LIST_IND else CLOSED }, onRead = { side = CLOSED }, onClose = onClose, onRetry = { fail.remove("$asset/$frame"); again++ }, onPay = { pay = true }, onMine = { side = LIST_IMINE }, onNumbers = { tick++ })
         else {
             val ids = when (open) { ALL -> Schools.Id.entries.toList(); MINE -> SchoolStore.mine(ctx); else -> listOf(Schools.Id.valueOf(open)) }
             SchoolView(asset, frame, open, ids, !allowed(open), bars, fail["$asset/$frame"], live, tick, list, onAsset = { asset = it }, onFrame = { frame = it; SchoolStore.setFrame(ctx, it) },
@@ -167,6 +177,7 @@ private const val CLOSED = 0
 private const val LIST_SCHOOLS = 1
 private const val LIST_IND = 2
 private const val LIST_MINE = 3
+private const val LIST_IMINE = 4
 
 @Composable
 private fun SideBox(m: Modifier, tab: Int, onOther: () -> Unit, onClose: () -> Unit, foot: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
@@ -205,15 +216,21 @@ private fun Item(name: String, on: Boolean, lock: Boolean, m: Modifier, check: B
     }
 }
 
+/** «ادمج الكل» and «مزيجي», the same on both lists. */
 @Composable
-private fun SchoolList(m: Modifier, asset: String, open: String, entitled: Boolean, onOther: () -> Unit, onClose: () -> Unit, onOpen: (String) -> Unit) = SideBox(m, 0, onOther, onClose) {
+private fun MergeButtons(all: Boolean, mine: Boolean, entitled: Boolean, tag: String, onAll: () -> Unit, onMine: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         val sh = RoundedCornerShape(10.dp); val lock = if (entitled) "" else " 🔒"
-        Box(Modifier.weight(1.4f).heightIn(min = 34.dp).clip(sh).background(Brush.horizontalGradient(listOf(Color(0xFF5B34A8), Color(0xFF9C7A1E)))).border(1.5.dp, if (open == ALL) H2Gold else Color.Transparent, sh)
-            .clickable(role = Role.Button) { onOpen(ALL) }.testTag("sch_all").padding(horizontal = 6.dp), contentAlignment = Alignment.Center) { FitText("🧠 " + stringResource(R.string.sch_merge_s) + lock, Color.White, 12.5.sp, fontWeight = FontWeight.ExtraBold) }
-        Box(Modifier.weight(1f).heightIn(min = 34.dp).clip(sh).background(if (open == MINE) Color(0xFF2A220B) else Color.Transparent).border(1.dp, H2Gold, sh).clickable(role = Role.Button) { onOpen(MINE) }
-            .testTag("sch_mine").padding(horizontal = 6.dp), contentAlignment = Alignment.Center) { FitText("⭐ " + stringResource(R.string.sch_mine) + lock, H2Gold, 12.5.sp, fontWeight = FontWeight.ExtraBold) }
+        Box(Modifier.weight(1.4f).heightIn(min = 34.dp).clip(sh).background(Brush.horizontalGradient(listOf(Color(0xFF5B34A8), Color(0xFF9C7A1E)))).border(1.5.dp, if (all) H2Gold else Color.Transparent, sh)
+            .clickable(role = Role.Button) { onAll() }.testTag(tag + "_all").padding(horizontal = 6.dp), contentAlignment = Alignment.Center) { FitText("🧠 " + stringResource(R.string.sch_merge_s) + lock, Color.White, 12.5.sp, fontWeight = FontWeight.ExtraBold) }
+        Box(Modifier.weight(1f).heightIn(min = 34.dp).clip(sh).background(if (mine) Color(0xFF2A220B) else Color.Transparent).border(1.dp, H2Gold, sh).clickable(role = Role.Button) { onMine() }
+            .testTag(tag + "_mine").padding(horizontal = 6.dp), contentAlignment = Alignment.Center) { FitText("⭐ " + stringResource(R.string.sch_mine) + lock, H2Gold, 12.5.sp, fontWeight = FontWeight.ExtraBold) }
     }
+}
+
+@Composable
+private fun SchoolList(m: Modifier, asset: String, open: String, entitled: Boolean, onOther: () -> Unit, onClose: () -> Unit, onOpen: (String) -> Unit) = SideBox(m, 0, onOther, onClose) {
+    MergeButtons(open == ALL, open == MINE, entitled, "sch", { onOpen(ALL) }) { onOpen(MINE) }
     ORDER.forEach { f -> Head(stringResource(SchoolStore.family(f)))
         Schools.Id.entries.filter { it.fam == f }.chunked(2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             row.forEach { id -> val off = id.coins && asset == "XAU"
@@ -222,26 +239,33 @@ private fun SchoolList(m: Modifier, asset: String, open: String, entitled: Boole
     if (asset == "XAU") T(stringResource(R.string.sch_n_flow) + ": " + stringResource(R.string.sch_i_coins), SDim, 10.5.sp)
 }
 
-/** «مزيجي»: the trader ticks the schools; the merge appears when saved. */
+/** «مزيجي»: the trader ticks schools or indicators, any number; the merge appears when saved. */
 @Composable
-private fun MineList(m: Modifier, start: List<Schools.Id>, onBack: () -> Unit, onSave: (List<Schools.Id>) -> Unit) {
+private fun <X> MineList(m: Modifier, all: List<Pair<String, List<X>>>, start: List<X>, name: @Composable (X) -> String, tag: (X) -> String, cols: Int, few: String, onBack: () -> Unit, onSave: (Set<X>) -> Unit) {
     var on by remember { mutableStateOf(start.toSet()) }
     Column(m.background(SCard).border(1.5.dp, H2Gold, RoundedCornerShape(14.dp)).padding(horizontal = 9.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) { T("⭐ " + stringResource(R.string.sch_mine), H2Gold, 15.sp, Modifier.weight(1f), FontWeight.Black)
             val close = stringResource(R.string.close)
             Text("✕", color = Color(0xFFCCCCCC), fontSize = 17.sp, modifier = Modifier.clickable(role = Role.Button, onClick = onBack).semantics { contentDescription = close }.padding(horizontal = 8.dp, vertical = 6.dp)) }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Schools.Id.entries.chunked(2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                row.forEach { id -> Item(stringResource(SchoolStore.name(id)), id in on, false, Modifier.weight(1f).testTag("mine_" + id.name), check = true) { on = if (id in on) on - id else on + id } } } } }
-        if (on.size < 2) T(stringResource(R.string.sch_mine_min), SDim, 11.5.sp)
+            all.forEach { (h, l) -> Head(h)
+                l.chunked(cols).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    row.forEach { x -> Item(name(x), x in on, false, Modifier.weight(1f).testTag(tag(x)), check = cols < 3, tight = cols > 2, role = Role.Checkbox) { on = if (x in on) on - x else on + x } }
+                    repeat(cols - row.size) { Spacer(Modifier.weight(1f)) } } } } }
+        if (on.size < 2) T(few, SDim, 11.5.sp)
         else Text(stringResource(R.string.sch_mine_save), color = Color(0xFF1A1406), fontFamily = Cairo, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(H2Gold).clickable(role = Role.Button) { onSave(Schools.Id.entries.filter { it in on }) }.testTag("mine_save").padding(vertical = 5.dp))
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(H2Gold).clickable(role = Role.Button) { onSave(on) }.testTag("mine_save").padding(vertical = 5.dp))
     }
 }
 
+/** The headings of the indicators. */
+private val SECTIONS = listOf(listOf(Indicators.Fam.TREND), listOf(Indicators.Fam.MOMENTUM), listOf(Indicators.Fam.VOLUME), listOf(Indicators.Fam.STRENGTH, Indicators.Fam.VOLATILITY))
+@Composable
+private fun section(fs: List<Indicators.Fam>) = stringResource(if (fs.size > 1) R.string.sch_i_s_other else SchoolStore.family(fs[0]))
+
 /** Every touch puts an indicator on the chart or takes it away. */
 @Composable
-private fun IndicatorList(m: Modifier, asset: String, on: List<Indicators.Id>, entitled: Boolean, onOther: () -> Unit, onRead: () -> Unit, onPay: () -> Unit, onSet: (List<Indicators.Id>) -> Unit) {
+private fun IndicatorList(m: Modifier, asset: String, open: String, on: List<Indicators.Id>, entitled: Boolean, onOther: () -> Unit, onRead: () -> Unit, onPay: () -> Unit, onMerge: (String) -> Unit, onSet: (List<Indicators.Id>) -> Unit) {
     val ctx = LocalContext.current
     var full by remember { mutableStateOf(false) }
     SideBox(m, 1, onOther, onRead, foot = {
@@ -251,9 +275,9 @@ private fun IndicatorList(m: Modifier, asset: String, on: List<Indicators.Id>, e
                 modifier = Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(H2Gold).clickable(role = Role.Button, onClick = onRead).testTag("ind_go").padding(vertical = 5.dp))
             Chip(stringResource(R.string.sch_i_clear), false) { full = false; onSet(emptyList()) } }
     }) {
-        val other = stringResource(R.string.sch_i_s_other)
-        listOf(listOf(Indicators.Fam.TREND), listOf(Indicators.Fam.MOMENTUM), listOf(Indicators.Fam.VOLUME), listOf(Indicators.Fam.STRENGTH, Indicators.Fam.VOLATILITY)).forEach { fs ->
-            Head(if (fs.size > 1) other else stringResource(SchoolStore.family(fs[0])), if (fs[0] == Indicators.Fam.VOLUME) stringResource(R.string.sch_i_coins) else "")
+        MergeButtons(open == IALL, open == IMINE, entitled, "ind", { onMerge(IALL) }) { onMerge(IMINE) }
+        SECTIONS.forEach { fs ->
+            Head(section(fs), if (fs[0] == Indicators.Fam.VOLUME) stringResource(R.string.sch_i_coins) else "")
             Indicators.Id.entries.filter { it.fam in fs }.chunked(3).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 row.forEach { id -> val lock = !entitled && !id.free; val off = id.coins && asset == "XAU"
                     Item(SchoolStore.name(ctx, id), id in on, lock, Modifier.weight(1f).testTag("ind_" + id.name), tight = true, off = off, role = Role.Checkbox) {
@@ -376,7 +400,7 @@ private fun SchoolView(asset: String, frame: String, key: String, ids: List<Scho
                 if (now != null) {
                     now.one?.let { r -> if (!r.seen) T(stringResource(R.string.sch_nothing), SDim, w = FontWeight.Bold)
                         r.say.forEach { T(SchoolStore.text(ctx, it), z = 12.5.sp) }; r.cancel?.let { T(SchoolStore.text(ctx, it), Color(0xFFFFC878), 12.sp) } }
-                    now.all?.let { T((if (key == MINE) "⭐ " else "🧠 ") + title, SDim, 11.sp); MergedPanel(it, now.b.v != null) }
+                    now.all?.let { T((if (key == MINE) "⭐ $title" else "🧠 $title · " + stringResource(R.string.sch_g_both)), SDim, 11.sp); MergedPanel(it, now.b.v != null) }
                     // one line that compares the three frames
                     T(SchoolStore.FRAMES.map { f -> stringResource(SchoolStore.frameName(f)) + ": " + (reads[f]?.let { x -> stringResource(if (x.one?.seen == false) R.string.sch_nothing else SchoolStore.view(x.vote)) } ?: "…") }
                         .joinToString("  ·  "), SDim, 11.5.sp)
@@ -501,20 +525,26 @@ private fun leanInd(m: Indicators.Sum) = when { m.fams.isEmpty() -> R.string.sch
 private fun strengthInd(m: Indicators.Sum) = when { m.strength > 0 -> R.string.sch_i_t_strong; m.strength < 0 -> R.string.sch_i_t_weak; else -> null }
 
 @Composable
-private fun IndicatorView(asset: String, frame: String, ids: List<Indicators.Id>, entitled: Boolean, bars: Map<String, Schools.Bars>, fail: ErrorKind?, live: Double?, tick: Int, list: (@Composable (Modifier) -> Unit)?, onAsset: (String) -> Unit,
-                          onFrame: (String) -> Unit, onList: () -> Unit, onRead: () -> Unit, onClose: () -> Unit, onRetry: () -> Unit, onPay: () -> Unit, onNumbers: () -> Unit) {
-    val ctx = LocalContext.current
-    class Read(val b: Schools.Bars, val l: List<Indicators.Out>) { val sum = Indicators.sum(l); val draws = l.flatMap { it.draws }; val panels = Indicators.panels(l) }
-    val made by produceState<Pair<String, Map<String, Read>>>("" to emptyMap(), asset, ids, tick, bars["$asset/H1"], bars["$asset/H4"], bars["$asset/D1"]) {
-        val old = if (value.first == asset) value.second else emptyMap(); val out = LinkedHashMap(old)
+private fun IndicatorView(asset: String, frame: String, key: String, ids: List<Indicators.Id>, entitled: Boolean, bars: Map<String, Schools.Bars>, fail: ErrorKind?, live: Double?, tick: Int, list: (@Composable (Modifier) -> Unit)?, onAsset: (String) -> Unit,
+                          onFrame: (String) -> Unit, onList: () -> Unit, onRead: () -> Unit, onClose: () -> Unit, onRetry: () -> Unit, onPay: () -> Unit, onMine: () -> Unit, onNumbers: () -> Unit) {
+    val ctx = LocalContext.current; val merging = key != IND
+    // a merge reads many indicators and draws the few the trader touches (five at most, or the candles would vanish)
+    var picks by rememberSaveable(key, ids.size) { mutableStateOf(listOf(Indicators.Id.EMA, Indicators.Id.RSI).filter { it in ids }.ifEmpty { ids.take(2) }.map { it.name }) }
+    val drawn = if (merging) ids.filter { it.name in picks } else ids
+    var full by remember { mutableStateOf(false) }
+    class Read(val b: Schools.Bars, val l: List<Indicators.Out>) { val sum = Indicators.sum(l); val all = Indicators.merge(l); val lean get() = if (merging) all.lean else sum.lean }
+    val made by produceState<Pair<String, Map<String, Read>>>("" to emptyMap(), asset, key, ids, tick, bars["$asset/H1"], bars["$asset/H4"], bars["$asset/D1"]) {
+        val old = if (value.first == asset + key) value.second else emptyMap(); val out = LinkedHashMap(old)
         for (f in listOf(frame) + (SchoolStore.FRAMES - frame)) { withContext(Dispatchers.Default) { bars["$asset/$f"]?.let { it.slice(maxOf(0, it.n - READ), it.n) }?.let { b ->
-            Read(b, ids.map { Indicators.read(it, b, f, SchoolStore.own(ctx, it)) }) } }?.let { out[f] = it }; value = asset to out.toMap() } }
-    val reads = if (made.first == asset) made.second else emptyMap()
+            Read(b, ids.map { Indicators.read(it, b, f, SchoolStore.own(ctx, it)) }) } }?.let { out[f] = it }; value = asset + key to out.toMap() } }
+    val reads = if (made.first == asset + key) made.second else emptyMap()
     val now = reads[frame]?.takeIf { bars["$asset/$frame"] != null }
+    val draws = remember(now, drawn) { now?.l.orEmpty().filter { it.id in drawn }.flatMap { it.draws } }
+    val panels = remember(now, drawn) { Indicators.panels(now?.l.orEmpty().filter { it.id in drawn }) }
     var why by remember(now) { mutableStateOf<Schools.Draw?>(null) }
     var numbers by remember { mutableStateOf(false) }
     val view = remember(asset, frame) { ChartView() }
-    if (numbers) IndicatorNumbers(ids, { numbers = false }, onNumbers)
+    if (numbers) IndicatorNumbers(drawn, { numbers = false }, onNumbers)
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Chip("☰ " + stringResource(R.string.sch_b_i), list != null, Modifier.testTag("menu"), onClick = onList)
@@ -524,9 +554,9 @@ private fun IndicatorView(asset: String, frame: String, ids: List<Indicators.Id>
             }
             if (now != null) Chip(stringResource(R.string.sch_share), false) {
                 val n = view.count.toInt().coerceIn(30, now.b.n); val w = android.graphics.Color.WHITE
-                val head = if (entitled) listOf(listOfNotNull(leanInd(now.sum), strengthInd(now.sum)).joinToString(" ") { ctx.getString(it) } to H2Gold.toArgb()) else emptyList()
-                SchoolStore.share(ctx, asset, frame, ctx.getString(R.string.sch_i_tab_i), head + (now.l.map { o -> SchoolStore.name(ctx, o.id) + ": " + SchoolStore.word(ctx, o) }.chunked(3).map { it.joinToString("  ·  ") to w }),
-                    now.b, now.draws, null, live, now.b.n - n, n, now.panels) }
+                val head = if (merging) listOf(SchoolStore.headline(ctx, now.all.up, now.all.down, now.all.fams.size) to H2Gold.toArgb()) else if (entitled) listOf(listOfNotNull(leanInd(now.sum), strengthInd(now.sum)).joinToString(" ") { ctx.getString(it) } to H2Gold.toArgb()) else emptyList()
+                SchoolStore.share(ctx, asset, frame, ctx.getString(R.string.sch_i_tab_i), head + (if (merging) now.all.fams.map { (f, v) -> ctx.getString(SchoolStore.family(f)) + ": " + ctx.getString(SchoolStore.view(v)) to w } else now.l.map { o -> SchoolStore.name(ctx, o.id) + ": " + SchoolStore.word(ctx, o) }.chunked(3).map { it.joinToString("  ·  ") to w }),
+                    now.b, draws, null, live, now.b.n - n, n, panels) }
             Leave(onClose)
         }
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -537,7 +567,7 @@ private fun IndicatorView(asset: String, frame: String, ids: List<Indicators.Id>
                         T(stringResource(if (fail == ErrorKind.BAD_GOLD_KEY) R.string.sch_key else R.string.sch_err), z = 14.sp, a = TextAlign.Center)
                         Chip(stringResource(R.string.sch_retry), true, onClick = onRetry) }
                     now == null -> Column(horizontalAlignment = Alignment.CenterHorizontally) { CircularProgressIndicator(color = H2Gold); T(stringResource(R.string.sch_loading), SDim) }
-                    else -> LiveChart(now.b, now.draws, null, now.panels, live, why, frame == "D1", face, view) { why = it; if (it != null) onRead() }
+                    else -> LiveChart(now.b, draws, null, panels, live, why, frame == "D1", face, view) { why = it; if (it != null) onRead() }
                 }
             }
             if (list != null) list(Modifier.width(270.dp).fillMaxHeight().clip(RoundedCornerShape(14.dp)))
@@ -545,7 +575,10 @@ private fun IndicatorView(asset: String, frame: String, ids: List<Indicators.Id>
                 .verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 if (ids.isEmpty()) T(SchoolStore.say(ctx, R.string.sch_i_pick, Indicators.MAX), z = 13.sp)
                 if (now != null && ids.isNotEmpty()) {
-                    if (entitled) T(listOfNotNull(leanInd(now.sum), strengthInd(now.sum)).map { stringResource(it) }.joinToString(" "), z = 13.5.sp, w = FontWeight.Bold)
+                    if (merging) { MergedIndicators(now.all, key == IMINE, drawn, full, asset == "XAU", why) { id ->
+                        if (id in drawn) { full = false; picks = picks - id.name; why = null } else if (drawn.size >= Indicators.MAX) full = true
+                        else { picks = drawn.map { it.name } + id.name; why = null; full = false } } }
+                    else { if (entitled) T(listOfNotNull(leanInd(now.sum), strengthInd(now.sum)).map { stringResource(it) }.joinToString(" "), z = 13.5.sp, w = FontWeight.Bold)
                     else Chip(stringResource(R.string.sch_i_sum_lock), false, Modifier.fillMaxWidth(), onClick = onPay)
                     why?.let { q -> Column(Modifier.fillMaxWidth().background(Color(0xFF2A230E), RoundedCornerShape(10.dp)).border(1.dp, H2Gold, RoundedCornerShape(10.dp)).padding(8.dp)) {
                         T(stringResource(R.string.sch_why) + if (q.label.isEmpty()) "" else "  " + ltr(q.label), H2Gold, 13.sp, w = FontWeight.Bold)
@@ -559,10 +592,12 @@ private fun IndicatorView(asset: String, frame: String, ids: List<Indicators.Id>
                             T(SchoolStore.word(ctx, o), if (o.id.fam.votes) tone(o.vote) else Color(0xFF5AD1D8), 11.5.sp, w = FontWeight.Bold) } }
                     }
                     now.sum.twins.forEach { t -> T(SchoolStore.say(ctx, R.string.sch_i_twins, t.joinToString(" · ") { SchoolStore.name(ctx, it) }), SDim, 11.sp, Modifier.padding(top = 3.dp)) }
-                    if (entitled && now.sum.fams.isNotEmpty()) T(SchoolStore.FRAMES.map { f -> stringResource(SchoolStore.frameName(f)) + ": " + (reads[f]?.let { stringResource(SchoolStore.view(it.sum.lean)) } ?: "…") }.joinToString("  ·  "), SDim, 11.5.sp)
-                    T("👆 " + stringResource(R.string.sch_i_hint), SDim, 11.sp)
+                    }
+                    if (entitled && now.sum.fams.isNotEmpty()) T(SchoolStore.FRAMES.map { f -> stringResource(SchoolStore.frameName(f)) + ": " + (reads[f]?.let { stringResource(SchoolStore.view(it.lean)) } ?: "…") }.joinToString("  ·  "), SDim, 11.5.sp)
+                    if (!merging) T("👆 " + stringResource(R.string.sch_i_hint), SDim, 11.sp)
                     T(stringResource(R.string.sch_closed), SDim, 11.sp)
-                    if (ids.any { Indicators.PARAMS[it] != null }) Chip("⚙ " + stringResource(R.string.sch_edit), false, Modifier.fillMaxWidth()) { numbers = true }
+                    if (key == IMINE) Chip("⭐ " + stringResource(R.string.sch_i_mine_edit), false, Modifier.fillMaxWidth(), onClick = onMine)
+                    if (drawn.any { Indicators.PARAMS[it] != null }) Chip("⚙ " + stringResource(R.string.sch_edit), false, Modifier.fillMaxWidth()) { numbers = true }
                 }
                 T(stringResource(R.string.sch_foot), SDim, 10.sp)
             }
@@ -581,4 +616,36 @@ private fun IndicatorNumbers(ids: List<Indicators.Id>, onClose: () -> Unit, onCh
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Chip(stringResource(R.string.sch_reset), false) { ids.forEach { SchoolStore.setOwn(ctx, it, emptyMap()) }; k++; onChange() }
             Chip(stringResource(R.string.sch_done), true, onClick = onClose) }
     }
+}
+
+/** The merge of indicators: three groups, how many stand on each side, and every name draws itself when touched. */
+@Composable
+private fun MergedIndicators(m: Indicators.Merged, mine: Boolean, drawn: List<Indicators.Id>, full: Boolean, gold: Boolean, why: Schools.Draw?, onTouch: (Indicators.Id) -> Unit) {
+    val ctx = LocalContext.current
+    var open by remember { mutableStateOf<Schools.Fam?>(null) }
+    T((if (mine) "⭐ " else "🧠 ") + stringResource(if (mine) R.string.sch_mine else R.string.sch_merge_s) + " · " + stringResource(R.string.sch_i_alone), SDim, 11.sp)
+    if (m.fams.isEmpty()) T(stringResource(R.string.sch_i_only), z = 13.sp)
+    else { T(SchoolStore.headline(ctx, m.up, m.down, m.fams.size), if (m.lean == 0) H2Gold else tone(m.lean), 16.sp, w = FontWeight.Black)
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { m.fams.values.sortedDescending().forEach { v -> Box(Modifier.weight(1f).height(8.dp).background(if (v == 0) Color(0xFF55555E) else tone(v), RoundedCornerShape(4.dp))) } } }
+    why?.let { q -> Column(Modifier.fillMaxWidth().background(Color(0xFF2A230E), RoundedCornerShape(10.dp)).border(1.dp, H2Gold, RoundedCornerShape(10.dp)).padding(8.dp)) {
+        T(stringResource(R.string.sch_why) + if (q.label.isEmpty()) "" else "  " + ltr(q.label), H2Gold, 13.sp, w = FontWeight.Bold); T(SchoolStore.text(ctx, q.why), z = 12.5.sp) } }
+    @Composable
+    fun name(o: Indicators.Out) = Row(Modifier.fillMaxWidth().clickable(role = Role.Checkbox) { onTouch(o.id) }.testTag("mrow_" + o.id.name).padding(start = 9.dp, top = 3.dp, bottom = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+        val on = o.id in drawn; T((if (on) "✓ " else "") + SchoolStore.name(ctx, o.id), if (on) H2Gold else Color(0xFFD8D8DC), 11.5.sp, Modifier.weight(1f), if (on) FontWeight.Bold else FontWeight.Normal)
+        T(SchoolStore.word(ctx, o), if (o.id.fam.votes) tone(o.vote) else Color(0xFF5AD1D8), 11.sp) }
+    m.voices.forEach { (f, l) -> val v = m.fams.getValue(f)
+        Column(Modifier.fillMaxWidth().clickable(role = Role.Button) { open = if (open == f) null else f }.testTag("igrp_" + f.name)) {
+            Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) { T(stringResource(SchoolStore.family(f)), z = 13.sp, w = FontWeight.Bold); Spacer(Modifier.width(6.dp))
+                T(stringResource(SchoolStore.question(f)), SDim, 10.5.sp, Modifier.weight(1f)); T(stringResource(SchoolStore.view(v)), tone(v), 12.5.sp, w = FontWeight.Bold) }
+            T((if (open == f) "▴ " else "▾ ") + SchoolStore.say(ctx, R.string.sch_i_counts, l.count { it.vote > 0 }, l.count { it.vote < 0 }, l.count { it.vote == 0 }), SDim, 10.5.sp) }
+        if (open == f) l.forEach { name(it) }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF26221A))) }
+    if (m.info.isNotEmpty()) { Row { T(section(SECTIONS.last()), z = 13.sp, m = Modifier.weight(1f), w = FontWeight.Bold); T(stringResource(R.string.sch_i_nodir), SDim, 10.5.sp) }; m.info.forEach { name(it) } }
+    val sh = RoundedCornerShape(10.dp)
+    if (m.notes.isNotEmpty()) Column(Modifier.fillMaxWidth().background(Color(0xFF2A1F0D), sh).border(1.dp, Color(0xFFC98A2B), sh).padding(horizontal = 9.dp, vertical = 5.dp)) { m.notes.forEach { T("⚠ " + SchoolStore.text(ctx, it), Color(0xFFFFC878), 12.sp) } }
+    else if (m.fams.size > 1) T(stringResource(R.string.sch_g_ok), SDim, 11.5.sp)
+    if (full) T(SchoolStore.say(ctx, R.string.sch_i_full, Indicators.MAX), Color(0xFFFFC878), 11.sp)
+    T("👆 " + SchoolStore.say(ctx, R.string.sch_i_tap, drawn.size, Indicators.MAX), SDim, 10.5.sp)
+    if (gold) T(stringResource(R.string.sch_g_gold), SDim, 11.sp)
+    T(stringResource(R.string.sch_g_note), SDim, 10.5.sp)
 }

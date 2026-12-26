@@ -2390,4 +2390,10 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="sch_g_note">É o número de grupos de acordo, não uma chance de sucesso.</string>
     <string name="sch_g_gold">O ouro à vista não tem volume central: não há grupo de volume.</string>
     <string name="sch_g_open">Toque em um grupo para ver quem faz parte.</string>
+    <string name="sch_g_both">escolas e indicadores</string>
+    <string name="sch_i_alone">só indicadores</string>
+    <string name="sch_i_counts">%1$s de alta · %2$s de baixa · %3$s neutros</string>
+    <string name="sch_i_tap">Abra um grupo e toque em um nome para desenhá-lo. Desenhados: %1$s de %2$s.</string>
+    <string name="sch_i_mine_min">Escolha pelo menos dois indicadores.</string>
+    <string name="sch_i_mine_edit">Mudar minha mistura</string>
 </resources>

@@ -2390,4 +2390,10 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="sch_g_note">C\'est le nombre de groupes d\'accord, pas une probabilité de réussite.</string>
     <string name="sch_g_gold">L\'or au comptant n\'a pas de volume centralisé : pas de groupe volume.</string>
     <string name="sch_g_open">Touchez un groupe pour voir qui en fait partie.</string>
+    <string name="sch_g_both">écoles et indicateurs</string>
+    <string name="sch_i_alone">indicateurs seuls</string>
+    <string name="sch_i_counts">%1$s haussiers · %2$s baissiers · %3$s neutres</string>
+    <string name="sch_i_tap">Ouvrez un groupe et touchez un nom pour le tracer. Tracés : %1$s sur %2$s.</string>
+    <string name="sch_i_mine_min">Choisissez au moins deux indicateurs.</string>
+    <string name="sch_i_mine_edit">Changer mon mélange</string>
 </resources>
