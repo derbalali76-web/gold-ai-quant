@@ -35,6 +35,7 @@ class SchoolsShots {
     private fun walk(lang: Lang, entitled: Boolean) {
         val c = LanguageStore.wrap(inst.targetContext, lang)
         LocalDecision.load(inst.targetContext.getSharedPreferences("gold_ai_quant", 0), inst.targetContext)
+        rule.activityRule.scenario.onActivity { it.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }; Thread.sleep(3000)
         rule.setContent { CompositionLocalProvider(LocalContext provides c, LocalLayoutDirection provides if (lang.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
             GoldTheme { SchoolsScreen("BTC", entitled) {} } } }
     }
