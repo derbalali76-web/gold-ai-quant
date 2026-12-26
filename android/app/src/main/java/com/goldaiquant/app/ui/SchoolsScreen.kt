@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -66,9 +67,11 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.res.ResourcesCompat
 import com.goldaiquant.app.Account
+import com.goldaiquant.app.AlertRules
 import com.goldaiquant.app.ApiException
 import com.goldaiquant.app.Assets
 import com.goldaiquant.app.ErrorKind
+import com.goldaiquant.app.IndicatorAlerts
 import com.goldaiquant.app.Indicators
 import com.goldaiquant.app.LocalDecision
 import com.goldaiquant.app.LocalWatermark
@@ -80,6 +83,7 @@ import com.goldaiquant.app.Schools
 import com.goldaiquant.app.watermark
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private val SUp = Color(0xFF3FE08A)
@@ -145,6 +149,9 @@ internal fun SchoolsScreen(startAsset: String, entitledForTest: Boolean? = null,
         while (true) { withContext(Dispatchers.IO) { Assets.symbol(asset)?.let { LocalDecision.livePrice(it) } ?: if (asset == "XAU") LocalDecision.goldLive() else null }?.let { value = it }; delay(5_000) } }
 
     if (pay) PaywallDialog { pay = false }
+    var alerts by rememberSaveable { mutableStateOf(false) }          // «تنبيهات المؤشرات» (owner 2026-12-26)
+    val bell = { if (entitled) alerts = true else pay = true }
+    BackHandler(enabled = alerts) { alerts = false }
     val inds = SchoolStore.indicators(ctx).filter { (entitled || it.free) && (!it.coins || asset != "XAU") }
     val list: (@Composable (Modifier) -> Unit)? = when (side) {
         CLOSED -> null
@@ -161,8 +168,9 @@ internal fun SchoolsScreen(startAsset: String, entitledForTest: Boolean? = null,
         .windowInsetsPadding(WindowInsets.displayCutout).padding(horizontal = 10.dp, vertical = 8.dp).testTag("schools")) {
         val shown = if (open == IND || !allowed(open)) IND else open
         val read = (when (shown) { IALL -> Indicators.Id.entries.toList(); IMINE -> SchoolStore.mineInds(ctx); else -> inds }).filter { !it.coins || asset != "XAU" }
-        if (ofIndicators(open)) IndicatorView(asset, frame, shown, read, entitled, bars, fail["$asset/$frame"], live, tick, list, onAsset = { asset = it }, onFrame = { frame = it; SchoolStore.setFrame(ctx, it) },
-            onList = { side = if (side == CLOSED) LIST_IND else CLOSED }, onRead = { side = CLOSED }, onClose = onClose, onRetry = { fail.remove("$asset/$frame"); again++ }, onPay = { pay = true }, onMine = { side = LIST_IMINE }, onNumbers = { tick++ })
+        if (alerts && entitled) AlertsPage(asset, frame, if (shown == IND) inds.firstOrNull()?.name ?: Indicators.Id.EMA.name else shown) { alerts = false }
+        else if (ofIndicators(open)) IndicatorView(asset, frame, shown, read, entitled, bars, fail["$asset/$frame"], live, tick, list, onAsset = { asset = it }, onFrame = { frame = it; SchoolStore.setFrame(ctx, it) },
+            onList = { side = if (side == CLOSED) LIST_IND else CLOSED }, onRead = { side = CLOSED }, onClose = onClose, onRetry = { fail.remove("$asset/$frame"); again++ }, onPay = { pay = true }, onMine = { side = LIST_IMINE }, onBell = bell, onNumbers = { tick++ })
         else {
             val ids = when (open) { ALL -> Schools.Id.entries.toList(); MINE -> SchoolStore.mine(ctx); else -> listOf(Schools.Id.valueOf(open)) }
             SchoolView(asset, frame, open, ids, !allowed(open), bars, fail["$asset/$frame"], live, tick, list, onAsset = { asset = it }, onFrame = { frame = it; SchoolStore.setFrame(ctx, it) },
@@ -526,7 +534,7 @@ private fun strengthInd(m: Indicators.Sum) = when { m.strength > 0 -> R.string.s
 
 @Composable
 private fun IndicatorView(asset: String, frame: String, key: String, ids: List<Indicators.Id>, entitled: Boolean, bars: Map<String, Schools.Bars>, fail: ErrorKind?, live: Double?, tick: Int, list: (@Composable (Modifier) -> Unit)?, onAsset: (String) -> Unit,
-                          onFrame: (String) -> Unit, onList: () -> Unit, onRead: () -> Unit, onClose: () -> Unit, onRetry: () -> Unit, onPay: () -> Unit, onMine: () -> Unit, onNumbers: () -> Unit) {
+                          onFrame: (String) -> Unit, onList: () -> Unit, onRead: () -> Unit, onClose: () -> Unit, onRetry: () -> Unit, onPay: () -> Unit, onMine: () -> Unit, onBell: () -> Unit, onNumbers: () -> Unit) {
     val ctx = LocalContext.current; val merging = key != IND
     // a merge reads many indicators and draws the few the trader touches (five at most, or the candles would vanish)
     var picks by rememberSaveable(key, ids.size) { mutableStateOf(listOf(Indicators.Id.EMA, Indicators.Id.RSI).filter { it in ids }.ifEmpty { ids.take(2) }.map { it.name }) }
@@ -555,6 +563,7 @@ private fun IndicatorView(asset: String, frame: String, key: String, ids: List<I
                 AssetMenu(asset, onAsset)
                 SchoolStore.FRAMES.forEach { f -> Chip(stringResource(SchoolStore.frameName(f)), f == frame, tab = true) { onFrame(f) } }
             }
+            Chip("🔔 " + stringResource(R.string.sch_a_bell) + if (entitled) "" else " 🔒", false, Modifier.testTag("bell"), onClick = onBell)
             if (now != null) Chip(stringResource(R.string.sch_share), false) {
                 val n = view.count.toInt().coerceIn(30, now.b.n); val w = android.graphics.Color.WHITE
                 val head = if (merging) listOf(SchoolStore.headline(ctx, now.all.up, now.all.down, now.all.fams.size) to H2Gold.toArgb()) else if (entitled) listOf(listOfNotNull(leanInd(now.sum), strengthInd(now.sum)).joinToString(" ") { ctx.getString(it) } to H2Gold.toArgb()) else emptyList()
@@ -651,4 +660,83 @@ private fun MergedIndicators(m: Indicators.Merged, mine: Boolean, drawn: List<In
     T("👆 " + SchoolStore.say(ctx, R.string.sch_i_tap, drawn.size, Indicators.MAX), SDim, 10.5.sp)
     if (gold) T(stringResource(R.string.sch_g_gold), SDim, 11.sp)
     T(stringResource(R.string.sch_g_note), SDim, 10.5.sp)
+}
+
+/** «🔔 تنبيهات المؤشرات» (mockup of 2026-12-26): the alerts, a new one, and the last ones sent, side by side. */
+@Composable
+private fun AlertsPage(asset0: String, frame0: String, what0: String, onClose: () -> Unit) {
+    val ctx = LocalContext.current; val app = ctx.applicationContext
+    val v by IndicatorAlerts.version.collectAsState()
+    val list = remember(v) { IndicatorAlerts.load(ctx) }; val log = remember(v) { IndicatorAlerts.log(ctx) }
+    var beat by remember { mutableStateOf(0) }           // back from the phone's settings: the permission is looked at again
+    val life = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    androidx.compose.runtime.DisposableEffect(life) { val o = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) beat++ }
+        life.addObserver(o); onDispose { life.removeObserver(o) } }
+    val allowed = remember(beat, v) { IndicatorAlerts.allowed(ctx) }; val sent = remember(beat, v) { IndicatorAlerts.sentToday(ctx) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    fun changed(read: Boolean) { IndicatorAlerts.changed(app); if (read) scope.launch(Dispatchers.IO) { try { IndicatorAlerts.run(app) } catch (_: Exception) { } } }
+    val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { beat++ }
+    val mine = remember { SchoolStore.mineInds(ctx) }
+    var asset by rememberSaveable { mutableStateOf(asset0) }; var frame by rememberSaveable { mutableStateOf(frame0) }
+    var want by rememberSaveable { mutableStateOf(0) }; var what by rememberSaveable { mutableStateOf(what0) }
+    var note by remember { mutableStateOf(0) }           // why it was not saved
+    fun can(w: String) = !(asset == "XAU" && AlertRules.coins(w)) && !(w == AlertRules.MINE && mine.size < 2)
+    if (!can(what)) what = AlertRules.ALL
+    @Composable
+    fun Card(m: Modifier, foot: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) = Column(m.fillMaxHeight().background(SCard, RoundedCornerShape(14.dp)).border(1.dp, SEdge, RoundedCornerShape(14.dp))
+        .padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp), content = content); foot?.invoke() }
+    Column(Modifier.fillMaxSize().testTag("alerts"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) { T("🔔 " + stringResource(R.string.sch_a_title), H2Gold, 16.sp, Modifier.weight(1f), FontWeight.Black); Leave(onClose) }
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Card(Modifier.weight(1f)) {
+                T(stringResource(R.string.sch_a_mine), H2Gold, 14.sp, w = FontWeight.Bold)
+                T(SchoolStore.say(ctx, R.string.sch_a_rule, sent, AlertRules.A_DAY), SDim, 10.5.sp)
+                if (!allowed && list.isNotEmpty()) Column(Modifier.fillMaxWidth().background(Color(0xFF2A1F0D), RoundedCornerShape(10.dp)).border(1.dp, Color(0xFFC98A2B), RoundedCornerShape(10.dp)).padding(8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    T("⚠ " + stringResource(R.string.sch_a_off), Color(0xFFFFC878), 11.5.sp)
+                    Chip(stringResource(R.string.sch_a_allow), true) { try { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.packageName)) } catch (_: Exception) { } } }
+                if (list.isEmpty()) T(stringResource(R.string.sch_a_none), z = 12.5.sp)
+                list.forEach { a -> Row(Modifier.fillMaxWidth().background(Color(0xFF1A1A20), RoundedCornerShape(10.dp)).padding(start = 9.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) { T(IndicatorAlerts.name(ctx, a.what), if (a.on) Color.White else SDim, 12.5.sp, w = FontWeight.Bold)
+                        T(IndicatorAlerts.place(ctx, a.asset, a.frame) + if (a.want == 0) "" else " · " + stringResource(if (a.want > 0) R.string.sch_a_up else R.string.sch_a_dn), SDim, 10.5.sp)
+                        if (a.on) T(if (a.asset == "XAU" && LocalDecision.tdKey.isNullOrBlank()) stringResource(R.string.sch_key) else SchoolStore.say(ctx, R.string.sch_a_now, if (a.bar == 0L) "…" else IndicatorAlerts.side(ctx, a.what, a.now)), if (a.bar == 0L) SDim else tone(a.now), 10.5.sp) }
+                    val nm = IndicatorAlerts.name(ctx, a.what); val del = stringResource(R.string.sch_a_del) + " " + nm
+                    androidx.compose.material3.Switch(a.on, { IndicatorAlerts.set(ctx, a.id, it); changed(it) }, Modifier.semantics { contentDescription = nm }.testTag("al_on_" + a.what).scale(0.75f),
+                        colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = H2Gold, checkedThumbColor = Color(0xFF1A1406)))
+                    Text("✕", color = Color(0xFFCCCCCC), fontSize = 15.sp, modifier = Modifier.clickable(role = Role.Button) { IndicatorAlerts.remove(ctx, a.id); note = 0; changed(false) }.semantics { contentDescription = del }.testTag("al_del_" + a.what).padding(8.dp)) } }
+                T(stringResource(R.string.sch_a_when), SDim, 10.5.sp)
+            }
+            Card(Modifier.weight(1.15f), foot = {
+                if (note != 0) T(SchoolStore.say(ctx, note, AlertRules.MAX), Color(0xFFFFC878), 11.sp)
+                T(IndicatorAlerts.name(ctx, what) + " · " + IndicatorAlerts.place(ctx, asset, frame), z = 11.5.sp, m = Modifier.fillMaxWidth(), w = FontWeight.Bold, a = TextAlign.Center)
+                Text(stringResource(R.string.sch_a_save), color = Color(0xFF1A1406), fontFamily = Cairo, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(H2Gold).clickable(role = Role.Button) {
+                        val a = AlertRules.Alert(System.currentTimeMillis(), what, asset, frame, if (AlertRules.indicator(what)?.fam?.votes == false) 0 else want)
+                        if (IndicatorAlerts.add(ctx, a)) { note = 0; changed(true); if (android.os.Build.VERSION.SDK_INT >= 33 && !allowed) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
+                        else note = if (list.any { it.same(a) }) R.string.sch_a_same else R.string.sch_a_full
+                    }.testTag("al_save").padding(vertical = 6.dp)) }) {
+                T(stringResource(R.string.sch_a_new), H2Gold, 14.sp, w = FontWeight.Bold)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Assets.watched(ctx.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)).let { if (asset0 in it) it else it + asset0 }.forEach { a -> Chip(stringResource(Assets.nameRes(a)), a == asset, Modifier.testTag("al_a_$a")) { asset = a; note = 0 } } }
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { SchoolStore.FRAMES.forEach { f -> Chip(stringResource(SchoolStore.frameName(f)), f == frame, Modifier.testTag("al_f_$f")) { frame = f; note = 0 } } }
+                if (AlertRules.indicator(what)?.fam?.votes != false) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    listOf(0 to R.string.sch_a_both, 1 to R.string.sch_a_up, -1 to R.string.sch_a_dn).forEach { (k, t) -> Chip(stringResource(t), k == want, Modifier.testTag("al_w_$k")) { want = k; note = 0 } } }
+                @Composable
+                fun Pick(w: String, m: Modifier, icon: String = "") = Item(icon + IndicatorAlerts.name(ctx, w), w == what, false, m.testTag("al_p_$w"), off = !can(w), tight = true) { what = w; note = 0 }
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { Pick(AlertRules.ALL, Modifier.weight(1f), "🧠 "); Pick(AlertRules.MINE, Modifier.weight(1f), "⭐ ") }
+                AlertRules.GROUPS.forEach { Pick(it.first, Modifier.fillMaxWidth()) }
+                SECTIONS.forEach { fs -> Head(section(fs), if (fs[0] == Indicators.Fam.VOLUME) stringResource(R.string.sch_i_coins) else "")
+                    Indicators.Id.entries.filter { it.fam in fs }.chunked(3).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { row.forEach { Pick(it.name, Modifier.weight(1f)) }; repeat(3 - row.size) { Spacer(Modifier.weight(1f)) } } } }
+            }
+            Card(Modifier.weight(1f)) {
+                T(stringResource(R.string.sch_a_last), H2Gold, 14.sp, w = FontWeight.Bold)
+                if (log.isEmpty()) T(stringResource(R.string.sch_a_nolog), SDim, 12.sp)
+                log.forEach { e -> Column(Modifier.fillMaxWidth().background(Color(0xFF1A1A20), RoundedCornerShape(10.dp)).padding(horizontal = 9.dp, vertical = 5.dp)) {
+                    T(IndicatorAlerts.line(ctx, e), if (AlertRules.indicator(e.what)?.fam?.votes == false) Color(0xFF5AD1D8) else tone(e.side), 12.sp, w = FontWeight.Bold)
+                    T(IndicatorAlerts.place(ctx, e.asset, e.frame), SDim, 10.5.sp); T(IndicatorAlerts.foot(ctx, e), SDim, 10.5.sp)
+                    if (e.quiet) T(stringResource(R.string.sch_a_quiet), SDim, 10.sp) } }
+                T(stringResource(R.string.sch_foot), SDim, 10.sp)
+            }
+        }
+    }
 }
