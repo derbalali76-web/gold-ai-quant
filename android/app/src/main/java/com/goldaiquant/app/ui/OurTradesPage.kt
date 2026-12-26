@@ -62,9 +62,21 @@ private fun head(opened: String, kind: String?): String =
         else -> " · " + stringResource(R.string.ot_kind_dip)
     }
 
+/** «سجلنا» (owner 2026-12-26): the two pages of our record behind one door. */
+@Composable
+internal fun OursTabs(calls: Boolean, onTrades: () -> Unit, onCalls: () -> Unit) {
+    Row(Modifier.fillMaxWidth().background(Color(0xFF16161B), RoundedCornerShape(14.dp)).padding(4.dp)) {
+        listOf(Triple(R.string.ot_title, !calls, onTrades), Triple(R.string.rec_title, calls, onCalls)).forEach { (t, on, go) ->
+            Text(stringResource(t), color = if (on) Color(0xFF111111) else TextDim, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f).background(if (on) H2Gold else Color.Transparent, RoundedCornerShape(10.dp))
+                    .clickable(role = Role.Tab) { if (!on) go() }.padding(vertical = 8.dp))
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun OurTradesPage(startAsset: String, livePx: (String) -> Double? = { null }, onClose: () -> Unit) {
+internal fun OurTradesPage(startAsset: String, livePx: (String) -> Double? = { null }, onCalls: () -> Unit = {}, onClose: () -> Unit) {
     // owner 2026-12-23 («سعر الصفقات لا يتبع السعر اللحظي»): an open trade shows the live price, not the last hourly close
     var tick by remember { mutableStateOf(0L) }
     LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(5_000); tick = System.currentTimeMillis() } }
@@ -77,7 +89,8 @@ internal fun OurTradesPage(startAsset: String, livePx: (String) -> Double? = { n
     var period by remember { mutableStateOf(0) }   // owner 2026-12-23 (mockup «نعم»): 0 all, 1 today, 2 this week, 3 this month
     var pick by remember { mutableStateOf(false) }
     val name = stringResource(Assets.nameRes(asset))
-    FullPage(stringResource(R.string.ot_title), onClose) {
+    FullPage(stringResource(R.string.sch_ours), onClose) {
+        OursTabs(calls = false, onTrades = {}, onCalls = onCalls)
         Row(Modifier.fillMaxWidth().background(Color(0xFF16140E), RoundedCornerShape(14.dp)).padding(4.dp)) {
             listOf(stringResource(R.string.os_side_buy) to stringResource(R.string.sa_cash),
                    stringResource(R.string.os_side_sell) to stringResource(R.string.sa_hold)).forEachIndexed { k, (l, sub) ->

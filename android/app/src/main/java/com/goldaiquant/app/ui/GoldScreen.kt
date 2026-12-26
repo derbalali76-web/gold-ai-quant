@@ -412,6 +412,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                 H2Bottom(s, radar, stringResource(R.string.j_tile_sub, jOpen), onRadar = { sheet = Sheet.RadarSheet },
                     onRecord = { sheet = Sheet.TrustSheet }, onJournal = { sheet = Sheet.JournalSheet },
                     onFollow = { sheet = Sheet.FollowSheet },
+                    onSchools = { com.goldaiquant.app.SchoolsActivity.open(ctxM, s.asset) },
                     onMarket = { sheet = if (com.goldaiquant.app.Account.entitled(ctxM)) Sheet.MarketSheet else Sheet.Paywall },
                     marketSub = remember(sheet, s.asset) {
                         com.goldaiquant.app.MarketBrief.parse(jp.getString("mk_brief_" + s.asset, null), "en")?.at
@@ -452,7 +453,8 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             s.position == "HOLD") { sheet = null }
         Sheet.Settings -> SettingsScreen(s, lang, onLanguage, onNotify, onAlertAsset,
             onHow = { sheet = Sheet.HowSheet }, onTdKey = onTdKey) { sheet = null }
-        Sheet.FollowSheet -> OurTradesPage(s.asset, { a -> s.live[a]?.price ?: if (a == s.asset) shownQPx(s, d) else null }) { sheet = null }
+        Sheet.FollowSheet -> OurTradesPage(s.asset, { a -> s.live[a]?.price ?: if (a == s.asset) shownQPx(s, d) else null },
+            onCalls = { sheet = Sheet.TrustSheet }) { sheet = null }
         Sheet.BestBuy -> BestBuyPage(selected, onPick = { a -> sheet = null; onAssetPick(a) }) { sheet = null }   // 2026-12-09: «صفقاتنا» replaces «ماذا لو اتبعت التطبيق»
         Sheet.HowSheet -> HowDialog { sheet = null }
         Sheet.ScalpSheet -> if (d != null) ScalpDialog(d) { sheet = null }
@@ -1836,6 +1838,11 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
             if (tick != null) Text("● " + stringResource(R.string.live_badge), color = BuyGreen, fontSize = 12.sp,
                 modifier = Modifier.background(Color(0xFF1D3B25), RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 2.dp))
         }
+        // owner 2026-12-26: a second door to «مدارس التحليل», for the asset on this page
+        val ctxSc = LocalContext.current
+        Text(stringResource(R.string.sch_title) + "  ⟲", color = Color.Black, fontFamily = Cairo, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().background(Gold, RoundedCornerShape(12.dp)).clickable(role = Role.Button) {
+                com.goldaiquant.app.SchoolsActivity.open(ctxSc, s.asset) }.padding(vertical = 7.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("HOURS" to R.string.h_hours, "WEEK" to R.string.h_week, "MONTH" to R.string.h_month).forEach { (k, label) ->
                 val on = hz == k
@@ -2425,7 +2432,8 @@ private fun RecordPage(rows: List<BriefRow>, ranges: List<RangeRow>, onMore: () 
                 Box(circle.clickable(role = Role.Button, onClickLabel = stringResource(R.string.close), onClick = onClose),
                     contentAlignment = Alignment.Center) { Text("→", color = WaitGold, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
             }
-            // 2026-12-16 (owner): no «صفقاتنا» door here — it has its own tile on the home screen
+            // owner 2026-12-26 («سجلنا»): one door on the home screen, two tabs — our trades and our forecasts
+            OursTabs(calls = true, onTrades = onTrades) {}
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(stringResource(R.string.rec_q), color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
                 Text(stringResource(R.string.rec_rng_sub), color = TextDim, fontSize = 13.sp, textAlign = TextAlign.Center)
