@@ -90,6 +90,9 @@ private fun tone(v: Int) = if (v > 0) SUp else if (v < 0) SDn else SDim
 /** Bars shown at first, and bars the schools read (the same number the past test uses). */
 private const val SHOWN = 110
 private const val READ = SchoolTest.WINDOW
+/** «اختبر هذه المدرسة» is built and checked but hidden (owner 2026-12-26): on 2018-2026 candles no school clearly beat
+ *  chance. While it is hidden, no text anywhere may say or suggest that a school predicts the market. */
+private const val SHOW_TEST = false
 
 /** What is open: a school, everything merged, or the trader's own mix. */
 private const val ALL = "ALL"
@@ -220,7 +223,7 @@ private fun SchoolView(asset: String, frame: String, key: String, ids: List<Scho
     var count by remember(asset, frame) { mutableStateOf(SHOWN.toFloat()) }
     var back by remember(asset, frame) { mutableStateOf(0f) }
     if (numbers && single != null) NumbersDialog(single, { numbers = false }) { onNumbers() }
-    if (test && single != null) TestDialog(asset, frame, single) { test = false }
+    if (SHOW_TEST && test && single != null) TestDialog(asset, frame, single) { test = false }
 
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -283,7 +286,7 @@ private fun SchoolView(asset: String, frame: String, key: String, ids: List<Scho
                     T(stringResource(R.string.sch_closed), SDim, 11.sp)
                     if (why == null && draws.isNotEmpty()) T("👆 " + stringResource(R.string.sch_why_hint), SDim, 11.sp)
                     if (single != null && Schools.PARAMS[single] != null) Chip("⚙ " + stringResource(R.string.sch_edit), false, Modifier.fillMaxWidth()) { numbers = true }
-                    if (single != null) Chip("🧪 " + stringResource(R.string.sch_test), false, Modifier.fillMaxWidth()) { test = true }
+                    if (SHOW_TEST && single != null) Chip("🧪 " + stringResource(R.string.sch_test), false, Modifier.fillMaxWidth()) { test = true }
                 }
                 if (key == MINE && !locked) Chip("⭐ " + stringResource(R.string.sch_mine_sub), false, Modifier.fillMaxWidth(), onClick = onMine)
                 T(stringResource(R.string.sch_foot), SDim, 10.sp)
