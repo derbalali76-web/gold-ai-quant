@@ -82,14 +82,14 @@ private fun SignInScreen(onDone: () -> Unit) {
         val free by MinBuild.free.collectAsState()
         val lead = when (free) {
             "" -> null
-            "before" -> stringResource(R.string.fr_before)
-            else -> com.goldaiquant.app.FreeUse.day(free, locale())?.let { stringResource(R.string.fr_until, it) }
+            "before" -> stringResource(R.string.fl_before)
+            else -> com.goldaiquant.app.FreeUse.day(free, locale())?.let { stringResource(R.string.fl_until, it) }
         }
         Column(Modifier.fillMaxWidth().padding(vertical = 22.dp).background(Color(0xFF13241A), rb)
             .border(1.dp, Color(0xFF2E6B42), rb).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(lead?.let { "🎁 $it" } ?: stringResource(R.string.acc_trial_free), color = AGreen, fontSize = 16.sp,
                 fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-            if (lead != null) Text(stringResource(R.string.fr_sub), color = Color(0xFFD8D2C6), fontSize = 13.sp,
+            if (lead != null) Text(stringResource(R.string.fl_sub), color = Color(0xFFD8D2C6), fontSize = 13.sp,
                 textAlign = TextAlign.Center, lineHeight = 20.sp, modifier = Modifier.padding(top = 4.dp))
         }
         Row(Modifier.fillMaxWidth().background(Color.White, rb).clickable(enabled = !busy) {
@@ -198,8 +198,8 @@ internal fun locale(): java.util.Locale = androidx.compose.ui.platform.LocalConf
 @Composable
 internal fun freeText(s: Account.Status?): String? = when {
     s == null || !s.launchFree -> null
-    !s.launched -> stringResource(R.string.fr_before)
-    else -> com.goldaiquant.app.FreeUse.day(s.trialEnds, locale())?.let { stringResource(R.string.fr_until, it) }
+    !s.launched -> stringResource(R.string.fl_before)
+    else -> com.goldaiquant.app.FreeUse.day(s.trialEnds, locale())?.let { stringResource(R.string.fl_until, it) }
 }
 
 /** A thin strip on the home screen while the trial runs. */
@@ -255,7 +255,7 @@ fun PaywallDialog(onClose: () -> Unit) {
             val gb = RoundedCornerShape(12.dp)
             Column(Modifier.fillMaxWidth().background(Color(0xFF13241A), gb).border(1.dp, Color(0xFF2E6B42), gb).padding(11.dp)) {
                 Text(it, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text(stringResource(R.string.fr_no_need), color = Color(0xFFD8D2C6), fontSize = 13.sp, lineHeight = 20.sp,
+                Text(stringResource(R.string.fl_no_need), color = Color(0xFFD8D2C6), fontSize = 13.sp, lineHeight = 20.sp,
                     modifier = Modifier.padding(top = 3.dp))
             }
         }
@@ -360,16 +360,16 @@ fun TrialReminder(onFreeEnds: () -> Unit, onOpen: () -> Unit) {
 internal fun FreeEndsDialog(onPlans: () -> Unit, onClose: () -> Unit) {
     val st by Account.status.collectAsState()
     val day = com.goldaiquant.app.FreeUse.day(st?.trialEnds, locale()) ?: ""
-    DialogFrame(stringResource(R.string.fr_ends, day), onClose) {
-        Text(stringResource(R.string.fr_stays), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-        for (r in listOf(R.string.fr_s1, R.string.fr_s2, R.string.fr_s3, R.string.fr_s4))
+    DialogFrame(stringResource(R.string.fl_ends, day), onClose) {
+        Text(stringResource(R.string.fl_stays), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        for (r in listOf(R.string.fl_s1, R.string.fl_s2, R.string.fl_s3, R.string.fl_s4))
             Text("✓ " + stringResource(r), color = Color(0xFFD8D2C6), fontSize = 14.sp, lineHeight = 22.sp)
-        Text(stringResource(R.string.fr_rest), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+        Text(stringResource(R.string.fl_rest), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
         val rb = RoundedCornerShape(12.dp)
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.fr_ok), color = Color(0xFF2A2006), fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+            Text(stringResource(R.string.fl_ok), color = Color(0xFF2A2006), fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f).background(AGold, rb).clickable(onClick = onClose).padding(11.dp))
-            Text(stringResource(R.string.fr_plans), color = AGold, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+            Text(stringResource(R.string.fl_plans), color = AGold, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f).border(1.dp, AGold, rb).clickable(onClick = onPlans).padding(11.dp))
         }
     }
