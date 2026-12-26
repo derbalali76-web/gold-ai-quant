@@ -28,6 +28,7 @@ jobs:
             adb shell settings put secure immersive_mode_confirmations confirmed
             ./gradlew --no-daemon connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.goldaiquant.app.AlertShots || touch failed
             mkdir -p shots && adb shell ls /data/local/tmp/ | grep sc_ | tr -d '\r' | xargs -I{} adb pull /data/local/tmp/{} shots/
+            grep -rhoE '(Exception|Error|IllegalState)[^<]{0,900}' app/build/outputs/androidTest-results/connected --include=*.xml | head -12
             cp -r app/build/reports/androidTests shots/ || true
       - uses: actions/upload-artifact@v5
         if: always()
