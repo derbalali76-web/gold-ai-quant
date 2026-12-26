@@ -47,7 +47,7 @@ class SideShots {
         tap("menu"); shot("menu"); tap("tab_1"); shot("inds"); list("ind_SUPERTREND"); list("ind_STOCH"); list("ind_ADX"); shot("inds5"); list("ind_MACD"); shot("full")
         for (y in 4..14) { rule.onNodeWithTag("sch_chart").performTouchInput { click(Offset(width * 0.27f, height * y / 20f)) }; rule.mainClock.advanceTimeBy(800); rule.waitForIdle()
             if (rule.onAllNodes(hasText(c.getString(R.string.sch_why), substring = true)).fetchSemanticsNodes().isNotEmpty()) break }
-        shot("why"); tap("menu"); tap("ind_go"); shot("read"); tap("menu"); tap("tab_0"); shot("back_to_school"); tap("sch_mine"); shot("mine"); list("mine_FIB"); list("mine_SMC"); list("mine_CLASSIC"); tap("mine_save"); shot("mixed")
-        tap("menu"); tap("sch_all"); shot("all"); tap("menu"); tap("tab_1"); rule.onNode(hasText(c.getString(R.string.sch_i_clear))).performClick(); shot("cleared") }
+        shot("why"); tap("menu"); tap("ind_go"); shot("read"); tap("menu"); tap("tab_0"); shot("back_to_school"); tap("sch_mine"); shot("mine"); list("mine_FIB"); list("mine_SMC"); list("mine_CLASSIC"); tap("mine_save"); shot("mixed"); Thread.sleep(2000); shot("mixed2")
+        tap("menu"); tap("sch_all"); shot("all"); Thread.sleep(3000); shot("all2"); tap("menu"); tap("tab_1"); rule.onNode(hasText(c.getString(R.string.sch_i_clear))).performClick(); shot("cleared") }
     @Test fun frenchFree() { start(Lang.FR, false); chart(); shot("fr_first"); tap("tab_1"); shot("fr_ind") }
 }

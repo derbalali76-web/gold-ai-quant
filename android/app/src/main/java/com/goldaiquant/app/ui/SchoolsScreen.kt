@@ -301,8 +301,13 @@ private fun SchoolView(asset: String, frame: String, key: String, ids: List<Scho
     fun read(f: String): Read? { val b = bars["$asset/$f"]?.let { it.slice(maxOf(0, it.n - READ), it.n) } ?: return null
         val r = ids.map { Schools.read(it, b, f, SchoolStore.own(ctx, it)) }
         return if (single != null) Read(b, r.first(), null) else Read(b, null, Schools.merge(r, b)) }
-    val reads by produceState<Map<String, Read>>(emptyMap(), asset, key, tick, locked, bars["$asset/H1"], bars["$asset/H4"], bars["$asset/D1"]) {
-        value = if (locked) emptyMap() else withContext(Dispatchers.Default) { SchoolStore.FRAMES.mapNotNull { f -> read(f)?.let { f to it } }.toMap() } }
+    // a reading carries the name of what it was made for: the last school's words never stand under the next one's title
+    val want = "$asset/$key/$tick/" + ids.joinToString(",")
+    val made by produceState<Pair<String, Map<String, Read>>>("" to emptyMap(), want, locked, bars["$asset/H1"], bars["$asset/H4"], bars["$asset/D1"]) {
+        if (locked) { value = want to emptyMap(); return@produceState }
+        val out = LinkedHashMap<String, Read>()       // the open frame first, so it is there at once
+        for (f in listOf(frame) + (SchoolStore.FRAMES - frame)) { withContext(Dispatchers.Default) { read(f) }?.let { out[f] = it }; value = want to out.toMap() } }
+    val reads = if (made.first == want) made.second else emptyMap()
     val now = reads[frame]?.takeIf { bars["$asset/$frame"] != null }
     val draws = remember(now) { now?.one?.draws ?: now?.all?.let { SchoolStore.draws(ctx, it) }.orEmpty() }
     var why by remember(now) { mutableStateOf<Schools.Draw?>(null) }
@@ -334,6 +339,8 @@ private fun SchoolView(asset: String, frame: String, key: String, ids: List<Scho
                     now == null && fail != null -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(16.dp)) {
                         T(stringResource(if (fail == ErrorKind.BAD_GOLD_KEY) R.string.sch_key else R.string.sch_err), z = 14.sp, a = TextAlign.Center)
                         Chip(stringResource(R.string.sch_retry), true, onClick = onRetry) }
+                    now == null && bars["$asset/$frame"] != null -> { val b = remember(bars["$asset/$frame"]) { bars.getValue("$asset/$frame").let { it.slice(maxOf(0, it.n - READ), it.n) } }
+                        LiveChart(b, emptyList(), null, emptyList(), live, null, frame == "D1", face, view) {} }
                     now == null -> Column(horizontalAlignment = Alignment.CenterHorizontally) { CircularProgressIndicator(color = H2Gold); T(stringResource(R.string.sch_loading), SDim) }
                     else -> LiveChart(now.b, draws, now.one?.osc, emptyList(), live, why, frame == "D1", face, view) { why = it; if (it != null) onRead() }
                 }
@@ -471,9 +478,11 @@ private fun IndicatorView(asset: String, frame: String, ids: List<Indicators.Id>
                           onFrame: (String) -> Unit, onList: () -> Unit, onRead: () -> Unit, onClose: () -> Unit, onRetry: () -> Unit, onPay: () -> Unit, onNumbers: () -> Unit) {
     val ctx = LocalContext.current
     class Read(val b: Schools.Bars, val l: List<Indicators.Out>) { val sum = Indicators.sum(l); val draws = l.flatMap { it.draws }; val panels = Indicators.panels(l) }
-    val reads by produceState<Map<String, Read>>(emptyMap(), asset, ids, tick, bars["$asset/H1"], bars["$asset/H4"], bars["$asset/D1"]) {
-        value = withContext(Dispatchers.Default) { SchoolStore.FRAMES.mapNotNull { f -> bars["$asset/$f"]?.let { it.slice(maxOf(0, it.n - READ), it.n) }?.let { b ->
-            f to Read(b, ids.map { Indicators.read(it, b, f, SchoolStore.own(ctx, it)) }) } }.toMap() } }
+    val made by produceState<Pair<String, Map<String, Read>>>("" to emptyMap(), asset, ids, tick, bars["$asset/H1"], bars["$asset/H4"], bars["$asset/D1"]) {
+        val old = if (value.first == asset) value.second else emptyMap(); val out = LinkedHashMap(old)
+        for (f in listOf(frame) + (SchoolStore.FRAMES - frame)) { withContext(Dispatchers.Default) { bars["$asset/$f"]?.let { it.slice(maxOf(0, it.n - READ), it.n) }?.let { b ->
+            Read(b, ids.map { Indicators.read(it, b, f, SchoolStore.own(ctx, it)) }) } }?.let { out[f] = it }; value = asset to out.toMap() } }
+    val reads = if (made.first == asset) made.second else emptyMap()
     val now = reads[frame]?.takeIf { bars["$asset/$frame"] != null }
     var why by remember(now) { mutableStateOf<Schools.Draw?>(null) }
     var numbers by remember { mutableStateOf(false) }
