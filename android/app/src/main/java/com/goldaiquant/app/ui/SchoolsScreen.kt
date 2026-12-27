@@ -209,6 +209,7 @@ private fun SideBox(m: Modifier, tab: Int, onOther: () -> Unit, onClose: () -> U
 private fun Scrolled(m: Modifier, gap: androidx.compose.ui.unit.Dp, inner: Modifier = Modifier, scroll: androidx.compose.foundation.ScrollState = rememberScrollState(), content: @Composable ColumnScope.() -> Unit) = Box(m) {
     val scope = androidx.compose.runtime.rememberCoroutineScope(); val more = stringResource(R.string.sch_more)
     Column(Modifier.fillMaxWidth().verticalScroll(scroll).then(inner), verticalArrangement = Arrangement.spacedBy(gap), content = content)
+    if (scroll.maxValue != Int.MAX_VALUE && scroll.maxValue - scroll.value > 12) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(44.dp).background(Brush.verticalGradient(listOf(Color.Transparent, SCard, SCard))))
     if (scroll.maxValue != Int.MAX_VALUE && scroll.maxValue - scroll.value > 12) Text("⬇", color = Color(0xFF1A1406), fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp)
         .clip(RoundedCornerShape(14.dp)).background(H2Gold).clickable(role = Role.Button) { scope.launch { scroll.animateScrollTo(scroll.value + scroll.viewportSize * 3 / 4) } }.semantics { contentDescription = more }
         .testTag("more").padding(horizontal = 14.dp, vertical = 3.dp))
@@ -701,28 +702,31 @@ private fun AlertsPage(asset0: String, frame0: String, what0: String, onClose: (
     var last by rememberSaveable { mutableStateOf(false) }          // «تنبيهاتي» or «آخر التنبيهات»
     @Composable
     fun Card(m: Modifier, foot: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) = Column(m.fillMaxHeight().background(SCard, RoundedCornerShape(14.dp)).border(1.dp, SEdge, RoundedCornerShape(14.dp))
-        .padding(horizontal = 9.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { Scrolled(Modifier.weight(1f), 6.dp, content = content); foot?.invoke() }
+        .padding(horizontal = 9.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { Scrolled(Modifier.weight(1f), 5.dp, content = content); foot?.invoke() }
     @Composable
     fun Pick(w: String, m: Modifier, icon: String = "") = Item(icon + IndicatorAlerts.name(ctx, w), w == what, false, m.testTag("al_p_$w"), off = !can(w), tight = true) { what = w; note = 0 }
+    var chip by remember { mutableStateOf(28.dp) }       // the five rows of choices share the height there is
     @Composable
     fun <X> Row3(l: List<X>, on: X, name: @Composable (X) -> String, tag: (X) -> String, set: (X) -> Unit) { val k = if (l.size == 4) 2 else 3
         l.chunked(k).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            row.forEach { x -> val sel = x == on; Box(Modifier.weight(1f).height(30.dp).clip(RoundedCornerShape(15.dp)).background(if (sel) H2Gold else Color.Transparent).border(1.dp, Color(0xFF6B5A22), RoundedCornerShape(15.dp))
+            row.forEach { x -> val sel = x == on; Box(Modifier.weight(1f).height(chip).clip(RoundedCornerShape(15.dp)).background(if (sel) H2Gold else Color.Transparent).border(1.dp, Color(0xFF6B5A22), RoundedCornerShape(15.dp))
                 .clickable(role = Role.RadioButton) { set(x); note = 0 }.testTag(tag(x)).padding(horizontal = 5.dp), contentAlignment = Alignment.Center) { FitText(name(x), if (sel) Color(0xFF1A1406) else H2Gold, 11.5.sp, fontWeight = FontWeight.Bold, minSize = 8.sp) } }
             repeat(k - row.size) { Spacer(Modifier.weight(1f)) } } } }
     Column(Modifier.fillMaxSize().testTag("alerts"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) { T("🔔 " + stringResource(R.string.sch_a_title), H2Gold, 16.sp, Modifier.weight(1f), FontWeight.Black); Leave(onClose) }
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f)) { chip = ((maxHeight - 158.dp) / 5).coerceIn(24.dp, 34.dp)
+        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Card(Modifier.weight(1.75f)) {
                 T("1 · " + stringResource(R.string.sch_a_s1), H2Gold, 13.5.sp, w = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { tabs.forEachIndexed { k, (t, fs) -> val on = k == tab; val n = if (fs.isEmpty()) 2 else Indicators.Id.entries.count { it.fam in fs }
-                    Column(Modifier.weight(1f).clickable(role = Role.Tab) { tab = k }.testTag("al_t_$k"), horizontalAlignment = Alignment.CenterHorizontally) {
-                        FitText(stringResource(t) + " " + n, if (on) H2Gold else SDim, 12.sp, Modifier.padding(vertical = 4.dp), fontWeight = FontWeight.Bold, minSize = 8.sp)
+                    val label = stringResource(t)
+                    Column(Modifier.weight(label.length + 4f).clickable(role = Role.Tab) { tab = k }.testTag("al_t_$k"), horizontalAlignment = Alignment.CenterHorizontally) {
+                        FitText("$label $n", if (on) H2Gold else SDim, 12.sp, Modifier.padding(vertical = 4.dp), fontWeight = FontWeight.Bold, minSize = 8.sp)
                         Box(Modifier.fillMaxWidth().height(2.dp).background(if (on) H2Gold else Color(0xFF33333A))) } } }
                 if (tab == 4) { Pick(AlertRules.ALL, Modifier.fillMaxWidth(), "🧠 "); Pick(AlertRules.MINE, Modifier.fillMaxWidth(), "⭐ ")
                     if (mine.size < 2) T(stringResource(R.string.sch_a_mix), SDim, 11.sp) }
                 else { AlertRules.GROUPS.getOrNull(tab)?.let { Pick(it.first, Modifier.fillMaxWidth()) }
-                    Indicators.Id.entries.filter { it.fam in tabs[tab].second }.chunked(3).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) { row.forEach { Pick(it.name, Modifier.weight(1f)) }; repeat(3 - row.size) { Spacer(Modifier.weight(1f)) } } }
+                    Indicators.Id.entries.filter { it.fam in tabs[tab].second }.chunked(4).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { row.forEach { Pick(it.name, Modifier.weight(1f)) }; repeat(4 - row.size) { Spacer(Modifier.weight(1f)) } } }
                     if (tab == 2) T(stringResource(R.string.sch_i_coins), SDim, 10.5.sp) }
             }
             Card(Modifier.weight(1.1f), foot = {
@@ -769,6 +773,7 @@ private fun AlertsPage(asset0: String, frame0: String, what0: String, onClose: (
                     if (e.quiet) T(stringResource(R.string.sch_a_quiet), SDim, 10.sp) } }
                 T(stringResource(R.string.sch_foot), SDim, 10.sp) }
             }
+        }
         }
     }
 }
