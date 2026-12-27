@@ -29,7 +29,7 @@ class FrameShots {
     private fun home(lang: Lang, asset: String) {
         val p = app.getSharedPreferences("gold_ai_quant", 0); LocalDecision.load(p, app)
         p.edit().putString("mk_brief_$asset", """{"brief":{"id":"x","at":"2026-12-27T07:06:00Z","state":"NORMAL","text":{"en":{"why_title":"t","why":"w"}}}}""").commit()
-        val d = kotlinx.coroutines.runBlocking { LocalDecision.fetch(asset) }.decision; val c = LanguageStore.save(app, lang)
+        val d = kotlinx.coroutines.runBlocking { LocalDecision.fetch(asset) }.decision; val c = LanguageStore.wrap(app, lang)
         rule.setContent { CompositionLocalProvider(androidx.activity.compose.LocalActivityResultRegistryOwner provides rule.activity, LocalContext provides c,
             LocalLayoutDirection provides if (lang.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) { GoldTheme { Box(Modifier.fillMaxSize().safeDrawingPadding()) {
             GoldContent(UiState(decision = d, asset = asset, receivedAt = Instant.now(), live = d.quote?.let { mapOf(asset to LiveTick(it, System.currentTimeMillis())) }.orEmpty()), lang, {}, {}, { _, _ -> }, {}, {}, {}) } } } }

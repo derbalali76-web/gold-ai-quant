@@ -1,5 +1,5 @@
 name: schools-shots
-on: { push: { branches: [alerts-frames] } }
+on: { push: { branches: [home-shots] } }
 permissions: { contents: read }
 jobs:
   shots:
