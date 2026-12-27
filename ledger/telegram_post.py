@@ -930,6 +930,42 @@ def weekly(events: list, now: datetime) -> str | None:
             f"كل الصفقات منشورة في القناة، والسجل كاملاً هنا:\n{LINK}\n\n{cta()}\n\n{DISCLAIMER}")
 
 
+def merge_states(states: list) -> dict:
+    """2026-12-27 (owner: the same trade and the same video again): what ANY copy of the state says was posted stays
+    posted. A run may start from an older checkout, or two pushes may cross; joining the copies never posts twice."""
+    states = [s for s in states if isinstance(s, dict) and s.get("v") == 3]
+    if not states:
+        return {}
+    out = dict(states[0])
+    for s in states[1:]:
+        for k in ("posted", "notes", "edu", "fb_notes", "videos"):
+            a, b = out.get(k), s.get(k)
+            a = a if isinstance(a, list) else ([a] if a else [])
+            b = b if isinstance(b, list) else ([b] if b else [])
+            if a or b:
+                out[k] = a + [x for x in b if x not in a]
+        for k in ("week", "quiet", "last_post"):                     # dates: the latest one
+            out[k] = max(out.get(k) or "", s.get(k) or "") or None
+        for k, v in s.items():
+            if not out.get(k):
+                out[k] = v
+    return out
+
+
+def read_state(root: Path) -> dict:
+    """The checkout's state joined with the copies named in TG_STATES (record.sh: main as it is now, and what an earlier
+    attempt of this same run already posted)."""
+    def one(p: Path) -> dict:
+        try:
+            return json.loads(p.read_text())
+        except Exception:  # noqa: BLE001
+            return {}
+    own = one(root / STATE)
+    if own and own.get("v") != 3:                    # an old layout is converted by main() first
+        return own
+    return merge_states([own] + [one(Path(p)) for p in os.environ.get("TG_STATES", "").split(":") if p])
+
+
 def main(argv, now: datetime | None = None, feed=None) -> int:
     root = Path(argv[1]) if len(argv) > 1 else Path(".")
     token, chat = os.environ.get("TELEGRAM_BOT_TOKEN", ""), os.environ.get("TELEGRAM_CHAT_ID", "")
@@ -940,13 +976,19 @@ def main(argv, now: datetime | None = None, feed=None) -> int:
     silent = now.hour >= 22 or now.hour < 6
     events = load(root)
     st_path = root / STATE
-    st = json.loads(st_path.read_text()) if st_path.exists() else {}
+    st = read_state(root)
     if st.get("v") not in (2, 3):
         st = {"v": 3, "posted": [], "pinned": None, "week": None}
     if st.get("v") == 2:                        # 2 → 3: open trades are no longer posted; results from now on
         st.update(v=3, posted=[k for k in st["posted"] if k.endswith(":CLOSE")], notes=[], quiet=None, last_post=None)
     st.setdefault("notes", []); st.setdefault("quiet", None); st.setdefault("last_post", None)
     posted, notes = set(st["posted"]), list(st["notes"])
+
+    def save() -> None:                              # after every single post: a crash later never forgets what went out
+        st["posted"], st["notes"] = sorted(posted), notes[-300:]
+        st_path.parent.mkdir(parents=True, exist_ok=True)
+        st_path.write_text(json.dumps(st, ensure_ascii=False) + "\n")
+
     if not st["pinned"]:
         mid = send(token, chat, PINNED)
         if mid is None:
@@ -954,6 +996,7 @@ def main(argv, now: datetime | None = None, feed=None) -> int:
         api(token, "pinChatMessage", {"chat_id": chat, "message_id": mid, "disable_notification": "true"})
         st["pinned"] = mid
         posted |= {e[0] for e in events}         # a new channel starts from now
+        save()
     # the Facebook Page's first post: what the page is (once, when the Page secrets first work)
     if not st.get("fb_intro") and os.environ.get("FACEBOOK_PAGE_TOKEN"):
         intro = PINNED.replace("📌 ما هذه القناة؟", "📌 ما هذه الصفحة؟").replace(
@@ -984,6 +1027,7 @@ def main(argv, now: datetime | None = None, feed=None) -> int:
         posted.add(key)
         sent += 1
         st["last_post"] = now.isoformat()
+        save()
     # TikTok drafts (owner 2026-12-25, after TikTok removed a trade video): no trade videos any more — one daily
     # EDUCATIONAL video «لماذا يتحرك الذهب اليوم؟» from the morning note: gold's chart and the news, no result, no
     # profit figure, no link — sent to the owner's private chat with the bot, who posts it on TikTok.
@@ -1010,6 +1054,8 @@ def main(argv, now: datetime | None = None, feed=None) -> int:
                                          "supports_streaming": "true"}, mp4, "video")
             if j:
                 done.append(key)
+                st["edu"] = done[-40:]
+                save()
         mp4.unlink(missing_ok=True)
     # a news video after each high-impact US release (the «post» note): the numbers, what they mean, gold's reaction
     for n in items:
@@ -1030,6 +1076,8 @@ def main(argv, now: datetime | None = None, feed=None) -> int:
         if ok and api(token, "sendVideo", {"chat_id": str(st["drafts"]), "caption": news_caption(n)[:1024],
                                            "supports_streaming": "true"}, mp4, "video"):
             done.append(f"news:{n.get('id')}")
+            st["edu"] = done[-40:]
+            save()
         mp4.unlink(missing_ok=True)
     st["edu"] = done[-40:]
     # market posts: daily, before / after US data, sharp moves (each once)
@@ -1060,6 +1108,7 @@ def main(argv, now: datetime | None = None, feed=None) -> int:
             fbn.append(nid)
         notes.append(nid)
         sent += 1
+        save()
     # a quiet day: one line in the afternoon when no result went out today
     today = now.strftime("%Y-%m-%d")
     last = st.get("last_post") or ""
@@ -1072,10 +1121,8 @@ def main(argv, now: datetime | None = None, feed=None) -> int:
         t = weekly(events, now)
         if t is None or send(token, chat, t) is not None:
             st["week"] = wk
-    st["posted"] = sorted(posted)
-    st["notes"] = notes[-300:]
     st["fb_notes"] = fbn[-300:]
-    st_path.write_text(json.dumps(st, ensure_ascii=False) + "\n")
+    save()
     print("telegram: sent", sent)
     return 0
 

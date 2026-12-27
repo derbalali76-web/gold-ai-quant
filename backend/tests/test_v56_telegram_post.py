@@ -181,3 +181,51 @@ def test_event_names_in_arabic():
     assert T.event_ar({"event": "Some New Thing"}) == "Some New Thing"
     assert "طلبات إعانة البطالة" in T.pre_text({"event": "Unemployment Claims", "time_utc": "2026-12-26T13:30:00Z",
                                                 "what": "w", "expect": "e", "if_higher": "h", "if_lower": "l"})
+
+
+def test_a_run_from_an_old_checkout_posts_nothing_twice(monkeypatch):
+    """2026-12-27: a queued run started from the commit before the previous run's push and posted its trades again."""
+    sent, photos = [], []
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "t"); monkeypatch.setenv("TELEGRAM_CHAT_ID", "@c")
+    monkeypatch.setattr(T, "api", _fake(sent, photos))
+    now = datetime(2026, 12, 26, 13, tzinfo=timezone.utc)
+    feed = [{"id": "daily-20261226", "kind": "daily", "mood": "م", "assets": {"XAU": {"line": "س", "price": 3630.0}}}]
+    old = {"v": 3, "posted": [], "pinned": 5, "week": None, "notes": [], "drafts": 9, "edu": ["daily-20261225:XAU"]}
+    monkeypatch.setattr(T, "edu_video", lambda *a, **k: True)
+    monkeypatch.setattr(T, "bars_of", lambda *a: [])
+    videos = []
+    fake = _fake(sent, photos)
+    def api(token, method, params, photo=None, field="photo"):
+        if method == "sendVideo":
+            videos.append(params["caption"]); return {"ok": True}
+        return fake(token, method, params, photo)
+    monkeypatch.setattr(T, "api", api)
+    with tempfile.TemporaryDirectory() as d:
+        a, b = Path(d) / "a", Path(d) / "b"
+        for r in (a, b):
+            _write(r, BUYS, SELLS); (r / T.STATE).write_text(json.dumps(old))
+        T.main(["x", str(a)], now=now, feed=feed)
+        n, v = len(sent), len(videos)
+        assert n >= 3 and v == 1
+        monkeypatch.setenv("TG_STATES", f"{a / T.STATE}:{d}/missing.json")
+        T.main(["x", str(b)], now=now, feed=feed)                       # b still holds the old state
+        assert (len(sent), len(videos)) == (n, v)
+        s = json.loads((b / T.STATE).read_text())
+        assert {"b:2:CLOSE", "s:7:CLOSE"} <= set(s["posted"]) and "daily-20261226:XAU" in s["edu"]
+
+
+def test_a_crash_after_a_post_does_not_forget_it(monkeypatch):
+    sent, photos = [], []
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "t"); monkeypatch.setenv("TELEGRAM_CHAT_ID", "@c")
+    monkeypatch.setattr(T, "api", _fake(sent, photos))
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d); _write(root, BUYS, SELLS)
+        (root / T.STATE).write_text(json.dumps({"v": 3, "posted": [], "pinned": 5, "week": None}))
+        def boom():
+            raise RuntimeError("crash")
+        monkeypatch.setattr(T, "fetch_feed", boom)
+        try:
+            T.main(["x", str(root)], now=datetime(2026, 12, 26, 13, tzinfo=timezone.utc))
+        except RuntimeError:
+            pass
+        assert {"b:2:CLOSE", "s:7:CLOSE"} <= set(json.loads((root / T.STATE).read_text())["posted"])

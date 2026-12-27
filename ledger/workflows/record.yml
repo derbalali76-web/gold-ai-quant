@@ -17,7 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      # 2026-12-27: the branch as it is when the job STARTS. Without `ref` a run that waited behind another one gets
+      # the commit from when it was queued — it recorded and posted on Telegram again what the previous run had done.
       - uses: actions/checkout@v5
+        with: { ref: "${{ github.ref_name }}" }
       # 2026-12-04 (owner: licences): raw price bars are working data only. They live in this repository's Actions
       # cache (not downloadable by the public), never in a commit; only derived results are published.
       - name: working bars from the private cache
