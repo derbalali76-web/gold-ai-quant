@@ -107,7 +107,9 @@ object LocalEngine {
         // row.get(...) is NaN when missing: np.clip keeps NaN, raw NaN -> 0.0
         val slope = clip(slopeRaw / 0.6, -1.0, 1.0)
         val pos = clip(distRaw / 1.5, -1.0, 1.0)
-        val e = clip(er[i], 0.0, 1.0)
+        // 2026-12-27 (owner «نعم»): a price that did not move for 20 candles (gold on a holiday) has no path to divide by; it was
+        // not a number and the whole analysis failed. No move = no efficiency. Every other case is as before.
+        val e = clip(er[i], 0.0, 1.0).let { if (it.isNaN()) 0.0 else it }
         val raw = 0.55 * slope + 0.25 * pos
         return if (raw.isFinite()) clip(raw * (0.6 + 0.8 * e), -1.0, 1.0) else 0.0
     }
