@@ -37,7 +37,7 @@ class FrameShots {
     /** Made-up gold prices that stand still from Friday 22:00 UTC, read on Sunday 10:48 UTC as on the owner's phone. */
     private fun sunday(): Decision { val now = Instant.parse("2026-12-27T10:48:00Z"); val stop = Instant.parse("2026-12-25T22:00:00Z").epochSecond; val r = java.util.Random(7)
         fun walk(step: Long, n: Int, size: Double): List<LocalEngine.Bar> { val end = now.epochSecond / step * step; val t = LongArray(n) { end - (n - it) * step }; val c = DoubleArray(n + 1); c[0] = 3560.0
-            for (k in 0 until n) c[k + 1] = if (t[k] >= stop) c[k] else c[k] + size * r.nextGaussian() - (c[k] - 3600) * 0.01
+            for (k in 0 until n) c[k + 1] = if (t[k] >= stop) c[k] + 0.02 * r.nextGaussian() else c[k] + size * r.nextGaussian() - (c[k] - 3600) * 0.01
             val off = 3639.8 - c[n]; return List(n) { k -> val flat = t[k] >= stop; val w = if (flat) 0.05 else size * (0.4 + r.nextDouble() * 0.5); LocalEngine.Bar(t[k], c[k] + off, maxOf(c[k], c[k + 1]) + off + w, minOf(c[k], c[k + 1]) + off - w, c[k + 1] + off) } }
         val f = mapOf("M15" to walk(900, 900, 4.0), "M30" to walk(1800, 900, 5.5), "H1" to walk(3600, 900, 8.0), "H4" to walk(14400, 500, 16.0))
         val d = DecisionParser.parse(LocalDecision.build("XAU", f, walk(86400, 500, 38.0), null, now, gold = true, marketClosed = true).toString())
