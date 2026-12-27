@@ -33,4 +33,19 @@ class ZoneMapTest {
         assertEquals(3612.0, m.downTrigger!!.mid, 1e-9)
         assertEquals(3640.0, m.upTrigger!!.mid, 1e-9)
     }
+
+    /** The owner's Sunday screenshot: flat weekend candles made the hourly move 0.84 $, and one level three zones. */
+    @Test fun aClosedGoldMarketDoesNotSplitOneLevel() {
+        val l = listOf(3862.0, 3641.3, 3640.6, 3639.3, 3638.4, 3601.0).map { i(it, "HOURS") }
+        val z = ZoneMap.build(l, 3639.8, ZoneMap.unit(true, 0.84, 3639.8))
+        assertEquals(1, (z.above + z.below).distinct().count { it.mid in 3630.0..3650.0 })
+        assertEquals(3601.0, listOfNotNull(z.downTrigger, z.downNext).last().mid, 1e-9)
+        assertEquals(11.6, ZoneMap.unit(true, 11.6, 3639.8)!!, 1e-9); assertEquals(0.84, ZoneMap.unit(false, 0.84, 60.0)!!, 1e-9); assertEquals(null, ZoneMap.unit(false, null, 60.0))
+    }
+
+    /** Whatever the measure, the next target never prints as the zone that has to break; none is said as none. */
+    @Test fun theNextTargetIsAnotherPrice() {
+        val z = ZoneMap.build(listOf(i(3638.2, "HOURS"), i(3639.3, "HOURS"), i(3601.0, "WEEK"), i(3641.0, "HOURS"), i(3642.0, "HOURS")), 3640.0, 0.84)
+        assertEquals(3601.0, z.downNext!!.mid, 1e-9); assertEquals(null, z.upNext)
+    }
 }

@@ -937,12 +937,12 @@ internal fun scenariosOf(c: HorizonCard, d: Decision, asset: String?, px: Double
 
 
 /** owner 2026-12-21 (mockup «نعم»): the zones of every frame around the price. */
-internal fun zoneMapOf(d: Decision, px: Double?): com.goldaiquant.app.ZoneMap.Map? {
+internal fun zoneMapOf(d: Decision, px: Double?, asset: String): com.goldaiquant.app.ZoneMap.Map? {
     px ?: return null
     val lv = listOf("HOURS", "WEEK", "MONTH").associateWith { h ->
         runCatching { LiveLevels.reanchor(HorizonModel.card(d, h).levels, px) }.getOrNull() }
     val items = com.goldaiquant.app.ZoneMap.items(lv)
-    return if (items.isEmpty()) null else com.goldaiquant.app.ZoneMap.build(items, px, d.levels?.atrH1)
+    return if (items.isEmpty()) null else com.goldaiquant.app.ZoneMap.build(items, px, com.goldaiquant.app.ZoneMap.unit(asset == "XAU", d.levels?.atrH1, px))
 }
 
 /** Prices in the thousands (gold, BTC, ETH) are shown in whole dollars: with cents a zone did not fit its box (owner 2026-12-27). */

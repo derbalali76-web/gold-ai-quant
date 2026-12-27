@@ -14,10 +14,18 @@ object ZoneMap {
     data class Map(val above: List<Zone>, val inside: Zone?, val below: List<Zone>) {
         /** what the price must break upwards / downwards, and the zone after it */
         val upTrigger get() = above.firstOrNull()
-        val upNext get() = above.getOrNull(1)
+        // 2026-12-27 (owner screenshot «اذا كسر 3639 الهدف التالي 3639؟»): the next zone is one the reader can tell from the broken one
+        val upNext get() = upTrigger?.let { t -> above.drop(1).firstOrNull { it.low >= t.high + clear(t.high) } }
         val downTrigger get() = below.firstOrNull()
-        val downNext get() = below.getOrNull(1)
+        val downNext get() = downTrigger?.let { t -> below.drop(1).firstOrNull { it.high <= t.low - clear(t.low) } }
     }
+
+    /** Enough to print as another number (whole dollars from 1000 up, else the decimals of the price). */
+    internal fun clear(p: Double) = if (p >= 1000) 1.5 else 1.5 / Math.pow(10.0, Assets.decimals(p).toDouble())
+
+    /** The hourly move the zones are measured with. While gold is closed its flat candles shrink the measure from about 11 $
+     *  to under 1 $, and one level became three zones: for gold it is never under 0.2 % of the price. */
+    fun unit(gold: Boolean, atrH1: Double?, price: Double): Double? = if (gold) maxOf(atrH1 ?: 0.0, price * 0.002) else atrH1
 
     private val ORDER = listOf("HOURS", "WEEK", "MONTH")
 
