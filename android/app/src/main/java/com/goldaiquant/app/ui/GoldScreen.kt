@@ -392,7 +392,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                         val fcNow = com.goldaiquant.app.LedgerPlans.current(s.asset, s.position == "HOLD", System.currentTimeMillis(),
                             s.live[s.asset]?.price ?: d.quote, card.horizon)?.takeIf { it.view && it.level != null }?.forecast
                         // owner 2026-12-21 (mockup «نعم»): zones of every frame — the scenarios and «خريطة المناطق»
-                        val zm = zoneMapOf(d, shownPx(s, d))
+                        val zm = zoneMapOf(d, shownPx(s, d), s.asset)
                         H2ScenarioPair(x, forecast = fcNow, zm = zm, asset = s.asset) { up -> sheet = Sheet.ScenarioSheetOf(up) }
                         PriceBetweenCard(zm, s.asset, shownPx(s, d), Modifier.fillMaxWidth().weight(1f).heightIn(min = 104.dp)) {
                             sheet = Sheet.ZoneAll
@@ -464,7 +464,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
         Sheet.Paywall -> PaywallDialog { sheet = null }
         Sheet.FreeEnds -> FreeEndsDialog(onPlans = { sheet = Sheet.Paywall }) { sheet = null }
         Sheet.MarketSheet -> MarketSheet(s.asset) { sheet = null }
-        Sheet.ChartPhotoSheet -> ChartPhotoSheet(s.asset, shownPx(s, d), d?.let { zoneMapOf(it, shownPx(s, it)) },
+        Sheet.ChartPhotoSheet -> ChartPhotoSheet(s.asset, shownPx(s, d), d?.let { zoneMapOf(it, shownPx(s, it), s.asset) },
             onPlans = { sheet = Sheet.Paywall }) { sheet = null }
         is Sheet.ScenarioSheetOf -> if (d != null && card != null) {
             val tf = if (card.horizon == "HOURS") "H1" else "D1"
@@ -489,7 +489,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             Text(sh.text, color = TextMain, fontSize = 15.sp, lineHeight = 22.sp)
         }
         Sheet.JournalSheet -> JournalDialog(s) { sheet = null }
-        Sheet.ZoneAll -> if (d != null) ZoneMapDialog(zoneMapOf(d, shownPx(s, d)), s.asset, shownPx(s, d)) { sheet = null }
+        Sheet.ZoneAll -> if (d != null) ZoneMapDialog(zoneMapOf(d, shownPx(s, d), s.asset), s.asset, shownPx(s, d)) { sheet = null }
         Sheet.LevelsAll -> if (d != null && card != null) LevelsSheet(h2View(card, s, d), s, s.live[s.asset]?.price ?: d.quote,
             onBell, onLevel = { l, sup -> sheet = Sheet.LevelSheet(l, sup) }) { sheet = null }
         null -> Unit
@@ -1882,7 +1882,7 @@ private fun ChartDialog(s: UiState, card: HorizonCard?, d: Decision?, onTf: (Str
         val live = shownQPx(s, d) ?: c.c.last()
         // the zones of THIS horizon only (the week and month levels are wider apart: a wider unit), so a daily chart is
         // not covered by a pile of hour-sized bands; at most two on each side, the nearest one always shown
-        val zm = d?.let { dd -> zoneMapFor(dd, hz, live) }
+        val zm = d?.let { dd -> zoneMapFor(dd, hz, live, s.asset) }
         val zNear = { z: com.goldaiquant.app.ZoneMap.Zone -> z.high >= lo0 - span0 * 0.25 && z.low <= hi0 + span0 * 0.25 }
         val zones = zm?.above.orEmpty().take(2).filterIndexed { i, z -> i == 0 || zNear(z) }.map { it to false } +
             zm?.below.orEmpty().take(2).filterIndexed { i, z -> i == 0 || zNear(z) }.map { it to true }
@@ -3238,10 +3238,10 @@ private fun ZoneDetailCard(z: com.goldaiquant.app.ZoneMap.Zone, zm: com.goldaiqu
 
 /** owner 2026-12-22: the chart's zones for one horizon — its own levels, grouped with a unit that grows with the horizon
  *  (hours: the hourly move; week ×3; month ×6) so a daily chart shows a few readable bands, not a pile of thin ones. */
-private fun zoneMapFor(d: Decision, hz: String, px: Double): com.goldaiquant.app.ZoneMap.Map? {
-    val lv = runCatching { LiveLevels.reanchor(HorizonModel.card(d, hz).levels, px) }.getOrNull() ?: return zoneMapOf(d, px)
+private fun zoneMapFor(d: Decision, hz: String, px: Double, asset: String): com.goldaiquant.app.ZoneMap.Map? {
+    val lv = runCatching { LiveLevels.reanchor(HorizonModel.card(d, hz).levels, px) }.getOrNull() ?: return zoneMapOf(d, px, asset)
     val items = com.goldaiquant.app.ZoneMap.items(mapOf(hz to lv))
-    if (items.isEmpty()) return zoneMapOf(d, px)
-    val u = (d.levels?.atrH1 ?: (px * 0.002)) * when (hz) { "WEEK" -> 3.0; "MONTH" -> 6.0; else -> 1.0 }
+    if (items.isEmpty()) return zoneMapOf(d, px, asset)
+    val u = (com.goldaiquant.app.ZoneMap.unit(asset == "XAU", d.levels?.atrH1, px) ?: (px * 0.002)) * when (hz) { "WEEK" -> 3.0; "MONTH" -> 6.0; else -> 1.0 }
     return com.goldaiquant.app.ZoneMap.build(items, px, u)
 }
