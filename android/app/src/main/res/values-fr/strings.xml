@@ -2551,4 +2551,12 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="sch_t_frames">Cette stratégie marche seulement sur : %1$s.</string>
     <string name="sch_t_rises">Pour les hausses seulement.</string>
     <string name="sch_t_key">✓ complet · ● en cours · 2/4 conditions remplies</string>
+    <string name="sch_t_m_of">%1$s sur %2$s</string>
+    <string name="sch_t_m_sub">Stratégies complètes sur les 3 dernières bougies</string>
+    <string name="sch_t_m_need">Il en faut au moins %1$s. Pas de zone d\'entrée.</string>
+    <string name="sch_t_m_over">Le nombre a été atteint récemment, et cette idée est terminée.</string>
+    <string name="sch_t_m_agree">Doivent s\'accorder</string>
+    <string name="sch_t_m_from">sur %1$s</string>
+    <string name="sch_t_m_add">+ Ajouter</string>
+    <string name="sch_t_m_min">Choisissez au moins deux stratégies valables pour cet actif et cette période.</string>
 </resources>

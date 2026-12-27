@@ -2552,4 +2552,12 @@ It usually bounces %2$d%% — your call</string>
     <string name="sch_t_frames">This strategy works only on: %1$s.</string>
     <string name="sch_t_rises">For rises only.</string>
     <string name="sch_t_key">✓ complete now · ● still open · 2/4 conditions met</string>
+    <string name="sch_t_m_of">%1$s of %2$s</string>
+    <string name="sch_t_m_sub">Strategies completed in the last 3 candles</string>
+    <string name="sch_t_m_need">At least %1$s needed. No entry zone now.</string>
+    <string name="sch_t_m_over">The number was reached a moment ago, and that idea has ended.</string>
+    <string name="sch_t_m_agree">Must agree</string>
+    <string name="sch_t_m_from">of %1$s</string>
+    <string name="sch_t_m_add">+ Add</string>
+    <string name="sch_t_m_min">Choose at least two strategies that work on this asset and frame.</string>
 </resources>

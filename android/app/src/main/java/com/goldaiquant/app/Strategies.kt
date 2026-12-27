@@ -218,8 +218,32 @@ object Strategies {
      *  units of its risk; [any] of 100 entries at any moment, with the same distances, that reached theirs. */
     class Past(val n: Int, val hit: Int, val r: Double, val any: Int, val from: Long) { val word get() = if (r > 0.05) 1 else if (r < -0.05) -1 else 0; val slight get() = abs(r) < 0.2 }
     fun past(id: Id, b: Schools.Bars, asset: String, frame: String): Past { if (b.n < MIN_BARS || !id.fits(asset, frame)) return Past(0, 0, 0.0, 0, 0)
-        val x = Lines(b, frame); val t = trades(x, id, asset).filter { !it.open }.takeLast(100); if (t.isEmpty()) return Past(0, 0, 0.0, 0, 0)
+        val x = Lines(b, frame); return sum(x, trades(x, id, asset), asset) }
+    private fun sum(x: Lines, all: List<Trade>, asset: String): Past { val b = x.b; val t = all.filter { !it.open }.takeLast(100); if (t.isEmpty()) return Past(0, 0, 0.0, 0, 0)
         val wide = t.map { (it.entry - it.stop) / x.atr[it.bar] }.sorted()[t.size / 2]; var n = 0; var k = 0
         for (i in t[0].bar until b.n step 3) follow(b, asset, i, b.c[i] - wide * x.atr[i])?.takeIf { !it.open }?.let { n++; if (it.hit) k++ }
         return Past(t.size, t.count { it.hit }, t.sumOf { it.r } / t.size, if (n > 0) Math.round(100.0 * k / n).toInt() else 0, b.t[t[0].bar]) }
+
+    // ---------------------------------------------------------------- «ادمج الكل» and «مزيجي» (owner 2026-12-27, mockup «نعم»)
+    /** So many of all the strategies have to complete within [WINDOW] candles. */
+    const val ALL_NEED = 6
+    const val WINDOW = 3
+    private fun bit(id: Id) = 1L shl id.ordinal
+    fun set(ids: Collection<Id>) = ids.fold(0L) { a, i -> a or bit(i) }
+    /** Every strategy judged once on every bar from [from] on: a mix is then only counting. */
+    class Judged(val x: Lines, val asset: String, val frame: String, from: Int = FROM) {
+        val ids = Id.entries.filter { it.fits(asset, frame) }
+        val met = LongArray(x.b.n) { i -> if (i < max(FROM, from)) 0L else ids.fold(0L) { a, id -> if (conds(x, id, i).all { it.ok }) a or bit(id) else a } }
+        /** Completed on bar [i] or up to two bars before it. */
+        fun near(i: Int): Long { var m = 0L; for (k in max(0, i - WINDOW + 1)..i) m = m or met[k]; return m }
+    }
+    class Mix(val ids: List<Id>, val need: Int, val done: List<Id>, val state: State, val plan: Trade?, val ago: Int) { val zone get() = plan?.let { it.entry - 0.25 * (it.entry - it.stop) to it.entry } }
+    /** One plan for the whole mix: in when enough agree, cancelled two usual candles away. */
+    private fun mixTrades(j: Judged, pick: Long, need: Int): List<Trade> { val out = ArrayList<Trade>(); val b = j.x.b; var i = FROM
+        while (i < b.n) { if (j.met[i] and pick != 0L && java.lang.Long.bitCount(j.near(i) and pick) >= need) { val t = follow(b, j.asset, i, b.c[i] - 2 * j.x.atr[i]); if (t != null) { out += t; if (t.open) break; i = t.end } }; i++ }
+        return out }
+    fun mix(j: Judged, picked: Collection<Id>, need: Int): Mix { val ids = j.ids.filter { it in picked }; val pick = set(ids); val z = j.x.b.n - 1
+        val t = mixTrades(j, pick, need).lastOrNull()?.takeIf { it.open }; val m = j.near(t?.bar ?: z)
+        return Mix(ids, need, ids.filter { m and bit(it) != 0L }, if (t == null) State.WAIT else if (t.bar == z) State.READY else State.RUNNING, t, t?.let { z - it.bar } ?: 0) }
+    fun mixPast(j: Judged, picked: Collection<Id>, need: Int): Past = sum(j.x, mixTrades(j, set(j.ids.filter { it in picked }), need), j.asset)
 }

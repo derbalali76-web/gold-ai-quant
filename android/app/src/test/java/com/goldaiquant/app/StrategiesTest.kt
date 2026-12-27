@@ -29,4 +29,14 @@ class StrategiesTest {
         assertFalse(Strategies.read(Strategies.Id.PULLBACK, walk(100, 1), "BTC", "H1").ready); assertEquals(30, Strategies.Id.entries.size); assertTrue(Strategies.Id.entries.groupBy { it.group }.all { it.value.size <= 10 }) }
 
     @Test fun rememberedByName() { assertEquals(Strategies.Id.FIB, SchoolStore.strategy("S_FIB")); assertEquals(null, SchoolStore.strategy("FIB")); assertEquals(null, SchoolStore.strategy("S_X")); assertEquals(30, Strategies.Id.entries.map { SchoolStore.name(it) }.toSet().size) }
+
+    /** «ادمج الكل» / «مزيجي»: a mix counts strategies completed in the last three candles, and never looks ahead. */
+    @Test fun aMixCountsAndNeverLooksAhead() { val b = walk(1500, 5); val j = Strategies.Judged(Strategies.Lines(b, "H1"), "BTC", "H1"); assertEquals(30, j.ids.size)
+        val c = Strategies.Judged(Strategies.Lines(b.slice(0, 1200), "H1"), "BTC", "H1"); for (i in 0 until 1200) assertEquals("bar $i", c.met[i], j.met[i])
+        val short = Strategies.Judged(Strategies.Lines(b, "H1"), "BTC", "H1", b.n - Strategies.WINDOW); assertEquals(j.near(b.n - 1), short.near(b.n - 1))
+        val m = Strategies.mix(j, Strategies.Id.entries, Strategies.ALL_NEED); if (m.plan != null) assertTrue(m.done.size >= Strategies.ALL_NEED) else assertTrue(m.done.size <= 30)
+        // the more must agree, the fewer the cases; the plan is the same two to one
+        val n = (2..6).map { Strategies.mixPast(j, Strategies.Id.entries, it).n }; assertTrue("$n", n[0] > 10 && n[4] < n[0])
+        val own = listOf(Strategies.Id.PULLBACK, Strategies.Id.VWAP, Strategies.Id.LONDON); assertEquals(3, Strategies.mix(j, own, 2).ids.size)
+        assertEquals(listOf(Strategies.Id.PULLBACK), Strategies.mix(Strategies.Judged(Strategies.Lines(b, "D1"), "XAU", "D1"), own, 2).ids) }
 }
