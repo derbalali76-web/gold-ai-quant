@@ -50,8 +50,22 @@ object SchoolStore {
     fun word(ctx: Context, o: Indicators.Out): String = ctx.getString(when { !o.ready -> if (o.id.coins) R.string.sch_i_na else R.string.sch_few; o.id == Indicators.Id.ADX -> if (o.state > 0) R.string.sch_i_strong else R.string.sch_i_weak
         o.id == Indicators.Id.ATR -> if (o.state > 0) R.string.sch_i_high else if (o.state < 0) R.string.sch_i_low else R.string.sch_i_usual; else -> view(o.vote) })
 
+    /** «استراتيجيات»: kept as «S_» and its name. */
+    const val ST = "S_"
+    fun strategy(o: String?): Strategies.Id? = o?.takeIf { it.startsWith(ST) }?.let { k -> Strategies.Id.entries.firstOrNull { ST + it.name == k } }
+    fun name(id: Strategies.Id) = when (id) { Strategies.Id.PULLBACK -> R.string.sch_t_n_pullback; Strategies.Id.GOLDEN -> R.string.sch_t_n_golden; Strategies.Id.EMACROSS -> R.string.sch_t_n_emacross
+        Strategies.Id.SUPER -> R.string.sch_t_n_super; Strategies.Id.MACD -> R.string.sch_t_n_macd; Strategies.Id.ICHI -> R.string.sch_t_n_ichi; Strategies.Id.DMI -> R.string.sch_t_n_dmi; Strategies.Id.SAR -> R.string.sch_t_n_sar
+        Strategies.Id.ALLIGATOR -> R.string.sch_t_n_alligator; Strategies.Id.HEIKIN -> R.string.sch_t_n_heikin; Strategies.Id.BREAKOUT -> R.string.sch_t_n_breakout; Strategies.Id.TURTLE -> R.string.sch_t_n_turtle
+        Strategies.Id.SQUEEZE -> R.string.sch_t_n_squeeze; Strategies.Id.INSIDE -> R.string.sch_t_n_inside; Strategies.Id.NR7 -> R.string.sch_t_n_nr7; Strategies.Id.LONDON -> R.string.sch_t_n_london
+        Strategies.Id.SUPPORT -> R.string.sch_t_n_support; Strategies.Id.BOLL -> R.string.sch_t_n_boll; Strategies.Id.RSI30 -> R.string.sch_t_n_rsi30; Strategies.Id.RSI2 -> R.string.sch_t_n_rsi2
+        Strategies.Id.STOCH -> R.string.sch_t_n_stoch; Strategies.Id.VWAP -> R.string.sch_t_n_vwap; Strategies.Id.FIB -> R.string.sch_t_n_fib; Strategies.Id.RETEST -> R.string.sch_t_n_retest
+        Strategies.Id.ENGULF -> R.string.sch_t_n_engulf; Strategies.Id.PIN -> R.string.sch_t_n_pin; Strategies.Id.DIVERG -> R.string.sch_t_n_diverg; Strategies.Id.DOUBLE -> R.string.sch_t_n_double
+        Strategies.Id.FVG -> R.string.sch_t_n_fvg; Strategies.Id.SWEEP -> R.string.sch_t_n_sweep }
+    fun group(g: Strategies.Group) = when (g) { Strategies.Group.TREND -> R.string.sch_f_trend; Strategies.Group.BREAKOUT -> R.string.sch_t_g_break; Strategies.Group.REVERSAL -> R.string.sch_t_g_rev; Strategies.Group.PRICE -> R.string.sch_t_g_price }
+    fun pastWord(p: Strategies.Past) = when { p.word > 0 -> if (p.slight) R.string.sch_t_r_up1 else R.string.sch_t_r_up; p.word < 0 -> if (p.slight) R.string.sch_t_r_dn1 else R.string.sch_t_r_dn; else -> R.string.sch_t_r_0 }
+
     /** What was on the chart last: a school, ALL, MINE or IND. */
-    fun last(ctx: Context): String? = p(ctx).getString("last", null)?.takeIf { o -> o in listOf("ALL", "MINE", "IND", "IALL", "IMINE") || Schools.Id.entries.any { it.name == o } }
+    fun last(ctx: Context): String? = p(ctx).getString("last", null)?.takeIf { o -> o in listOf("ALL", "MINE", "IND", "IALL", "IMINE") || strategy(o) != null || Schools.Id.entries.any { it.name == o } }
     fun setLast(ctx: Context, o: String) = p(ctx).edit().putString("last", o).apply()
     fun frame(ctx: Context) = p(ctx).getString("frame", null)?.takeIf { it in FRAMES } ?: "H1"
     fun setFrame(ctx: Context, f: String) = p(ctx).edit().putString("frame", f).apply()

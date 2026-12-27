@@ -33,7 +33,7 @@ object SchoolPainter {
         val s = max(hi - lo, abs(hi) * 1e-6); val l0 = lo; val h0 = hi
         fun take(p: Double) { if (p > l0 - s * 0.22 && p < h0 + s * 0.22) { lo = min(lo, p); hi = max(hi, p) } }
         live?.let { if (z == b.n - 1) take(it) }
-        for (q in draws) when (q) { is Schools.Band -> { take(q.lo); take(q.hi) }; is Schools.Seg -> if (q.extend && q.p0 == q.p1) take(q.p0)
+        for (q in draws) when (q) { is Schools.Band -> if (q.must) { lo = min(lo, q.lo); hi = max(hi, q.hi) } else { take(q.lo); take(q.hi) }; is Schools.Seg -> if (q.extend && q.p0 == q.p1) take(q.p0)
             is Schools.Candles -> for (i in a..z) { lo = min(lo, q.l[i]); hi = max(hi, q.h[i]) }; else -> {} }
         val pad = (hi - lo) * 0.04
         return Geo(w, h, d, a, count, b.n, lo - pad, hi + pad, if (osc) 0.72f else 1f - min(0.52f, panels * 0.18f))
