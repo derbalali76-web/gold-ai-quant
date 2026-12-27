@@ -229,3 +229,34 @@ def test_a_crash_after_a_post_does_not_forget_it(monkeypatch):
         except RuntimeError:
             pass
         assert {"b:2:CLOSE", "s:7:CLOSE"} <= set(json.loads((root / T.STATE).read_text())["posted"])
+
+
+def _close(i, entry, exitp, closed="2026-12-26T10:00:00Z", kind="WIN", asset="BNB", pnl=0.49, **k):
+    return ev(kind, "2026-12-26T10:03:00Z", asset=asset, entry=entry, exit=exitp, id=i, opened="2026-12-26T07:00:00Z",
+              closed=closed, pnl_pct=pnl, **k)
+
+
+def test_same_hour_same_asset_is_one_message_with_every_trade(monkeypatch):
+    sent, photos = [], []
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "t"); monkeypatch.setenv("TELEGRAM_CHAT_ID", "@c")
+    monkeypatch.setattr(T, "api", _fake(sent, photos))
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        _write(root, [_close(1, 465.7, 468.72), _close(2, 465.7, 468.72), _close(3, 1550.0, 1560.0, asset="ETH"),
+                      _close(4, 470.0, 460.0, kind="STOP", pnl=-2.1, why="time"),
+                      _close(5, 464.0, 467.0, closed="2026-12-26T09:00:00Z")], [_close(6, 470.0, 467.0)])
+        (root / T.STATE).write_text(json.dumps({"v": 3, "posted": [], "pinned": 5, "week": None}))
+        T.main(["x", str(root)], now=datetime(2026, 12, 26, 10, 4, tzinfo=timezone.utc), feed=[])
+        assert len(sent) == 5                       # 1+2 together; other asset, outcome, hour and direction apart
+        g = next(x for x in sent if "صفقتان ناجحتان" in x)
+        assert "رقم 1:" in g and "رقم 2:" in g and g.count("+0.34%") == 2 and "2 ✅" in g
+        assert "6 صفقة — 5 ✅ و1 ❌" in sent[-1]
+        assert len(json.loads((root / T.STATE).read_text())["posted"]) == 6
+        T.main(["x", str(root)], now=datetime(2026, 12, 26, 11, 4, tzinfo=timezone.utc), feed=[])
+        assert len(sent) == 5
+
+
+def test_group_caption_fits_a_photo():
+    ds = [_close(500 + i, 49633.21, 50027.13, asset="BTC")["data"] for i in range(5)]
+    for k, w in (("WIN", {}), ("STOP", {}), ("STOP", {"why": "time"})):
+        assert len(T.group_caption("b", k, [dict(d, **w) for d in ds], (120, 26, 45.55))) <= 1024

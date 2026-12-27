@@ -162,6 +162,46 @@ def caption(side: str, kind: str, d: dict, t: tuple) -> str:
     return "\n".join(lines)
 
 
+def count_ar(n: int, o: str) -> str:
+    word = {"WIN": ("ناجحتان", "ناجحة"), "LOSS": ("خاسرتان", "خاسرة"), "TIME": ("انتهت مدتهما", "انتهت مدتها")}[o]
+    return f"صفقتان {word[0]}" if n == 2 else (f"{n} صفقات {word[1]}" if n <= 10 else f"{n} صفقة {word[1]}")
+
+
+def group_caption(side: str, kind: str, ds: list, t: tuple) -> str:
+    """2026-12-27 (owner «نعم»): trades of the same asset and direction that closed in the same hour with the same outcome
+    are ONE message; every trade keeps its own number, prices and result. No sum of the group is shown."""
+    if len(ds) == 1:
+        return caption(side, kind, ds[0], t)
+    a, o = ds[0]["asset"], outcome(kind, ds[0])
+    w, l, s = t
+    head = {"WIN": "✅", "LOSS": "❌", "TIME": "⌛"}[o]
+    lines = [f"{head} {count_ar(len(ds), o)} — {NAMES.get(a, a)} ({'شراء' if side == 'b' else 'بيع'})", ""]
+    for d in ds:
+        p = float(d["pnl_pct"])
+        lines.append(f"• رقم {d['id']}: دخول {px(d['entry'])}، خروج {px(d['exit'])} بعد {duration(d)}\n"
+                     f"  النتيجة {pct(p)} · بعد الرسوم {pct(p - fee_pct(a, float(d['entry'])))}")
+    why = {"WIN": "كل صفقة مسجّلة وحدها في السجل العلني، ووصلت إلى هدفها 🎯",
+           "TIME": "أُغلقت بسعر السوق بعد 48 ساعة تداول كما تنص القاعدة.",
+           "LOSS": "وصل السعر إلى حد الخروج (5%) كما تنص القاعدة."}[o]
+    lines += ["", why, "",
+              f"📈 السجل الحي منذ {LIVE_SINCE}: {w + l} صفقة — {w} ✅ و{l} ❌ · المجموع بعد الرسوم {pct(s)}",
+              "كل الصفقات تُنشر هنا، الرابحة والخاسرة. لا نحذف شيئاً.", "", cta(), "", DISCLAIMER]
+    return "\n".join(lines)
+
+
+def groups(events: list, posted: set) -> list:
+    """The trades not posted yet, those of one message together: same side, asset, outcome and closing hour."""
+    out: dict = {}
+    for e in events:
+        if e[0] not in posted:
+            _, side, kind, d, _ = e
+            g = out.setdefault((side, d["asset"], outcome(kind, d), str(d["closed"])[:13]), [[]])
+            if len(g[-1]) >= 5:                                     # a photo caption holds 1024 characters
+                g.append([])
+            g[-1].append(e)
+    return [x for g in out.values() for x in g]
+
+
 # ---------------------------------------------------------------- the chart card
 GOLD, BG, GREEN, RED, DIM, GRID = (232, 190, 74), (13, 12, 10), (61, 220, 106), (255, 90, 90), (169, 163, 154), (42, 39, 34)
 
@@ -176,8 +216,11 @@ def _fonts_dir() -> Path | None:
     return None
 
 
-def card(side: str, kind: str, d: dict, bars: list, out: Path) -> bool:
-    """The result card (1080×1080 PNG). False when anything needed is missing — the caption then goes as text."""
+def card(side: str, kind: str, d: dict, bars: list, out: Path, more: tuple = ()) -> bool:
+    """The result card (1080×1080 PNG). False when anything needed is missing — the caption then goes as text.
+    [more]: the other trades of the same message, drawn on the same chart."""
+    ds = sorted([d, *more], key=lambda x: str(x["opened"]))
+    d = ds[0]
     fd = _fonts_dir()
     try:
         from PIL import Image, ImageDraw, ImageFont
@@ -187,7 +230,7 @@ def card(side: str, kind: str, d: dict, bars: list, out: Path) -> bool:
         return False
     if fd is None:
         return False
-    t0, t1 = _ts(d["opened"]), _ts(d["closed"])
+    t0, t1 = _ts(d["opened"]), max(_ts(x["closed"]) for x in ds)
     w = [b for b in bars if t0 - timedelta(hours=14) <= _ts(b[0]) <= t1 + timedelta(hours=4)]
     if len(w) < 5:
         return False
@@ -214,8 +257,9 @@ def card(side: str, kind: str, d: dict, bars: list, out: Path) -> bool:
     L, R, T, B = 80, 860, 165, 805
     zone_w = entry * 0.0012                       # the entry zone drawn around the recorded entry price
     zlo, zhi = (entry - zone_w, entry) if side == "b" else (entry, entry + zone_w)
-    lo = min(min(float(b[3]) for b in w), zlo, exitp)
-    hi = max(max(float(b[2]) for b in w), zhi, exitp)
+    pts = [float(x[k]) for x in ds for k in ("entry", "exit")]
+    lo = min(min(float(b[3]) for b in w), zlo, *pts)
+    hi = max(max(float(b[2]) for b in w), zhi, *pts)
     pad = (hi - lo) * 0.08 or entry * 0.002
     lo, hi = lo - pad, hi + pad
     Y = lambda v: B - (v - lo) / (hi - lo) * (B - T)  # noqa: E731
@@ -252,6 +296,13 @@ def card(side: str, kind: str, d: dict, bars: list, out: Path) -> bool:
     dr.line((X(i0), Y(entry), X(i1), Y(exitp)), fill=GOLD, width=4)
     for (x, y, c) in ((X(i0), Y(entry), zc), (X(i1), Y(exitp), GOLD)):
         dr.ellipse((x - 11, y - 11, x + 11, y + 11), fill=c, outline=(255, 255, 255), width=3)
+    for x in ds[1:]:                              # the other trades of this message
+        en, ex, a0, a1 = float(x["entry"]), float(x["exit"]), _ts(x["opened"]), _ts(x["closed"])
+        k0 = next((i for i, b in enumerate(w) if _ts(b[0]) + timedelta(hours=1) > a0), 0)
+        k1 = next((i for i, b in enumerate(w) if _ts(b[0]) + timedelta(hours=1) >= a1), n - 1)
+        dr.line((X(k0), Y(en), X(k1), Y(ex)), fill=GOLD, width=3)
+        for (xx, yy, cc) in ((X(k0), Y(en), zc), (X(k1), Y(ex), GOLD)):
+            dr.ellipse((xx - 9, yy - 9, xx + 9, yy + 9), fill=cc, outline=(255, 255, 255), width=2)
     # time labels
     for i, b in enumerate(w):
         tb = _ts(b[0])
@@ -265,18 +316,29 @@ def card(side: str, kind: str, d: dict, bars: list, out: Path) -> bool:
         "منطقة الشراء" if side == "b" else "منطقة البيع", 18, zc, "semibold")
     # header
     txt(1030, 26, f"{NAMES.get(a, a)} — {'شراء' if side == 'b' else 'بيع'}", 44, (255, 255, 255), "black")
-    txt(1030, 92, f"سجل AI QUANT العلني · صفقة رقم {d['id']} · {date_ar(t1)}", 22, DIM, "semibold")
+    txt(1030, 92, "سجل AI QUANT العلني · " + (f"صفقة رقم {d['id']}" if len(ds) == 1 else ("الصفقتان " if len(ds) == 2 else "الصفقات ") + " و".join(str(x["id"]) for x in ds))
+        + f" · {date_ar(t1)}", 22, DIM, "semibold")
     bg = {"WIN": (19, 36, 26), "LOSS": (40, 18, 18), "TIME": (30, 29, 27)}[o]
     dr.rounded_rectangle((50, 30, 330, 125), 18, fill=bg, outline=col, width=3)
     txt(190, 32, {"WIN": "ربح", "LOSS": "خسارة", "TIME": "انتهت 48 ساعة"}[o], 34 if o != "TIME" else 26, col,
         "black", "ma")
-    dr.text((190, 88), pct(float(d["pnl_pct"])), font=F(24, "black"), fill=col, anchor="ma")
+    if len(ds) == 1:
+        dr.text((190, 88), pct(float(d["pnl_pct"])), font=F(24, "black"), fill=col, anchor="ma")
+    else:
+        txt(190, 84, "صفقتان" if len(ds) == 2 else f"{len(ds)} صفقات", 24, col, "black", "ma")
     # footer
     dr.line((50, 870, 1030, 870), fill=GRID, width=2)
     net = float(d["pnl_pct"]) - fee_pct(a, entry)
-    for xc, label, val, c in ((890, "الدخول", px(entry), (255, 255, 255)), (660, "الخروج", px(exitp), GOLD),
-                              (430, "المدة", duration(d), (255, 255, 255)),
-                              (190, "بعد الرسوم", pct(net), GREEN if net >= 0 else RED)):
+    cells = ((890, "الدخول", px(entry), (255, 255, 255)), (660, "الخروج", px(exitp), GOLD),
+             (430, "المدة", duration(d), (255, 255, 255)),
+             (190, "بعد الرسوم", pct(net), GREEN if net >= 0 else RED))
+    if len(ds) > 1:                               # each trade's own result after fees, never a sum
+        txt(1030, 830, "النتيجة بعد الرسوم", 19, DIM, "semibold")
+        nets = [float(x["pnl_pct"]) - fee_pct(a, float(x["entry"])) for x in ds]
+        wd = 980 / len(ds)
+        cells = tuple((1030 - wd * (k + 0.5), f"رقم {x['id']}", pct(v), GREEN if v >= 0 else RED)
+                      for k, (x, v) in enumerate(zip(ds, nets)))
+    for xc, label, val, c in cells:
         txt(xc, 885, label, 22, DIM, "semibold", "ma")
         txt(xc, 922, val, 30, c, "black", "ma")
     txt(1030, 1028, "كل الصفقات تُنشر، الرابحة والخاسرة · ليس نصيحة مالية", 19, DIM, "semibold")
@@ -1004,27 +1066,30 @@ def main(argv, now: datetime | None = None, feed=None) -> int:
         if facebook(intro):
             st["fb_intro"] = now.isoformat()
     sent = 0
-    for i, (key, side, kind, d, _) in enumerate(events):
-        if key in posted or sent >= MAX_PER_RUN:
-            continue
-        text = caption(side, kind, d, tally(events, i + 1))
+    for g in groups(events, posted):
+        if sent >= MAX_PER_RUN:
+            break
+        _, side, kind, d, _ = g[0]
+        ds, keys = [e[3] for e in g], {e[0] for e in g}
+        shown = [e for e in events if e[0] in posted or e[0] in keys]        # the running count: what is published so far
+        text = group_caption(side, kind, ds, tally(shown))
         img = root / f".tg_{side}_{d['id']}.png"
         ok = False
         try:
-            ok = card(side, kind, d, bars_of(root, d["asset"]), img)
+            ok = card(side, kind, d, bars_of(root, d["asset"]), img, tuple(ds[1:]))
         except Exception as exc:  # noqa: BLE001
             print("telegram: card", type(exc).__name__, exc)
         mid = send(token, chat, text, silent, img if ok else None)
         if mid is not None and d["asset"] in FB_ASSETS:
-            gold = [e for e in events[:i + 1] if e[3]["asset"] in FB_ASSETS]
-            fb_text = caption(side, kind, d, tally(gold)).replace("السجل الحي", "سجل الذهب الحي").replace(
+            gold = [e for e in shown if e[3]["asset"] in FB_ASSETS]
+            fb_text = group_caption(side, kind, ds, tally(gold)).replace("السجل الحي", "سجل الذهب الحي").replace(
                 "تُنشر هنا", "تُنشر في صفحتنا وقناة تلغرام ai_quant_record")
             facebook(fb_text, img if ok else None)
         if ok:
             img.unlink(missing_ok=True)
         if mid is None:
             break
-        posted.add(key)
+        posted |= keys
         sent += 1
         st["last_post"] = now.isoformat()
         save()
