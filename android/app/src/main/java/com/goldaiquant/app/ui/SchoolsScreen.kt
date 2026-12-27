@@ -714,7 +714,8 @@ private fun AlertsPage(asset0: String, frame0: String, what0: String, onClose: (
             repeat(k - row.size) { Spacer(Modifier.weight(1f)) } } } }
     Column(Modifier.fillMaxSize().testTag("alerts"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) { T("🔔 " + stringResource(R.string.sch_a_title), H2Gold, 16.sp, Modifier.weight(1f), FontWeight.Black); Leave(onClose) }
-        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f)) { chip = ((maxHeight - 158.dp) / 5).coerceIn(24.dp, 34.dp)
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f)) { val low = maxHeight < 330.dp      // a short screen: the line that repeats the choices and the rules between them give way
+        chip = ((maxHeight - (if (low) 163.dp else 196.dp)) / 5).coerceIn(24.dp, 34.dp)
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Card(Modifier.weight(1.75f)) {
                 T("1 · " + stringResource(R.string.sch_a_s1), H2Gold, 13.5.sp, w = FontWeight.Bold)
@@ -731,7 +732,7 @@ private fun AlertsPage(asset0: String, frame0: String, what0: String, onClose: (
             }
             Card(Modifier.weight(1.1f), foot = {
                 if (note != 0) T(SchoolStore.say(ctx, note, AlertRules.MAX), Color(0xFFFFC878), 11.sp)
-                T(IndicatorAlerts.name(ctx, what) + " · " + IndicatorAlerts.place(ctx, asset, frame), z = 11.sp, m = Modifier.fillMaxWidth(), w = FontWeight.Bold, a = TextAlign.Center)
+                if (!low) T(IndicatorAlerts.name(ctx, what) + " · " + IndicatorAlerts.place(ctx, asset, frame), z = 11.sp, m = Modifier.fillMaxWidth(), w = FontWeight.Bold, a = TextAlign.Center)
                 // once kept, the button says so: nobody presses it twice to be sure
                 Text(if (saved) "✓ " + stringResource(R.string.sch_a_saved) else stringResource(R.string.sch_a_save), color = if (saved) Color(0xFF7CE0A0) else Color(0xFF1A1406), fontFamily = Cairo, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (saved) Color(0xFF15301F) else H2Gold).clickable(enabled = !saved, role = Role.Button) {
@@ -741,9 +742,9 @@ private fun AlertsPage(asset0: String, frame0: String, what0: String, onClose: (
                 T("2 · " + stringResource(R.string.sch_a_s2), H2Gold, 13.5.sp, w = FontWeight.Bold)
                 val coins = remember { Assets.watched(ctx.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)).let { if (asset0 in it) it else it + asset0 } }
                 Row3(coins, asset, { stringResource(Assets.nameRes(it)) }, { "al_a_$it" }) { asset = it }
-                Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF26221A)))
+                if (!low) Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF26221A)))
                 Row3(AlertRules.STEP.keys.toList(), frame, { stringResource(SchoolStore.frameName(it)) }, { "al_f_$it" }) { frame = it }
-                if (votes) { Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF26221A)))
+                if (votes) { if (!low) Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF26221A)))
                     Row3(listOf(0, 1, -1), want, { stringResource(if (it == 0) R.string.sch_a_both else if (it > 0) R.string.sch_a_up else R.string.sch_a_dn) }, { "al_w_$it" }) { want = it } }
             }
             Card(Modifier.weight(1.15f)) {
