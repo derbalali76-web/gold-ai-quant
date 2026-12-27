@@ -25,7 +25,7 @@ class FrameShots {
     private val inst get() = InstrumentationRegistry.getInstrumentation()
     private val app get() = inst.targetContext
     private fun sh(c: String) = inst.uiAutomation.executeShellCommand(c).use { String(android.os.ParcelFileDescriptor.AutoCloseInputStream(it).readBytes()) }
-    private fun shot(n: String) { Thread.sleep(1500); sh("screencap -p /data/local/tmp/sc_$n.png") }
+    private fun shot(n: String) { Thread.sleep(5000); sh("screencap -p /data/local/tmp/sc_$n.png") }
     private fun home(lang: Lang, asset: String) {
         val p = app.getSharedPreferences("gold_ai_quant", 0); LocalDecision.load(p, app)
         p.edit().putString("mk_brief_$asset", """{"brief":{"id":"x","at":"2026-12-27T07:06:00Z","state":"NORMAL","text":{"en":{"why_title":"t","why":"w"}}}}""").commit()
@@ -36,7 +36,7 @@ class FrameShots {
         rule.mainClock.autoAdvance = false; rule.mainClock.advanceTimeBy(3000); shot("home_${asset}_$lang") }
     @Test fun btc() = home(Lang.AR, "BTC")
     @Test fun eth() = home(Lang.AR, "ETH")
-    @Test fun sol() = home(Lang.AR, "SOL")
+    @Test fun btcEn() = home(Lang.EN, "BTC")
     @Test fun btcFr() = home(Lang.FR, "BTC")
     private fun note(lang: Lang) {
         sh("pm grant ${app.packageName} android.permission.POST_NOTIFICATIONS"); LanguageStore.save(app, lang)
