@@ -563,8 +563,8 @@ private fun StrategyList(m: Modifier, asset: String, frame: String, b: Schools.B
                 Box(Modifier.fillMaxWidth().height(2.dp).background(if (sel) H2Gold else Color(0xFF2A2A30))) } } }
         Strategies.Id.entries.filter { it.group == group }.chunked(2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             row.forEach { id -> val o = now[id]; val sel = id == on; val off = !id.fits(asset, frame); val sh = RoundedCornerShape(10.dp)
-                Row(Modifier.weight(1f).heightIn(min = 34.dp).clip(sh).background(if (sel) Color(0xFF2A220B) else Color(0xFF1A1A20)).border(if (sel) 1.5.dp else 1.dp, if (sel) H2Gold else SEdge, sh)
-                    .clickable(role = Role.Button) { onOpen(id) }.testTag("st_" + id.name).padding(horizontal = 7.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.weight(1f).height(28.dp).clip(sh).background(if (sel) Color(0xFF2A220B) else Color(0xFF1A1A20)).border(if (sel) 1.5.dp else 1.dp, if (sel) H2Gold else SEdge, sh)
+                    .clickable(role = Role.Button) { onOpen(id) }.testTag("st_" + id.name).padding(horizontal = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                     FitText(stringResource(SchoolStore.name(id)) + if (entitled) "" else " 🔒", if (sel) H2Gold else if (off) Color(0xFF66666E) else Color.White, 12.sp, Modifier.weight(1f), fontWeight = FontWeight.Bold, minSize = 8.sp)
                     if (entitled && o?.ready == true) T(when (o.state) { Strategies.State.READY -> "✓"; Strategies.State.RUNNING -> "●"; else -> ltr("${o.met}/${o.conds.size}") },
                         when (o.state) { Strategies.State.READY -> SUp; Strategies.State.RUNNING -> H2Gold; else -> SDim }, 11.sp, Modifier.padding(start = 4.dp), FontWeight.Black) } }
@@ -586,7 +586,7 @@ private fun StrategyView(asset: String, frame: String, id: Strategies.Id, locked
     val plan = now?.o?.plan
     val draws = remember(now) { now?.o?.draws.orEmpty() + (now?.o?.let { o -> o.plan?.let { p -> val z = o.zone!!; val up = Schools.Msg(R.string.sch_t_w_target); val dn = Schools.Msg(R.string.sch_t_w_cancel)
         listOf(Schools.Band(p.bar, p.entry, p.target, Schools.Tone.UP, ctx.getString(R.string.sch_t_target), up, must = true), Schools.Band(p.bar, p.stop, z.first, Schools.Tone.DOWN, "", dn, must = true),
-            Schools.Band(p.bar, z.first, z.second, Schools.Tone.GOLD, ctx.getString(R.string.sch_t_zone), up, must = true)) } }.orEmpty()) }
+            Schools.Band(p.bar, z.first, z.second, Schools.Tone.GOLD, "", up, must = true)) } }.orEmpty()) }
     val strips = remember(now) { listOfNotNull(now?.strip) }
     var why by remember(now) { mutableStateOf<Schools.Draw?>(null) }
     val scroll = rememberScrollState(); LaunchedEffect(why) { if (why != null) scroll.animateScrollTo(0) }; LaunchedEffect(want) { scroll.scrollTo(0) }
@@ -641,10 +641,10 @@ private fun StrategyView(asset: String, frame: String, id: Strategies.Id, locked
                     Column(Modifier.fillMaxWidth().background(Color(0xFF17171C), RoundedCornerShape(10.dp)).padding(horizontal = 9.dp, vertical = 5.dp).testTag("st_past"), verticalArrangement = Arrangement.spacedBy(2.dp)) { val q = p?.second
                         if (p == null) T(stringResource(R.string.sch_t_counting), SDim, 11.5.sp) else if (q == null) T(stringResource(R.string.sch_t_nopast), SDim, 11.5.sp)
                         else if (q.n < Strategies.FEW) T(SchoolStore.say(ctx, R.string.sch_t_few, q.n), SDim, 11.5.sp)
-                        else { T(SchoolStore.say(ctx, R.string.sch_t_past, q.n, Schools.Msg(SchoolStore.frameName(frame))), z = 12.sp, w = FontWeight.Bold)
+                        else { Row(verticalAlignment = Alignment.CenterVertically) { T(SchoolStore.say(ctx, R.string.sch_t_past, q.n, Schools.Msg(SchoolStore.frameName(frame))), z = 11.5.sp, m = Modifier.weight(1f), w = FontWeight.Bold)
+                                T(stringResource(SchoolStore.pastWord(q)), if (q.word > 0) SUp else if (q.word < 0) SDn else Color.White, 12.sp, w = FontWeight.Black) }
                             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(7.dp))) { FitText(SchoolStore.say(ctx, R.string.sch_t_hit, q.hit), Color.White, 11.sp, Modifier.weight(q.hit.coerceIn(q.n * 3 / 10, q.n * 7 / 10).toFloat()).background(Color(0xFF1C6B3C)).padding(vertical = 2.dp), textAlign = TextAlign.Center, minSize = 7.sp)
                                 FitText(SchoolStore.say(ctx, R.string.sch_t_stopped, q.n - q.hit), Color.White, 11.sp, Modifier.weight((q.n - q.hit).coerceIn(q.n * 3 / 10, q.n * 7 / 10).toFloat()).background(Color(0xFF6B1D20)).padding(vertical = 2.dp), textAlign = TextAlign.Center, minSize = 7.sp) }
-                            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) { T(stringResource(R.string.sch_t_net), SDim, 11.sp); T(stringResource(SchoolStore.pastWord(q)), if (q.word > 0) SUp else if (q.word < 0) SDn else Color.White, 11.sp, w = FontWeight.Bold) }
                             T(SchoolStore.say(ctx, R.string.sch_t_any, q.any), SDim, 10.5.sp); T(stringResource(R.string.sch_t_notyet), SDim, 10.5.sp) } }
                     T(stringResource(R.string.sch_t_ratio) + " · " + stringResource(R.string.sch_t_rises), SDim, 10.5.sp)
                     if (plan != null) o.conds.forEach { c -> T("✓ " + SchoolStore.text(ctx, c.say), Color(0xFFD8D8DC), 11.sp) }

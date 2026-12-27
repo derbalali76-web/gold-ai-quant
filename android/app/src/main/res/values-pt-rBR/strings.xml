@@ -2538,7 +2538,6 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="sch_t_past">Últimas %1$s vezes · %2$s</string>
     <string name="sch_t_hit">%1$s no alvo</string>
     <string name="sch_t_stopped">%1$s canceladas</string>
-    <string name="sch_t_net">Resultado após custos:</string>
     <string name="sch_t_r_up">ganho</string>
     <string name="sch_t_r_up1">ganho leve</string>
     <string name="sch_t_r_dn">perda</string>
@@ -2546,7 +2545,7 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="sch_t_r_0">perto de zero</string>
     <string name="sch_t_any">Entrar a qualquer momento: %1$s de 100 chegaram a um alvo igual.</string>
     <string name="sch_t_few">Só %1$s vezes no passado: muito pouco para julgar.</string>
-    <string name="sch_t_notyet">O passado não promete o futuro.</string>
+    <string name="sch_t_notyet">Após custos. O passado não promete o futuro.</string>
     <string name="sch_t_counting">Calculando o passado…</string>
     <string name="sch_t_nopast">Não foi possível carregar o passado.</string>
     <string name="sch_t_frames">Esta estratégia só funciona em: %1$s.</string>
