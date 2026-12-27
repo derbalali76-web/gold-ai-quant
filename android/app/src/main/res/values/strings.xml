@@ -2539,7 +2539,6 @@ It usually bounces %2$d%% — your call</string>
     <string name="sch_t_past">Last %1$s times · %2$s</string>
     <string name="sch_t_hit">%1$s reached the target</string>
     <string name="sch_t_stopped">%1$s cancelled</string>
-    <string name="sch_t_net">Result after costs:</string>
     <string name="sch_t_r_up">gain</string>
     <string name="sch_t_r_up1">small gain</string>
     <string name="sch_t_r_dn">loss</string>
@@ -2547,7 +2546,7 @@ It usually bounces %2$d%% — your call</string>
     <string name="sch_t_r_0">about zero</string>
     <string name="sch_t_any">Entering at any moment: %1$s of 100 reached such a target.</string>
     <string name="sch_t_few">Only %1$s times in the past: too few to judge.</string>
-    <string name="sch_t_notyet">The past does not promise the future.</string>
+    <string name="sch_t_notyet">After costs. The past does not promise the future.</string>
     <string name="sch_t_counting">Counting its past…</string>
     <string name="sch_t_nopast">Its past could not be loaded now.</string>
     <string name="sch_t_frames">This strategy works only on: %1$s.</string>

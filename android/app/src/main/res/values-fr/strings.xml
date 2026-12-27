@@ -2538,7 +2538,6 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="sch_t_past">%1$s dernières fois · %2$s</string>
     <string name="sch_t_hit">%1$s à la cible</string>
     <string name="sch_t_stopped">%1$s annulées</string>
-    <string name="sch_t_net">Résultat après frais :</string>
     <string name="sch_t_r_up">gain</string>
     <string name="sch_t_r_up1">petit gain</string>
     <string name="sch_t_r_dn">perte</string>
@@ -2546,7 +2545,7 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="sch_t_r_0">proche de zéro</string>
     <string name="sch_t_any">Entrer à tout moment : %1$s sur 100 ont atteint une telle cible.</string>
     <string name="sch_t_few">Seulement %1$s fois par le passé : trop peu pour juger.</string>
-    <string name="sch_t_notyet">Le passé ne promet pas l\'avenir.</string>
+    <string name="sch_t_notyet">Après frais. Le passé ne promet pas l\'avenir.</string>
     <string name="sch_t_counting">Calcul de son passé…</string>
     <string name="sch_t_nopast">Son passé n\'a pas pu être chargé.</string>
     <string name="sch_t_frames">Cette stratégie marche seulement sur : %1$s.</string>

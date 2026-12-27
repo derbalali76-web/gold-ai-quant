@@ -2538,7 +2538,6 @@
     <string name="sch_t_past">آخر %1$s مرة · إطار %2$s</string>
     <string name="sch_t_hit">%1$s بلغت الهدف</string>
     <string name="sch_t_stopped">%1$s أُلغيت</string>
-    <string name="sch_t_net">النتيجة بعد الرسوم:</string>
     <string name="sch_t_r_up">ربح</string>
     <string name="sch_t_r_up1">ربح خفيف</string>
     <string name="sch_t_r_dn">خسارة</string>
@@ -2546,7 +2545,7 @@
     <string name="sch_t_r_0">قريبة من الصفر</string>
     <string name="sch_t_any">الدخول في أي لحظة: %1$s من كل 100 بلغت هدفاً مثله.</string>
     <string name="sch_t_few">%1$s مرة فقط في الماضي: عدد قليل لا يكفي للحكم.</string>
-    <string name="sch_t_notyet">الماضي لا يَعِد بالمستقبل.</string>
+    <string name="sch_t_notyet">بعد خصم الرسوم. الماضي لا يَعِد بالمستقبل.</string>
     <string name="sch_t_counting">نحسب نتيجتها السابقة…</string>
     <string name="sch_t_nopast">تعذّر تحميل نتيجتها السابقة الآن.</string>
     <string name="sch_t_frames">هذه الاستراتيجية تعمل فقط على: %1$s.</string>

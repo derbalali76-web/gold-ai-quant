@@ -2538,7 +2538,6 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="sch_t_past">Últimas %1$s veces · %2$s</string>
     <string name="sch_t_hit">%1$s al objetivo</string>
     <string name="sch_t_stopped">%1$s anuladas</string>
-    <string name="sch_t_net">Resultado tras costes:</string>
     <string name="sch_t_r_up">ganancia</string>
     <string name="sch_t_r_up1">ganancia leve</string>
     <string name="sch_t_r_dn">pérdida</string>
@@ -2546,7 +2545,7 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="sch_t_r_0">cerca de cero</string>
     <string name="sch_t_any">Entrar en cualquier momento: %1$s de 100 llegaron a un objetivo igual.</string>
     <string name="sch_t_few">Solo %1$s veces en el pasado: muy pocas para juzgar.</string>
-    <string name="sch_t_notyet">El pasado no promete el futuro.</string>
+    <string name="sch_t_notyet">Tras costes. El pasado no promete el futuro.</string>
     <string name="sch_t_counting">Calculando su pasado…</string>
     <string name="sch_t_nopast">No se pudo cargar su pasado.</string>
     <string name="sch_t_frames">Esta estrategia solo funciona en: %1$s.</string>
