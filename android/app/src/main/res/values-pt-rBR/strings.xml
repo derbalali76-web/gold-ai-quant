@@ -2402,17 +2402,15 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="sch_a_rule">Notificações hoje: %1$s de %2$s</string>
     <string name="sch_a_off">As notificações estão desativadas neste telefone: nada chegará até você.</string>
     <string name="sch_a_allow">Permitir notificações</string>
-    <string name="sch_a_none">Nenhum alerta ainda. Escolha um indicador ao lado e salve.</string>
+    <string name="sch_a_none">Nenhum alerta ainda. Escolha um indicador e salve.</string>
     <string name="sch_a_now">Agora: %1$s</string>
     <string name="sch_a_del">Excluir</string>
     <string name="sch_a_when">Verificado no fechamento da vela, mesmo com o app fechado. Costuma chegar em um quarto de hora, mais tarde se o telefone estiver economizando energia.</string>
-    <string name="sch_a_new">Novo alerta</string>
     <string name="sch_a_both">Qualquer mudança</string>
     <string name="sch_a_up">Vira para alta</string>
     <string name="sch_a_dn">Vira para baixa</string>
     <string name="sch_a_group">Grupo: %1$s</string>
     <string name="sch_a_save">Salvar o alerta</string>
-    <string name="sch_a_same">Este alerta já está na sua lista.</string>
     <string name="sch_a_full">No máximo %1$s alertas. Exclua um primeiro.</string>
     <string name="sch_a_last">Últimos alertas</string>
     <string name="sch_a_nolog">Nada ainda. Uma linha aparece quando uma leitura muda.</string>
@@ -2422,4 +2420,16 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="sch_a_was">(antes: %1$s)</string>
     <string name="sch_a_close">Vela fechada %1$s · preço %2$s</string>
     <string name="sch_a_many">%1$s mudanças de indicadores</string>
+    <string name="sch_m15">15 min</string>
+    <string name="sch_w1">Semana</string>
+    <string name="sch_pv_year">o último ano concluído</string>
+    <string name="sch_i_year">do ano</string>
+    <string name="sch_more">Há mais abaixo</string>
+    <string name="sch_a_s1">Escolha o indicador</string>
+    <string name="sch_a_s2">Onde e quando?</string>
+    <string name="sch_a_t_vol">Volume</string>
+    <string name="sch_a_t_str">Força</string>
+    <string name="sch_a_t_merge">Fusão</string>
+    <string name="sch_a_saved">Salvo</string>
+    <string name="sch_a_mix">«Minha mistura» abre depois de escolher pelo menos dois indicadores na lista de indicadores.</string>
 </resources>

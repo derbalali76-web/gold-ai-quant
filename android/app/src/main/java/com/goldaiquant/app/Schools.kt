@@ -137,7 +137,7 @@ object Schools {
         PARAMS[id].orEmpty().associate { p -> p.key to (own?.get(p.key)?.coerceIn(p.min, p.max) ?: p.def) }
 
     const val MIN_BARS = 60
-    /** Reads the CLOSED bars [b] (oldest first) with school [id]. [frame] "H1" | "H4" | "D1" (the pivot period follows it). */
+    /** Reads the CLOSED bars [b] (oldest first) with school [id]. [frame] "M15" | "H1" | "H4" | "D1" | "W1" (the pivot period follows it). */
     fun read(id: Id, b: Bars, frame: String = "H1", own: Map<String, Double>? = null): Result {
         if (b.n < MIN_BARS) return none(id, R.string.sch_few)
         val p = params(id, own); val a = atr(b).last()
@@ -465,18 +465,18 @@ object Schools {
     // ---------------------------------------------------------------- 11. pivot points of the last finished day / week / month (UTC)
     fun period(t: Long, frame: String): Long {
         val d = java.time.Instant.ofEpochSecond(t).atZone(java.time.ZoneOffset.UTC).toLocalDate()
-        return when (frame) { "H1" -> d.toEpochDay(); "H4" -> Math.floorDiv(d.toEpochDay() + 3, 7L); else -> d.year * 12L + d.monthValue }
+        return when (frame) { "M15", "H1" -> d.toEpochDay(); "H4" -> Math.floorDiv(d.toEpochDay() + 3, 7L); "W1" -> d.year.toLong(); else -> d.year * 12L + d.monthValue }
     }
     private fun pivot(b: Bars, a: Double, frame: String): Result {
         val n = b.n; val cur = period(b.t.last(), frame); var e = n - 1; while (e >= 0 && period(b.t[e], frame) == cur) e--
         if (e < 0) return none(Id.PIVOT, R.string.sch_few)
         var s = e; val pr = period(b.t[e], frame); while (s > 0 && period(b.t[s - 1], frame) == pr) s--
         // a stub (Sunday evening of gold, or a period cut by the first bar) is joined with the one before it
-        val need = when (frame) { "H1" -> 12; "H4" -> 15; else -> 14 }
+        val need = when (frame) { "M15" -> 48; "H1" -> 12; "H4" -> 15; "W1" -> 26; else -> 14 }
         if (e - s + 1 < need && s > 0) { val q = period(b.t[s - 1], frame); while (s > 0 && period(b.t[s - 1], frame) == q) s-- }
         val hi = hh(b, s, e); val lo = ll(b, s, e); val c = b.c[e]; val p = (hi + lo + c) / 3; val px = b.c.last()
         val r1 = 2 * p - lo; val s1 = 2 * p - hi; val r2 = p + hi - lo; val s2 = p - (hi - lo)
-        val per = Msg(when (frame) { "H1" -> R.string.sch_pv_day; "H4" -> R.string.sch_pv_week; else -> R.string.sch_pv_month })
+        val per = Msg(when (frame) { "M15", "H1" -> R.string.sch_pv_day; "H4" -> R.string.sch_pv_week; "W1" -> R.string.sch_pv_year; else -> R.string.sch_pv_month })
         val rows = listOf("P" to p, "R1" to r1, "S1" to s1, "R2" to r2, "S2" to s2)
         val d = rows.map { (k, y) -> Seg(e + 1, y, n - 1, y, if (k == "P") Tone.GOLD else if (k.startsWith("R")) Tone.DOWN else Tone.UP, k, Msg(R.string.sch_why_pivot, per, hi, lo, c), (s..e).toList(), extend = true) }
         val vote = if (px > p + a * 0.25) 1 else if (px < p - a * 0.25) -1 else 0

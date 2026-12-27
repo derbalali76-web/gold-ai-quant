@@ -36,6 +36,8 @@ class AlertRulesTest {
         assertEquals(listOf(x, a), AlertRules.parse(AlertRules.write(listOf(x, a)))); assertEquals(e, AlertRules.parseLog(AlertRules.writeLog(e)))
         assertTrue(AlertRules.parse(null).isEmpty()); assertTrue(AlertRules.parse("1|NOPE|BTC|H1|0|1|0|0|0|0|0;broken").isEmpty())
     }
+    @Test fun theWeekClosesOnMonday() { val x = AlertRules.nextClose(listOf(a.copy(frame = "W1")), 1_798_350_000L)!!; assertEquals(java.time.DayOfWeek.MONDAY, java.time.Instant.ofEpochSecond(x).atZone(java.time.ZoneOffset.UTC).dayOfWeek); assertTrue(x - 1_798_350_000L in 1L..604_800L) }
+    @Test fun noAlertOnFifteenMinutes() { assertTrue(AlertRules.parse("1|EMA|BTC|M15|0|1|0|0|0|0|0").isEmpty()) }
     @Test fun theNextCandle() { assertEquals(7200L, AlertRules.nextClose(listOf(a, a.copy(frame = "D1")), 3700)); assertEquals(null, AlertRules.nextClose(listOf(a.copy(on = false)), 3700)) }
     @Test fun goldHasNoVolumeAlert() { assertTrue(AlertRules.needs("G_VOLUME", "XAU", emptyList()).isEmpty()); assertEquals(1, AlertRules.needs("RSI", "XAU", emptyList()).size) }
 }
