@@ -620,7 +620,7 @@ private fun StrategyView(asset: String, frame: String, id: Strategies.Id, locked
                 Row(verticalAlignment = Alignment.CenterVertically) { FitText(title, H2Gold, 15.sp, Modifier.weight(1f), fontWeight = FontWeight.Black)
                     now?.o?.takeIf { it.ready }?.let { o -> T(if (o.state == Strategies.State.WAIT) ltr("${o.met}/${o.conds.size}") else "✓ " + ltr("${o.conds.size}/${o.conds.size}"), if (o.state == Strategies.State.WAIT) Color.White else SUp, 14.sp, w = FontWeight.Black) } }
                 if (locked) Chip("🔒 " + stringResource(R.string.sch_t_b), true, Modifier.fillMaxWidth(), onClick = onPay)
-                else if (!fits) T(if (id.coins && asset == "XAU") stringResource(R.string.sch_i_coins) else SchoolStore.say(ctx, R.string.sch_t_frames, id.frames.orEmpty().map { stringResource(SchoolStore.frameName(it)) }.joinToString(" · ")), z = 13.sp)
+                else if (!fits) T(if (id.coins && asset == "XAU") stringResource(R.string.sch_i_coins) else ctx.getString(R.string.sch_t_frames, id.frames.orEmpty().map { ctx.getString(SchoolStore.frameName(it)) }.joinToString(" · ")), z = 13.sp)
                 else if (now != null && !now.o.ready) T(stringResource(R.string.sch_few), z = 13.sp)
                 else if (now != null) { val o = now.o
                     why?.let { q -> Column(Modifier.fillMaxWidth().background(Color(0xFF2A230E), RoundedCornerShape(10.dp)).border(1.dp, H2Gold, RoundedCornerShape(10.dp)).padding(8.dp)) {
