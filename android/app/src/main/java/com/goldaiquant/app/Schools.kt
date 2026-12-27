@@ -61,7 +61,8 @@ object Schools {
     sealed class Draw { abstract val tone: Tone; abstract val label: String; abstract val why: Msg; abstract val bars: List<Int> }
     /** A price band from bar [from] to the right edge. [bars] are the candles it was read from. */
     class Band(val from: Int, val lo: Double, val hi: Double, override val tone: Tone, override val label: String,
-               override val why: Msg, override val bars: List<Int> = emptyList(), val dashed: Boolean = false) : Draw()
+               override val why: Msg, override val bars: List<Int> = emptyList(), val dashed: Boolean = false,
+               /** always inside the chart, however far from the candles */ val must: Boolean = false) : Draw()
     /** A line between two points; [extend] carries it to the right edge. */
     class Seg(val i0: Int, val p0: Double, val i1: Int, val p1: Double, override val tone: Tone, override val label: String,
               override val why: Msg, override val bars: List<Int> = emptyList(), val extend: Boolean = false, val dashed: Boolean = false,
