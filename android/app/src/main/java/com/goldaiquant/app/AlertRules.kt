@@ -67,6 +67,9 @@ object AlertRules {
     fun nextClose(l: List<Alert>, now: Long): Long? = l.filter { it.on }.mapNotNull { a -> STEP[a.frame]?.let { s ->
         val o = if (a.frame == "W1") 4 * 86_400L else 0L; ((now - o) / s + 1) * s + o } }.minOrNull()   // weeks begin on Monday, the epoch on a Thursday
 
+    /** A candle closed in the last five minutes and is not judged yet (its source is a moment late): worth another look. */
+    fun late(l: List<Alert>, now: Long): Boolean = l.any { a -> a.on && a.bar != 0L && STEP[a.frame]?.let { now - (a.bar + 2 * it) in 0L..300L } == true }
+
     // ---- kept as text on the phone
     fun write(l: List<Alert>) = l.joinToString(";") { with(it) { listOf(id, what, asset, frame, want, if (on) 1 else 0, last, now, ext, bar, marks).joinToString("|") } }
     fun parse(s: String?): List<Alert> = s.orEmpty().split(';').mapNotNull { x -> val f = x.split('|'); if (f.size != 11) null else try {

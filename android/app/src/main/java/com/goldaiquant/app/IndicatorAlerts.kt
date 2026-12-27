@@ -80,6 +80,8 @@ object IndicatorAlerts {
         Indicators.Id.ATR -> if (v > 0) R.string.sch_i_high else if (v < 0) R.string.sch_i_low else R.string.sch_i_usual
         else -> SchoolStore.view(v) })
     fun place(ctx: Context, asset: String, frame: String) = ctx.getString(Assets.nameRes(asset)) + " · " + ctx.getString(SchoolStore.frameName(frame))
+    /** A line that starts with a Latin name («MACD») is still read from the right in Arabic (owner 2026-12-27). */
+    fun rtl(ctx: Context, s: String) = if (ctx.resources.configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL) s.lines().joinToString("\n") { "\u200F" + it } else s
     fun line(ctx: Context, e: AlertRules.Event): String = name(ctx, e.what) + ": " + if (e.ext) ctx.getString(if (e.side > 0) R.string.sch_a_over else R.string.sch_a_under)
         else side(ctx, e.what, e.side) + if (e.was != 0) " " + SchoolStore.say(ctx, R.string.sch_a_was, side(ctx, e.what, e.was).trimEnd(' ', '▲', '▼')) else ""
     /** When the candle closed, on this phone's clock. */
@@ -92,7 +94,7 @@ object IndicatorAlerts {
             NotificationChannel(CHANNEL, ctx.getString(R.string.sch_a_title), NotificationManager.IMPORTANCE_HIGH))
         val e = l[0]; val one = l.all { it.asset == e.asset && it.frame == e.frame }
         val title = if (one) place(ctx, e.asset, e.frame) else SchoolStore.say(ctx, R.string.sch_a_many, l.size)
-        val body = l.joinToString("\n") { (if (one) "" else place(ctx, it.asset, it.frame) + " · ") + line(ctx, it) } + (if (one) "\n" + foot(ctx, e) else "") + "\n" + ctx.getString(R.string.sch_foot)
+        val body = rtl(ctx, l.joinToString("\n") { (if (one) "" else place(ctx, it.asset, it.frame) + " · ") + line(ctx, it) } + (if (one) "\n" + foot(ctx, e) else "") + "\n" + ctx.getString(R.string.sch_foot))
         val open = PendingIntent.getActivity(app, 31, SchoolsActivity.intent(app, e.asset, e.what, e.frame).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val b = NotificationCompat.Builder(app, CHANNEL).setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt())

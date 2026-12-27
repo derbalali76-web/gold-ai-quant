@@ -43,7 +43,7 @@ object Push {
             p.edit().remove(OK_AT).apply()
             return@withContext
         }
-        val ok = api.pushRegister(if (!on) body(tok, inds, emptyList(), lang) else body(tok, inds + SignalWorker.alertAssets(p) + Journal.load(p).filter { it.auto && it.open }.map { it.asset },
+        val ok = api.pushRegister(if (!on) JSONObject(body(tok, inds, emptyList(), lang)).put("every", 3600).toString() else body(tok, inds + SignalWorker.alertAssets(p) + Journal.load(p).filter { it.auto && it.open }.map { it.asset },
             PriceAlerts.load(p), lang, Journal.load(p).filter { it.auto && it.open }))
         if (ok) p.edit().putLong(OK_AT, System.currentTimeMillis()).apply() else p.edit().remove(OK_AT).apply()
     }

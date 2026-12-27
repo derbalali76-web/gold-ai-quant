@@ -31,6 +31,7 @@ DEDUPE_HOURS = 30
 
 
 ZONE_MAX_PER_DAY = 4  # per asset and phone: an update, not a stream
+WAKE_AFTER_S = 3  # seconds after the quarter hour
 WAKE_SLOT_S = 900  # wake-only mode: at most one «check» per phone per quarter hour
 # owner 2026-12-05 «كلما ظهرت فرصة للشراء يوقظ الخادم الهاتف»: a buy-now for a trader with cash wakes the phones that
 # follow the asset at once, and again once the phone's 10-minute confirmation has passed (IdeaAlerts.CONFIRM_MS)
@@ -119,6 +120,10 @@ class PushService:
         with self._db() as c:
             c.execute("create table if not exists devices (token text primary key, assets text, alerts text, "
                       "lang text, updated real)")
+            try:  # 2026-12-27: how often this phone needs a wake (a phone with indicator alerts only: once an hour)
+                c.execute("alter table devices add column every real default 900")
+            except sqlite3.OperationalError:
+                pass
             c.execute("create table if not exists sent (token text, key text, at real, primary key (token, key))")
 
     @property
@@ -130,7 +135,7 @@ class PushService:
         return sqlite3.connect(self.db_path, timeout=10)
 
     # ---------------------------------------------------------------- registration
-    def register(self, token: str, assets: list, alerts: list, lang: str = "ar") -> dict:
+    def register(self, token: str, assets: list, alerts: list, lang: str = "ar", every: float = WAKE_SLOT_S) -> dict:
         token = (token or "").strip()
         if not (20 <= len(token) <= 4096):
             raise ValueError("bad token")
@@ -143,9 +148,10 @@ class PushService:
                                   "label": str(a.get("label", ""))[:20], "key": str(a.get("key", ""))[:80]})
             except (KeyError, TypeError, ValueError):
                 continue
+        every = 3600 if every == 3600 else WAKE_SLOT_S
         with self._lock, self._db() as c:
-            c.execute("insert or replace into devices values (?,?,?,?,?)",
-                      (token, json.dumps(assets), json.dumps(clean), (lang or "ar")[:5], time.time()))
+            c.execute("insert or replace into devices (token, assets, alerts, lang, updated, every) values (?,?,?,?,?,?)",
+                      (token, json.dumps(assets), json.dumps(clean), (lang or "ar")[:5], time.time(), every))
         return {"configured": self.configured, "assets": assets, "alerts": len(clean)}
 
     def unregister(self, token: str) -> None:
@@ -155,8 +161,9 @@ class PushService:
 
     def devices(self) -> list[dict]:
         with self._db() as c:
-            rows = c.execute("select token, assets, alerts, lang from devices").fetchall()
-        return [{"token": t, "assets": json.loads(a), "alerts": json.loads(al), "lang": lg} for t, a, al, lg in rows]
+            rows = c.execute("select token, assets, alerts, lang, every from devices").fetchall()
+        return [{"token": t, "assets": json.loads(a), "alerts": json.loads(al), "lang": lg, "every": int(ev or WAKE_SLOT_S)}
+                for t, a, al, lg, ev in rows]
 
     def _seen(self, c, token: str, key: str) -> bool:
         return c.execute("select 1 from sent where token=? and key=?", (token, key)).fetchone() is not None
@@ -276,25 +283,58 @@ class PushService:
 
     def _wake(self, now: float) -> dict:
         """Once per 15-minute slot (bars close on the quarter hour), a data-only «check» to every phone that follows
-        something. Gold-only phones are not woken while the gold market is closed (Fri 21:00 - Sun 22:00 UTC)."""
+        something. Gold-only phones are not woken while the gold market is closed (Fri 21:00 - Sun 22:00 UTC).
+        2026-12-27: a phone with indicator alerts only is woken once an hour (its candles close on the hour): Android
+        slows down the urgent messages of an app that gets many of them without showing anything."""
         slot = int(now // WAKE_SLOT_S)
         gold_closed = self._gold_closed(now)
         sent = 0
         with self._lock, self._db() as c:
             c.execute("delete from sent where at < ?", (now - DEDUPE_HOURS * 3600,))
+            due = []
             for dv in self.devices():
                 assets = set(dv["assets"]) | {al["asset"] for al in dv["alerts"]}
                 if not assets or (gold_closed and assets <= {"XAU"}):
                     continue
-                key = f"wake|{slot}"
-                if self._seen(c, dv["token"], key):
-                    continue
-                if self.send(dv["token"], {"type": "check"}):
-                    c.execute("insert or replace into sent values (?, ?, ?)", (dv["token"], key, now))
+                key = f"wake|{int(now // dv['every'])}" + ("h" if dv["every"] == 3600 else "")
+                if not self._seen(c, dv["token"], key):
+                    due.append((dv["token"], key))
+            for (tok, key), ok in zip(due, self._send_all([t for t, _ in due])):
+                if ok:
+                    c.execute("insert or replace into sent values (?, ?, ?)", (tok, key, now))
                     sent += 1
                 else:  # the token is dead: forget the device
-                    c.execute("delete from devices where token=?", (dv["token"],))
+                    c.execute("delete from devices where token=?", (tok,))
         return {"configured": True, "mode": "wake", "slot": slot, "sent": sent}
+
+    def _send_all(self, tokens: list) -> list:
+        """The same «check» to many phones at the same moment, so the last one does not wait for all the others."""
+        if len(tokens) < 3:
+            return [self.send(t, {"type": "check"}) for t in tokens]
+        if self._sender is None:
+            try:
+                self._access_token()  # once, before the threads
+            except Exception:  # noqa: BLE001 — send() reports it
+                pass
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(8) as ex:
+            return list(ex.map(lambda t: self.send(t, {"type": "check"}), tokens))
+
+    @staticmethod
+    def next_wake(now: float) -> float:
+        """Seconds until the next quarter hour, plus a moment for the exchange to publish the closed candle."""
+        return WAKE_SLOT_S - now % WAKE_SLOT_S + WAKE_AFTER_S
+
+    def wake_loop(self, sleep=time.sleep) -> None:
+        """2026-12-27 (owner «اجعل الاشعار يصل اسرع ما يمكن»): its own light thread, so the wake leaves seconds after the
+        close and does not wait for the price refresh of the main loop."""
+        while True:
+            sleep(self.next_wake(time.time()))
+            try:
+                if self.configured and self.wake_only:
+                    self._wake(time.time())
+            except Exception as exc:  # noqa: BLE001
+                log.warning("wake failed: %s", type(exc).__name__)
 
     def wake_all(self, tag: str) -> int:
         """One silent «check» to every phone that follows something (plan watch: the plan on record just changed)."""

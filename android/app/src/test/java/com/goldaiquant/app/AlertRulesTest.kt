@@ -40,4 +40,9 @@ class AlertRulesTest {
     @Test fun noAlertOnFifteenMinutes() { assertTrue(AlertRules.parse("1|EMA|BTC|M15|0|1|0|0|0|0|0").isEmpty()) }
     @Test fun theNextCandle() { assertEquals(7200L, AlertRules.nextClose(listOf(a, a.copy(frame = "D1")), 3700)); assertEquals(null, AlertRules.nextClose(listOf(a.copy(on = false)), 3700)) }
     @Test fun goldHasNoVolumeAlert() { assertTrue(AlertRules.needs("G_VOLUME", "XAU", emptyList()).isEmpty()); assertEquals(1, AlertRules.needs("RSI", "XAU", emptyList()).size) }
+    /** 2026-12-27: the closed candle is looked for again for five minutes when its source is late, never without end. */
+    @Test fun aLateCandleIsLookedForAgain() { val x = a.copy(on = true, bar = 7200L)   // hour 02:00, so the next one closes at 04:00
+        fun at(t: Long, y: AlertRules.Alert = x) = AlertRules.late(listOf(y), t)
+        assertEquals("H1", x.frame); assertTrue(!at(14_399)); assertTrue(at(14_400)); assertTrue(at(14_700)); assertTrue(!at(14_701))
+        assertTrue(!at(14_400, x.copy(bar = 0))); assertTrue(!at(14_400, x.copy(on = false))); assertTrue(!at(14_400, x.copy(bar = 10_800))) }
 }

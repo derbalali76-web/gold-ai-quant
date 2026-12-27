@@ -30,7 +30,17 @@ class FcmService : FirebaseMessagingService() {
         val d = m.data
         // an hour closed across a level: re-check the opportunity idea now (owner 2026-11-25: replaces the old
         // «scenario triggered» text, which could contradict the screen)
-        if (d["type"] == "check" || d["type"] == "event") { SignalWorker.runNow(applicationContext); return }
+        if (d["type"] == "check" || d["type"] == "event") {
+            // 2026-12-27 (owner «اجعل الاشعار يصل اسرع ما يمكن»): the indicator alerts are judged right here, in the short time
+            // Android gives an urgent message; the job below may be put off by Android for minutes
+            try {
+                if (IndicatorAlerts.assets(applicationContext).isNotEmpty()) kotlin.concurrent.thread { try {
+                    LocalDecision.load(applicationContext.getSharedPreferences("gold_ai_quant", MODE_PRIVATE), applicationContext)
+                    IndicatorAlerts.run(applicationContext)
+                } catch (e: Exception) { } }.join(15_000)
+            } finally { SignalWorker.runNow(applicationContext) }
+            return
+        }
         val asset = d["asset"] ?: return
         if (d["type"] == "price" && d["key"].orEmpty().startsWith("jt|")) {
             val id = d["key"]!!.removePrefix("jt|").toLongOrNull() ?: return
