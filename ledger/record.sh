@@ -63,8 +63,11 @@ for attempt in 1 2 3 4; do
   # 2026-12-24 (owner: the same trade posted twice): a rejected push resets the checkout, and with it what was already
   # posted — the state of the last attempt is kept outside the checkout and restored first, so a retry never reposts
   if [ -f telegram_post.py ] && [ "${DRY_RUN:-false}" != "true" ]; then
-    [ -f "$IN/tg_state.json" ] && cp "$IN/tg_state.json" studies/telegram_state.json
-    python3 telegram_post.py . || true
+    # 2026-12-27 (again twice): and main may have moved while this run was starting — read its state as it is NOW.
+    # Without that answer nothing is posted this time; the next hour posts it (late is better than twice).
+    if git fetch -q origin main && git show origin/main:studies/telegram_state.json > "$IN/tg_main.json"; then
+      TG_STATES="$IN/tg_main.json:$IN/tg_state.json" python3 telegram_post.py . || true
+    else echo "telegram: main's state not read, nothing posted this time"; fi
     [ -f studies/telegram_state.json ] && cp studies/telegram_state.json "$IN/tg_state.json"
   fi
   # studies-chain-0.1 (2026-12-20): the trade records join the hash chain (studies/chain.jsonl)
