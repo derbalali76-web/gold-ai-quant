@@ -378,7 +378,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                 H2Tabs(selected, onHorizon)   // owner 2026-12-11: the three frames side by side again
                 // owner 2026-12-20 (mockup «نعم»): after the trial without a subscription this part is locked
                 val accSt by com.goldaiquant.app.Account.status.collectAsState()
-                val locked = accSt.let { !com.goldaiquant.app.Account.entitled(LocalContext.current) }
+                val locked = accSt.let { false }
                 Box(Modifier.fillMaxWidth().weight(1f)) {
                     Column(Modifier.fillMaxSize().then(if (locked) Modifier.blur(8.dp) else Modifier),
                         verticalArrangement = Arrangement.spacedBy(gap)) {
