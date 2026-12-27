@@ -769,7 +769,7 @@ private fun AlertsPage(asset0: String, frame0: String, what0: String, onClose: (
                 } else {
                 if (log.isEmpty()) T(stringResource(R.string.sch_a_nolog), SDim, 12.sp)
                 log.forEach { e -> Column(Modifier.fillMaxWidth().background(Color(0xFF1A1A20), RoundedCornerShape(10.dp)).padding(horizontal = 9.dp, vertical = 5.dp)) {
-                    T(IndicatorAlerts.line(ctx, e), if (AlertRules.indicator(e.what)?.fam?.votes == false) Color(0xFF5AD1D8) else tone(e.side), 12.sp, w = FontWeight.Bold)
+                    T(IndicatorAlerts.rtl(ctx, IndicatorAlerts.line(ctx, e)), if (AlertRules.indicator(e.what)?.fam?.votes == false) Color(0xFF5AD1D8) else tone(e.side), 12.sp, w = FontWeight.Bold)
                     T(IndicatorAlerts.place(ctx, e.asset, e.frame), SDim, 10.5.sp); T(IndicatorAlerts.foot(ctx, e), SDim, 10.5.sp)
                     if (e.quiet) T(stringResource(R.string.sch_a_quiet), SDim, 10.sp) } }
                 T(stringResource(R.string.sch_foot), SDim, 10.sp) }

@@ -470,6 +470,7 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
 
     if live_provider is not None and not mem and os.getenv("GOLDQUANT_BG_REFRESH", "1") == "1":
         threading.Thread(target=live_loop, daemon=True).start()
+        threading.Thread(target=push.wake_loop, daemon=True).start()
 
     crypto_state: dict = {"feed": None, "levels": None, "cache": {}}
 
@@ -971,7 +972,7 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
         """Phone registers its anonymous FCM token, followed assets and one-tap alerts (no personal data)."""
         try:
             return push.register(str(body.get("token", "")), list(body.get("assets") or []),
-                                 list(body.get("alerts") or []), str(body.get("lang", "ar")))
+                                 list(body.get("alerts") or []), str(body.get("lang", "ar")), body.get("every") or 900)
         except ValueError:
             raise HTTPException(422, "bad token")
 

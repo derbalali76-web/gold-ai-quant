@@ -24,6 +24,10 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         LanguageStore.applyToApp(applicationContext)   // 2026-12-21: the chosen language, not the phone's
         if (!Account.entitled(applicationContext)) return Result.success()   // owner 2026-12-20: notifications are for subscribers
         val r = work()
+        // 2026-12-27: the source had not published the closed candle yet (gold is often a moment late): look again soon
+        for (k in 1..4) { if (!AlertRules.late(IndicatorAlerts.load(applicationContext), System.currentTimeMillis() / 1000)) break
+            kotlinx.coroutines.delay(30_000)
+            try { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { IndicatorAlerts.run(applicationContext) } } catch (e: Exception) { } }
         val p = applicationContext.getSharedPreferences("gold_ai_quant", Context.MODE_PRIVATE)
         if (p.getBoolean("push_dirty", false)) {
             p.edit().putBoolean("push_dirty", false).apply()
@@ -37,7 +41,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         if (IndicatorAlerts.assets(applicationContext).isNotEmpty()) try {
             LocalDecision.load(applicationContext.getSharedPreferences("gold_ai_quant", Context.MODE_PRIVATE), applicationContext)
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { IndicatorAlerts.run(applicationContext) }
-            AlertRules.nextClose(IndicatorAlerts.load(applicationContext), System.currentTimeMillis() / 1000)?.let { wakeAt(applicationContext, it + 60) }
+            AlertRules.nextClose(IndicatorAlerts.load(applicationContext), System.currentTimeMillis() / 1000)?.let { wakeAt(applicationContext, it + 20) }
         } catch (e: Exception) { }
         LedgerPlans.refresh(force = true)   // 2026-12-08: alerts follow the recorded plan too
         val prefs = applicationContext.getSharedPreferences("gold_ai_quant", Context.MODE_PRIVATE)
@@ -49,7 +53,10 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         // owner 2026-12-21 (mockup «نعم»): the morning summary, whatever the other alert switches say
         try { if (MorningBrief.due(prefs)) sendMorning(prefs) } catch (e: Exception) { }
         // 2026-12-10 (owner «لم يعطي التطبيق اي اشعار ماذا حدث»): news alerts no longer depend on signal alerts
-        if (!prefs.getBoolean("notify", false)) { try { LocalDecision.load(prefs, applicationContext); news(prefs, emptyMap()) } catch (e: Exception) { }; return Result.success() }
+        if (!prefs.getBoolean("notify", false)) {
+            // 2026-12-27: a phone with indicator alerts only was forgotten by the server after each of its restarts
+            if (IndicatorAlerts.assets(applicationContext).isNotEmpty()) try { Push.sync(applicationContext) } catch (e: Exception) { }
+            try { LocalDecision.load(prefs, applicationContext); news(prefs, emptyMap()) } catch (e: Exception) { }; return Result.success() }
         val url = prefs.getString("server_url", null) ?: return Result.success()
         LocalDecision.load(prefs, applicationContext)
         val api = ApiClient(url, prefs.getString("token", "") ?: "")
@@ -722,6 +729,8 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         /** One extra check now (the server asks for it when an hour closes across a level). */
         fun runNow(ctx: Context) {
             val req = androidx.work.OneTimeWorkRequestBuilder<SignalWorker>()
+                // at once where Android allows it (from 12 on, without a notice of its own)
+                .apply { if (android.os.Build.VERSION.SDK_INT >= 31) setExpedited(androidx.work.OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST) }
                 .setConstraints(androidx.work.Constraints.Builder()
                     .setRequiredNetworkType(androidx.work.NetworkType.CONNECTED).build()).build()
             WorkManager.getInstance(ctx).enqueueUniqueWork("signal-now", androidx.work.ExistingWorkPolicy.KEEP, req)

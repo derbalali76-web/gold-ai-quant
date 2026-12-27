@@ -66,8 +66,9 @@ def test_android_resources_match_the_catalog_and_each_other():
         for k, v in s.items():
             if k.startswith("r_"):
                 continue
-            want = sorted(re.findall(r"%\d\$[sd]", default[k]))
-            assert sorted(re.findall(r"%\d\$[sd]", v)) == want, (folder, k)
+            # the same values; a sentence may name one twice where another says «it» (sch_ma_up)
+            want = set(re.findall(r"%\d\$[sd]", default[k]))
+            assert set(re.findall(r"%\d\$[sd]", v)) == want, (folder, k)
         ui_missing = [k for k in UI if k not in s]
         assert not ui_missing, (folder, ui_missing)  # every UI string exists in all 5 languages
     ar = _strings("values-ar")

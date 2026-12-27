@@ -49,3 +49,40 @@ def test_production_default_is_wake_only(tmp_path, monkeypatch):
     assert PushService(tmp_path, creds_json="").wake_only is True
     monkeypatch.setenv("PUSH_WAKE_ONLY", "0")
     assert PushService(tmp_path / "x", creds_json="").wake_only is False
+
+
+def test_indicator_only_phone_is_woken_once_an_hour(tmp_path, monkeypatch):
+    sent = []
+    s = PushService(tmp_path, creds_json=CREDS, sender=lambda t, p: (sent.append(t), True)[1], wake_only=True)
+    s.register("i" * 40, ["BTC"], [], "ar", every=3600)
+    s.register("q" * 40, ["BTC"], [], "ar")
+    noon = 1765195200.0
+    for k, n in ((0, 2), (1, 1), (2, 1), (3, 1), (4, 2)):
+        monkeypatch.setattr(PU.time, "time", lambda k=k: noon + k * 900 + 3)
+        assert s.tick(lambda a: None, force=True)["sent"] == n
+    assert sent.count("i" * 40) == 2
+
+
+def test_the_wake_leaves_right_after_the_close_and_many_phones_at_once(tmp_path, monkeypatch):
+    assert PushService.next_wake(1765195200.0 + 899) == 1 + PU.WAKE_AFTER_S
+    assert PushService.next_wake(1765195200.0 + PU.WAKE_AFTER_S) == 900
+    sent = []
+    s = PushService(tmp_path, creds_json=CREDS, sender=lambda t, p: (sent.append(t), not t.startswith("x"))[1], wake_only=True)
+    for i in range(20):
+        s.register(("x" if i == 7 else "p") + f"{i:040d}", ["BTC"], [], "ar")
+    monkeypatch.setattr(PU.time, "time", lambda: 1765195203.0)
+
+    class Stop(Exception):
+        pass
+    naps = []
+
+    def nap(x):
+        naps.append(x)
+        if len(naps) > 1:
+            raise Stop
+    try:
+        s.wake_loop(sleep=nap)
+    except Stop:
+        pass
+    assert len(sent) == 20 and len(set(sent)) == 20 and len(s.devices()) == 19  # the dead one is forgotten
+    assert s.tick(lambda a: None, force=True)["sent"] == 0  # the main loop does not wake them a second time

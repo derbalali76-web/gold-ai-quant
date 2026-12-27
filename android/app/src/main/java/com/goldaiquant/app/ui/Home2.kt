@@ -535,8 +535,7 @@ private fun H2Scenario(up: Boolean, side: HorizonScenarios.Side?, faint: Boolean
                 Text(stringResource(if (up) R.string.zm_if_up else R.string.zm_if_down), color = Color(0xFFDADADA), fontFamily = Cairo,
                     fontSize = 11.sp, lineHeight = 13.sp, maxLines = 1)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(ltr(zone.first), color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.Black, fontSize = 18.sp,
-                        lineHeight = 22.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip, modifier = Modifier.weight(1f))
+                    FitText(ltr(zone.first), Color.White, 18.sp, Modifier.weight(1f), fontWeight = FontWeight.Black, minSize = 10.sp)
                     Arrow(up, color, Modifier.size(width = 26.dp, height = 18.dp))
                 }
                 Text(zone.second?.let { stringResource(R.string.zm_next, ltr(it)) } ?: stringResource(R.string.zm_next_none),
@@ -636,8 +635,7 @@ private fun BottomTile(icon: Int, title: String, sub: String?, subColor: Color, 
         Spacer(Modifier.width(8.dp))
         Column {
             FitText(title, Color.White, 13.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2)
-            if (sub != null) Text(sub, color = subColor, fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 11.sp,
-                lineHeight = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (sub != null) FitText(sub, subColor, 11.sp, fontWeight = FontWeight.Bold, minSize = 8.sp)   // 2026-12-27: the time was cut
         }
     }
 }
@@ -947,9 +945,12 @@ internal fun zoneMapOf(d: Decision, px: Double?): com.goldaiquant.app.ZoneMap.Ma
     return if (items.isEmpty()) null else com.goldaiquant.app.ZoneMap.build(items, px, d.levels?.atrH1)
 }
 
-/** «[3,627–3,637]» — gold in whole dollars (low down, high up), the others like their price. */
+/** Prices in the thousands (gold, BTC, ETH) are shown in whole dollars: with cents a zone did not fit its box (owner 2026-12-27). */
+internal fun whole(asset: String, v: Double) = asset == "XAU" || v >= 1000
+
+/** «[3,627–3,637]» — in whole dollars (low down, high up), cheaper coins like their price. */
 internal fun zoneText(z: com.goldaiquant.app.ZoneMap.Zone, asset: String): String {
-    val (a, b) = if (asset == "XAU") Assets.fmt(kotlin.math.floor(z.low), group = true).substringBefore('.') to
+    val (a, b) = if (whole(asset, z.mid)) Assets.fmt(kotlin.math.floor(z.low), group = true).substringBefore('.') to
         Assets.fmt(kotlin.math.ceil(z.high), group = true).substringBefore('.')
         else Assets.fmtLike(z.low, z.mid) to Assets.fmtLike(z.high, z.mid)
     return "[$a–$b]"
@@ -1020,7 +1021,7 @@ private fun ZoneRow(z: com.goldaiquant.app.ZoneMap.Zone, support: Boolean, insid
 internal fun zonePlain(z: com.goldaiquant.app.ZoneMap.Zone, asset: String) = zoneText(z, asset).removePrefix("[").removeSuffix("]")
 
 internal fun edgeText(v: Double, asset: String): String =
-    if (asset == "XAU") Assets.fmt(Math.round(v).toDouble(), group = true).substringBefore('.') else Assets.fmtLike(v, v)
+    if (whole(asset, v)) Assets.fmt(Math.round(v).toDouble(), group = true).substringBefore('.') else Assets.fmtLike(v, v)
 
 /** owner 2026-12-21 (mockup «نعم», «لا تزال مزدحمة»): «أين السعر الآن؟» — the nearest resistance and support zones and
  *  the price between them at its real place, with the distance to each. «كل المناطق» opens the full map. */
@@ -1067,8 +1068,7 @@ private fun ZoneEnd(z: com.goldaiquant.app.ZoneMap.Zone?, support: Boolean, asse
         .padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Text(stringResource(if (support) R.string.h2_sup else R.string.h2_res), color = col, fontFamily = Cairo, fontSize = 10.5.sp,
             lineHeight = 12.sp, maxLines = 1)
-        Text(z?.let { ltr(zonePlain(it, asset)) } ?: "—", color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.Black,
-            fontSize = 12.sp, lineHeight = 14.sp, maxLines = 1, softWrap = false)
+        FitText(z?.let { ltr(zonePlain(it, asset)) } ?: "—", Color.White, 12.sp, fontWeight = FontWeight.Black, minSize = 8.sp)
     }
 }
 
