@@ -18,7 +18,8 @@ object AlertRules {
     fun known(what: String) = what == ALL || what == MINE || group(what) != null || indicator(what) != null
     /** Needs a traded volume, so not for spot gold. */
     fun coins(what: String) = what == "G_VOLUME" || indicator(what)?.coins == true
-    val STEP = mapOf("H1" to 3600L, "H4" to 14_400L, "D1" to 86_400L)
+    /** The frames an alert may watch. Not 15 minutes: the notice could come after the next candle (owner 2026-12-27). */
+    val STEP = mapOf("H1" to 3600L, "H4" to 14_400L, "D1" to 86_400L, "W1" to 604_800L)
 
     /** [want] 1 up only, -1 down only, 0 both. [last] the last side it stood on (neutral is not a side), [now] its reading
      *  at [bar], the last closed candle judged (0 = none yet), [ext] RSI beyond 70 (1) or 30 (-1), [marks] the numbers it
@@ -63,7 +64,8 @@ object AlertRules {
     }
 
     /** When the next candle of any active alert closes (UTC seconds), or null. */
-    fun nextClose(l: List<Alert>, now: Long): Long? = l.filter { it.on }.mapNotNull { STEP[it.frame] }.minOfOrNull { (now / it + 1) * it }
+    fun nextClose(l: List<Alert>, now: Long): Long? = l.filter { it.on }.mapNotNull { a -> STEP[a.frame]?.let { s ->
+        val o = if (a.frame == "W1") 4 * 86_400L else 0L; ((now - o) / s + 1) * s + o } }.minOrNull()   // weeks begin on Monday, the epoch on a Thursday
 
     // ---- kept as text on the phone
     fun write(l: List<Alert>) = l.joinToString(";") { with(it) { listOf(id, what, asset, frame, want, if (on) 1 else 0, last, now, ext, bar, marks).joinToString("|") } }

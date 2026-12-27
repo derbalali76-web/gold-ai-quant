@@ -141,7 +141,7 @@ object Indicators {
             Id.CCI -> { val y = cci(b, i("n")); val how = Schools.Msg(R.string.sch_i_h_cci, i("n")); Out(id, true, side(y[z], 50.0, -50.0), 0, "${Math.round(y[z])}", how, emptyList(), Panel(one(y, how, Schools.Tone.UP, "CCI"), null, listOf(-100.0, 100.0), null, null, true)) }
             Id.ATR -> { val y = wilder(trueRange(b), i("n")); val how = Schools.Msg(R.string.sch_i_h_atr, i("n")); val w = y.takeLast(120).filter { !it.isNaN() }; val rank = w.count { it < y[z] }.toDouble() / w.size
                 Out(id, true, 0, if (rank > 0.8) 1 else if (rank < 0.2) -1 else 0, Assets.fmtLike(y[z], px), how, emptyList(), Panel(one(y, how, Schools.Tone.GREY, "ATR"), null, emptyList(), null, null)) }
-            Id.VWAP -> { val y = vwap(b, frame) ?: return none(); if (y[z].isNaN()) return none(); val how = Schools.Msg(R.string.sch_i_h_vwap, Schools.Msg(when (frame) { "H1" -> R.string.sch_i_day; "H4" -> R.string.sch_i_week; else -> R.string.sch_i_month }))
+            Id.VWAP -> { val y = vwap(b, frame) ?: return none(); if (y[z].isNaN()) return none(); val how = Schools.Msg(R.string.sch_i_h_vwap, Schools.Msg(when (frame) { "M15", "H1" -> R.string.sch_i_day; "H4" -> R.string.sch_i_week; "W1" -> R.string.sch_i_year; else -> R.string.sch_i_month }))
                 Out(id, true, if (px > y[z]) 1 else if (px < y[z]) -1 else 0, 0, Assets.fmt(y[z], true), how, listOf(Schools.Curve(y, Schools.Tone.VIOLET, "VWAP", how)), null) }
             else -> more(id, b, p) ?: none()
         }

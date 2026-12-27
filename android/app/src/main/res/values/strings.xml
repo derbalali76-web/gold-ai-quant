@@ -2403,17 +2403,15 @@ It usually bounces %2$d%% — your call</string>
     <string name="sch_a_rule">Notifications today: %1$s of %2$s</string>
     <string name="sch_a_off">Notifications are switched off on this phone, so nothing will reach you.</string>
     <string name="sch_a_allow">Allow notifications</string>
-    <string name="sch_a_none">No alerts yet. Choose an indicator beside, then save.</string>
+    <string name="sch_a_none">No alerts yet. Choose an indicator, then save.</string>
     <string name="sch_a_now">Now: %1$s</string>
     <string name="sch_a_del">Delete</string>
     <string name="sch_a_when">Checked when a candle closes, even with the app closed. It usually arrives within a quarter of an hour, later if the phone is saving power.</string>
-    <string name="sch_a_new">New alert</string>
     <string name="sch_a_both">Any change</string>
     <string name="sch_a_up">Turns upward</string>
     <string name="sch_a_dn">Turns downward</string>
     <string name="sch_a_group">Group: %1$s</string>
     <string name="sch_a_save">Save the alert</string>
-    <string name="sch_a_same">This alert is already in your list.</string>
     <string name="sch_a_full">%1$s alerts at most. Delete one first.</string>
     <string name="sch_a_last">Last alerts</string>
     <string name="sch_a_nolog">Nothing yet. A line appears here when a reading changes.</string>
@@ -2423,4 +2421,16 @@ It usually bounces %2$d%% — your call</string>
     <string name="sch_a_was">(was: %1$s)</string>
     <string name="sch_a_close">Candle closed %1$s · price %2$s</string>
     <string name="sch_a_many">%1$s indicator changes</string>
+    <string name="sch_m15">15 min</string>
+    <string name="sch_w1">Week</string>
+    <string name="sch_pv_year">the last finished year</string>
+    <string name="sch_i_year">the year</string>
+    <string name="sch_more">More below</string>
+    <string name="sch_a_s1">Choose the indicator</string>
+    <string name="sch_a_s2">Where and when?</string>
+    <string name="sch_a_t_vol">Volume</string>
+    <string name="sch_a_t_str">Strength</string>
+    <string name="sch_a_t_merge">Merge</string>
+    <string name="sch_a_saved">Saved</string>
+    <string name="sch_a_mix">«My mix» opens once you have chosen at least two indicators for it in the list of indicators.</string>
 </resources>

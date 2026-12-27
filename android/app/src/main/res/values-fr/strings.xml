@@ -2402,17 +2402,15 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="sch_a_rule">Notifications aujourd\'hui : %1$s sur %2$s</string>
     <string name="sch_a_off">Les notifications sont désactivées sur ce téléphone : rien ne vous parviendra.</string>
     <string name="sch_a_allow">Autoriser les notifications</string>
-    <string name="sch_a_none">Aucune alerte. Choisissez un indicateur à côté, puis enregistrez.</string>
+    <string name="sch_a_none">Aucune alerte. Choisissez un indicateur, puis enregistrez.</string>
     <string name="sch_a_now">Maintenant : %1$s</string>
     <string name="sch_a_del">Supprimer</string>
     <string name="sch_a_when">Vérifié à la clôture de la bougie, même application fermée. Arrive en général en un quart d\'heure, plus tard si le téléphone économise l\'énergie.</string>
-    <string name="sch_a_new">Nouvelle alerte</string>
     <string name="sch_a_both">Tout changement</string>
     <string name="sch_a_up">Devient haussier</string>
     <string name="sch_a_dn">Devient baissier</string>
     <string name="sch_a_group">Groupe : %1$s</string>
     <string name="sch_a_save">Enregistrer l\'alerte</string>
-    <string name="sch_a_same">Cette alerte est déjà dans votre liste.</string>
     <string name="sch_a_full">%1$s alertes au maximum. Supprimez-en une d\'abord.</string>
     <string name="sch_a_last">Dernières alertes</string>
     <string name="sch_a_nolog">Rien pour l\'instant. Une ligne apparaît quand une lecture change.</string>
@@ -2422,4 +2420,16 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="sch_a_was">(avant : %1$s)</string>
     <string name="sch_a_close">Bougie clôturée %1$s · prix %2$s</string>
     <string name="sch_a_many">%1$s changements d\'indicateurs</string>
+    <string name="sch_m15">15 min</string>
+    <string name="sch_w1">Semaine</string>
+    <string name="sch_pv_year">la dernière année terminée</string>
+    <string name="sch_i_year">de l\'année</string>
+    <string name="sch_more">La suite en dessous</string>
+    <string name="sch_a_s1">Choisissez l\'indicateur</string>
+    <string name="sch_a_s2">Où et quand ?</string>
+    <string name="sch_a_t_vol">Volume</string>
+    <string name="sch_a_t_str">Force</string>
+    <string name="sch_a_t_merge">Fusion</string>
+    <string name="sch_a_saved">Enregistrée</string>
+    <string name="sch_a_mix">« Mon mélange » s\'ouvre après avoir choisi au moins deux indicateurs dans la liste des indicateurs.</string>
 </resources>

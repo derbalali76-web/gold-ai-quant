@@ -136,11 +136,11 @@ internal fun SchoolsScreen(startAsset: String, entitledForTest: Boolean? = null,
     var school by rememberSaveable { mutableStateOf(if (ofIndicators(open)) Schools.Id.CLASSIC.name else open) }
     var side by rememberSaveable { mutableStateOf(if (ofIndicators(open)) LIST_IND else LIST_SCHOOLS) }
     fun show(o: String) { open = o; if (!ofIndicators(o)) school = o; SchoolStore.setLast(ctx, o) }
-    // the open frame first, then the other two; every minute the closed candles are looked at again
+    // the open frame first, then the others; every minute the closed candles are looked at again
     LaunchedEffect(asset, frame, again) {
         while (true) {
             for (f in listOf(frame) + (SchoolStore.FRAMES - frame)) { val k = "$asset/$f"
-                try { val b = withContext(Dispatchers.IO) { LocalDecision.schoolBars(asset, f) }; if (b.n > 0) { bars[k] = b; fail.remove(k) } else fail[k] = ErrorKind.SERVER_ERROR }
+                try { val b = withContext(Dispatchers.IO) { LocalDecision.schoolBars(asset, f) }; if (b.n > 0) { if (bars[k]?.let { it.n == b.n && it.t.last() == b.t.last() } != true) bars[k] = b; fail.remove(k) } else fail[k] = ErrorKind.SERVER_ERROR }
                 catch (e: ApiException) { if (k !in bars) fail[k] = e.kind } }
             delay(60_000)
         }
@@ -199,9 +199,19 @@ private fun SideBox(m: Modifier, tab: Int, onOther: () -> Unit, onClose: () -> U
             Text("✕", color = Color(0xFFCCCCCC), fontSize = 17.sp, modifier = Modifier.clickable(role = Role.Button, onClick = onClose).semantics { contentDescription = close }.testTag("side_close")
                 .padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp))
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(5.dp), content = content)
+        Scrolled(Modifier.weight(1f), 5.dp, content = content)
         foot?.invoke()
     }
+}
+
+/** A list that scrolls, with a gold arrow while there is more below (owner 2026-12-27: «يظن أن القائمة الأولى فقط هي ما في التطبيق»). */
+@Composable
+private fun Scrolled(m: Modifier, gap: androidx.compose.ui.unit.Dp, inner: Modifier = Modifier, scroll: androidx.compose.foundation.ScrollState = rememberScrollState(), content: @Composable ColumnScope.() -> Unit) = Box(m) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope(); val more = stringResource(R.string.sch_more)
+    Column(Modifier.fillMaxWidth().verticalScroll(scroll).then(inner), verticalArrangement = Arrangement.spacedBy(gap), content = content)
+    if (scroll.maxValue != Int.MAX_VALUE && scroll.maxValue - scroll.value > 12) Text("⬇", color = Color(0xFF1A1406), fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp)
+        .clip(RoundedCornerShape(14.dp)).background(H2Gold).clickable(role = Role.Button) { scope.launch { scroll.animateScrollTo(scroll.value + scroll.viewportSize * 3 / 4) } }.semantics { contentDescription = more }
+        .testTag("more").padding(horizontal = 14.dp, vertical = 3.dp))
 }
 
 /** The order of the groups in every list and in the result. */
@@ -255,7 +265,7 @@ private fun <X> MineList(m: Modifier, all: List<Pair<String, List<X>>>, start: L
         Row(verticalAlignment = Alignment.CenterVertically) { T("⭐ " + stringResource(R.string.sch_mine), H2Gold, 15.sp, Modifier.weight(1f), FontWeight.Black)
             val close = stringResource(R.string.close)
             Text("✕", color = Color(0xFFCCCCCC), fontSize = 17.sp, modifier = Modifier.clickable(role = Role.Button, onClick = onBack).semantics { contentDescription = close }.padding(horizontal = 8.dp, vertical = 6.dp)) }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Scrolled(Modifier.weight(1f), 5.dp) {
             all.forEach { (h, l) -> Head(h)
                 l.chunked(cols).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     row.forEach { x -> Item(name(x), x in on, false, Modifier.weight(1f).testTag(tag(x)), check = cols < 3, tight = cols > 2, role = Role.Checkbox) { on = if (x in on) on - x else on + x } }
@@ -352,7 +362,7 @@ private fun SchoolView(asset: String, frame: String, key: String, ids: List<Scho
         return if (single != null) Read(b, r.first(), null) else Read(b, null, Schools.merge(r, b, if (key == ALL) Indicators.Id.entries.map { Indicators.read(it, b, f, SchoolStore.own(ctx, it)) } else emptyList())) }
     // a reading carries the name of what it was made for: the last school's words never stand under the next one's title
     val want = "$asset/$key/$tick/" + ids.joinToString(",")
-    val made by produceState<Pair<String, Map<String, Read>>>("" to emptyMap(), want, locked, bars["$asset/H1"], bars["$asset/H4"], bars["$asset/D1"]) {
+    val made by produceState<Pair<String, Map<String, Read>>>("" to emptyMap(), want, locked, SchoolStore.FRAMES.map { bars["$asset/$it"] }) {
         if (locked) { value = want to emptyMap(); return@produceState }
         val out = LinkedHashMap<String, Read>()       // the open frame first, so it is there at once
         for (f in listOf(frame) + (SchoolStore.FRAMES - frame)) { withContext(Dispatchers.Default) { read(f) }?.let { out[f] = it }; value = want to out.toMap() } }
@@ -390,14 +400,14 @@ private fun SchoolView(asset: String, frame: String, key: String, ids: List<Scho
                         T(stringResource(if (fail == ErrorKind.BAD_GOLD_KEY) R.string.sch_key else R.string.sch_err), z = 14.sp, a = TextAlign.Center)
                         Chip(stringResource(R.string.sch_retry), true, onClick = onRetry) }
                     now == null && bars["$asset/$frame"] != null -> { val b = remember(bars["$asset/$frame"]) { bars.getValue("$asset/$frame").let { it.slice(maxOf(0, it.n - READ), it.n) } }
-                        LiveChart(b, emptyList(), null, emptyList(), live, null, frame == "D1", face, view) {} }
+                        LiveChart(b, emptyList(), null, emptyList(), live, null, SchoolStore.daily(frame), face, view) {} }
                     now == null -> Column(horizontalAlignment = Alignment.CenterHorizontally) { CircularProgressIndicator(color = H2Gold); T(stringResource(R.string.sch_loading), SDim) }
-                    else -> LiveChart(now.b, draws, now.one?.osc, strips, live, why, frame == "D1", face, view) { why = it; if (it != null) onRead() }
+                    else -> LiveChart(now.b, draws, now.one?.osc, strips, live, why, SchoolStore.daily(frame), face, view) { why = it; if (it != null) onRead() }
                 }
             }
             if (list != null) list(Modifier.width(270.dp).fillMaxHeight().clip(RoundedCornerShape(14.dp)))
-            else Column(Modifier.width(270.dp).fillMaxHeight().clip(RoundedCornerShape(14.dp)).background(SCard).border(1.dp, SEdge, RoundedCornerShape(14.dp))
-                .verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            else Scrolled(Modifier.width(270.dp).fillMaxHeight().clip(RoundedCornerShape(14.dp)).background(SCard).border(1.dp, SEdge, RoundedCornerShape(14.dp)), 5.dp,
+                Modifier.padding(horizontal = 12.dp, vertical = 9.dp), rememberScrollState()) {
                 if (now?.all == null) Row(verticalAlignment = Alignment.CenterVertically) {
                     T(title, H2Gold, 16.sp, Modifier.weight(1f), FontWeight.Black)
                     if (now != null && (now.one == null || now.one.seen)) T(stringResource(SchoolStore.view(now.vote)), tone(now.vote), 14.sp, w = FontWeight.ExtraBold)
@@ -409,7 +419,7 @@ private fun SchoolView(asset: String, frame: String, key: String, ids: List<Scho
                     now.one?.let { r -> if (!r.seen) T(stringResource(R.string.sch_nothing), SDim, w = FontWeight.Bold)
                         r.say.forEach { T(SchoolStore.text(ctx, it), z = 12.5.sp) }; r.cancel?.let { T(SchoolStore.text(ctx, it), Color(0xFFFFC878), 12.sp) } }
                     now.all?.let { T((if (key == MINE) "⭐ $title" else "🧠 $title · " + stringResource(R.string.sch_g_both)), SDim, 11.sp); MergedPanel(it, now.b.v != null) }
-                    // one line that compares the three frames
+                    // one line that compares the frames
                     T(SchoolStore.FRAMES.map { f -> stringResource(SchoolStore.frameName(f)) + ": " + (reads[f]?.let { x -> stringResource(if (x.one?.seen == false) R.string.sch_nothing else SchoolStore.view(x.vote)) } ?: "…") }
                         .joinToString("  ·  "), SDim, 11.5.sp)
                     T(stringResource(R.string.sch_closed), SDim, 11.sp)
@@ -542,7 +552,7 @@ private fun IndicatorView(asset: String, frame: String, key: String, ids: List<I
     // the name refused because five are drawn already: said under that name, where the finger is
     var full by remember(key) { mutableStateOf<Indicators.Id?>(null) }
     class Read(val b: Schools.Bars, val l: List<Indicators.Out>) { val sum = Indicators.sum(l); val all = Indicators.merge(l); val lean get() = if (merging) all.lean else sum.lean }
-    val made by produceState<Pair<String, Map<String, Read>>>("" to emptyMap(), asset, key, ids, tick, bars["$asset/H1"], bars["$asset/H4"], bars["$asset/D1"]) {
+    val made by produceState<Pair<String, Map<String, Read>>>("" to emptyMap(), asset, key, ids, tick, SchoolStore.FRAMES.map { bars["$asset/$it"] }) {
         val old = if (value.first == asset + key) value.second else emptyMap(); val out = LinkedHashMap(old)
         for (f in listOf(frame) + (SchoolStore.FRAMES - frame)) { withContext(Dispatchers.Default) { bars["$asset/$f"]?.let { it.slice(maxOf(0, it.n - READ), it.n) }?.let { b ->
             Read(b, ids.map { Indicators.read(it, b, f, SchoolStore.own(ctx, it)) }) } }?.let { out[f] = it }; value = asset + key to out.toMap() } }
@@ -579,12 +589,12 @@ private fun IndicatorView(asset: String, frame: String, key: String, ids: List<I
                         T(stringResource(if (fail == ErrorKind.BAD_GOLD_KEY) R.string.sch_key else R.string.sch_err), z = 14.sp, a = TextAlign.Center)
                         Chip(stringResource(R.string.sch_retry), true, onClick = onRetry) }
                     now == null -> Column(horizontalAlignment = Alignment.CenterHorizontally) { CircularProgressIndicator(color = H2Gold); T(stringResource(R.string.sch_loading), SDim) }
-                    else -> LiveChart(now.b, draws, null, panels, live, why, frame == "D1", face, view) { why = it; if (it != null) onRead() }
+                    else -> LiveChart(now.b, draws, null, panels, live, why, SchoolStore.daily(frame), face, view) { why = it; if (it != null) onRead() }
                 }
             }
             if (list != null) list(Modifier.width(270.dp).fillMaxHeight().clip(RoundedCornerShape(14.dp)))
-            else Column(Modifier.width(270.dp).fillMaxHeight().clip(RoundedCornerShape(14.dp)).background(SCard).border(1.dp, SEdge, RoundedCornerShape(14.dp))
-                .verticalScroll(scroll).padding(horizontal = 12.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            else Scrolled(Modifier.width(270.dp).fillMaxHeight().clip(RoundedCornerShape(14.dp)).background(SCard).border(1.dp, SEdge, RoundedCornerShape(14.dp)), 3.dp,
+                Modifier.padding(horizontal = 12.dp, vertical = 9.dp), scroll) {
                 if (ids.isEmpty()) T(SchoolStore.say(ctx, R.string.sch_i_pick, Indicators.MAX), z = 13.sp)
                 if (now != null && ids.isNotEmpty()) {
                     if (merging) { MergedIndicators(now.all, key == IMINE, drawn, full, asset == "XAU", why) { id ->
@@ -680,17 +690,63 @@ private fun AlertsPage(asset0: String, frame0: String, what0: String, onClose: (
     var asset by rememberSaveable { mutableStateOf(asset0) }; var frame by rememberSaveable { mutableStateOf(frame0) }
     var want by rememberSaveable { mutableStateOf(0) }; var what by rememberSaveable { mutableStateOf(what0) }
     var note by remember { mutableStateOf(0) }           // why it was not saved
+    if (frame !in AlertRules.STEP) frame = "H1"
     fun can(w: String) = !(asset == "XAU" && AlertRules.coins(w)) && !(w == AlertRules.MINE && mine.size < 2)
     if (!can(what)) what = AlertRules.ALL
+    val votes = AlertRules.indicator(what)?.fam?.votes != false
+    val made = AlertRules.Alert(0, what, asset, frame, if (votes) want else 0); val saved = list.any { it.same(made) }
+    // 1. the groups of names, each whole on the screen: nothing hidden under the fold (mockup of 2026-12-27)
+    val tabs = listOf(R.string.sch_f_trend to SECTIONS[0], R.string.sch_f_momentum to SECTIONS[1], R.string.sch_a_t_vol to SECTIONS[2], R.string.sch_a_t_str to SECTIONS[3], R.string.sch_a_t_merge to emptyList())
+    var tab by rememberSaveable { mutableStateOf(AlertRules.indicator(what)?.let { x -> SECTIONS.indexOfFirst { x.fam in it } } ?: AlertRules.GROUPS.indexOfFirst { it.first == what }.takeIf { it >= 0 } ?: 4) }
+    var last by rememberSaveable { mutableStateOf(false) }          // «تنبيهاتي» or «آخر التنبيهات»
     @Composable
     fun Card(m: Modifier, foot: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) = Column(m.fillMaxHeight().background(SCard, RoundedCornerShape(14.dp)).border(1.dp, SEdge, RoundedCornerShape(14.dp))
-        .padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp), content = content); foot?.invoke() }
+        .padding(horizontal = 9.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { Scrolled(Modifier.weight(1f), 6.dp, content = content); foot?.invoke() }
+    @Composable
+    fun Pick(w: String, m: Modifier, icon: String = "") = Item(icon + IndicatorAlerts.name(ctx, w), w == what, false, m.testTag("al_p_$w"), off = !can(w), tight = true) { what = w; note = 0 }
+    @Composable
+    fun <X> Row3(l: List<X>, on: X, name: @Composable (X) -> String, tag: (X) -> String, set: (X) -> Unit) { val k = if (l.size == 4) 2 else 3
+        l.chunked(k).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            row.forEach { x -> val sel = x == on; Box(Modifier.weight(1f).height(30.dp).clip(RoundedCornerShape(15.dp)).background(if (sel) H2Gold else Color.Transparent).border(1.dp, Color(0xFF6B5A22), RoundedCornerShape(15.dp))
+                .clickable(role = Role.RadioButton) { set(x); note = 0 }.testTag(tag(x)).padding(horizontal = 5.dp), contentAlignment = Alignment.Center) { FitText(name(x), if (sel) Color(0xFF1A1406) else H2Gold, 11.5.sp, fontWeight = FontWeight.Bold, minSize = 8.sp) } }
+            repeat(k - row.size) { Spacer(Modifier.weight(1f)) } } } }
     Column(Modifier.fillMaxSize().testTag("alerts"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) { T("🔔 " + stringResource(R.string.sch_a_title), H2Gold, 16.sp, Modifier.weight(1f), FontWeight.Black); Leave(onClose) }
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Card(Modifier.weight(1f)) {
-                T(stringResource(R.string.sch_a_mine), H2Gold, 14.sp, w = FontWeight.Bold)
+            Card(Modifier.weight(1.75f)) {
+                T("1 · " + stringResource(R.string.sch_a_s1), H2Gold, 13.5.sp, w = FontWeight.Bold)
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { tabs.forEachIndexed { k, (t, fs) -> val on = k == tab; val n = if (fs.isEmpty()) 2 else Indicators.Id.entries.count { it.fam in fs }
+                    Column(Modifier.weight(1f).clickable(role = Role.Tab) { tab = k }.testTag("al_t_$k"), horizontalAlignment = Alignment.CenterHorizontally) {
+                        FitText(stringResource(t) + " " + n, if (on) H2Gold else SDim, 12.sp, Modifier.padding(vertical = 4.dp), fontWeight = FontWeight.Bold, minSize = 8.sp)
+                        Box(Modifier.fillMaxWidth().height(2.dp).background(if (on) H2Gold else Color(0xFF33333A))) } } }
+                if (tab == 4) { Pick(AlertRules.ALL, Modifier.fillMaxWidth(), "🧠 "); Pick(AlertRules.MINE, Modifier.fillMaxWidth(), "⭐ ")
+                    if (mine.size < 2) T(stringResource(R.string.sch_a_mix), SDim, 11.sp) }
+                else { AlertRules.GROUPS.getOrNull(tab)?.let { Pick(it.first, Modifier.fillMaxWidth()) }
+                    Indicators.Id.entries.filter { it.fam in tabs[tab].second }.chunked(3).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) { row.forEach { Pick(it.name, Modifier.weight(1f)) }; repeat(3 - row.size) { Spacer(Modifier.weight(1f)) } } }
+                    if (tab == 2) T(stringResource(R.string.sch_i_coins), SDim, 10.5.sp) }
+            }
+            Card(Modifier.weight(1.1f), foot = {
+                if (note != 0) T(SchoolStore.say(ctx, note, AlertRules.MAX), Color(0xFFFFC878), 11.sp)
+                T(IndicatorAlerts.name(ctx, what) + " · " + IndicatorAlerts.place(ctx, asset, frame), z = 11.sp, m = Modifier.fillMaxWidth(), w = FontWeight.Bold, a = TextAlign.Center)
+                // once kept, the button says so: nobody presses it twice to be sure
+                Text(if (saved) "✓ " + stringResource(R.string.sch_a_saved) else stringResource(R.string.sch_a_save), color = if (saved) Color(0xFF7CE0A0) else Color(0xFF1A1406), fontFamily = Cairo, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (saved) Color(0xFF15301F) else H2Gold).clickable(enabled = !saved, role = Role.Button) {
+                        if (IndicatorAlerts.add(ctx, made.copy(id = System.currentTimeMillis()))) { note = 0; last = false; changed(true); if (android.os.Build.VERSION.SDK_INT >= 33 && !allowed) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
+                        else note = R.string.sch_a_full
+                    }.testTag("al_save").padding(vertical = 6.dp)) }) {
+                T("2 · " + stringResource(R.string.sch_a_s2), H2Gold, 13.5.sp, w = FontWeight.Bold)
+                val coins = remember { Assets.watched(ctx.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)).let { if (asset0 in it) it else it + asset0 } }
+                Row3(coins, asset, { stringResource(Assets.nameRes(it)) }, { "al_a_$it" }) { asset = it }
+                Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF26221A)))
+                Row3(AlertRules.STEP.keys.toList(), frame, { stringResource(SchoolStore.frameName(it)) }, { "al_f_$it" }) { frame = it }
+                if (votes) { Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF26221A)))
+                    Row3(listOf(0, 1, -1), want, { stringResource(if (it == 0) R.string.sch_a_both else if (it > 0) R.string.sch_a_up else R.string.sch_a_dn) }, { "al_w_$it" }) { want = it } }
+            }
+            Card(Modifier.weight(1.15f)) {
+                Row(Modifier.fillMaxWidth().background(Color(0xFF1C1C22), RoundedCornerShape(13.dp)).padding(3.dp)) { listOf(false, true).forEach { k -> val on = k == last
+                    T(stringResource(if (k) R.string.sch_a_last else R.string.sch_a_mine) + if (k || list.isEmpty()) "" else " " + list.size, if (on) Color(0xFF111111) else SDim, 11.sp, Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(if (on) H2Gold else Color.Transparent)
+                        .clickable(role = Role.Tab) { last = k }.testTag(if (k) "al_last" else "al_mine").padding(vertical = 3.dp), FontWeight.Bold, TextAlign.Center) } }
+                if (!last) {
                 T(SchoolStore.say(ctx, R.string.sch_a_rule, sent, AlertRules.A_DAY), SDim, 10.5.sp)
                 if (!allowed && list.isNotEmpty()) Column(Modifier.fillMaxWidth().background(Color(0xFF2A1F0D), RoundedCornerShape(10.dp)).border(1.dp, Color(0xFFC98A2B), RoundedCornerShape(10.dp)).padding(8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     T("⚠ " + stringResource(R.string.sch_a_off), Color(0xFFFFC878), 11.5.sp)
@@ -705,37 +761,13 @@ private fun AlertsPage(asset0: String, frame0: String, what0: String, onClose: (
                         colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = H2Gold, checkedThumbColor = Color(0xFF1A1406)))
                     Text("✕", color = Color(0xFFCCCCCC), fontSize = 15.sp, modifier = Modifier.clickable(role = Role.Button) { IndicatorAlerts.remove(ctx, a.id); note = 0; changed(false) }.semantics { contentDescription = del }.testTag("al_del_" + a.what).padding(8.dp)) } }
                 T(stringResource(R.string.sch_a_when), SDim, 10.5.sp)
-            }
-            Card(Modifier.weight(1.15f), foot = {
-                if (note != 0) T(SchoolStore.say(ctx, note, AlertRules.MAX), Color(0xFFFFC878), 11.sp)
-                T(IndicatorAlerts.name(ctx, what) + " · " + IndicatorAlerts.place(ctx, asset, frame), z = 11.5.sp, m = Modifier.fillMaxWidth(), w = FontWeight.Bold, a = TextAlign.Center)
-                Text(stringResource(R.string.sch_a_save), color = Color(0xFF1A1406), fontFamily = Cairo, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(H2Gold).clickable(role = Role.Button) {
-                        val a = AlertRules.Alert(System.currentTimeMillis(), what, asset, frame, if (AlertRules.indicator(what)?.fam?.votes == false) 0 else want)
-                        if (IndicatorAlerts.add(ctx, a)) { note = 0; changed(true); if (android.os.Build.VERSION.SDK_INT >= 33 && !allowed) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
-                        else note = if (list.any { it.same(a) }) R.string.sch_a_same else R.string.sch_a_full
-                    }.testTag("al_save").padding(vertical = 6.dp)) }) {
-                T(stringResource(R.string.sch_a_new), H2Gold, 14.sp, w = FontWeight.Bold)
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Assets.watched(ctx.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)).let { if (asset0 in it) it else it + asset0 }.forEach { a -> Chip(stringResource(Assets.nameRes(a)), a == asset, Modifier.testTag("al_a_$a")) { asset = a; note = 0 } } }
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { SchoolStore.FRAMES.forEach { f -> Chip(stringResource(SchoolStore.frameName(f)), f == frame, Modifier.testTag("al_f_$f")) { frame = f; note = 0 } } }
-                if (AlertRules.indicator(what)?.fam?.votes != false) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    listOf(0 to R.string.sch_a_both, 1 to R.string.sch_a_up, -1 to R.string.sch_a_dn).forEach { (k, t) -> Chip(stringResource(t), k == want, Modifier.testTag("al_w_$k")) { want = k; note = 0 } } }
-                @Composable
-                fun Pick(w: String, m: Modifier, icon: String = "") = Item(icon + IndicatorAlerts.name(ctx, w), w == what, false, m.testTag("al_p_$w"), off = !can(w), tight = true) { what = w; note = 0 }
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { Pick(AlertRules.ALL, Modifier.weight(1f), "🧠 "); Pick(AlertRules.MINE, Modifier.weight(1f), "⭐ ") }
-                AlertRules.GROUPS.forEach { Pick(it.first, Modifier.fillMaxWidth()) }
-                SECTIONS.forEach { fs -> Head(section(fs), if (fs[0] == Indicators.Fam.VOLUME) stringResource(R.string.sch_i_coins) else "")
-                    Indicators.Id.entries.filter { it.fam in fs }.chunked(3).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { row.forEach { Pick(it.name, Modifier.weight(1f)) }; repeat(3 - row.size) { Spacer(Modifier.weight(1f)) } } } }
-            }
-            Card(Modifier.weight(1f)) {
-                T(stringResource(R.string.sch_a_last), H2Gold, 14.sp, w = FontWeight.Bold)
+                } else {
                 if (log.isEmpty()) T(stringResource(R.string.sch_a_nolog), SDim, 12.sp)
                 log.forEach { e -> Column(Modifier.fillMaxWidth().background(Color(0xFF1A1A20), RoundedCornerShape(10.dp)).padding(horizontal = 9.dp, vertical = 5.dp)) {
                     T(IndicatorAlerts.line(ctx, e), if (AlertRules.indicator(e.what)?.fam?.votes == false) Color(0xFF5AD1D8) else tone(e.side), 12.sp, w = FontWeight.Bold)
                     T(IndicatorAlerts.place(ctx, e.asset, e.frame), SDim, 10.5.sp); T(IndicatorAlerts.foot(ctx, e), SDim, 10.5.sp)
                     if (e.quiet) T(stringResource(R.string.sch_a_quiet), SDim, 10.sp) } }
-                T(stringResource(R.string.sch_foot), SDim, 10.sp)
+                T(stringResource(R.string.sch_foot), SDim, 10.sp) }
             }
         }
     }

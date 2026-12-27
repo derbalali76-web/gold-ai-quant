@@ -55,7 +55,10 @@ object SchoolStore {
     fun setLast(ctx: Context, o: String) = p(ctx).edit().putString("last", o).apply()
     fun frame(ctx: Context) = p(ctx).getString("frame", null)?.takeIf { it in FRAMES } ?: "H1"
     fun setFrame(ctx: Context, f: String) = p(ctx).edit().putString("frame", f).apply()
-    val FRAMES = listOf("H1", "H4", "D1")
+    /** owner 2026-12-27 («نعم»): 15 minutes and the week added; no shorter one. */
+    val FRAMES = listOf("M15", "H1", "H4", "D1", "W1")
+    /** Days and weeks carry dates, the shorter ones hours. */
+    fun daily(f: String) = f == "D1" || f == "W1"
 
     fun name(id: Schools.Id) = when (id) {
         Schools.Id.CLASSIC -> R.string.sch_n_classic; Schools.Id.PATTERNS -> R.string.sch_n_patterns; Schools.Id.CANDLES -> R.string.sch_n_candles
@@ -73,7 +76,7 @@ object SchoolStore {
     fun headline(ctx: Context, m: Schools.Merged) = headline(ctx, m.up, m.down, m.fams.size)
     fun headline(ctx: Context, up: Int, down: Int, of: Int): String = when { up > down -> say(ctx, R.string.sch_g_up, up, of); down > up -> say(ctx, R.string.sch_g_dn, down, of)
         up > 0 -> ctx.getString(R.string.sch_g_mix); else -> ctx.getString(R.string.sch_g_quiet) }
-    fun frameName(f: String) = when (f) { "H1" -> R.string.sch_h1; "H4" -> R.string.sch_h4; else -> R.string.sch_d1 }
+    fun frameName(f: String) = when (f) { "M15" -> R.string.sch_m15; "H1" -> R.string.sch_h1; "H4" -> R.string.sch_h4; "W1" -> R.string.sch_w1; else -> R.string.sch_d1 }
     fun view(v: Int) = when { v > 0 -> R.string.sch_up; v < 0 -> R.string.sch_down; else -> R.string.sch_flat }
 
     /** Always formatted (even without arguments), so «%%» in a text is one %. */
@@ -94,7 +97,7 @@ object SchoolStore {
             while (p.measureText(s) > w - 60 && p.textSize > 14f) p.textSize *= 0.95f; c.drawText(s, w / 2f, y, p) }
         text("AI QUANT  ·  " + ctx.getString(Assets.nameRes(asset)) + "  ·  " + ctx.getString(frameName(frame)) + "  ·  " + title, 58f, 40f, Color.rgb(245, 197, 66))
         val g = SchoolPainter.geo(b, draws, first, count, w - 40f, 700f, 2.2f, osc != null, live, panels.size)
-        c.save(); c.translate(20f, 82f); SchoolPainter.draw(c, g, b, draws, osc, live, null, face, frame == "D1", panels); c.restore()
+        c.save(); c.translate(20f, 82f); SchoolPainter.draw(c, g, b, draws, osc, live, null, face, daily(frame), panels); c.restore()
         var y = 830f; for ((s, col) in lines.take(3)) { text(s, y, 32f, col); y += 48f }
         text(ctx.getString(R.string.sch_foot), 978f, 24f, Color.rgb(163, 163, 168))
         val send = Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_TEXT, "AI QUANT\nhttps://play.google.com/store/apps/details?id=com.goldaiquant.app")

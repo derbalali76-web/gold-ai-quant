@@ -99,7 +99,7 @@ object LocalDecision {
         return f(true).also { lastSource = OKX_PROVIDER }
     }
 
-    private val OKX_BAR = mapOf("15m" to "15m", "30m" to "30m", "1h" to "1H", "4h" to "4H", "1d" to "1Dutc", "1m" to "1m")
+    private val OKX_BAR = mapOf("15m" to "15m", "30m" to "30m", "1h" to "1H", "4h" to "4H", "1d" to "1Dutc", "1w" to "1Wutc", "1m" to "1m")
     fun okxInst(sym: String) = sym.removeSuffix("USDT") + "-USDT"
 
     /** OKX candles JSON ({"code":"0","data":[[ts,o,h,l,c,vol,...,confirm]]}, newest first) -> closed bars, oldest
@@ -357,7 +357,7 @@ object LocalDecision {
     const val TD_KEY = "td_key"
     @Volatile var tdKey: String? = null
     private val TD_INT = mapOf("M15" to ("15min" to 900L), "M30" to ("30min" to 1800L), "H1" to ("1h" to 3600L),
-        "H4" to ("4h" to 14_400L), "D1" to ("1day" to 86_400L))
+        "H4" to ("4h" to 14_400L), "D1" to ("1day" to 86_400L), "W1" to ("1week" to 604_800L))
 
     /** Twelve Data time_series JSON (newest first, UTC) -> closed bars, oldest first; throws with the API's message. */
     fun parseTd(body: String, stepSec: Long, nowSec: Long): List<LocalEngine.Bar> {
@@ -399,21 +399,23 @@ object LocalDecision {
     }
 
     // ---------------------------------------------------------------- «مدارس التحليل» (owner 2026-12-26)
-    private val SC_STEP = mapOf("H1" to ("1h" to 3600L), "H4" to ("4h" to 14_400L), "D1" to ("1d" to 86_400L))
-    private fun schoolBars(asset: String, b: List<LocalEngine.Bar>): Schools.Bars {
+    private val SC_STEP = mapOf("M15" to ("15m" to 900L), "H1" to ("1h" to 3600L), "H4" to ("4h" to 14_400L), "D1" to ("1d" to 86_400L), "W1" to ("1w" to 604_800L))
+    private fun schoolBars(asset: String, b: List<LocalEngine.Bar>, tf: String): Schools.Bars {
         val vol = asset != "XAU"   // spot gold has no central volume
-        return Schools.open(Schools.Bars(LongArray(b.size) { b[it].t }, DoubleArray(b.size) { b[it].o }, DoubleArray(b.size) { b[it].h },
+        val all = Schools.Bars(LongArray(b.size) { b[it].t }, DoubleArray(b.size) { b[it].o }, DoubleArray(b.size) { b[it].h },
             DoubleArray(b.size) { b[it].l }, DoubleArray(b.size) { b[it].c }, if (vol) DoubleArray(b.size) { b[it].v } else null,
             // the takers' share: only where the source gives it (OKX does not)
-            if (vol && b.isNotEmpty() && b.all { it.tbv >= 0 && it.tbv <= it.v * 1.0001 }) DoubleArray(b.size) { b[it].tbv } else null))
+            if (vol && b.isNotEmpty() && b.all { it.tbv >= 0 && it.tbv <= it.v * 1.0001 }) DoubleArray(b.size) { b[it].tbv } else null)
+        // no week is a closed market: the small early weeks of a coin must not be taken for one
+        return if (tf == "W1") all else Schools.open(all)
     }
     /** Closed bars for the schools (up to [KEEP]); throws [ApiException]. Gold uses the user's own key. Blocking. */
     fun schoolBars(asset: String, tf: String): Schools.Bars {
         val ns = System.currentTimeMillis() / 1000
         val sym = Assets.symbol(asset) ?: return schoolBars(asset, goldBars(tdKey?.takeIf { it.isNotBlank() }
-            ?: throw ApiException(ErrorKind.BAD_GOLD_KEY, "no key"), tf, ns))
+            ?: throw ApiException(ErrorKind.BAD_GOLD_KEY, "no key"), tf, ns), tf)
         val (iv, step) = SC_STEP.getValue(tf)
-        return schoolBars(asset, bars(sym, iv, step, ns))
+        return schoolBars(asset, bars(sym, iv, step, ns), tf)
     }
     private val deep = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, Schools.Bars>>()
     /** Up to 5000 past bars for «اختبر هذه المدرسة», kept in memory for six hours; the usual bars when more can't be had. Blocking. */
@@ -433,7 +435,7 @@ object LocalDecision {
                 }
                 m.values.toList() }
         } catch (e: ApiException) { emptyList() }
-        val b = if (got.size < 500) return schoolBars(asset, tf) else schoolBars(asset, got)
+        val b = if (got.size < 500) return schoolBars(asset, tf) else schoolBars(asset, got, tf)
         deep[k] = ns to b
         return b
     }
