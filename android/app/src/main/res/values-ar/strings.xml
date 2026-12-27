@@ -2551,4 +2551,12 @@
     <string name="sch_t_frames">هذه الاستراتيجية تعمل فقط على: %1$s.</string>
     <string name="sch_t_rises">للصعود فقط.</string>
     <string name="sch_t_key">✓ اكتملت الآن · ● ما زالت قائمة · 2/4 شروط تحققت</string>
+    <string name="sch_t_m_of">%1$s من %2$s</string>
+    <string name="sch_t_m_sub">كم استراتيجية اكتملت في آخر 3 شموع</string>
+    <string name="sch_t_m_need">نحتاج %1$s على الأقل. لا منطقة دخول الآن.</string>
+    <string name="sch_t_m_over">اكتمل العدد قبل قليل، وانتهت تلك الفكرة.</string>
+    <string name="sch_t_m_agree">يجب أن يتفق</string>
+    <string name="sch_t_m_from">من %1$s</string>
+    <string name="sch_t_m_add">+ أضف</string>
+    <string name="sch_t_m_min">اختر استراتيجيتين على الأقل تعملان على هذا الأصل والإطار.</string>
 </resources>

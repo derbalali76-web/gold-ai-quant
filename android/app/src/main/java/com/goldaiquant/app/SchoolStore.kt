@@ -52,6 +52,13 @@ object SchoolStore {
 
     /** «استراتيجيات»: kept as «S_» and its name. */
     const val ST = "S_"
+    const val SALL = "S_ALL"
+    const val SMINE = "S_MINE"
+    fun mineStrats(ctx: Context): List<Strategies.Id> = p(ctx).getString("smine", null).orEmpty().split(",").mapNotNull { k -> Strategies.Id.entries.firstOrNull { it.name == k } }.distinct()
+    fun setMineStrats(ctx: Context, l: List<Strategies.Id>) = p(ctx).edit().putString("smine", l.joinToString(",") { it.name }).apply()
+    /** How many of the trader's own strategies have to agree. */
+    fun need(ctx: Context) = p(ctx).getInt("smine_need", 2)
+    fun setNeed(ctx: Context, n: Int) = p(ctx).edit().putInt("smine_need", n).apply()
     fun strategy(o: String?): Strategies.Id? = o?.takeIf { it.startsWith(ST) }?.let { k -> Strategies.Id.entries.firstOrNull { ST + it.name == k } }
     fun name(id: Strategies.Id) = when (id) { Strategies.Id.PULLBACK -> R.string.sch_t_n_pullback; Strategies.Id.GOLDEN -> R.string.sch_t_n_golden; Strategies.Id.EMACROSS -> R.string.sch_t_n_emacross
         Strategies.Id.SUPER -> R.string.sch_t_n_super; Strategies.Id.MACD -> R.string.sch_t_n_macd; Strategies.Id.ICHI -> R.string.sch_t_n_ichi; Strategies.Id.DMI -> R.string.sch_t_n_dmi; Strategies.Id.SAR -> R.string.sch_t_n_sar
@@ -65,7 +72,7 @@ object SchoolStore {
     fun pastWord(p: Strategies.Past) = when { p.word > 0 -> if (p.slight) R.string.sch_t_r_up1 else R.string.sch_t_r_up; p.word < 0 -> if (p.slight) R.string.sch_t_r_dn1 else R.string.sch_t_r_dn; else -> R.string.sch_t_r_0 }
 
     /** What was on the chart last: a school, ALL, MINE or IND. */
-    fun last(ctx: Context): String? = p(ctx).getString("last", null)?.takeIf { o -> o in listOf("ALL", "MINE", "IND", "IALL", "IMINE") || strategy(o) != null || Schools.Id.entries.any { it.name == o } }
+    fun last(ctx: Context): String? = p(ctx).getString("last", null)?.takeIf { o -> o in listOf("ALL", "MINE", "IND", "IALL", "IMINE", SALL, SMINE) || strategy(o) != null || Schools.Id.entries.any { it.name == o } }
     fun setLast(ctx: Context, o: String) = p(ctx).edit().putString("last", o).apply()
     fun frame(ctx: Context) = p(ctx).getString("frame", null)?.takeIf { it in FRAMES } ?: "H1"
     fun setFrame(ctx: Context, f: String) = p(ctx).edit().putString("frame", f).apply()

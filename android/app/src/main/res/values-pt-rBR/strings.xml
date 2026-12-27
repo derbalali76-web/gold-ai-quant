@@ -2551,4 +2551,12 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="sch_t_frames">Esta estratégia só funciona em: %1$s.</string>
     <string name="sch_t_rises">Só para altas.</string>
     <string name="sch_t_key">✓ completo · ● aberto · 2/4 condições cumpridas</string>
+    <string name="sch_t_m_of">%1$s de %2$s</string>
+    <string name="sch_t_m_sub">Estratégias completas nas últimas 3 velas</string>
+    <string name="sch_t_m_need">São necessárias pelo menos %1$s. Sem zona de entrada.</string>
+    <string name="sch_t_m_over">O número foi atingido há pouco, e essa ideia terminou.</string>
+    <string name="sch_t_m_agree">Devem concordar</string>
+    <string name="sch_t_m_from">de %1$s</string>
+    <string name="sch_t_m_add">+ Adicionar</string>
+    <string name="sch_t_m_min">Escolha pelo menos duas estratégias válidas para este ativo e período.</string>
 </resources>

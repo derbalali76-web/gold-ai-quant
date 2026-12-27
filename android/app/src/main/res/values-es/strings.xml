@@ -2551,4 +2551,12 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="sch_t_frames">Esta estrategia solo funciona en: %1$s.</string>
     <string name="sch_t_rises">Solo para subidas.</string>
     <string name="sch_t_key">✓ completo · ● abierto · 2/4 condiciones cumplidas</string>
+    <string name="sch_t_m_of">%1$s de %2$s</string>
+    <string name="sch_t_m_sub">Estrategias completas en las últimas 3 velas</string>
+    <string name="sch_t_m_need">Hacen falta al menos %1$s. Sin zona de entrada.</string>
+    <string name="sch_t_m_over">El número se alcanzó hace poco y esa idea terminó.</string>
+    <string name="sch_t_m_agree">Deben coincidir</string>
+    <string name="sch_t_m_from">de %1$s</string>
+    <string name="sch_t_m_add">+ Añadir</string>
+    <string name="sch_t_m_min">Elige al menos dos estrategias válidas para este activo y marco.</string>
 </resources>
