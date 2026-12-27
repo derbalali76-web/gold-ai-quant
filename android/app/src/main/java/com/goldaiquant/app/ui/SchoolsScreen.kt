@@ -203,7 +203,7 @@ private const val LIST_STRAT = 5
 private const val LIST_SMINE = 6
 
 @Composable
-private fun SideBox(m: Modifier, tab: Int, onOther: (Int) -> Unit, onClose: () -> Unit, foot: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+private fun SideBox(m: Modifier, tab: Int, onOther: (Int) -> Unit, onClose: () -> Unit, foot: (@Composable () -> Unit)? = null, whole: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     Column(m.background(SCard).border(1.5.dp, H2Gold, RoundedCornerShape(14.dp)).padding(horizontal = 9.dp, vertical = 8.dp).testTag("side"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f).background(Color(0xFF1C1C22), RoundedCornerShape(13.dp)).padding(3.dp)) {
@@ -214,7 +214,7 @@ private fun SideBox(m: Modifier, tab: Int, onOther: (Int) -> Unit, onClose: () -
             Text("✕", color = Color(0xFFCCCCCC), fontSize = 17.sp, modifier = Modifier.clickable(role = Role.Button, onClick = onClose).semantics { contentDescription = close }.testTag("side_close")
                 .padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp))
         }
-        Scrolled(Modifier.weight(1f), 5.dp, content = content)
+        if (whole) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp), content = content) else Scrolled(Modifier.weight(1f), 5.dp, content = content)
         foot?.invoke()
     }
 }
@@ -565,20 +565,23 @@ private fun StrategyList(m: Modifier, asset: String, frame: String, b: Schools.B
     val near by produceState("", asset, frame, b, entitled) { value = ""
         if (b != null && entitled && b.n >= Strategies.MIN_BARS) value = withContext(Dispatchers.Default) { val j = Strategies.Judged(Strategies.Lines(b, frame), asset, frame, b.n - Strategies.WINDOW)
             " · " + SchoolStore.say(ctx, R.string.sch_t_m_of, java.lang.Long.bitCount(j.near(b.n - 1)), j.ids.size) } }
-    SideBox(m, 2, onOther, onClose, foot = { MergeButtons(open == SchoolStore.SALL, open == SchoolStore.SMINE, entitled, "st", { onOpen(SchoolStore.SALL) }, near) { onOpen(SchoolStore.SMINE) }
-        T(stringResource(R.string.sch_t_key), SDim, 9.5.sp, Modifier.fillMaxWidth(), a = TextAlign.Center) }) {
+    SideBox(m, 2, onOther, onClose, foot = { MergeButtons(open == SchoolStore.SALL, open == SchoolStore.SMINE, entitled, "st", { onOpen(SchoolStore.SALL) }, near) { onOpen(SchoolStore.SMINE) } }, whole = true) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { Strategies.Group.entries.forEach { g -> val sel = g == group
             Column(Modifier.weight(1f).clickable(role = Role.Tab) { group = g }.testTag("st_g_" + g.name)) {
                 FitText(stringResource(SchoolStore.group(g)), if (sel) H2Gold else SDim, 12.sp, Modifier.fillMaxWidth().padding(vertical = 3.dp), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, minSize = 8.sp)
                 Box(Modifier.fillMaxWidth().height(2.dp).background(if (sel) H2Gold else Color(0xFF2A2A30))) } } }
+        // the rows take the height there is, so that no name of a group hides under the edge (owner 2026-12-27)
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f)) { val key = maxHeight >= 160.dp; val tall = ((maxHeight - (if (key) 18.dp else 0.dp) - 16.dp) / 5).coerceIn(18.dp, 32.dp)
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Strategies.Id.entries.filter { it.group == group }.chunked(2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             row.forEach { id -> val o = now[id]; val sel = id == on; val off = !id.fits(asset, frame); val sh = RoundedCornerShape(10.dp)
-                Row(Modifier.weight(1f).height(28.dp).clip(sh).background(if (sel) Color(0xFF2A220B) else Color(0xFF1A1A20)).border(if (sel) 1.5.dp else 1.dp, if (sel) H2Gold else SEdge, sh)
+                Row(Modifier.weight(1f).height(tall).clip(sh).background(if (sel) Color(0xFF2A220B) else Color(0xFF1A1A20)).border(if (sel) 1.5.dp else 1.dp, if (sel) H2Gold else SEdge, sh)
                     .clickable(role = Role.Button) { onOpen(SchoolStore.ST + id.name) }.testTag("st_" + id.name).padding(horizontal = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                     FitText(stringResource(SchoolStore.name(id)) + if (entitled) "" else " 🔒", if (sel) H2Gold else if (off) Color(0xFF66666E) else Color.White, 12.sp, Modifier.weight(1f), fontWeight = FontWeight.Bold, minSize = 8.sp)
                     if (entitled && o?.ready == true) T(when (o.state) { Strategies.State.READY -> "✓"; Strategies.State.RUNNING -> "●"; else -> ltr("${o.met}/${o.conds.size}") },
                         when (o.state) { Strategies.State.READY -> SUp; Strategies.State.RUNNING -> H2Gold; else -> SDim }, 11.sp, Modifier.padding(start = 4.dp), FontWeight.Black) } }
             if (row.size < 2) Spacer(Modifier.weight(1f)) } }
+        if (key) { Spacer(Modifier.weight(1f)); T(stringResource(R.string.sch_t_key), SDim, 9.5.sp, Modifier.fillMaxWidth(), a = TextAlign.Center) } } }
     }
 }
 
@@ -722,15 +725,15 @@ private fun MixView(asset: String, frame: String, mine: Boolean, tick: Int, lock
             T(stringResource(R.string.sch_why) + if (q.label.isEmpty()) "" else "  " + q.label, H2Gold, 13.sp, w = FontWeight.Bold); T(SchoolStore.text(ctx, q.why), z = 12.5.sp) } }
         val soft = Modifier.fillMaxWidth().background(Color(0xFF1B1B21), RoundedCornerShape(9.dp)).padding(horizontal = 8.dp, vertical = 3.dp)
         @Composable
-        fun names() = own.chunked(2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            row.forEach { id -> val ok = now?.done?.contains(id) == true; val on = id in fit
+        fun names() = (own + null).chunked(2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            row.forEach { id -> val ok = id != null && now?.done?.contains(id) == true; val on = id in fit
+                if (id == null) Box(Modifier.weight(1f).height(26.dp).border(1.dp, H2Gold, RoundedCornerShape(13.dp)).clickable(role = Role.Button) { onMine() }.testTag("smine_edit").padding(horizontal = 9.dp), contentAlignment = Alignment.Center) {
+                    FitText(stringResource(R.string.sch_t_m_add), Color.White, 11.5.sp, fontWeight = FontWeight.Bold, minSize = 7.sp) } else
                 Row(Modifier.weight(1f).height(26.dp).background(if (ok) Color(0xFF17381F) else Color(0xFF2A230E), RoundedCornerShape(13.dp)).border(1.dp, if (ok) SUp else SEdge, RoundedCornerShape(13.dp))
                     .clickable(role = Role.Button) { if (own.size <= 2) onMine() else { SchoolStore.setMineStrats(ctx, own - id); onChange() } }.testTag("smx_" + id.name).padding(horizontal = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                     FitText((if (ok) "✓ " else "") + stringResource(SchoolStore.name(id)), if (ok) SUp else if (on) H2Gold else Color(0xFF66666E), 11.5.sp, Modifier.weight(1f), fontWeight = FontWeight.Bold, minSize = 7.sp); T("✕", SDim, 10.sp) } }
             if (row.size < 2) Spacer(Modifier.weight(1f)) } }
-        @Composable
-        fun add() = Chip(stringResource(R.string.sch_t_m_add), false, Modifier.fillMaxWidth().testTag("smine_edit"), onClick = onMine)
-        if (mine && own.size <= 6) { names(); add() }
+        if (mine && own.size <= 6) names()
         if (few) { T(stringResource(R.string.sch_t_m_min), z = 12.5.sp); return@StrategyShell }
         if (mine) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp, Alignment.CenterHorizontally)) {
             @Composable
@@ -741,7 +744,7 @@ private fun MixView(asset: String, frame: String, mine: Boolean, tick: Int, lock
         if (now != null) {
             if (plan != null) { T(if (now.state == Strategies.State.READY) stringResource(R.string.sch_t_ready) else SchoolStore.say(ctx, R.string.sch_t_ago, now.ago), if (now.state == Strategies.State.READY) SUp else H2Gold, 12.5.sp, soft, FontWeight.Bold, TextAlign.Center)
                 PlanRows(plan, now.zone!!, asset, live ?: drawn!!.b.c.last())
-                if (!mine) T(now.done.map { stringResource(SchoolStore.name(it)) }.joinToString(" · "), Color(0xFFD8D8DC), 11.sp) }
+            }
             else { if (!mine) { T(stringResource(R.string.sch_t_m_sub), SDim, 11.sp)
                     Strategies.Group.entries.forEach { g -> val of = now.ids.count { it.group == g }; val k = now.done.count { it.group == g }
                         if (of > 0) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { FitText(stringResource(SchoolStore.group(g)), Color.White, 12.sp, Modifier.width(74.dp), minSize = 8.sp)
@@ -751,7 +754,8 @@ private fun MixView(asset: String, frame: String, mine: Boolean, tick: Int, lock
         }
         PastCard(past?.takeIf { it.first == want }?.let { it.second to true }, frame)
         T(stringResource(R.string.sch_t_ratio) + " · " + stringResource(R.string.sch_t_rises), SDim, 10.5.sp)
-        if (mine && own.size > 6) { names(); add() }
+        if (!mine && plan != null) T(now!!.done.map { stringResource(SchoolStore.name(it)) }.joinToString(" · "), Color(0xFFD8D8DC), 11.sp)
+        if (mine && own.size > 6) names()
         T(stringResource(R.string.sch_closed), SDim, 10.5.sp)
     }
 }
