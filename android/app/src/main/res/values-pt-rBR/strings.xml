@@ -1927,6 +1927,13 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="vw_mid_sub">O preço está entre suporte e resistência e o movimento não basta para indicar uma direção. Espere que se aproxime de um lado.</string>
     <string name="vw_mid_buy">Comprar perto de</string>
     <string name="vw_mid_sell">Vender perto de</string>
+    <string name="wb_mid">Espere — preço no meio</string>
+    <string name="wb_against">Espere — mudança não confirmada</string>
+    <string name="wb_weak_hold">Mantenha e observe — sinal fraco</string>
+    <string name="wb_weak_cash">Espere — sinal fraco</string>
+    <string name="wb_event">Espere — notícia importante próxima</string>
+    <string name="wb_no_support">Espere — sem suporte abaixo do preço</string>
+    <string name="vw_far_note">Níveis a %1$s ou mais; os mais próximos estão no mapa de zonas</string>
     <string name="vw_nz_title">Agitado — a tendência maior não mudou</string>
     <string name="vw_nz_sub_up">A previsão é de queda, mas a tendência de 2 dias segue de alta e não foi confirmada por dois fechamentos horários abaixo do último fundo. Melhor não agir agora.</string>
     <string name="vw_nz_sub_dn">A previsão é de alta, mas a tendência de 2 dias segue de queda e não foi confirmada por dois fechamentos horários acima do último topo. Melhor não agir agora.</string>

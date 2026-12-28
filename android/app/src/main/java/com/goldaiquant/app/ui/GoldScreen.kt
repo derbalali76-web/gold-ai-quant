@@ -388,12 +388,13 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                         }
                         val x = h2View(card, s, d)
                         // 2026-12-10 (owner «احذف هذه النافذة نهائيا»): no «التحليل الكامل» — a tap opens «ماذا أفعل؟»
-                        H2TrendBar(x, s.asset, s.live[s.asset]?.price ?: d.quote, s.position == "HOLD") { sheet = Sheet.WhatSheet }
+                        val gate = homeVerdict(s.asset, s.position == "HOLD", s.live[s.asset]?.price ?: d.quote, card.horizon)
+                        H2TrendBar(x, s.asset, s.live[s.asset]?.price ?: d.quote, s.position == "HOLD", gate) { sheet = Sheet.WhatSheet }
                         val fcNow = com.goldaiquant.app.LedgerPlans.current(s.asset, s.position == "HOLD", System.currentTimeMillis(),
                             s.live[s.asset]?.price ?: d.quote, card.horizon)?.takeIf { it.view && it.level != null }?.forecast
                         // owner 2026-12-21 (mockup «نعم»): zones of every frame — the scenarios and «خريطة المناطق»
                         val zm = zoneMapOf(d, shownPx(s, d), s.asset)
-                        H2ScenarioPair(x, forecast = fcNow, zm = zm, asset = s.asset) { up -> sheet = Sheet.ScenarioSheetOf(up) }
+                        H2ScenarioPair(x, forecast = if (gate?.wait == true) "WAIT" else fcNow, zm = zm, asset = s.asset) { up -> sheet = Sheet.ScenarioSheetOf(up) }
                         PriceBetweenCard(zm, s.asset, shownPx(s, d), Modifier.fillMaxWidth().weight(1f).heightIn(min = 104.dp)) {
                             sheet = Sheet.ZoneAll
                         }

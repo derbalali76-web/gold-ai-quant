@@ -1927,6 +1927,13 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="vw_mid_sub">Le prix est entre support et résistance et le mouvement ne suffit pas à donner une direction. Attendez qu’il approche d’un côté.</string>
     <string name="vw_mid_buy">Acheter vers</string>
     <string name="vw_mid_sell">Vendre vers</string>
+    <string name="wb_mid">Attendez — prix au milieu</string>
+    <string name="wb_against">Attendez — changement non confirmé</string>
+    <string name="wb_weak_hold">Gardez et surveillez — signal faible</string>
+    <string name="wb_weak_cash">Attendez — signal faible</string>
+    <string name="wb_event">Attendez — annonce majeure proche</string>
+    <string name="wb_no_support">Attendez — aucun support sous le prix</string>
+    <string name="vw_far_note">Niveaux à au moins %1$s ; les plus proches sont sur la carte des zones</string>
     <string name="vw_nz_title">Agité — la grande tendance n’a pas changé</string>
     <string name="vw_nz_sub_up">La prévision est baissière mais la tendance sur 2 jours reste haussière, sans deux clôtures horaires sous le dernier creux. Mieux vaut ne pas agir.</string>
     <string name="vw_nz_sub_dn">La prévision est haussière mais la tendance sur 2 jours reste baissière, sans deux clôtures horaires au-dessus du dernier sommet. Mieux vaut ne pas agir.</string>
