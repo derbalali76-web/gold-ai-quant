@@ -1909,6 +1909,13 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="pz_buy">achat</string>
     <string name="pz_sell">vente</string>
     <string name="pz_body">Nouvelle : %1$s\nAvant : %2$s\nOuvrez « Que faire ? » pour les détails.</string>
+    <string name="pz_flip_up">%1$s · la prévision passe à la hausse ⬆</string>
+    <string name="pz_flip_down">%1$s · la prévision passe à la baisse ⬇</string>
+    <string name="pz_to_res">Vers la résistance : %1$s</string>
+    <string name="pz_to_sup">Vers le support : %1$s</string>
+    <string name="pz_off_under">Annulée sous : %1$s</string>
+    <string name="pz_off_over">Annulée au-dessus de : %1$s</string>
+    <string name="tr_card">La carte d’analyse dit : %1$s</string>
     <string name="vw_weak_hold">Signal faible — gardez et surveillez</string>
     <string name="vw_weak_hold_sub">La prévision est baissière mais faible et peut s’inverser à l’heure suivante. Vendre maintenant n’est pas conseillé.</string>
     <string name="vw_weak_support">Support proche si le prix baisse</string>

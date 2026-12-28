@@ -48,6 +48,26 @@ object PlanGate {
         return V.GO
     }
 
+    /** What a changed hours plan is worth to the reader. FLIP = the forecast itself turned (not «the zone changed»: owner
+     *  2026-12-28, the support 3575 was called «منطقة البيع السابقة»); LATER = it turned while the card says wait — no notice,
+     *  asked again at the next check; DRIFT = cents; FIRST = nothing announced yet. [last] = «fc|lo|hi» of the last notice. */
+    enum class News { FIRST, DRIFT, MOVED, FLIP, LATER }
+
+    suspend fun news(last: String?, fc: String, lo: Double, hi: Double, lv: Double, verdict: suspend () -> V?): News {
+        val l = last?.split('|')?.takeIf { it.size == 3 } ?: return News.FIRST
+        val pl = l[1].toDoubleOrNull() ?: return News.FIRST; val ph = l[2].toDoubleOrNull() ?: return News.FIRST
+        if (l[0] != fc) return if (verdict() == V.GO) News.FLIP else News.LATER
+        val m = maxOf(0.10 * maxOf(hi - lo, ph - pl), 0.001 * lv)
+        return if (abs(lo - pl) >= m || abs(hi - ph) >= m) News.MOVED else News.DRIFT
+    }
+
+    /** The short sentence of a wait (strip and notices); null when the caller has its own words. */
+    fun text(v: V?): Int? = when (v) {
+        V.WATCH -> R.string.ex_watch; V.EVENT -> R.string.wb_event; V.AGAINST -> R.string.wb_against; V.MID -> R.string.wb_mid
+        V.WEAK_HOLD -> R.string.wb_weak_hold; V.WEAK_CASH -> R.string.wb_weak_cash; V.NO_SUPPORT -> R.string.wb_no_support
+        else -> null
+    }
+
     /** The middle of the range: 45–55 % (choppy market 40–60 %). The side changes only when the price is past the edge by a
      *  real margin (10 % of the range or 0.1 % of the price) AND stayed there 15 minutes; coming back cancels it. */
     private fun middle(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price: Double, lo: Double, hi: Double, choppy: Boolean,

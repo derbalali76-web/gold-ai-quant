@@ -440,15 +440,8 @@ internal fun H2TrendBar(x: H2View, asset: String? = null, price: Double? = null,
 /** «الخطة: انتظر — السعر في المنتصف»: the strip while the card says wait. */
 @Composable
 private fun WaitBar(v: com.goldaiquant.app.PlanGate.V, ceiling: Double?, onClick: () -> Unit) {
-    val txt = when (v) {
-        com.goldaiquant.app.PlanGate.V.WATCH -> stringResource(R.string.ex_watch)
+    val txt = com.goldaiquant.app.PlanGate.text(v)?.let { stringResource(it) } ?: when (v) {
         com.goldaiquant.app.PlanGate.V.STALE -> stringResource(R.string.vw_updating)
-        com.goldaiquant.app.PlanGate.V.EVENT -> stringResource(R.string.wb_event)
-        com.goldaiquant.app.PlanGate.V.AGAINST -> stringResource(R.string.wb_against)
-        com.goldaiquant.app.PlanGate.V.MID -> stringResource(R.string.wb_mid)
-        com.goldaiquant.app.PlanGate.V.WEAK_HOLD -> stringResource(R.string.wb_weak_hold)
-        com.goldaiquant.app.PlanGate.V.WEAK_CASH -> stringResource(R.string.wb_weak_cash)
-        com.goldaiquant.app.PlanGate.V.NO_SUPPORT -> stringResource(R.string.wb_no_support)
         else -> ceiling?.let { stringResource(R.string.co_ceiling, ltr(it.p2())) } ?: stringResource(R.string.vw_wait)
     }
     val shape = RoundedCornerShape(12.dp)

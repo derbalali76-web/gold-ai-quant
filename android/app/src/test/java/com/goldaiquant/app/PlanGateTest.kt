@@ -51,4 +51,17 @@ class PlanGateTest {
         val a = plan("DOWN", 3575.0, 3625.0, seq = -1); val b = plan("DOWN", 3560.0, 3615.0, seq = -1)
         assertEquals(V.MID, go(a, true, 3600.0, st = st, now = 30 * min)); assertEquals(V.GO, go(b, true, 3603.0, st = st, now = 31 * min))
     }
+
+    /** The notice of 2026-12-28 11:10: the forecast turned at 3603 between the same two levels. */
+    @Test fun aTurnedForecastIsNotAMovedZone() = kotlinx.coroutines.runBlocking {
+        val old = "DOWN|3575.26|3575.65"; val p = plan("UP", 3626.08, 3575.65)
+        suspend fun at(px: Double) = PlanGate.news(old, "UP", 3626.08, 3637.42, 3626.08) { go(p, true, px) }
+        assertEquals(PlanGate.News.LATER, at(3602.0))                       // the middle: the card says wait, no notice
+        assertEquals(PlanGate.News.FLIP, at(3612.0))
+        assertEquals(PlanGate.News.LATER, PlanGate.news(old, "UP", 3626.08, 3637.42, 3626.08) { null })   // no live price yet
+        val same = "UP|3626.08|3637.42"
+        assertEquals(PlanGate.News.DRIFT, PlanGate.news(same, "UP", 3626.5, 3637.0, 3626.5) { null })
+        assertEquals(PlanGate.News.MOVED, PlanGate.news(same, "UP", 3640.0, 3650.0, 3640.0) { null })
+        assertEquals(PlanGate.News.FIRST, PlanGate.news(null, "UP", 1.0, 2.0, 1.0) { null })
+    }
 }

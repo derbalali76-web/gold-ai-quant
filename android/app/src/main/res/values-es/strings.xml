@@ -1909,6 +1909,13 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="pz_buy">compra</string>
     <string name="pz_sell">venta</string>
     <string name="pz_body">Nueva: %1$s\nAntes: %2$s\nAbre «¿Qué hago?» para los detalles.</string>
+    <string name="pz_flip_up">%1$s · el pronóstico pasa a alcista ⬆</string>
+    <string name="pz_flip_down">%1$s · el pronóstico pasa a bajista ⬇</string>
+    <string name="pz_to_res">Hacia la resistencia: %1$s</string>
+    <string name="pz_to_sup">Hacia el soporte: %1$s</string>
+    <string name="pz_off_under">Se cancela por debajo de: %1$s</string>
+    <string name="pz_off_over">Se cancela por encima de: %1$s</string>
+    <string name="tr_card">La tarjeta de análisis dice: %1$s</string>
     <string name="vw_weak_hold">Señal débil — mantén y vigila</string>
     <string name="vw_weak_hold_sub">La previsión es bajista pero débil y puede girar en la próxima hora. No se aconseja vender ahora.</string>
     <string name="vw_weak_support">Soporte cercano si el precio baja</string>

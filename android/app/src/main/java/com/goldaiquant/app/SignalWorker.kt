@@ -389,7 +389,21 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
      *  on the HOURS frame, buy AND sell whatever the user's position: «منطقة شراء الآن» / «منطقة بيع الآن» when the idea
      *  is new, and the price reaching the waiting buy / sell level. No 3-hour pause; the record's own rule only: no
      *  second alert at the same price (15 USD gold / 0.65 %) while that trade would still be open (6 h). */
-    private fun checkTrades(prefs: android.content.SharedPreferences, asset: String, price: Double?) {
+    private val sigs = HashMap<String, PlanGate.Sig?>()
+
+    /** What «ماذا يقول التحليل؟» says right now about this hours plan (owner 2026-12-28): the same rules, for the notices. */
+    private suspend fun gate(prefs: android.content.SharedPreferences, asset: String, hold: Boolean, p: LedgerPlans.Plan, price: Double): PlanGate.V? {
+        val sig = sigs.getOrPut(asset) { try {
+            prefs.getString("server_url", null)?.let { u -> MarketClient(u, prefs.getString("token", "") ?: "").bars(asset, "H1", 120) }
+                ?.let { PlanGate.Sig(Noise.eval(it), com.goldaiquant.app.ui.realMoveZ(it.c), System.currentTimeMillis()) }
+        } catch (e: Exception) { null } }
+        return PlanGate.of(p, asset, hold, "HOURS", price, SimpleAdvice.eventSoon(IdeaCtx.calendar(prefs)) != null, sig,
+            if (hold) null else Coord.plan(asset, false, System.currentTimeMillis(), price)?.ceiling, object : PlanGate.Store {
+                override fun get(k: String) = prefs.getString(k, null)
+                override fun put(k: String, v: String) { prefs.edit().putString(k, v).apply() } })
+    }
+
+    private suspend fun checkTrades(prefs: android.content.SharedPreferences, asset: String, price: Double?) {
         price ?: return
         val now = System.currentTimeMillis()
         val gap = { e: Double -> if (asset == "XAU") 15.0 else e * 0.0065 }
@@ -422,6 +436,9 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                 !hold && ev == "N" -> R.string.tr_buy_now_t; !hold -> R.string.tr_buy_at_t
                 ev == "N" -> R.string.tr_sell_now_t; else -> R.string.tr_sell_at_t }, name, f(entry))
             val body = ctx.getString(if (hold) R.string.tr_sell_b else R.string.tr_buy_b, f(price), f(tgt)) +
+                // owner 2026-12-28 («نعم»): every recorded trade still notifies; when the card says wait, the notice says so
+                (try { PlanGate.text(gate(prefs, asset, hold, p, price)) } catch (e: Exception) { null })
+                    ?.let { "\n" + ctx.getString(R.string.tr_card, ctx.getString(it)) }.orEmpty() +
                 "\n" + ctx.getString(R.string.tr_foot)
             val open = PendingIntent.getActivity(applicationContext, 12,
                 Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
@@ -484,7 +501,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         NotificationManagerCompat.from(applicationContext).notify(("lr$asset$hz" + p.seq + ev).hashCode(), n)
     }
 
-    private fun checkPlanZone(prefs: android.content.SharedPreferences, asset: String) {
+    private suspend fun checkPlanZone(prefs: android.content.SharedPreferences, asset: String) {
         val hold = prefs.getString("position_$asset", "CASH") == "HOLD"
         val p = LedgerPlans.current(asset, hold, System.currentTimeMillis(), null, "HOURS", allowLocal = false) ?: return
         val lv = p.level ?: return
@@ -501,29 +518,28 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         // owner 2026-12-24 («نفس النتيجة»: 3612.59 → 3612.19): a zone edge moving by cents is not news. A notice only
         // when the forecast side changes or an edge moved by at least max(10 % of the zone, 0.1 % of the price) since
         // the last notice — the same professional margin as the middle band.
-        val last = prefs.getString(kn, null)?.split('|')
-        if (last == null || last.size != 3) {        // no announced zone in numbers yet (first run, or older build)
-            prefs.edit().putString(k, now).putString(kn, "$fc|$lo|$hi").apply()
-            return
-        }
-        val moved = last[0] != fc || run {
-            val pl = last[1].toDoubleOrNull() ?: return@run true
-            val ph = last[2].toDoubleOrNull() ?: return@run true
-            val m = maxOf(0.10 * maxOf(hi - lo, ph - pl), 0.001 * lv)
-            kotlin.math.abs(lo - pl) >= m || kotlin.math.abs(hi - ph) >= m
-        }
-        if (!moved) {
+        val last = prefs.getString(kn, null)
+        val news = PlanGate.news(last, fc, lo, hi, lv) {
+            try { MarketClient.livePrice(asset) } catch (e: Exception) { null }?.let { gate(prefs, asset, hold, p, it) } }
+        if (news == PlanGate.News.LATER) return      // the forecast turned but the card says wait: nothing to announce yet
+        if (news == PlanGate.News.FIRST) { prefs.edit().putString(k, now).putString(kn, "$fc|$lo|$hi").apply(); return }
+        if (news == PlanGate.News.DRIFT) {
             prefs.edit().putString(k, now).apply()   // follow the small drift silently; the notice compares with kn
             return
         }
         val ctx = LanguageStore.wrap(applicationContext, LanguageStore.resolve(applicationContext))
         if (prev != null && !ready(ctx)) return      // kept until it can be shown
-        val shown = last[1].toDoubleOrNull()?.let { pl -> last[2].toDoubleOrNull()?.let { ph -> last[0] + "|" + z(pl, ph) } }
+        val old = last!!.split('|')
         prefs.edit().putString(k, now).putString(kn, "$fc|$lo|$hi").apply()
-        val word = ctx.getString(if (fc == "DOWN") R.string.pz_buy else R.string.pz_sell)
-        val title = ctx.getString(R.string.pz_title, ctx.getString(Assets.shortNameRes(asset)), word)
-        val body = ctx.getString(R.string.pz_body, "\u2066" + now.substringAfter('|') + "\u2069",
-            "\u2066" + (shown ?: prev ?: now).substringAfter('|') + "\u2069")
+        val name = ctx.getString(Assets.shortNameRes(asset))
+        val iso = { t: String -> "\u2066" + t + "\u2069" }
+        val up = fc == "UP"
+        val flip = news == PlanGate.News.FLIP
+        val title = if (flip) ctx.getString(if (up) R.string.pz_flip_up else R.string.pz_flip_down, name)
+                    else ctx.getString(R.string.pz_title, name, ctx.getString(if (up) R.string.pz_sell else R.string.pz_buy))
+        val body = if (flip) ctx.getString(if (up) R.string.pz_to_res else R.string.pz_to_sup, iso(z(lo, hi))) +
+                (p.other?.let { "\n" + ctx.getString(if (up) R.string.pz_off_under else R.string.pz_off_over, iso(Assets.fmt(it))) } ?: "")
+            else ctx.getString(R.string.pz_body, iso(z(lo, hi)), iso(z(old[1].toDouble(), old[2].toDouble())))
         val open = PendingIntent.getActivity(applicationContext, 12,
             Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE)
