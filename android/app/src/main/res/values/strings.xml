@@ -1577,6 +1577,15 @@
     <string name="vw_edge_low_sub">The price is at its lowest levels here. With nothing under it, there is no tested forecast — up or down. It comes back when a support forms or the price rises.</string>
     <string name="vw_edge_high">No resistance over the price in this frame</string>
     <string name="vw_edge_high_sub">The price is at its highest levels here. With nothing over it, there is no tested forecast — up or down. It comes back when a resistance forms or the price falls.</string>
+    <string name="vw_near_high">Resistance is very close to the price</string>
+    <string name="vw_near_high_sub">The nearest resistance is %1$s, only %2$s away. A forecast needs at least %3$s. It comes back when the price moves away from it or breaks it.</string>
+    <string name="vw_near_low">Support is very close to the price</string>
+    <string name="vw_near_low_sub">The nearest support is %1$s, only %2$s away. A forecast needs at least %3$s. It comes back when the price moves away from it or breaks it.</string>
+    <string name="vw_near_both">The levels are very close to the price</string>
+    <string name="vw_near_both_sub">Nearest resistance %1$s, nearest support %2$s. A forecast needs at least %3$s to a level. It comes back when the price moves away.</string>
+    <string name="vw_near_wait">No forecast right now</string>
+    <string name="vw_near_wait_sub">A level was too close to the price at the last calculation. The forecast comes back with the next update.</string>
+    <string name="vw_near_bar">A level is too close</string>
     <string name="lr_hours">Hours forecast</string>
     <string name="lr_week">Week forecast</string>
     <string name="lr_month">Month forecast</string>

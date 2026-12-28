@@ -1576,6 +1576,15 @@
     <string name="vw_edge_low_sub">السعر عند أدنى مستوياته هنا. لا شيء تحته، فلا يوجد توقع مُختبَر — لا صعوداً ولا نزولاً. يعود التوقع حين يتكوّن دعم أو يرتفع السعر.</string>
     <string name="vw_edge_high">لا مقاومة فوق السعر في هذا الإطار</string>
     <string name="vw_edge_high_sub">السعر عند أعلى مستوياته هنا. لا شيء فوقه، فلا يوجد توقع مُختبَر — لا صعوداً ولا نزولاً. يعود التوقع حين تتكوّن مقاومة أو ينزل السعر.</string>
+    <string name="vw_near_high">المقاومة قريبة جداً من السعر</string>
+    <string name="vw_near_high_sub">أقرب مقاومة %1$s، على بُعد %2$s فقط. نحتاج %3$s على الأقل لنعطي توقعاً. يعود التوقع حين يبتعد السعر عنها أو يكسرها.</string>
+    <string name="vw_near_low">الدعم قريب جداً من السعر</string>
+    <string name="vw_near_low_sub">أقرب دعم %1$s، على بُعد %2$s فقط. نحتاج %3$s على الأقل لنعطي توقعاً. يعود التوقع حين يبتعد السعر عنه أو يكسره.</string>
+    <string name="vw_near_both">المستويات قريبة جداً من السعر</string>
+    <string name="vw_near_both_sub">أقرب مقاومة %1$s وأقرب دعم %2$s. نحتاج %3$s على الأقل إلى المستوى لنعطي توقعاً. يعود التوقع حين يبتعد السعر.</string>
+    <string name="vw_near_wait">لا توقع الآن</string>
+    <string name="vw_near_wait_sub">كان أحد المستويات قريباً جداً من السعر عند آخر حساب. يعود التوقع مع التحديث القادم.</string>
+    <string name="vw_near_bar">مستوى قريب جداً</string>
     <string name="lr_hours">توقع الساعات</string>
     <string name="lr_week">توقع الأسبوع</string>
     <string name="lr_month">توقع الشهر</string>

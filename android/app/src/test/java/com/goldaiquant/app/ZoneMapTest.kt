@@ -48,4 +48,18 @@ class ZoneMapTest {
         val z = ZoneMap.build(listOf(i(3638.2, "HOURS"), i(3639.3, "HOURS"), i(3601.0, "WEEK"), i(3641.0, "HOURS"), i(3642.0, "HOURS")), 3640.0, 0.84)
         assertEquals(3601.0, z.downNext!!.mid, 1e-9); assertEquals(null, z.upNext)
     }
+
+    /** The owner's 2026-12-28 screenshot: «لا مقاومة فوق السعر» while the map shows a resistance 6 $ above. */
+    @Test fun aLevelTooNearIsNotNoLevel() {
+        val m = ZoneMap.build(listOf(i(3616.5, "HOURS"), i(3580.0, "HOURS"), i(3700.0, "WEEK")), 3609.3, 10.0)
+        val t = ZoneMap.tooNear(m, "HOURS", 3609.3, 15.0, "HIGH")!!
+        assertEquals(3615.0, t.res!!.low, 1e-9); assertEquals(null, t.sup); assertTrue(t.near)
+        // the price moved away since the hourly plan was made: the level is there, but no longer too near
+        assertTrue(!ZoneMap.tooNear(m, "HOURS", 3596.0, 15.0, "HIGH")!!.near)
+        // really nothing in this frame (a week level is not an hours one): the old sentence stays
+        assertEquals(null, ZoneMap.tooNear(m, "MONTH", 3609.3, 30.0, "HIGH"))
+        val b = ZoneMap.tooNear(ZoneMap.build(listOf(i(3616.5, "HOURS"), i(3600.0, "HOURS")), 3609.3, 10.0), "HOURS", 3609.3, 15.0, null)!!
+        assertTrue(b.res != null && b.sup != null)
+        assertEquals(15.0, ZoneMap.gap(true, "HOURS", 3609.3, 10.0)!!, 1e-9); assertEquals(0.39, ZoneMap.gap(false, "HOURS", 60.0, 1.0)!!, 1e-9)
+    }
 }
