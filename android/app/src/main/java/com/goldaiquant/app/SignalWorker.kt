@@ -49,6 +49,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         // owner 2026-12-21 (mockup «نعم»): «لماذا تحرّك السعر؟» — one notice per sharp move the market note explains
         try { for (a in alertAssets(prefs)) checkMarketMove(prefs, a) } catch (e: Exception) { }
         // owner 2026-12-23 («اشعار اذا تغيرت منطقة الشراء او البيع»): the recorded HOURS plan's zone changed
+        LocalDecision.load(prefs, applicationContext)   // the live gold price and candles the card's verdict needs
         try { for (a in alertAssets(prefs)) checkPlanZone(prefs, a) } catch (e: Exception) { }
         // owner 2026-12-21 (mockup «نعم»): the morning summary, whatever the other alert switches say
         try { if (MorningBrief.due(prefs)) sendMorning(prefs) } catch (e: Exception) { }
