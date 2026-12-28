@@ -69,7 +69,10 @@ def check_market(quote, bars: dict, as_of: datetime, atr15: float | None, market
                 for t, z in zs[zs > SPIKE_Z].items():
                     i = int(c.index.get_indexer([t])[0])
                     jump = float(c.iloc[i] - c.iloc[i - 1])
-                    if i + 2 < len(c) and jump and float(c.iloc[i + 2] - c.iloc[i - 1]) / jump < 0.5:
+                    after = [float(x) for x in c.iloc[i + 1:i + 3]]
+                    if len(after) < 2 and quote is not None:
+                        after.append(float(quote.price))           # the newest bars: the live price is the next close
+                    if jump and any((x - float(c.iloc[i - 1])) / jump < 0.5 for x in after):
                         r.blocking.append(M("fw.spike", f"{z:.0f}"))
                         break
                     r.warnings.append(M("fw.spike", f"{z:.0f}"))
