@@ -1923,7 +1923,6 @@ It usually bounces %2$d%% — your call</string>
     <string name="pz_to_sup">Toward the support: %1$s</string>
     <string name="pz_off_under">Cancelled below: %1$s</string>
     <string name="pz_off_over">Cancelled above: %1$s</string>
-    <string name="tr_card">The analysis card says: %1$s</string>
     <string name="vw_weak_hold">Weak signal — hold and watch</string>
     <string name="vw_weak_hold_sub">The forecast points down but it is weak and may turn with the next hour. Selling now is not advised.</string>
     <string name="vw_weak_support">Nearest support if the price falls</string>
