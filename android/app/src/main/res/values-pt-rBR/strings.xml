@@ -1922,7 +1922,6 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="pz_to_sup">Rumo ao suporte: %1$s</string>
     <string name="pz_off_under">Cancelada abaixo de: %1$s</string>
     <string name="pz_off_over">Cancelada acima de: %1$s</string>
-    <string name="tr_card">O cartão de análise diz: %1$s</string>
     <string name="vw_weak_hold">Sinal fraco — mantenha e acompanhe</string>
     <string name="vw_weak_hold_sub">A previsão é de queda, mas fraca, e pode virar na próxima hora. Vender agora não é recomendado.</string>
     <string name="vw_weak_support">Suporte próximo se o preço cair</string>
