@@ -54,7 +54,17 @@ class PlanGateTest {
         assertEquals(V.GO, go(p, true, 3609.0, closes(3601.0, 3609.0)))
         assertEquals(V.GO, go(p, true, 3604.0, closes(3601.0, 3609.0, 3604.0)))
         assertEquals(V.MID, go(p, true, 3601.0, closes(3601.0, 3609.0, 3601.0)))
-        assertEquals(V.GO, go(p.copy(price = 3610.0, at = 2 * q), true, 3611.0, closes(3600.0, 3600.0, 3610.0)))   // candles before the plan do not count
+// six hours later an old visit to the middle is forgotten
+        assertEquals(V.GO, go(p, true, 3608.0, closes(3600.0, *DoubleArray(24) { 3608.0 })))
+    }
+
+    /** «وصل السعر الى 3600 فقال اشتر وبع في 3626 ثم لحظات قال تغير بع الان»: the plan is recorded again on the other side. */
+    @Test fun aNewPlanInTheMiddleIsStillAWait() {
+        val s = closes(3603.28, 3601.26, 3598.0, 3596.0, 3601.0, 3596.5)
+        for (hold in listOf(true, false)) for (px in listOf(3596.0, 3598.5, 3601.0)) {
+            assertEquals(V.MID, go(plan("UP", 3626.08, 3575.65, seq = 1), hold, px, s))
+            assertEquals(V.MID, go(plan("DOWN", 3575.65, 3626.08, seq = 2), hold, px, s))
+        }
     }
 
     @Test fun theSameQuarterHourForEveryone() {

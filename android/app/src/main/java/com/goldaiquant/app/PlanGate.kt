@@ -53,7 +53,7 @@ object PlanGate {
             val real = sig?.moveZ?.let { z -> abs(z) >= 2.0 && (z > 0) == !down } == true
             val confirmed = real || (nz != null && (if (down) nz.confirmedDown else nz.confirmedUp))
             if (nz?.higher == (if (down) "UP" else "DOWN") && !confirmed) return V.AGAINST
-            if (middle(pl, price, minOf(lv, ot), maxOf(lv, ot), nz?.range == true, sig) && !confirmed) return V.MID
+            if (middle(price, minOf(lv, ot), maxOf(lv, ot), nz?.range == true, sig) && !confirmed) return V.MID
         }
         if (hold && down && pl.strength == "WEAK") return V.WEAK_HOLD
         if (!hold && !down && pl.strength == "WEAK") return V.WEAK_CASH
@@ -82,18 +82,18 @@ object PlanGate {
         else -> null
     }
 
-    /** The middle of the range: 45–55 % (choppy market 40–60 %). Followed from the plan's own price over the closed quarter-hour
-     *  candles: it enters with a close inside the band and leaves with a close beyond the edge by a real margin (10 % of the
-     *  range or 0.1 % of the price), so it never follows a tick. (Until 2026-12-28 each phone kept its own memory of it, and one that
-     *  first saw the plan outside the band could never come back to the middle.) */
-    private fun middle(pl: LedgerPlans.Plan, price: Double, lo: Double, hi: Double, choppy: Boolean, sig: Sig?): Boolean {
+    /** The middle of the range: 45–55 % (choppy market 40–60 %), followed over the closed quarter-hour candles of the last 6 hours:
+     *  it enters with a close inside the band and leaves with a close beyond the edge by a real margin (10 % of the range or
+     *  0.1 % of the price), so it never follows a tick. It does NOT start again with each hourly plan (owner 2026-12-28: at 3596–3601
+     *  «اشتر» became «بع» within minutes — the plan had been recorded again on the other side of the middle). Until that day each
+     *  phone kept its own memory of it, and one that first saw the plan outside the band never came back to the middle. */
+    private fun middle(price: Double, lo: Double, hi: Double, choppy: Boolean, sig: Sig?): Boolean {
         if (hi <= lo) return false
         val band = if (choppy) 0.40..0.60 else 0.45..0.55
         fun pos(x: Double) = (x - lo) / (hi - lo)
-        val first = pl.price?.takeIf { pl.seq >= 0 } ?: sig?.m15?.lastOrNull { it.first <= pl.at }?.second
-        if (sig == null || first == null) return pos(price) in band
-        var mid = pos(first) in band
-        for ((t, c) in sig.m15) if (t > pl.at) {
+        val m15 = sig?.m15?.filter { it.first > sig.cut - 6 * 3600_000L }?.takeIf { it.isNotEmpty() } ?: return pos(price) in band
+        var mid = false
+        for ((_, c) in m15) {
             val m = maxOf(0.10, c * 0.001 / (hi - lo))
             mid = if (mid) pos(c) >= band.start - m && pos(c) <= band.endInclusive + m else pos(c) in band
         }
