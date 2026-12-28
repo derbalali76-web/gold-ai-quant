@@ -37,6 +37,32 @@ object ZoneMap {
         }
     }
 
+    /** Why a frame has no forecast while the map shows its levels (owner 2026-12-28: «لا مقاومة فوق السعر» with a resistance at
+     *  3615–3618 on the same screen): a level nearer than the rule's smallest distance is not used. [res] / [sup] = the nearest
+     *  zone of THIS frame that is missing from the forecast; [near] = it really is nearer than [gap] at the price of now. */
+    data class TooNear(val res: Zone?, val sup: Zone?, val near: Boolean)
+
+    fun above(z: Zone, price: Double) = maxOf(0.0, z.low - price)
+    fun below(z: Zone, price: Double) = maxOf(0.0, price - z.high)
+
+    /** The rule's smallest distance (ledger/ideas.py view_plan): 15 $ gold, 0.65 % coins; week / month half a daily move. */
+    fun gap(gold: Boolean, horizon: String, price: Double, atrH1: Double?): Double? = when {
+        horizon != "HOURS" -> atrH1?.takeIf { it > 0 }?.let { 0.5 * it * Math.sqrt(24.0) }
+        gold -> 15.0
+        else -> price * 0.0065
+    }
+
+    /** [edge] of the plan: HIGH = it found no resistance, LOW = no support, null = neither. Null = really nothing there. */
+    fun tooNear(m: Map, horizon: String, price: Double, gap: Double, edge: String?): TooNear? {
+        val r = m.above.firstOrNull { horizon in it.frames }; val s = m.below.firstOrNull { horizon in it.frames }
+        val rn = r != null && above(r, price) < gap; val sn = s != null && below(s, price) < gap
+        return when (edge) {
+            "HIGH" -> r?.let { TooNear(it, null, rn) }
+            "LOW" -> s?.let { TooNear(null, it, sn) }
+            else -> if (rn || sn) TooNear(r.takeIf { rn }, s.takeIf { sn }, true) else null
+        }
+    }
+
     /** [unit] = the usual hourly move (ATR H1); without it 0.2 % of the price. Zones never overlap: levels closer than
      *  0.6 of an hourly move join (a zone spans at most 1.2), each zone gets 0.15 of a move around its levels. */
     fun build(items: List<Item>, price: Double, unit: Double?): Map {

@@ -397,7 +397,8 @@ internal fun H2TrendBar(x: H2View, asset: String? = null, price: Double? = null,
     val pl = pl0?.takeIf { it.forecast != null && it.level != null }
     if (pl != null) { ForecastBar(pl, x.c.horizon, price, onClick); return }
     // audit 2026-12-10: the recorded forecast says «no level near» — the strip says the same (not the old scenario)
-    if (pl0 != null) { NoForecastBar(x.c.horizon, !pl0.local && asset != null && com.goldaiquant.app.LedgerPlans.paused(asset), onClick); return }
+    if (pl0 != null) { NoForecastBar(x.c.horizon, !pl0.local && asset != null && com.goldaiquant.app.LedgerPlans.paused(asset),
+        asset != null && tooNearOf(asset, x.c.horizon, price, pl0.edge)?.near == true, onClick); return }
     val (word, color, up) = when (x.v.likely) {
         HorizonScenarios.Likely.UP -> Triple(R.string.h2_up, H2Green, true)
         HorizonScenarios.Likely.DOWN -> Triple(R.string.h2_down, H2Red, false)
@@ -430,13 +431,13 @@ internal fun H2TrendBar(x: H2View, asset: String? = null, price: Double? = null,
 }
 
 @Composable
-private fun NoForecastBar(horizon: String, paused: Boolean, onClick: () -> Unit) {
+private fun NoForecastBar(horizon: String, paused: Boolean, near: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(14.dp)
     Row(Modifier.fillMaxWidth().clip(shape).background(H2Gold.copy(alpha = 0.10f)).border(1.dp, H2Gold.copy(alpha = 0.7f), shape)
         .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.h2_forecast) + " (" + horizonName(horizon) + "): " +
-            stringResource(if (paused) R.string.vw_paused_short else R.string.vw_none),
+            stringResource(if (paused) R.string.vw_paused_short else if (near) R.string.vw_near_bar else R.string.vw_none),
             color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 16.sp, maxLines = 1)
     }
 }

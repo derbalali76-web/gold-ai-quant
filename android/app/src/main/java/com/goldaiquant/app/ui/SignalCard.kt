@@ -279,6 +279,29 @@ private fun DoneCard(asset: String, o: Portfolio.Opp) {
  * «ماذا أفعل؟» 1.1 (owner 2026-12-09: «اريدها بسيطة جدا» + «تناغم بين املك اصل واملك سيولة»): one forecast per asset —
  * a word, one big number, the reach and bounce chances, «القرار لك». Cash and holder show the same level.
  */
+internal fun tooNearOf(asset: String, horizon: String, price: Double?, edge: String?): com.goldaiquant.app.ZoneMap.TooNear? {
+    val d = com.goldaiquant.app.LocalView.decision(asset) ?: return null
+    val m = zoneMapOf(d, price ?: return null, asset) ?: return null
+    val gap = com.goldaiquant.app.ZoneMap.gap(asset == "XAU", horizon, price, d.levels?.atrH1) ?: return null
+    return com.goldaiquant.app.ZoneMap.tooNear(m, horizon, price, gap, edge)
+}
+
+@Composable
+private fun tooNearText(t: com.goldaiquant.app.ZoneMap.TooNear, asset: String, horizon: String, price: Double): String {
+    if (!t.near) return stringResource(R.string.vw_near_wait_sub)
+    val zm = com.goldaiquant.app.ZoneMap
+    val w = whole(asset, price)
+    fun n(v: Double) = ltr(if (w) Assets.fmt(v, group = true).substringBefore('.') else v.p2())
+    fun usd(v: Double) = ltr(if (w) (if (v < 1) "<1$" else String.format(java.util.Locale.US, "%,.0f$", v)) else
+        String.format(java.util.Locale.US, "%.2f%%", v / price * 100))
+    val gap = usd(zm.gap(asset == "XAU", horizon, price, com.goldaiquant.app.LocalView.decision(asset)?.levels?.atrH1) ?: 0.0)
+    return when {
+        t.res != null && t.sup != null -> stringResource(R.string.vw_near_both_sub, n(t.res.low), n(t.sup.high), gap)
+        t.res != null -> stringResource(R.string.vw_near_high_sub, n(t.res.low), usd(zm.above(t.res, price)), gap)
+        else -> stringResource(R.string.vw_near_low_sub, n(t.sup!!.high), usd(zm.below(t.sup, price)), gap)
+    }
+}
+
 @Composable
 internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price: Double?,
                       event: com.goldaiquant.app.CalEvent? = null, eventNow: Boolean = false, trend: String? = null,
@@ -343,6 +366,15 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
                     textAlign = TextAlign.Center)
                 Text(stringResource(R.string.vw_paused_sub), color = TextDim, fontSize = 13.sp, textAlign = TextAlign.Center,
                     lineHeight = 19.sp)
+                return@Column
+            }
+            val tn = tooNearOf(asset, horizon, price, pl.edge)
+            if (tn != null) {   // owner 2026-12-28 («نعم»): the level is there, only nearer than the rule allows
+                Text(stringResource(if (!tn.near) R.string.vw_near_wait else if (tn.res != null && tn.sup != null) R.string.vw_near_both
+                    else if (tn.res != null) R.string.vw_near_high else R.string.vw_near_low), color = WaitGold,
+                    fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, lineHeight = 26.sp)
+                Text(tooNearText(tn, asset, horizon, price!!), color = TextMain,
+                    fontSize = 13.5.sp, textAlign = TextAlign.Center, lineHeight = 20.sp)
                 return@Column
             }
             if (pl.edge != null) {   // 2026-12-11: no support under the price (lows) / no resistance over it (highs)

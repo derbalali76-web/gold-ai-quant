@@ -1466,6 +1466,15 @@
     <string name="vw_edge_low_sub">O preço está nas mínimas aqui. Sem nada abaixo, não há previsão testada — nem alta nem baixa. Volta quando um suporte se formar ou o preço subir.</string>
     <string name="vw_edge_high">Sem resistência acima do preço neste período</string>
     <string name="vw_edge_high_sub">O preço está nas máximas aqui. Sem nada acima, não há previsão testada — nem alta nem baixa. Volta quando uma resistência se formar ou o preço cair.</string>
+    <string name="vw_near_high">A resistência está muito perto do preço</string>
+    <string name="vw_near_high_sub">A resistência mais próxima é %1$s, a apenas %2$s. Uma previsão precisa de pelo menos %3$s. Ela volta quando o preço se afastar ou rompê-la.</string>
+    <string name="vw_near_low">O suporte está muito perto do preço</string>
+    <string name="vw_near_low_sub">O suporte mais próximo é %1$s, a apenas %2$s. Uma previsão precisa de pelo menos %3$s. Ela volta quando o preço se afastar ou rompê-lo.</string>
+    <string name="vw_near_both">Os níveis estão muito perto do preço</string>
+    <string name="vw_near_both_sub">Resistência mais próxima %1$s, suporte mais próximo %2$s. Uma previsão precisa de pelo menos %3$s até o nível. Ela volta quando o preço se afastar.</string>
+    <string name="vw_near_wait">Sem previsão agora</string>
+    <string name="vw_near_wait_sub">Um nível estava perto demais do preço no último cálculo. A previsão volta na próxima atualização.</string>
+    <string name="vw_near_bar">Nível muito próximo</string>
     <string name="lr_hours">Previsão horas</string>
     <string name="lr_week">Previsão semana</string>
     <string name="lr_month">Previsão mês</string>
