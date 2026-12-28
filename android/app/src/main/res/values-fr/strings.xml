@@ -1677,6 +1677,13 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="acc_google">Continuer avec Google</string>
     <string name="acc_note">Nous gardons seulement votre e-mail, pour lier votre abonnement. Outil d’analyse et de trading fictif, pas un conseil financier.</string>
     <string name="acc_signin_fail">Connexion impossible. Réessayez.</string>
+    <string name="rv_link">Accès examinateurs</string>
+    <string name="rv_sub">Réservé à l’équipe d’examen de Google Play.\nLes utilisateurs se connectent avec Google.</string>
+    <string name="rv_mail">E-mail</string>
+    <string name="rv_pass">Mot de passe</string>
+    <string name="rv_go">Se connecter</string>
+    <string name="rv_back">‹ Retour</string>
+    <string name="rv_bad">E-mail ou mot de passe incorrect, ou pas de connexion.</string>
     <string name="acc_offline">Serveur injoignable. Vérifiez votre connexion et réessayez.</string>
     <string name="acc_retry">Réessayer</string>
     <string name="acc_trial_left">🎁 Essai gratuit : %1$d jours restants</string>

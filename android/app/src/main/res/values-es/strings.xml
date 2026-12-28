@@ -1677,6 +1677,13 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="acc_google">Continuar con Google</string>
     <string name="acc_note">Solo guardamos tu e-mail, para vincular tu suscripción. Herramienta de análisis y trading simulado, no asesoría financiera.</string>
     <string name="acc_signin_fail">No se pudo iniciar sesión. Inténtalo de nuevo.</string>
+    <string name="rv_link">Acceso de revisores</string>
+    <string name="rv_sub">Solo para el equipo de revisión de Google Play.\nLos usuarios entran con Google.</string>
+    <string name="rv_mail">Correo</string>
+    <string name="rv_pass">Contraseña</string>
+    <string name="rv_go">Entrar</string>
+    <string name="rv_back">‹ Volver</string>
+    <string name="rv_bad">Correo o contraseña incorrectos, o sin conexión.</string>
     <string name="acc_offline">No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="acc_retry">Reintentar</string>
     <string name="acc_trial_left">🎁 Prueba gratis: quedan %1$d días</string>
