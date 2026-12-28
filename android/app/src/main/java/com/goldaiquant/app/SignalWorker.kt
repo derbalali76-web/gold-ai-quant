@@ -436,10 +436,11 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             val title = ctx.getString(when {
                 !hold && ev == "N" -> R.string.tr_buy_now_t; !hold -> R.string.tr_buy_at_t
                 ev == "N" -> R.string.tr_sell_now_t; else -> R.string.tr_sell_at_t }, name, f(entry))
-            val body = ctx.getString(if (hold) R.string.tr_sell_b else R.string.tr_buy_b, f(price), f(tgt)) +
-                // owner 2026-12-28 («نعم»): every recorded trade still notifies; when the card says wait, the notice says so
-                (try { PlanGate.text(gate(prefs, asset, hold, p, price)) } catch (e: Exception) { null })
-                    ?.let { "\n" + ctx.getString(R.string.tr_card, ctx.getString(it)) }.orEmpty() +
+            // owner 2026-12-28 («نعم»): every recorded trade still notifies; when the card says wait, the notice says so —
+            // first, so it is read without opening the notice
+            val card = (try { PlanGate.text(gate(prefs, asset, hold, p, price)) } catch (e: Exception) { null })
+                ?.let { ctx.getString(R.string.tr_card, ctx.getString(it)) + "\n" }.orEmpty()
+            val body = card + ctx.getString(if (hold) R.string.tr_sell_b else R.string.tr_buy_b, f(price), f(tgt)) +
                 "\n" + ctx.getString(R.string.tr_foot)
             val open = PendingIntent.getActivity(applicationContext, 12,
                 Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
