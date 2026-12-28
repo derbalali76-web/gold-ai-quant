@@ -67,6 +67,15 @@ class PlanGateTest {
         }
     }
 
+    /** Candles that jump over the band (59 % → 42 %) are in the middle too; a real move of the range is not. */
+    @Test fun jumpingOverTheMiddleIsAWait() {
+        val p = plan("DOWN", 3575.0, 3625.0).copy(price = 3596.0, at = -1)
+        assertEquals(V.MID, go(p, true, 3596.0, closes(3606.0, 3604.5, 3596.0)))
+        assertEquals(V.GO, go(p, true, 3590.0, closes(3610.0, 3590.0)))
+        assertEquals(V.GO, go(p, true, 3596.0, closes(3590.0, 3592.0, 3596.0)))          // came from below and never reached it
+        assertEquals(V.MID, go(p.copy(price = 3600.4, at = 3 * q + 60_000), true, 3600.4, closes(3590.0, 3592.0, 3596.0)))   // recorded in the middle
+    }
+
     @Test fun theSameQuarterHourForEveryone() {
         val t0 = 1_798_455_600L / 900 * 900                                 // a quarter hour, in seconds
         fun bars(step: Long, n: Int, end: Long) = (0 until n).map { k -> val t = end - step * (n - k); LocalEngine.Bar(t, 100.0, 101.0, 99.0, 100.0 + k % 3, 1.0, 0.5) }
