@@ -160,9 +160,23 @@ def verify_id_claims(token: str, project: str) -> dict:
     claims = id_token.verify_firebase_token(token, _CERT_REQ, audience=project)
     if not claims or not claims.get("sub"):
         raise ValueError("invalid token")
+    check_claims(claims)
+    return claims
+
+
+# 2026-12-28 (owner «نعم»): Google's reviewers cannot pass the phone confirmation of a real Google account, so ONE account
+# signs in with a password (created by the owner in Firebase; the password is nowhere in this code). Every other
+# password account is refused, whatever its e-mail says: no extra trials, nobody else's e-mail.
+REVIEW_EMAIL = "aiquant.review+play@gmail.com"
+
+
+def check_claims(claims: dict) -> None:
+    if (claims.get("firebase") or {}).get("sign_in_provider") == "password":
+        if (claims.get("email") or "").strip().lower() != REVIEW_EMAIL:
+            raise ValueError("password sign-in is for the review account only")
+        return
     if not claims.get("email_verified", False):
         raise ValueError("email not verified")
-    return claims
 
 
 def verify_id_token(token: str, project: str) -> dict:
@@ -224,7 +238,7 @@ def integrity_ok(token: str, nonce: str) -> tuple[bool, str]:
 
 # owner's own account(s), free for good; more can be added with GOLDQUANT_FREE_EMAILS (comma-separated) on the server.
 # 2026-12-24: + the Google Play review account (reviewers may not use a free trial or buy, and may use several devices)
-FREE_EMAILS = {e.strip().lower() for e in ("derbalali76@gmail.com,aiquant.review@gmail.com," +
+FREE_EMAILS = {e.strip().lower() for e in ("derbalali76@gmail.com,aiquant.review@gmail.com," + REVIEW_EMAIL + "," +
                                            os.environ.get("GOLDQUANT_FREE_EMAILS", "")).split(",") if e.strip()}
 
 

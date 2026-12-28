@@ -1788,6 +1788,13 @@ It usually bounces %2$d%% — your call</string>
     <string name="acc_google">Continue with Google</string>
     <string name="acc_note">We keep only your e-mail, to link your subscription. The app is for analysis and paper trading, not financial advice.</string>
     <string name="acc_signin_fail">Sign-in failed. Please try again.</string>
+    <string name="rv_link">Reviewer sign-in</string>
+    <string name="rv_sub">For the Google Play review team only.\nUsers sign in with Google.</string>
+    <string name="rv_mail">Email</string>
+    <string name="rv_pass">Password</string>
+    <string name="rv_go">Sign in</string>
+    <string name="rv_back">‹ Back</string>
+    <string name="rv_bad">Wrong email or password, or no connection.</string>
     <string name="acc_offline">Could not reach the server. Check your connection and try again.</string>
     <string name="acc_retry">Try again</string>
     <string name="acc_trial_left">🎁 Free trial: %1$d days left</string>

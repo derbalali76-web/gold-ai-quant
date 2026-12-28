@@ -1787,6 +1787,13 @@
     <string name="acc_google">المتابعة بحساب Google</string>
     <string name="acc_note">نحفظ بريدك فقط لربط اشتراكك. التطبيق للتحليل والتداول الورقي، وليس نصيحة مالية.</string>
     <string name="acc_signin_fail">تعذّر تسجيل الدخول. حاول مرة أخرى.</string>
+    <string name="rv_link">دخول المراجعين</string>
+    <string name="rv_sub">لفريق مراجعة Google Play فقط.\nالمستخدمون يدخلون بحساب Google.</string>
+    <string name="rv_mail">البريد</string>
+    <string name="rv_pass">كلمة السر</string>
+    <string name="rv_go">دخول</string>
+    <string name="rv_back">‹ رجوع</string>
+    <string name="rv_bad">البريد أو كلمة السر غير صحيحة، أو لا يوجد اتصال.</string>
     <string name="acc_offline">تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.</string>
     <string name="acc_retry">إعادة المحاولة</string>
     <string name="acc_trial_left">🎁 التجربة المجانية: بقي %1$d يوما</string>

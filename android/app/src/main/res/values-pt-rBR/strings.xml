@@ -1677,6 +1677,13 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="acc_google">Continuar com o Google</string>
     <string name="acc_note">Guardamos só seu e-mail, para vincular sua assinatura. Ferramenta de análise e trading simulado, não é conselho financeiro.</string>
     <string name="acc_signin_fail">Não foi possível entrar. Tente de novo.</string>
+    <string name="rv_link">Acesso de revisores</string>
+    <string name="rv_sub">Somente para a equipe de análise do Google Play.\nOs usuários entram com o Google.</string>
+    <string name="rv_mail">E-mail</string>
+    <string name="rv_pass">Senha</string>
+    <string name="rv_go">Entrar</string>
+    <string name="rv_back">‹ Voltar</string>
+    <string name="rv_bad">E-mail ou senha incorretos, ou sem conexão.</string>
     <string name="acc_offline">Não foi possível acessar o servidor. Verifique a conexão e tente de novo.</string>
     <string name="acc_retry">Tentar de novo</string>
     <string name="acc_trial_left">🎁 Teste grátis: faltam %1$d dias</string>

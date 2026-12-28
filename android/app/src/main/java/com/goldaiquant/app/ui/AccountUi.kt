@@ -13,7 +13,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -72,7 +78,9 @@ private fun SignInScreen(onDone: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var err by remember { mutableStateOf(false) }
     var code by remember { mutableStateOf("") }
-    Column(Modifier.fillMaxSize().background(ABg).padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally,
+    var reviewer by remember { mutableStateOf(false) }
+    if (reviewer) { ReviewerScreen(onBack = { reviewer = false }, onDone = onDone); return }
+    Column(Modifier.fillMaxSize().background(ABg).verticalScroll(rememberScrollState()).padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center) {
         Text("AI QUANT", color = AGold, fontSize = 32.sp, fontWeight = FontWeight.Black)
         Text(stringResource(R.string.acc_tagline), color = Color.White, fontSize = 15.sp, textAlign = TextAlign.Center,
@@ -118,6 +126,53 @@ private fun SignInScreen(onDone: () -> Unit) {
             modifier = Modifier.padding(top = 10.dp))
         Text(stringResource(R.string.acc_note), color = TextDim, fontSize = 12.sp, textAlign = TextAlign.Center,
             lineHeight = 18.sp, modifier = Modifier.padding(top = 16.dp))
+        // owner 2026-12-28 (mockup «نعم»): Google's reviewers cannot confirm a Google account on the owner's phone
+        Text(stringResource(R.string.rv_link), color = Color(0xFFB5AD9E), fontSize = 12.5.sp, textDecoration = TextDecoration.Underline,
+            modifier = Modifier.padding(top = 18.dp).clickable(enabled = !busy) { reviewer = true }.padding(8.dp))
+    }
+}
+
+/** «دخول المراجعين»: one e-mail and its password, for the Google Play review team. No sign-up, no reset. */
+@Composable
+internal fun ReviewerScreen(onBack: () -> Unit, onDone: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var mail by remember { mutableStateOf("") }
+    var pass by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var err by remember { mutableStateOf(false) }
+    androidx.activity.compose.BackHandler { if (!busy) onBack() }
+    val rb = RoundedCornerShape(12.dp)
+    val cols = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+        focusedBorderColor = AGold, unfocusedBorderColor = Color(0xFF3A3630), focusedLabelColor = AGold, unfocusedLabelColor = TextDim)
+    Column(Modifier.fillMaxSize().background(ABg).imePadding().verticalScroll(rememberScrollState()).padding(28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Text("AI QUANT", color = AGold, fontSize = 32.sp, fontWeight = FontWeight.Black)
+        Text(stringResource(R.string.rv_link), color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(top = 18.dp))
+        Text(stringResource(R.string.rv_sub), color = Color(0xFFD8D2C6), fontSize = 13.5.sp, lineHeight = 21.sp,
+            textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp, bottom = 10.dp))
+        androidx.compose.material3.OutlinedTextField(mail, { mail = it }, singleLine = true, label = { Text(stringResource(R.string.rv_mail)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false), colors = cols,
+            modifier = Modifier.fillMaxWidth())
+        androidx.compose.material3.OutlinedTextField(pass, { pass = it }, singleLine = true, label = { Text(stringResource(R.string.rv_pass)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
+            visualTransformation = PasswordVisualTransformation(), colors = cols, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+        if (err) Text(stringResource(R.string.rv_bad), color = Color(0xFFFF8A8A), fontSize = 13.sp, textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 10.dp))
+        Box(Modifier.fillMaxWidth().padding(top = 18.dp).background(AGold, rb).clickable(enabled = !busy) {
+            busy = true; err = false
+            scope.launch {
+                val ok = try { Account.signInReviewer(ctx, mail, pass) } catch (_: Exception) { false }
+                busy = false
+                if (ok) onDone() else err = true
+            }
+        }.padding(13.dp), contentAlignment = Alignment.Center) {
+            if (busy) CircularProgressIndicator(color = Color(0xFF2A2006), modifier = Modifier.height(20.dp))
+            else Text(stringResource(R.string.rv_go), color = Color(0xFF2A2006), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        }
+        Text(stringResource(R.string.rv_back), color = AGold, fontSize = 14.sp,
+            modifier = Modifier.padding(top = 14.dp).clickable(enabled = !busy) { onBack() }.padding(8.dp))
     }
 }
 

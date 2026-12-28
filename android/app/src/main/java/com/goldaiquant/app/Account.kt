@@ -133,6 +133,16 @@ object Account {
         return refresh(activity)
     }
 
+    /** The one account that signs in with a password (backend account.REVIEW_EMAIL): Google Play's reviewers. */
+    const val REVIEW_EMAIL = "aiquant.review+play@gmail.com"
+
+    suspend fun signInReviewer(ctx: Context, email: String, password: String): Boolean {
+        if (email.trim().lowercase(java.util.Locale.ROOT) != REVIEW_EMAIL || password.isEmpty()) return false
+        FirebaseAuth.getInstance().signInWithEmailAndPassword(REVIEW_EMAIL, password).await()
+        refresh(ctx)
+        return signedIn()
+    }
+
     suspend fun recordPurchase(ctx: Context, purchaseToken: String): Status? {
         val tok = idToken() ?: return null
         val (code, txt) = try {
@@ -175,7 +185,8 @@ object Account {
     suspend fun deleteAccount(ctx: Context): Boolean {
         val tok = idToken() ?: return false
         val ok = try { post(ctx, "/account/delete", JSONObject().put("id_token", tok)).first in 200..299 } catch (_: Exception) { false }
-        if (ok) { try { FirebaseAuth.getInstance().currentUser?.delete()?.await() } catch (_: Exception) {}; signOut(ctx) }
+        // the review account itself stays in Firebase: a reviewer who tests «delete my account» must not lock out the next one
+        if (ok) { try { if (email() != REVIEW_EMAIL) FirebaseAuth.getInstance().currentUser?.delete()?.await() } catch (_: Exception) {}; signOut(ctx) }
         return ok
     }
 
