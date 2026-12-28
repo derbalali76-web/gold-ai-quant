@@ -383,13 +383,20 @@ internal fun h2View(c0: HorizonCard, s: UiState, d: Decision): H2View {
 /** One slim line (owner 2026-11-26: keep the price-lean line, but light): «الاتجاه الحالي (ساعات): ⬆ صعود نحو X».
  *  «السيناريو المرجّح» only with tested evidence. */
 @Composable
-internal fun H2TrendBar(x: H2View, asset: String? = null, price: Double? = null, hold: Boolean = false, onClick: () -> Unit) {
+internal fun H2TrendBar(x: H2View, asset: String? = null, price: Double? = null, hold: Boolean = false,
+                        v: com.goldaiquant.app.PlanGate.V? = null, onClick: () -> Unit) {
     // owner 2026-12-11 «نعم»: the strip shows the SAME coordinated plan as «ماذا أفعل؟»
     // owner 2026-12-11 «اريد ان يبقى الشريط لكن لا يخطئ»: the plan strip, with the live-price guards of Coord
     // owner 2026-12-21 (option 1 «الشريط يتبع التبويب»): the coordinated plan is the HOURS plan — on the week and month
     // tabs the strip shows THAT tab's forecast, the same one the scenario glow follows (no «بع الآن» over a glowing ⬆)
-    if (x.c.horizon == "HOURS") asset?.let { com.goldaiquant.app.Coord.plan(it, hold, System.currentTimeMillis(), price) }
-        ?.takeIf { it.act != CAct.NONE || it.ceiling != null }?.let { CoordBar(it, asset, onClick); return }
+    // owner 2026-12-28 («الا ترى تناقض»): the card's verdict comes first — while it says wait, so does the strip
+    if (v != null && v.wait) { WaitBar(v, asset?.let { ceilingOf(it, price) }, onClick); return }
+    val levelDone = v == com.goldaiquant.app.PlanGate.V.BROKEN || v == com.goldaiquant.app.PlanGate.V.AT
+    if (x.c.horizon == "HOURS" && !levelDone) asset?.let { com.goldaiquant.app.Coord.plan(it, hold, System.currentTimeMillis(), price) }
+        ?.takeIf { it.act != CAct.NONE || it.ceiling != null }?.let { cp ->
+            val fall = hold && cp.act == CAct.HOLD && v == com.goldaiquant.app.PlanGate.V.GO &&
+                com.goldaiquant.app.LedgerPlans.current(asset, true, System.currentTimeMillis(), price, "HOURS")?.forecast == "DOWN"
+            CoordBar(if (fall) cp.copy(act = CAct.SELL_NOW, short = true) else cp, asset, onClick); return }
     // 2026-12-10 (owner: «الاتجاه الحالي هابط لكن ماذا افعل يقول اشتر الان»; research/trend_vs_near: the nearer-level
     // forecast beat the trend on every frame, 57–63 % vs 54–56 %): the strip shows the SAME forecast as «ماذا أفعل؟».
     val pl0 = asset?.let { com.goldaiquant.app.LedgerPlans.current(it, false, System.currentTimeMillis(), price, x.c.horizon) }
@@ -427,6 +434,29 @@ internal fun H2TrendBar(x: H2View, asset: String? = null, price: Double? = null,
         Spacer(Modifier.weight(1f))
         if (!x.tested && up != null) Text(stringResource(R.string.h2_untested), color = Color(0xFF9A9A9A), fontFamily = Cairo,
             fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1)
+    }
+}
+
+/** «الخطة: انتظر — السعر في المنتصف»: the strip while the card says wait. */
+@Composable
+private fun WaitBar(v: com.goldaiquant.app.PlanGate.V, ceiling: Double?, onClick: () -> Unit) {
+    val txt = when (v) {
+        com.goldaiquant.app.PlanGate.V.WATCH -> stringResource(R.string.ex_watch)
+        com.goldaiquant.app.PlanGate.V.STALE -> stringResource(R.string.vw_updating)
+        com.goldaiquant.app.PlanGate.V.EVENT -> stringResource(R.string.wb_event)
+        com.goldaiquant.app.PlanGate.V.AGAINST -> stringResource(R.string.wb_against)
+        com.goldaiquant.app.PlanGate.V.MID -> stringResource(R.string.wb_mid)
+        com.goldaiquant.app.PlanGate.V.WEAK_HOLD -> stringResource(R.string.wb_weak_hold)
+        com.goldaiquant.app.PlanGate.V.WEAK_CASH -> stringResource(R.string.wb_weak_cash)
+        com.goldaiquant.app.PlanGate.V.NO_SUPPORT -> stringResource(R.string.wb_no_support)
+        else -> ceiling?.let { stringResource(R.string.co_ceiling, ltr(it.p2())) } ?: stringResource(R.string.vw_wait)
+    }
+    val shape = RoundedCornerShape(12.dp)
+    Row(Modifier.fillMaxWidth().clip(shape).background(H2Gold.copy(alpha = 0.10f)).border(1.dp, H2Gold.copy(alpha = 0.6f), shape)
+        .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.co_plan) + " ", color = Color(0xFFBBBBBB), fontFamily = Cairo, fontSize = 13.sp)
+        FitText(txt, H2Gold, 14.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
     }
 }
 
@@ -502,7 +532,9 @@ internal fun H2ScenarioPair(x: H2View, modifier: Modifier = Modifier, forecast: 
                             zm: com.goldaiquant.app.ZoneMap.Map? = null, asset: String = "XAU", onOpen: (Boolean) -> Unit = {}) {
     // owner 2026-12-20 («عندما تكون الخطة نزولا … بطاقة الصعود تزداد توهجا … وهذا عكس»): the card that glows is the one the
     // shown forecast points to (the same as the strip and «ماذا أفعل؟»); the separate scenario estimate only without one
-    val lk = when (forecast) { "UP" -> HorizonScenarios.Likely.UP; "DOWN" -> HorizonScenarios.Likely.DOWN
+    // owner 2026-12-28 («نعم»): «WAIT» = the card says wait → neither card is lit
+    val wait = forecast == "WAIT"
+    val lk = when (forecast) { "WAIT" -> HorizonScenarios.Likely.NONE; "UP" -> HorizonScenarios.Likely.UP; "DOWN" -> HorizonScenarios.Likely.DOWN
         else -> if (x.tested) x.v.likely else HorizonScenarios.Likely.NONE }
     val badge = stringResource(if (x.tested) R.string.h2_badge_likely else R.string.h2_badge_trend)
     Row(modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -510,9 +542,9 @@ internal fun H2ScenarioPair(x: H2View, modifier: Modifier = Modifier, forecast: 
         // owner 2026-12-21 (mockup «نعم»): the zone without brackets on the card, the next target as one number (its near edge)
         val up = zm?.upTrigger?.let { zonePlain(it, asset) to zm.upNext?.let { n -> edgeText(n.low, asset) } }
         val down = zm?.downTrigger?.let { zonePlain(it, asset) to zm.downNext?.let { n -> edgeText(n.high, asset) } }
-        H2Scenario(true, x.v.up, faint = lk == HorizonScenarios.Likely.DOWN,
+        H2Scenario(true, x.v.up, faint = wait || lk == HorizonScenarios.Likely.DOWN,
             null, Modifier.weight(1f).fillMaxHeight(), up) { onOpen(true) }
-        H2Scenario(false, x.v.down, faint = lk == HorizonScenarios.Likely.UP,
+        H2Scenario(false, x.v.down, faint = wait || lk == HorizonScenarios.Likely.UP,
             null, Modifier.weight(1f).fillMaxHeight(), down) { onOpen(false) }
     }
 }

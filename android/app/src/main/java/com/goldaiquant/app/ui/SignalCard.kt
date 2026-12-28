@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -279,6 +280,61 @@ private fun DoneCard(asset: String, o: Portfolio.Opp) {
  * «ماذا أفعل؟» 1.1 (owner 2026-12-09: «اريدها بسيطة جدا» + «تناغم بين املك اصل واملك سيولة»): one forecast per asset —
  * a word, one big number, the reach and bounce chances, «القرار لك». Cash and holder show the same level.
  */
+private typealias GateV = com.goldaiquant.app.PlanGate.V
+
+private val sigs = mutableStateMapOf<String, com.goldaiquant.app.PlanGate.Sig>()
+
+/** The hourly noise and real move, loaded once for every screen and refreshed every 5 minutes. */
+@Composable
+internal fun rememberSig(asset: String?, horizon: String): com.goldaiquant.app.PlanGate.Sig? {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(asset, horizon) {
+        if (asset == null || horizon != "HOURS") return@LaunchedEffect
+        val p = ctx.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)
+        while (true) {
+            val url = p.getString("server_url", null)
+            if (url != null && System.currentTimeMillis() - (sigs[asset]?.at ?: 0L) > 5 * 60_000L) try {
+                com.goldaiquant.app.MarketClient(url, p.getString("token", "") ?: "").bars(asset, "H1", 120)?.let { cd ->
+                    sigs[asset] = com.goldaiquant.app.PlanGate.Sig(com.goldaiquant.app.Noise.eval(cd), realMoveZ(cd.c), System.currentTimeMillis()) }
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { }
+            kotlinx.coroutines.delay(30_000)
+        }
+    }
+    return if (horizon == "HOURS") sigs[asset] else null
+}
+
+internal fun ceilingOf(asset: String, price: Double?) =
+    com.goldaiquant.app.Coord.plan(asset, false, System.currentTimeMillis(), price)?.ceiling
+
+@Composable
+internal fun verdictOf(pl: LedgerPlans.Plan, asset: String, hold: Boolean, horizon: String, price: Double?, eventNow: Boolean,
+                       sig: com.goldaiquant.app.PlanGate.Sig?): com.goldaiquant.app.PlanGate.V? {
+    val p = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)
+    return com.goldaiquant.app.PlanGate.of(pl, asset, hold, horizon, price, eventNow, sig,
+        if (horizon == "HOURS" && !hold) ceilingOf(asset, price) else null, object : com.goldaiquant.app.PlanGate.Store {
+            override fun get(k: String) = p.getString(k, null)
+            override fun put(k: String, v: String) { p.edit().putString(k, v).apply() } })
+}
+
+/** The home screen's verdict: the same plan, price, news pause and noise as the card. Hours only; null without a forecast. */
+@Composable
+internal fun homeVerdict(asset: String, hold: Boolean, price: Double?, horizon: String): com.goldaiquant.app.PlanGate.V? {
+    val sig = rememberSig(asset, horizon)
+    if (horizon != "HOURS") return null
+    val now = System.currentTimeMillis()
+    val pl = LedgerPlans.current(asset, hold, now, price, horizon)?.takeIf { it.view } ?: return null
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val ev = remember(now / 60_000L) { com.goldaiquant.app.SimpleAdvice.eventSoon(com.goldaiquant.app.IdeaCtx.calendar(
+        ctx.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE))) != null }
+    return verdictOf(pl, asset, hold, horizon, price, ev, sig)
+}
+
+/** «15$» for gold, «0.65%» for a coin under 1000, else dollars. */
+private fun gapText(asset: String, horizon: String, price: Double): String {
+    val g = com.goldaiquant.app.ZoneMap.gap(asset == "XAU", horizon, price, com.goldaiquant.app.LocalView.decision(asset)?.levels?.atrH1) ?: 0.0
+    return ltr(if (whole(asset, price)) String.format(java.util.Locale.US, "%,.0f$", g) else String.format(java.util.Locale.US, "%.2f%%", g / price * 100))
+}
+
 internal fun tooNearOf(asset: String, horizon: String, price: Double?, edge: String?): com.goldaiquant.app.ZoneMap.TooNear? {
     val d = com.goldaiquant.app.LocalView.decision(asset) ?: return null
     val m = zoneMapOf(d, price ?: return null, asset) ?: return null
@@ -307,20 +363,9 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
                       event: com.goldaiquant.app.CalEvent? = null, eventNow: Boolean = false, trend: String? = null,
                       horizon: String = "HOURS", showTrend: Boolean = true) {
     val lv = pl.level
-    // owner 2026-12-23 («نعم»): the grid bot's «real move» measure — the last 3 hours against the usual hourly noise ×√3;
-    // ≥ 2 is a real move (not noise). Signed: + up, − down.
-    var moveZ by remember(asset) { mutableStateOf<Double?>(null) }
-    var noise by remember(asset) { mutableStateOf<com.goldaiquant.app.Noise.R?>(null) }
-    val zCtx = androidx.compose.ui.platform.LocalContext.current
-    LaunchedEffect(asset, horizon) {
-        if (horizon != "HOURS") return@LaunchedEffect
-        val p = zCtx.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)
-        val url = p.getString("server_url", null) ?: return@LaunchedEffect
-        moveZ = try {
-            com.goldaiquant.app.MarketClient(url, p.getString("token", "") ?: "").bars(asset, "H1", 120)?.let { cd ->
-                noise = com.goldaiquant.app.Noise.eval(cd); realMoveZ(cd.c) }
-        } catch (e: Exception) { null }
-    }
+    // owner 2026-12-28: one verdict for the strip, the scenarios and this card
+    val sig = rememberSig(asset, horizon)
+    val v = verdictOf(pl, asset, hold, horizon, price, eventNow, sig)
     // owner 2026-12-11 (mockup «نعم»): the frame's trend is shown above the card, so the nearest level is never read as a
     // claim about the direction — and a forecast against the trend says so
     if (showTrend && trend != null && lv != null && pl.forecast != null) {
@@ -406,7 +451,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         val down = pl.forecast == "DOWN"
         // owner 2026-12-14 (research/exits, «نعم»): quick hours buys only where the test stayed positive (gold, ETH),
         // and none in an asset while one of «صفقاتنا» there is losing 0.65 % or more
-        if (horizon == "HOURS" && !hold && asset !in com.goldaiquant.app.OurTrades.LIVE) {
+        if (v == GateV.WATCH) {
             Text(stringResource(R.string.ex_watch), color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
             Text(stringResource(if (down) R.string.ex_fc_down else R.string.ex_fc_up, f(lv)), color = TextMain, fontSize = 14.sp)
             Text(stringResource(R.string.ex_watch_sub), color = TextDim, fontSize = 13.sp, textAlign = TextAlign.Center, lineHeight = 20.sp)
@@ -415,7 +460,6 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         // owner 2026-12-15: no pause while a trade is losing — a trader splits his capital across several trades
         // owner 2026-12-09: the live price already reached the level, passed the other one, or is too near the level
         // (HOURS gap 15 USD gold / 0.65 %; WEEK / MONTH half of their range) — the recorded forecast is old: say so
-        val gap = if (asset == "XAU") 15.0 else lv * 0.0065
         val ot = pl.other
         // 2026-12-10 (owner «يحدث التوقع لماذا»): the price AT the level is the moment the card is about, not an old
         // forecast — say so; only a price past the OTHER level makes the forecast old
@@ -423,11 +467,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         // step: gold 1.5 USD, else 0.065 %), not the whole 15 USD band
         // owner 2026-12-16 («تناقض؟» at 3651 under a 3659.52 buy level): «at» is a touch on either side; well past the level
         // it is «broken» — the forecast reached it, the price did not turn there: say so with the next live level
-        val tol = gap * 0.1
-        val atLevel = price != null && kotlin.math.abs(price - lv) <= tol
-        val broken = price != null && (if (down) price < lv - tol else price > lv + tol)
-        val stale = price != null && ot != null && (if (down) price >= ot else price <= ot)
-        if (broken && !stale && price != null) {
+        if (v == GateV.BROKEN && price != null) {
             val lvls = com.goldaiquant.app.LocalView.decision(asset)?.levels
             val next = if (down) lvls?.supports?.map { it.price }?.filter { it < price }?.maxOrNull()
                        else lvls?.resistances?.map { it.price }?.filter { it > price }?.minOrNull()
@@ -440,7 +480,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         }
         // owner 2026-12-20 (mockup «نعم», «هذه لخبطة»): the cash buyer at the level (touching it, or the forecast recorded as
         // reached) — the forecast came true, a warning when the month forecast still falls, ONE success figure, the exits
-        if (!hold && down && !stale && (atLevel || (pl.finished == "TARGET" && !broken))) {
+        if (v == GateV.HIT) {
             Text(stringResource(R.string.vw_hit_frame, horizonName(horizon)), color = WaitGold, fontSize = 12.sp, textAlign = TextAlign.Center)
             Text(stringResource(R.string.vw_at_buy), color = WaitGold, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
             LevelZone(pl, lv, OppGreen, 30, hold, down)
@@ -453,7 +493,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
                 textAlign = TextAlign.Center)
             return@Column
         }
-        if (atLevel && !stale) {
+        if (v == GateV.AT) {
             val (t, sub) = when {
                 !hold && down -> stringResource(R.string.vw_at_buy) to stringResource(R.string.vw_at_buy_sub)
                 !hold -> stringResource(R.string.vw_at_target) to stringResource(R.string.vw_at_target_sub)
@@ -471,7 +511,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
             return@Column
         }
-        if (stale && pl.forecast != null) {
+        if (v == GateV.STALE) {
             Text(stringResource(R.string.vw_updating), color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center)
             // 2026-12-11: WEEK / MONTH are decided once a day at the daily close (as tested)
@@ -482,7 +522,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             return@Column
         }
         // a major event 2 h before → 1 h after: no «اشترِ الآن» / «بِع الآن» (as SimpleAdvice.withEvent)
-        if (eventNow && ((!hold && !down) || (hold && down))) {
+        if (v == GateV.EVENT) {
             Text(if (past) stringResource(R.string.vw_event_wait_past, calm) else stringResource(R.string.vw_event_wait),
                 color = WaitGold, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
             Text(if (past) stringResource(if (hold) R.string.vw_event_after_hold else R.string.vw_event_after_cash, calm)
@@ -494,74 +534,28 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             Text(stringResource(R.string.vw_event_fc_stands), color = TextDim, fontSize = 12.5.sp, textAlign = TextAlign.Center)
             return@Column
         }
-        // owner 2026-12-23 («تتغير التوصيات سريعا» → «نعم»): the price in the narrow middle (45–55 %) between the forecast's
-        // two levels gives no direction — the hourly forecast flipped there. A real move (|z| ≥ 2, its way) still counts.
-        val otM = pl.other
-        if (horizon == "HOURS" && price != null && otM != null && !stale) {
-            val lo = if (down) lv else otM; val hi = if (down) otM else lv
-            val pos = if (hi > lo) (price - lo) / (hi - lo) else 0.0
-            val real = moveZ?.let { z -> kotlin.math.abs(z) >= 2.0 && (z > 0) == !down } == true
-            val nz = noise
-            val confirmed = real || (nz != null && (if (down) nz.confirmedDown else nz.confirmedUp))
-            // owner 2026-12-24 («طبق كل ما ذكرته»): a forecast against the higher frame (~2 days) waits for confirmation —
-            // two hourly closes beyond the last swing, or a real move its way
-            val against = nz?.higher != null && ((down && nz.higher == "UP") || (!down && nz.higher == "DOWN"))
-            if (against && !confirmed) {
-                Text(stringResource(R.string.vw_nz_title), color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.Center)
-                Text(stringResource(if (nz?.higher == "UP") R.string.vw_nz_sub_up else R.string.vw_nz_sub_dn), color = TextMain,
-                    fontSize = 14.sp, textAlign = TextAlign.Center, lineHeight = 21.sp)
-                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Chance(stringResource(R.string.vw_mid_buy), f(lo), OppGreen)
-                    Chance(stringResource(R.string.vw_mid_sell), f(hi), OppRed)
-                }
-                Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
-                return@Column
+        // owner 2026-12-23 / 24: against the ~2-day frame and not confirmed, or in the middle of the two levels → wait
+        // (the rules are in PlanGate)
+        if ((v == GateV.AGAINST || v == GateV.MID) && ot != null) {
+            val nz = sig?.noise?.higher
+            Text(stringResource(if (v == GateV.MID) R.string.vw_mid_title else R.string.vw_nz_title), color = WaitGold, fontSize = 22.sp,
+                fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+            Text(stringResource(if (v == GateV.MID) R.string.vw_mid_sub else if (nz == "UP") R.string.vw_nz_sub_up else R.string.vw_nz_sub_dn),
+                color = TextMain, fontSize = 14.sp, textAlign = TextAlign.Center, lineHeight = 21.sp)
+            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Chance(stringResource(R.string.vw_mid_buy), f(minOf(lv, ot)), OppGreen)
+                Chance(stringResource(R.string.vw_mid_sell), f(maxOf(lv, ot)), OppRed)
             }
-            // a choppy market (2 of: Choppiness > 61, ADX < 20, ER < 0.30) widens the «middle» to 40–60 %
-            val band = if (nz?.range == true) 0.40..0.60 else 0.45..0.55
-            // owner 2026-12-24 («قال منطقة شراء ثم بعد لحظات لا منطقة واضحة» → «اريد قرارا احترافيا»): the price sat on
-            // the band's edge (3645.7 = 60 % of 3621.48–3661.93) and the screen flipped with every tick. The shown side
-            // changes only when BOTH hold: the price is past the edge by a real margin — the larger of 10 % of the range and
-            // 0.1 % of the price (≈ 4 $ on gold) — and it has stayed there 15 minutes in a row; coming back cancels it.
-            // Kept per plan, so a reopened sheet shows the same thing.
-            val ctxM = androidx.compose.ui.platform.LocalContext.current
-            val keyM = "mid_${asset}_${pl.seq}_${if (hold) "h" else "c"}"
-            val pM = ctxM.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)
-            val wasMid = if (pM.contains(keyM)) pM.getBoolean(keyM, false) else null
-            val m = maxOf(0.10, if (hi > lo) price * 0.001 / (hi - lo) else 0.10)
-            val inMid = if (wasMid == null) (pos in band).also { pM.edit().putBoolean(keyM, it).apply() } else {
-                val want = if (wasMid) pos >= band.start - m && pos <= band.endInclusive + m   // stays «middle» unless clearly out
-                           else pos >= band.start + m && pos <= band.endInclusive - m          // enters only when clearly in
-                val nowMs = System.currentTimeMillis()
-                val cand = pM.getString(keyM + "_c", null)?.split("|")
-                when {
-                    want == wasMid -> { if (cand != null) pM.edit().remove(keyM + "_c").apply(); wasMid }
-                    cand != null && cand[0] == (if (want) "1" else "0") && nowMs - (cand[1].toLongOrNull() ?: nowMs) >= 15 * 60_000L -> {
-                        pM.edit().putBoolean(keyM, want).remove(keyM + "_c").apply(); want }
-                    else -> {
-                        if (cand == null || cand[0] != (if (want) "1" else "0"))
-                            pM.edit().putString(keyM + "_c", (if (want) "1" else "0") + "|" + nowMs).apply()
-                        wasMid
-                    }
-                }
-            }
-            if (inMid && !confirmed) {
-                Text(stringResource(R.string.vw_mid_title), color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.Center)
-                Text(stringResource(R.string.vw_mid_sub), color = TextMain, fontSize = 14.sp, textAlign = TextAlign.Center,
-                    lineHeight = 21.sp)
-                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Chance(stringResource(R.string.vw_mid_buy), f(lo), OppGreen)
-                    Chance(stringResource(R.string.vw_mid_sell), f(hi), OppRed)
-                }
-                Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
-                return@Column
-            }
+            // owner 2026-12-28 («نعم»): the home map shows nearer zones than these two prices — say why
+            if (price != null && tooNearOf(asset, horizon, price, null) != null) Text(stringResource(R.string.vw_far_note,
+                gapText(asset, horizon, price)), color = TextDim, fontSize = 12.sp, textAlign = TextAlign.Center, lineHeight = 17.sp,
+                modifier = Modifier.padding(top = 4.dp))
+            Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
+            return@Column
         }
         // owner 2026-12-23 («قال بع في 3580 فبعت ثم صعد»): a WEAK falling forecast never tells a holder «بِع الآن» —
         // it flipped within the hour that day. Hold and watch; the support zone is shown as information only.
-        if (hold && down && pl.strength == "WEAK" && !stale) {
+        if (v == GateV.WEAK_HOLD) {
             Text(stringResource(R.string.vw_weak_hold), color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center)
             Text(stringResource(R.string.vw_weak_hold_sub), color = TextMain, fontSize = 14.sp, textAlign = TextAlign.Center,
@@ -575,7 +569,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         }
         // owner 2026-12-23 («اضف الاصلاح لمن يملك سيولة ايضا»): a WEAK rising forecast never tells a cash holder
         // «اشترِ الآن» — wait; the zones are shown as information only (the public record is unchanged)
-        if (!hold && !down && pl.strength == "WEAK" && !stale) {
+        if (v == GateV.WEAK_CASH) {
             Text(stringResource(R.string.vw_weak_wait), color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center)
             Text(stringResource(R.string.vw_weak_wait_sub), color = TextMain, fontSize = 14.sp, textAlign = TextAlign.Center,
@@ -590,7 +584,14 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             return@Column
         }
         // audit 2026-12-10: «اشترِ الآن» with no support under the price (lows) is not offered — wait
-        if (!hold && !down && pl.other == null) {
+        if (v == GateV.CEILING) {   // the strip's guard since 2026-12-11, now on the card too: never «buy» just under a resistance
+            Text(stringResource(R.string.vw_wait), color = WaitGold, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+            ceilingOf(asset, price)?.let { Text(stringResource(R.string.co_ceiling, f(it)), color = TextMain, fontSize = 14.sp,
+                textAlign = TextAlign.Center, lineHeight = 21.sp) }
+            Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
+            return@Column
+        }
+        if (v == GateV.NO_SUPPORT) {
             Text(stringResource(R.string.vw_wait), color = WaitGold, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
             Text(stringResource(R.string.vw_no_support), color = TextMain, fontSize = 14.sp, textAlign = TextAlign.Center, lineHeight = 21.sp)
             Text(stringResource(R.string.vw_up_to) + " " + f(lv), color = TextDim, fontSize = 13.sp)
