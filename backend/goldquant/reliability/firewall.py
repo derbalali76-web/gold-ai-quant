@@ -16,6 +16,7 @@ MAX_JUMP_ATR = 8.0  # quote vs last closed M15 close
 FROZEN_RUN = 8  # identical consecutive bars => frozen feed
 MAX_BAR_LAG = {"M15": timedelta(minutes=45), "H1": timedelta(hours=3), "H4": timedelta(hours=10)}
 SPIKE_Z = 12.0
+SPIKE_SCALE_BARS = 1920  # 20 days of M15
 
 
 @dataclass
@@ -53,15 +54,28 @@ def check_market(quote, bars: dict, as_of: datetime, atr15: float | None, market
                 r.blocking.append(M("fw.jump", f"{jump:.1f}"))
         if _frozen(m15):
             r.blocking.append(M("fw.frozen"))
-        rets = np.log(m15["close"]).diff().tail(220).dropna()
+        allr = np.log(m15["close"]).diff().dropna()
+        rets = allr.tail(220)
         if len(rets) > 50:
-            med = rets.median()
-            mad = (rets - med).abs().median() * 1.4826
+            # 2026-12-28 (gold «متوقف مؤقتاً» all night): after the quiet Christmas sessions the last 220 bars alone made an
+            # ordinary 0.45 % move look like a feed error. The scale is never smaller than the last 20 days' own, and — as
+            # data_quality's «outliers» since 2026-12-10 — only a jump that is given back within the next two bars is a bad tick
+            mad_of = lambda x: float((x - x.median()).abs().median() * 1.4826)  # noqa: E731
+            med, mad = rets.median(), max(mad_of(rets), mad_of(allr.tail(SPIKE_SCALE_BARS)))
             if mad > 0:
-                z = float(((rets.tail(20) - med).abs() / mad).max())
-                r.checks["max_recent_return_z"] = round(z, 1)
-                if z > SPIKE_Z:
-                    r.blocking.append(M("fw.spike", f"{z:.0f}"))
+                zs = (rets.tail(20) - med).abs() / mad
+                r.checks["max_recent_return_z"] = round(float(zs.max()), 1)
+                c = m15["close"].astype(float)
+                for t, z in zs[zs > SPIKE_Z].items():
+                    i = int(c.index.get_indexer([t])[0])
+                    jump = float(c.iloc[i] - c.iloc[i - 1])
+                    after = [float(x) for x in c.iloc[i + 1:i + 3]]
+                    if len(after) < 2 and quote is not None:
+                        after.append(float(quote.price))           # the newest bars: the live price is the next close
+                    if jump and any((x - float(c.iloc[i - 1])) / jump < 0.5 for x in after):
+                        r.blocking.append(M("fw.spike", f"{z:.0f}"))
+                        break
+                    r.warnings.append(M("fw.spike", f"{z:.0f}"))
     if market_open:
         for tf, lag in MAX_BAR_LAG.items():
             df = bars.get(tf)
