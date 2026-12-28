@@ -6,15 +6,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PlanGateTest {
-    private class Mem : PlanGate.Store { val m = HashMap<String, String>()
-        override fun get(k: String) = m[k]; override fun put(k: String, v: String) { m[k] = v } }
     private fun plan(fc: String, level: Double, other: Double?, seq: Int = 7, strength: String? = "MEDIUM", fin: String? = null) =
         LedgerPlans.Plan(seq, 0L, SimpleAdvice.Kind.WAIT, null, null, null, null, Long.MAX_VALUE, fin, rule = "VIEW-1.1", forecast = fc,
             level = level, other = other, strength = strength)
     private fun sig(higher: String? = null, range: Boolean = false, up: Boolean = false, dn: Boolean = false, z: Double? = null) =
-        PlanGate.Sig(Noise.R(null, null, null, range, higher, up, dn, z), z, 0L)
-    private fun go(p: LedgerPlans.Plan, hold: Boolean, px: Double, s: PlanGate.Sig? = null, st: PlanGate.Store = Mem(), ev: Boolean = false,
-                   ceil: Double? = null, now: Long = 0L) = PlanGate.of(p, "XAU", hold, "HOURS", px, ev, s, ceil, st, now)
+        PlanGate.Sig(Noise.R(null, null, null, range, higher, up, dn, z), z, emptyList(), 0L)
+    private fun go(p: LedgerPlans.Plan, hold: Boolean, px: Double, s: PlanGate.Sig? = null, ev: Boolean = false,
+                   ceil: Double? = null) = PlanGate.of(p.copy(price = p.price ?: px), "XAU", hold, "HOURS", px, ev, s, ceil)
 
     /** The owner's screenshot of 2026-12-28: 3601.73 between 3575.65 and 3626.08 (52 %). */
     @Test fun theOwnersScreenIsAWait() {
@@ -38,18 +36,35 @@ class PlanGateTest {
         assertEquals(null, go(dn.copy(level = null), true, 3600.0))
     }
 
-    /** The side changes after 15 minutes clearly outside, not with a tick; another plan starts fresh. */
-    @Test fun theMiddleDoesNotFlicker() {
-        val p = plan("DOWN", 3575.0, 3625.0); val st = Mem(); val min = 60_000L
-        assertEquals(V.MID, go(p, true, 3600.0, st = st, now = 1 * min))
-        assertEquals(V.MID, go(p, true, 3604.0, st = st, now = 2 * min))
-        assertEquals(V.MID, go(p, true, 3612.0, st = st, now = 3 * min))
-        assertEquals(V.MID, go(p, true, 3600.0, st = st, now = 10 * min))        // came back: cancelled
-        assertEquals(V.MID, go(p, true, 3612.0, st = st, now = 11 * min))
-        assertEquals(V.MID, go(p, true, 3612.0, st = st, now = 25 * min))
-        assertEquals(V.GO, go(p, true, 3612.0, st = st, now = 26 * min))
-        val a = plan("DOWN", 3575.0, 3625.0, seq = -1); val b = plan("DOWN", 3560.0, 3615.0, seq = -1)
-        assertEquals(V.MID, go(a, true, 3600.0, st = st, now = 30 * min)); assertEquals(V.GO, go(b, true, 3603.0, st = st, now = 31 * min))
+    private val q = 15 * 60_000L
+    private fun closes(vararg c: Double) = PlanGate.Sig(null, null, c.mapIndexed { k, v -> (k + 1) * q to v }, c.size * q)
+
+    /** Two phones, 2026-12-28 12:09: the same plan and candles give the same answer, whatever each saw before and holds. */
+    @Test fun everyPhoneSaysTheSame() {
+        val p = plan("DOWN", 3575.65, 3626.08).copy(price = 3606.5)         // first seen outside the middle
+        val s = closes(3606.0, 3601.26)
+        assertEquals(V.MID, go(p, true, 3600.59, s)); assertEquals(V.MID, go(p, false, 3600.59, s)); assertEquals(V.MID, go(p, true, 3603.9, s))
+    }
+
+    /** Only closed quarter hours count; it leaves by a real margin and comes back with a close inside. */
+    @Test fun theMiddleDoesNotFollowTicks() {
+        val p = plan("DOWN", 3575.0, 3625.0).copy(price = 3600.0)
+        assertEquals(V.MID, go(p, true, 3612.0, closes(3601.0)))             // a tick away: still the last close
+        assertEquals(V.MID, go(p, true, 3606.0, closes(3601.0, 3606.0)))     // 62 %: not yet a real margin
+        assertEquals(V.GO, go(p, true, 3609.0, closes(3601.0, 3609.0)))
+        assertEquals(V.GO, go(p, true, 3604.0, closes(3601.0, 3609.0, 3604.0)))
+        assertEquals(V.MID, go(p, true, 3601.0, closes(3601.0, 3609.0, 3601.0)))
+        assertEquals(V.GO, go(p.copy(price = 3610.0, at = 2 * q), true, 3611.0, closes(3600.0, 3600.0, 3610.0)))   // candles before the plan do not count
+    }
+
+    @Test fun theSameQuarterHourForEveryone() {
+        val t0 = 1_798_455_600L / 900 * 900                                 // a quarter hour, in seconds
+        fun bars(step: Long, n: Int, end: Long) = (0 until n).map { k -> val t = end - step * (n - k); LocalEngine.Bar(t, 100.0, 101.0, 99.0, 100.0 + k % 3, 1.0, 0.5) }
+        val h = bars(3600, 200, t0 / 3600 * 3600); val m = bars(900, 300, t0)
+        val a = PlanGate.sig(h, m, (t0 + 300) * 1000)!!; val b = PlanGate.sig(h, m, (t0 + 1190) * 1000)!!
+        assertEquals(a, b); assertEquals(t0 * 1000, a.cut)
+        assertEquals(PlanGate.sig(h, m.dropLast(1), (t0 + 100) * 1000), PlanGate.sig(h, m, (t0 + 100) * 1000))     // one phone already has the new candle
+        assertEquals(null, PlanGate.sig(h, m.dropLast(2), (t0 + 400) * 1000))                                    // old candles: not used
     }
 
     /** The notice of 2026-12-28 11:10: the forecast turned at 3603 between the same two levels. */

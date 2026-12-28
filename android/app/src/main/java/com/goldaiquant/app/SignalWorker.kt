@@ -394,14 +394,9 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
 
     /** What «ماذا يقول التحليل؟» says right now about this hours plan (owner 2026-12-28): the same rules, for the notices. */
     private suspend fun gate(prefs: android.content.SharedPreferences, asset: String, hold: Boolean, p: LedgerPlans.Plan, price: Double): PlanGate.V? {
-        val sig = sigs.getOrPut(asset) { try {
-            prefs.getString("server_url", null)?.let { u -> MarketClient(u, prefs.getString("token", "") ?: "").bars(asset, "H1", 120) }
-                ?.let { PlanGate.Sig(Noise.eval(it), com.goldaiquant.app.ui.realMoveZ(it.c), System.currentTimeMillis()) }
-        } catch (e: Exception) { null } }
-        return PlanGate.of(p, asset, hold, "HOURS", price, SimpleAdvice.eventSoon(IdeaCtx.calendar(prefs)) != null, sig,
-            if (hold) null else Coord.plan(asset, false, System.currentTimeMillis(), price)?.ceiling, object : PlanGate.Store {
-                override fun get(k: String) = prefs.getString(k, null)
-                override fun put(k: String, v: String) { prefs.edit().putString(k, v).apply() } })
+        if (asset !in sigs) sigs[asset] = LocalDecision.gateSigFresh(asset)
+        return PlanGate.of(p, asset, hold, "HOURS", price, SimpleAdvice.eventSoon(IdeaCtx.calendar(prefs)) != null, sigs[asset],
+            if (hold) null else Coord.plan(asset, false, System.currentTimeMillis(), price)?.ceiling)
     }
 
     private suspend fun checkTrades(prefs: android.content.SharedPreferences, asset: String, price: Double?) {

@@ -12,16 +12,30 @@ object PlanGate {
         /** nothing to do now: a golden strip, no scenario lit */
         val wait get() = this in setOf(WATCH, STALE, EVENT, AGAINST, MID, WEAK_HOLD, WEAK_CASH, NO_SUPPORT, CEILING) }
 
-    /** The hourly noise and real move of an asset, shared by every screen. */
-    data class Sig(val noise: Noise.R?, val moveZ: Double?, val at: Long)
+    /** What every phone knows alike (owner 2026-12-28 «كل هاتف يعطي تقديرا مختلف»): only CLOSED candles, up to the same quarter
+     *  hour — no live tick, no memory of what this phone saw before. [m15] = close time (ms) to close. */
+    data class Sig(val noise: Noise.R?, val moveZ: Double?, val m15: List<Pair<Long, Double>>, val cut: Long)
 
-    interface Store { fun get(k: String): String?; fun put(k: String, v: String) }
+    private const val Q = 15 * 60_000L
+
+    /** The last quarter hour that counts: 5 minutes after its close, when every open app has downloaded the candle. */
+    fun cut(nowMs: Long): Long = (nowMs - 5 * 60_000L) / Q * Q
+
+    /** Null when the candles on the phone are old — more than one missing, gold is often a moment late (then the live price alone decides). [closed] = the market sleeps. */
+    fun sig(h1: List<LocalEngine.Bar>, m15: List<LocalEngine.Bar>, nowMs: Long, closed: Boolean = false): Sig? {
+        val cut = cut(nowMs)
+        val m = m15.map { (it.t + 900) * 1000 to it.c }.filter { it.first <= cut }.takeLast(200)
+        val h = h1.filter { (it.t + 3600) * 1000 <= cut }.takeLast(120)
+        if (m.isEmpty() || (!closed && (m.last().first < cut - Q || h.isEmpty() || (h.last().t + 3600) * 1000 < cut - 3600_000L - Q))) return null
+        val c = Candles("H1", h.map { it.t * 1000 }, h.map { it.o }, h.map { it.h }, h.map { it.l }, h.map { it.c })
+        return (if (h.size >= 2) Noise.eval(c) else null).let { Sig(it, it?.z, m, cut) }
+    }
 
     fun gap(asset: String, lv: Double) = if (asset == "XAU") 15.0 else lv * 0.0065
 
     /** Null = no forecast with a level (the screens say so themselves). [ceiling] = Coord's resistance just over a cash buy. */
     fun of(pl: LedgerPlans.Plan, asset: String, hold: Boolean, horizon: String, price: Double?, eventNow: Boolean, sig: Sig?,
-           ceiling: Double?, store: Store, nowMs: Long = System.currentTimeMillis()): V? {
+           ceiling: Double?): V? {
         val lv = pl.level ?: return null; val fc = pl.forecast ?: return null
         val down = fc == "DOWN"; val ot = pl.other
         if (horizon == "HOURS" && !hold && asset !in OurTrades.LIVE) return V.WATCH
@@ -39,7 +53,7 @@ object PlanGate {
             val real = sig?.moveZ?.let { z -> abs(z) >= 2.0 && (z > 0) == !down } == true
             val confirmed = real || (nz != null && (if (down) nz.confirmedDown else nz.confirmedUp))
             if (nz?.higher == (if (down) "UP" else "DOWN") && !confirmed) return V.AGAINST
-            if (middle(pl, asset, hold, price, minOf(lv, ot), maxOf(lv, ot), nz?.range == true, store, nowMs) && !confirmed) return V.MID
+            if (middle(pl, price, minOf(lv, ot), maxOf(lv, ot), nz?.range == true, sig) && !confirmed) return V.MID
         }
         if (hold && down && pl.strength == "WEAK") return V.WEAK_HOLD
         if (!hold && !down && pl.strength == "WEAK") return V.WEAK_CASH
@@ -68,28 +82,21 @@ object PlanGate {
         else -> null
     }
 
-    /** The middle of the range: 45–55 % (choppy market 40–60 %). The side changes only when the price is past the edge by a
-     *  real margin (10 % of the range or 0.1 % of the price) AND stayed there 15 minutes; coming back cancels it. */
-    private fun middle(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price: Double, lo: Double, hi: Double, choppy: Boolean,
-                       store: Store, nowMs: Long): Boolean {
+    /** The middle of the range: 45–55 % (choppy market 40–60 %). Followed from the plan's own price over the closed quarter-hour
+     *  candles: it enters with a close inside the band and leaves with a close beyond the edge by a real margin (10 % of the
+     *  range or 0.1 % of the price), so it never follows a tick. (Until 2026-12-28 each phone kept its own memory of it, and one that
+     *  first saw the plan outside the band could never come back to the middle.) */
+    private fun middle(pl: LedgerPlans.Plan, price: Double, lo: Double, hi: Double, choppy: Boolean, sig: Sig?): Boolean {
         if (hi <= lo) return false
-        val pos = (price - lo) / (hi - lo)
         val band = if (choppy) 0.40..0.60 else 0.45..0.55
-        val key = "gate_mid_${asset}_${if (hold) "h" else "c"}"
-        val id = if (pl.seq >= 0) "${pl.seq}" else "$lo:$hi"            // plans made on the phone all have the number −1
-        val s = store.get(key)?.split("|")?.takeIf { it.size == 3 && it[0] == id }
-        val was = s?.get(1)?.let { it == "1" }
-        val since = s?.get(2)?.toLongOrNull() ?: 0L                        // 0 = no change waiting
-        fun save(m: Boolean, t: Long) { if (was != m || since != t) store.put(key, "$id|${if (m) "1" else "0"}|$t") }
-        if (was == null) return (pos in band).also { save(it, 0L) }
-        val m = maxOf(0.10, price * 0.001 / (hi - lo))
-        val want = if (was) pos >= band.start - m && pos <= band.endInclusive + m
-                   else pos >= band.start + m && pos <= band.endInclusive - m
-        return when {
-            want == was -> { save(was, 0L); was }
-            since == 0L -> { save(was, nowMs); was }
-            nowMs - since >= 15 * 60_000L -> { save(want, 0L); want }
-            else -> was
+        fun pos(x: Double) = (x - lo) / (hi - lo)
+        val first = pl.price?.takeIf { pl.seq >= 0 } ?: sig?.m15?.lastOrNull { it.first <= pl.at }?.second
+        if (sig == null || first == null) return pos(price) in band
+        var mid = pos(first) in band
+        for ((t, c) in sig.m15) if (t > pl.at) {
+            val m = maxOf(0.10, c * 0.001 / (hi - lo))
+            mid = if (mid) pos(c) >= band.start - m && pos(c) <= band.endInclusive + m else pos(c) in band
         }
+        return mid
     }
 }
