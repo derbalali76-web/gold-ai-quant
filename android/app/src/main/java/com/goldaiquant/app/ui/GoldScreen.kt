@@ -388,6 +388,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                         }
                         val x = h2View(card, s, d)
                         // 2026-12-10 (owner «احذف هذه النافذة نهائيا»): no «التحليل الكامل» — a tap opens «ماذا أفعل؟»
+                        com.goldaiquant.app.LocalView.put(s.asset, d)   // the card reads the phone's own levels: so does the strip
                         val gate = homeVerdict(s.asset, s.position == "HOLD", s.live[s.asset]?.price ?: d.quote, card.horizon)
                         H2TrendBar(x, s.asset, s.live[s.asset]?.price ?: d.quote, s.position == "HOLD", gate) { sheet = Sheet.WhatSheet }
                         val fcNow = com.goldaiquant.app.LedgerPlans.current(s.asset, s.position == "HOLD", System.currentTimeMillis(),
