@@ -282,22 +282,17 @@ private fun DoneCard(asset: String, o: Portfolio.Opp) {
  */
 private typealias GateV = com.goldaiquant.app.PlanGate.V
 
-private val sigs = mutableStateMapOf<String, com.goldaiquant.app.PlanGate.Sig>()
+private val sigs = mutableStateMapOf<String, com.goldaiquant.app.PlanGate.Sig?>()
 
-/** The hourly noise and real move, loaded once for every screen and refreshed every 5 minutes. */
+/** The closed candles already on the phone, read again every 20 s: one value for every screen — and for every phone. */
 @Composable
 internal fun rememberSig(asset: String?, horizon: String): com.goldaiquant.app.PlanGate.Sig? {
-    val ctx = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(asset, horizon) {
         if (asset == null || horizon != "HOURS") return@LaunchedEffect
-        val p = ctx.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)
         while (true) {
-            val url = p.getString("server_url", null)
-            if (url != null && System.currentTimeMillis() - (sigs[asset]?.at ?: 0L) > 5 * 60_000L) try {
-                com.goldaiquant.app.MarketClient(url, p.getString("token", "") ?: "").bars(asset, "H1", 120)?.let { cd ->
-                    sigs[asset] = com.goldaiquant.app.PlanGate.Sig(com.goldaiquant.app.Noise.eval(cd), realMoveZ(cd.c), System.currentTimeMillis()) }
-            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { }
-            kotlinx.coroutines.delay(30_000)
+            sigs[asset] = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                try { com.goldaiquant.app.LocalDecision.gateSig(asset) } catch (e: Exception) { null } }
+            kotlinx.coroutines.delay(20_000)
         }
     }
     return if (horizon == "HOURS") sigs[asset] else null
@@ -306,14 +301,10 @@ internal fun rememberSig(asset: String?, horizon: String): com.goldaiquant.app.P
 internal fun ceilingOf(asset: String, price: Double?) =
     com.goldaiquant.app.Coord.plan(asset, false, System.currentTimeMillis(), price)?.ceiling
 
-@Composable
 internal fun verdictOf(pl: LedgerPlans.Plan, asset: String, hold: Boolean, horizon: String, price: Double?, eventNow: Boolean,
                        sig: com.goldaiquant.app.PlanGate.Sig?): com.goldaiquant.app.PlanGate.V? {
-    val p = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)
     return com.goldaiquant.app.PlanGate.of(pl, asset, hold, horizon, price, eventNow, sig,
-        if (horizon == "HOURS" && !hold) ceilingOf(asset, price) else null, object : com.goldaiquant.app.PlanGate.Store {
-            override fun get(k: String) = p.getString(k, null)
-            override fun put(k: String, v: String) { p.edit().putString(k, v).apply() } })
+        if (horizon == "HOURS" && !hold) ceilingOf(asset, price) else null)
 }
 
 /** The home screen's verdict: the same plan, price, news pause and noise as the card. Hours only; null without a forecast. */

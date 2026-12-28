@@ -497,6 +497,26 @@ object LocalDecision {
         return Candles(tf, b.map { it.t * 1000 }, b.map { it.o }, b.map { it.h }, b.map { it.l }, b.map { it.c })
     }
 
+    /** The closed candles already on the phone, for PlanGate: no call. */
+    fun cached(asset: String, tf: String): List<LocalEngine.Bar> = when {
+        asset != "XAU" -> Assets.symbol(asset)?.let { s -> INTERVALS[tf]?.let { readCache("${s}_${it.first}") } }.orEmpty()
+        tdKey.isNullOrBlank() -> emptyList()
+        else -> TD_INT[tf]?.let { readCache("XAU_" + it.first) }.orEmpty()
+    }
+
+    fun gateSig(asset: String, nowMs: Long = System.currentTimeMillis()): PlanGate.Sig? =
+        PlanGate.sig(cached(asset, "H1"), cached(asset, "M15"), nowMs, asset == "XAU" && goldClosed(nowMs / 1000))
+
+    /** The same in the background, where nothing refreshed the candles yet: download the missing ones first. */
+    suspend fun gateSigFresh(asset: String): PlanGate.Sig? = gateSig(asset) ?: withContext(Dispatchers.IO) {
+        val ns = System.currentTimeMillis() / 1000
+        try {
+            if (asset == "XAU") tdKey?.takeIf { it.isNotBlank() }?.let { k -> goldLock.withLock { goldBars(k, "M15", ns); goldBars(k, "H1", ns) } }
+            else Assets.symbol(asset)?.let { s -> for (tf in listOf("M15", "H1")) INTERVALS.getValue(tf).let { bars(s, it.first, it.second, ns) } }
+        } catch (e: ApiException) { }
+        gateSig(asset)
+    }
+
     /** One cheap call that proves the key works (no credit when it fails). */
     suspend fun checkKey(key: String): Result<Double> = withContext(Dispatchers.IO) {
         try {
