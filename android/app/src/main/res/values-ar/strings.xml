@@ -1909,6 +1909,13 @@
     <string name="pz_buy">الشراء</string>
     <string name="pz_sell">البيع</string>
     <string name="pz_body">الجديدة: %1$s\nالسابقة: %2$s\nافتح «ماذا أفعل؟» للتفاصيل.</string>
+    <string name="pz_flip_up">%1$s · انقلب التوقع إلى صاعد ⬆</string>
+    <string name="pz_flip_down">%1$s · انقلب التوقع إلى هابط ⬇</string>
+    <string name="pz_to_res">نحو المقاومة: %1$s</string>
+    <string name="pz_to_sup">نحو الدعم: %1$s</string>
+    <string name="pz_off_under">يُلغى تحت: %1$s</string>
+    <string name="pz_off_over">يُلغى فوق: %1$s</string>
+    <string name="tr_card">بطاقة التحليل تقول: %1$s</string>
     <string name="vw_weak_hold">الإشارة ضعيفة — احتفظ وراقب</string>
     <string name="vw_weak_hold_sub">التوقع هابط لكنه ضعيف، وقد ينقلب مع الساعة القادمة. لا ننصح بالبيع الآن.</string>
     <string name="vw_weak_support">الدعم القريب إن نزل السعر</string>

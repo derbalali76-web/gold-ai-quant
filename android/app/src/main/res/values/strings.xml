@@ -1910,6 +1910,13 @@ It usually bounces %2$d%% — your call</string>
     <string name="pz_buy">buy</string>
     <string name="pz_sell">sell</string>
     <string name="pz_body">New: %1$s\nBefore: %2$s\nOpen «What should I do?» for details.</string>
+    <string name="pz_flip_up">%1$s · the forecast turned up ⬆</string>
+    <string name="pz_flip_down">%1$s · the forecast turned down ⬇</string>
+    <string name="pz_to_res">Toward the resistance: %1$s</string>
+    <string name="pz_to_sup">Toward the support: %1$s</string>
+    <string name="pz_off_under">Cancelled below: %1$s</string>
+    <string name="pz_off_over">Cancelled above: %1$s</string>
+    <string name="tr_card">The analysis card says: %1$s</string>
     <string name="vw_weak_hold">Weak signal — hold and watch</string>
     <string name="vw_weak_hold_sub">The forecast points down but it is weak and may turn with the next hour. Selling now is not advised.</string>
     <string name="vw_weak_support">Nearest support if the price falls</string>
