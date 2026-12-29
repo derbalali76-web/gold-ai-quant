@@ -540,7 +540,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             }
             KeptLine(pl, asset, price, false)
             // owner 2026-12-28 («نعم»): the home map shows nearer zones than these two prices — say why
-            if (price != null && tooNearOf(asset, horizon, price, null) != null) Text(stringResource(R.string.vw_far_note,
+            if (pl.keptSince == null && price != null && tooNearOf(asset, horizon, price, null) != null) Text(stringResource(R.string.vw_far_note,
                 gapText(asset, horizon, price)), color = TextDim, fontSize = 12.sp, textAlign = TextAlign.Center, lineHeight = 17.sp,
                 modifier = Modifier.padding(top = 4.dp))
             Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
