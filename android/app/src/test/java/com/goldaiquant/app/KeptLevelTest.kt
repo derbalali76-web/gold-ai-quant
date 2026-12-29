@@ -45,7 +45,7 @@ class KeptLevelTest {
         val p = plan("DOWN", 3593.37, 3634.87)
         fun v(hold: Boolean, px: Double) = PlanGate.of(p, "XAU", hold, "HOURS", px, false, null, null)
         for (h in listOf(true, false)) { assertEquals(PlanGate.V.NEAR, v(h, 3597.56)); assertNotEquals(PlanGate.V.NEAR, v(h, 3611.0)) }
-        assertTrue(PlanGate.V.NEAR.wait); assertEquals(PlanGate.V.AT, v(true, 3594.0)); assertEquals(PlanGate.V.HIT, v(false, 3594.0))
+        assertTrue(PlanGate.V.NEAR.wait); assertTrue(PlanGate.unlit(PlanGate.V.HIT)); assertFalse(PlanGate.unlit(PlanGate.V.GO)); assertTrue(PlanGate.quietSell(PlanGate.V.AT)); assertEquals(PlanGate.V.AT, v(true, 3594.0)); assertEquals(PlanGate.V.HIT, v(false, 3594.0))
     }
     @Test fun theHolderReadsTheSameLevel() {
         val s = LedgerPlans.keep(plan("DOWN", 3575.65, 3626.0).copy(kind = SimpleAdvice.Kind.SELL_REBUY, sellAt = 3594.5), k, 3594.5, true, true)!!

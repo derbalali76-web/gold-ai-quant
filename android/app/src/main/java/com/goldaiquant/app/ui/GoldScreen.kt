@@ -395,7 +395,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                             s.live[s.asset]?.price ?: d.quote, card.horizon)?.takeIf { it.view && it.level != null }?.forecast
                         // owner 2026-12-21 (mockup «نعم»): zones of every frame — the scenarios and «خريطة المناطق»
                         val zm = homeMap(d, shownPx(s, d), s.asset, s.position == "HOLD", card.horizon)
-                        H2ScenarioPair(x, forecast = if (gate?.wait == true) "WAIT" else fcNow, zm = zm, asset = s.asset) { up -> sheet = Sheet.ScenarioSheetOf(up) }
+                        H2ScenarioPair(x, forecast = if (com.goldaiquant.app.PlanGate.unlit(gate)) "WAIT" else fcNow, zm = zm, asset = s.asset) { up -> sheet = Sheet.ScenarioSheetOf(up) }
                         PriceBetweenCard(zm, s.asset, shownPx(s, d), Modifier.fillMaxWidth().weight(1f).heightIn(min = 104.dp)) {
                             sheet = Sheet.ZoneAll
                         }

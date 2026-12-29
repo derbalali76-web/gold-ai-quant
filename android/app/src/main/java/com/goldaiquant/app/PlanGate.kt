@@ -12,6 +12,13 @@ object PlanGate {
         /** nothing to do now: a golden strip, no scenario lit */
         val wait get() = this in setOf(WATCH, STALE, NEAR, EVENT, AGAINST, MID, WEAK_HOLD, WEAK_CASH, NO_SUPPORT, CEILING) }
 
+    /** No scenario is lit while the card waits, nor with the price AT the level: the forecast is done there (2026-12-29: a red
+     *  «هبوط» over «منطقة شراء»). */
+    fun unlit(v: V?) = v != null && (v.wait || v == V.HIT || v == V.AT)
+
+    /** «منطقة بيع الآن» for a holder: only when the card says so — at the support it says the support was reached. */
+    fun quietSell(v: V?) = v == V.AT || v == V.BROKEN
+
     /** What every phone knows alike (owner 2026-12-28 «كل هاتف يعطي تقديرا مختلف»): only CLOSED candles, up to the same quarter
      *  hour — no live tick, no memory of what this phone saw before. [m15] = close time (ms) to close. */
     data class Sig(val noise: Noise.R?, val moveZ: Double?, val m15: List<Pair<Long, Double>>, val cut: Long)
