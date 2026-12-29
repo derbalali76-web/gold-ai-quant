@@ -8,9 +8,9 @@ import kotlin.math.abs
  * cards and «ماذا يقول التحليل؟» read the same answer. Display only: forecasts and the public record are not touched.
  */
 object PlanGate {
-    enum class V { WATCH, BROKEN, HIT, AT, STALE, NEAR, EVENT, AGAINST, MID, WEAK_HOLD, WEAK_CASH, NO_SUPPORT, CEILING, GO;
+    enum class V { WATCH, BROKEN, HIT, AT, STALE, NEAR, EVENT, AGAINST, MID, DRIFT, WEAK_HOLD, WEAK_CASH, NO_SUPPORT, CEILING, GO;
         /** nothing to do now: a golden strip, no scenario lit */
-        val wait get() = this in setOf(WATCH, STALE, NEAR, EVENT, AGAINST, MID, WEAK_HOLD, WEAK_CASH, NO_SUPPORT, CEILING) }
+        val wait get() = this in setOf(WATCH, STALE, NEAR, EVENT, AGAINST, MID, DRIFT, WEAK_HOLD, WEAK_CASH, NO_SUPPORT, CEILING) }
 
     /** No scenario is lit while the card waits, nor with the price AT the level: the forecast is done there (2026-12-29: a red
      *  «هبوط» over «منطقة شراء»). */
@@ -18,6 +18,25 @@ object PlanGate {
 
     /** «منطقة بيع الآن» for a holder: only when the card says so — at the support it says the support was reached. */
     fun quietSell(v: V?) = v == V.AT || v == V.BROKEN
+
+    /** owner 2026-12-29 («هل يمكن ان لا تنجح؟», «نعم»): the tested share belongs to the price of the forecast's moment. «Strong» =
+     *  the other level at least 2× farther; SOL week 79 % was said at 60.40 and still shown at 58.86, where the other level was
+     *  the nearer one. True when the price moved AWAY and that no longer holds (1.8×: no flicker at the edge) — on the week and
+     *  month also for any forecast whose level is no longer the nearer one. Hours forecasts without a grade are said again hourly. */
+    fun drifted(pl: LedgerPlans.Plan, horizon: String, price: Double?): Boolean {
+        val lv = pl.level ?: return false; val ot = pl.other ?: return false; val p0 = pl.price ?: return false
+        if (price == null || price <= minOf(lv, ot) || price >= maxOf(lv, ot)) return false
+        val near = abs(price - lv); val far = abs(price - ot)
+        if (near <= abs(p0 - lv) * 1.05) return false
+        return if (pl.grade == "A") far < 1.8 * near else horizon != "HOURS" && far < 0.9 * near
+    }
+
+    /** The plan with its percentages only while they are true. */
+    fun fresh(pl: LedgerPlans.Plan, horizon: String, price: Double?, sig: Sig? = null): LedgerPlans.Plan =
+        if (drifted(pl, horizon, at(price, sig))) pl.copy(grade = null, gradePct = null, reach = null) else pl
+
+    /** The last closed quarter hour (the same on every phone), else the live price. */
+    private fun at(price: Double?, sig: Sig?) = if (price == null) null else sig?.m15?.lastOrNull()?.second ?: price
 
     /** What every phone knows alike (owner 2026-12-28 «كل هاتف يعطي تقديرا مختلف»): only CLOSED candles, up to the same quarter
      *  hour — no live tick, no memory of what this phone saw before. [m15] = close time (ms) to close. */
@@ -68,6 +87,7 @@ object PlanGate {
             if (nz?.higher == (if (down) "UP" else "DOWN") && !confirmed) return V.AGAINST
             if (middle(pl, price, minOf(lv, ot), maxOf(lv, ot), nz?.range == true, sig) && !confirmed) return V.MID
         }
+        if ((hold || !down) && drifted(pl, horizon, at(price, sig))) return V.DRIFT
         if (hold && down && pl.strength == "WEAK") return V.WEAK_HOLD
         if (!hold && !down && pl.strength == "WEAK") return V.WEAK_CASH
         if (!hold && !down && ot == null) return V.NO_SUPPORT
@@ -90,7 +110,7 @@ object PlanGate {
 
     /** The short sentence of a wait (strip and notices); null when the caller has its own words. */
     fun text(v: V?): Int? = when (v) {
-        V.WATCH -> R.string.ex_watch; V.EVENT -> R.string.wb_event; V.AGAINST -> R.string.wb_against; V.MID -> R.string.wb_mid
+        V.WATCH -> R.string.ex_watch; V.EVENT -> R.string.wb_event; V.AGAINST -> R.string.wb_against; V.MID -> R.string.wb_mid; V.DRIFT -> R.string.wb_drift
         V.WEAK_HOLD -> R.string.wb_weak_hold; V.WEAK_CASH -> R.string.wb_weak_cash; V.NO_SUPPORT -> R.string.wb_no_support
         else -> null
     }

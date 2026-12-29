@@ -288,14 +288,14 @@ private val sigs = mutableStateMapOf<String, com.goldaiquant.app.PlanGate.Sig?>(
 @Composable
 internal fun rememberSig(asset: String?, horizon: String): com.goldaiquant.app.PlanGate.Sig? {
     LaunchedEffect(asset, horizon) {
-        if (asset == null || horizon != "HOURS") return@LaunchedEffect
+        if (asset == null) return@LaunchedEffect
         while (true) {
             sigs[asset] = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 try { com.goldaiquant.app.LocalDecision.gateSig(asset) } catch (e: Exception) { null } }
             kotlinx.coroutines.delay(20_000)
         }
     }
-    return if (horizon == "HOURS") sigs[asset] else null
+    return sigs[asset]
 }
 
 internal fun ceilingOf(asset: String, price: Double?) =
@@ -311,9 +311,10 @@ internal fun verdictOf(pl: LedgerPlans.Plan, asset: String, hold: Boolean, horiz
 @Composable
 internal fun homeVerdict(asset: String, hold: Boolean, price: Double?, horizon: String): com.goldaiquant.app.PlanGate.V? {
     val sig = rememberSig(asset, horizon)
-    if (horizon != "HOURS") return null
     val now = System.currentTimeMillis()
     val pl = LedgerPlans.current(asset, hold, now, price, horizon)?.takeIf { it.view } ?: return null
+    // the week and month tabs keep their forecast strip; only a forecast the price has left says «انتظر» there (owner 2026-12-29)
+    if (horizon != "HOURS") return verdictOf(pl, asset, hold, horizon, price, false, sig)?.takeIf { it == com.goldaiquant.app.PlanGate.V.DRIFT }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val ev = remember(now / 60_000L) { com.goldaiquant.app.SimpleAdvice.eventSoon(com.goldaiquant.app.IdeaCtx.calendar(
         ctx.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE))) != null }
@@ -350,13 +351,14 @@ private fun tooNearText(t: com.goldaiquant.app.ZoneMap.TooNear, asset: String, h
 }
 
 @Composable
-internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price: Double?,
+internal fun ViewCard(plan: LedgerPlans.Plan, asset: String, hold: Boolean, price: Double?,
                       event: com.goldaiquant.app.CalEvent? = null, eventNow: Boolean = false, trend: String? = null,
                       horizon: String = "HOURS", showTrend: Boolean = true) {
-    val lv = pl.level
     // owner 2026-12-28: one verdict for the strip, the scenarios and this card
     val sig = rememberSig(asset, horizon)
-    val v = verdictOf(pl, asset, hold, horizon, price, eventNow, sig)
+    val pl = com.goldaiquant.app.PlanGate.fresh(plan, horizon, price, sig)   // no percentage the price has left behind
+    val lv = pl.level
+    val v = verdictOf(plan, asset, hold, horizon, price, eventNow, sig)
     // owner 2026-12-11 (mockup «نعم»): the frame's trend is shown above the card, so the nearest level is never read as a
     // claim about the direction — and a forecast against the trend says so
     if (showTrend && trend != null && lv != null && pl.forecast != null) {
@@ -435,8 +437,10 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
                 .border(2.dp, gc, gs).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(stringResource(if (a) R.string.vw_grade_a else R.string.vw_grade_c), color = if (a) Color(0xFF7EE2A0) else Color(0xFFF0A8A8),
                     fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-                Text(stringResource(if (a) R.string.vw_grade_pct else R.string.vw_grade_pct_c, pl.gradePct),
-                    color = Color(0xFFEEEEEE), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                // owner 2026-12-29 («نعم»): what the figure measures — not «success», which reads as a sure profit
+                Text(pl.other?.let { stringResource(R.string.vw_chance_first, f(lv), f(it), ltr("${pl.gradePct}%")) }
+                    ?: stringResource(if (a) R.string.vw_grade_pct else R.string.vw_grade_pct_c, pl.gradePct),
+                    color = Color(0xFFEEEEEE), fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, lineHeight = 22.sp)
             }
         }
         val down = pl.forecast == "DOWN"
@@ -554,6 +558,19 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             if (pl.keptSince == null && price != null && tooNearOf(asset, horizon, price, null) != null) Text(stringResource(R.string.vw_far_note,
                 gapText(asset, horizon, price)), color = TextDim, fontSize = 12.sp, textAlign = TextAlign.Center, lineHeight = 17.sp,
                 modifier = Modifier.padding(top = 4.dp))
+            Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
+            return@Column
+        }
+        // owner 2026-12-29 (SOL week: «79 %» of 60.40 still shown at 58.86): the price left the forecast's moment — wait, no figure
+        if (v == GateV.DRIFT && ot != null) {
+            Text(stringResource(R.string.dr_title), color = WaitGold, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center, lineHeight = 27.sp)
+            if (pl.price != null && price != null) Text(stringResource(R.string.dr_sub, f(pl.price), f(price)), color = TextMain,
+                fontSize = 14.sp, textAlign = TextAlign.Center, lineHeight = 21.sp)
+            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Chance(stringResource(R.string.dr_target), f(lv), if (down) OppRed else OppGreen)
+                Chance(stringResource(R.string.dr_cancel), f(ot), if (down) OppGreen else OppRed)
+            }
             Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
             return@Column
         }
@@ -1031,8 +1048,10 @@ internal fun OtherFrames(asset: String, hold: Boolean, price: Double?, shown: St
  *  entry (UP: wait for the dip and buy there) or exit (DOWN, holder: wait for the bounce and sell there). Both odds
  *  shown, each from its own tested forecast; their chaining is not tested, so no single number for the whole. */
 @Composable
-internal fun BetterEntryCard(pl: com.goldaiquant.app.LedgerPlans.Plan, small: com.goldaiquant.app.LedgerPlans.Plan, asset: String,
+internal fun BetterEntryCard(plan: com.goldaiquant.app.LedgerPlans.Plan, smaller: com.goldaiquant.app.LedgerPlans.Plan, asset: String,
                              hold: Boolean, price: Double, trend: String?) {
+    // the figures only while the price is where they were tested (owner 2026-12-29); the smaller frame may be the hours
+    val pl = com.goldaiquant.app.PlanGate.fresh(plan, "WEEK", price); val small = com.goldaiquant.app.PlanGate.fresh(smaller, "HOURS", price)
     val up = pl.forecast == "UP"
     val lv = pl.level!!; val e = small.level!!
     val tb = RoundedCornerShape(12.dp)
@@ -1081,7 +1100,7 @@ internal fun BetterEntryCard(pl: com.goldaiquant.app.LedgerPlans.Plan, small: co
             up -> gradeReach(pl)?.let { Math.round(it * 100).toInt() }
             else -> sr?.let { Math.round(it * 100).toInt() }
         }
-        success?.let { NumRow(it, emptyList()) }
+        success?.let { NumRow(it, emptyList(), trade = up && !hold) }
         pl.other?.let { o ->
             val rb = RoundedCornerShape(10.dp)
             Text(stringResource(if (up) R.string.vw_risk_down else R.string.vw_risk_up, f(o), pc(o, price)), color = Color(0xFFF5B5B5),

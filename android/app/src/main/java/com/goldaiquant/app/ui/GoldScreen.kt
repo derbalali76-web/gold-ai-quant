@@ -2987,7 +2987,7 @@ private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (Str
             // owner 2026-12-16 («تناقض خطير»: «هابط نحو 3659.52» with the price at 3640): only while the bigger frame's level is
             // still ahead of the price; once reached or passed, the frame's own card (with its «broken» state) speaks
             val ahead = pl.level != null && price != null && (if (pl.forecast == "UP") pl.level!! > price else pl.level!! < price)
-            if (small != null && ahead && pl.level != null && pl.forecast != null && price != null && ((pl.forecast == "UP") || hold)) {
+            if (small != null && ahead && !com.goldaiquant.app.PlanGate.drifted(pl, shown, price) && pl.level != null && pl.forecast != null && price != null && ((pl.forecast == "UP") || hold)) {
                 BetterEntryCard(pl, small, s.asset, hold, price, SimpleAdvice.trendCodeOf(c.trend?.direction))
                 return@DialogFrame
             }

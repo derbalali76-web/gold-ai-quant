@@ -1493,8 +1493,8 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="vw_updating_day">El precio pasó el otro nivel. En este marco el pronóstico se decide una vez al día, al cierre — el nuevo llega a las %1$s.</string>
     <string name="vw_grade_a">★ Pronóstico fuerte</string>
     <string name="vw_grade_c">Pronóstico débil — mejor esperar</string>
-    <string name="vw_grade_pct">Tasa de acierto %1$d%%</string>
-    <string name="vw_grade_pct_c">Tasa de acierto solo %1$d%%</string>
+    <string name="vw_grade_pct">Probabilidad de llegar %1$d%%</string>
+    <string name="vw_grade_pct_c">Probabilidad de llegar solo %1$d%%</string>
     <string name="h2_grade_a">★ fuerte %1$d%%</string>
     <string name="h2_grade_c">débil</string>
     <string name="bb_title">Mejor oportunidad de compra</string>
@@ -1646,12 +1646,12 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="vw_hit_frame">✓ Se cumplió la previsión %1$s: el precio llegó al nivel</string>
     <string name="vw_big_down">⚠️ La tendencia mayor es bajista</string>
     <string name="vw_big_down_sub">Previsión del mes: bajada hacia %1$s\nComprar aquí va contra la tendencia; el precio puede seguir bajando.</string>
-    <string name="vw_success">Tasa de éxito %1$d %%</string>
+    <string name="vw_success">Probabilidad de llegar %1$d %%</string>
     <string name="vw_success_after">Sube a %1$s tras la compra</string>
     <string name="vw_success_before">Llega a %1$s y luego sube a %2$s</string>
     <string name="vw_t_cash" formatted="false">Liquidez</string>
     <string name="vw_t_hold" formatted="false">Tenedor</string>
-    <string name="vw_c_success" formatted="false">Éxito</string>
+    <string name="vw_c_success" formatted="false">Prob. de llegar</string>
     <string name="vw_c_sell" formatted="false">Zona de venta</string>
     <string name="vw_c_exit" formatted="false">Salir a −5 %</string>
     <string name="vw_c_rebuy" formatted="false">Recomprar en</string>
@@ -2597,4 +2597,10 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="nr_hold" formatted="false">Mantén — el precio está cerca del soporte</string>
     <string name="nr_wait" formatted="false">Espera %1$s — faltan %2$s</string>
     <string name="nr_hold_sub" formatted="false">Solo faltan %1$s hasta el soporte: vender para recomprar más abajo no compensa.</string>
+    <string name="vw_chance_first" formatted="false">Probabilidad de llegar a %1$s antes que a %2$s: %3$s</string>
+    <string name="dr_title" formatted="false">El precio se alejó desde el pronóstico — espera</string>
+    <string name="dr_sub" formatted="false">El precio era %1$s al pronosticar y ahora es %2$s: el porcentaje ya no es válido.</string>
+    <string name="dr_target" formatted="false">Previsto</string>
+    <string name="dr_cancel" formatted="false">El pronóstico cambia en</string>
+    <string name="wb_drift" formatted="false">Espera — el precio se alejó</string>
 </resources>
