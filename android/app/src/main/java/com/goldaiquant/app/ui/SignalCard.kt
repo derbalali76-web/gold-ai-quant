@@ -565,7 +565,7 @@ internal fun ViewCard(plan: LedgerPlans.Plan, asset: String, hold: Boolean, pric
         if (v == GateV.DRIFT && ot != null) {
             Text(stringResource(R.string.dr_title), color = WaitGold, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center, lineHeight = 27.sp)
-            if (pl.price != null && price != null) Text(stringResource(R.string.dr_sub, f(pl.price), f(price)), color = TextMain,
+            if (pl.price != null && price != null && kotlin.math.abs(price - lv) > kotlin.math.abs(pl.price - lv)) Text(stringResource(R.string.dr_sub, f(pl.price), f(price)), color = TextMain,
                 fontSize = 14.sp, textAlign = TextAlign.Center, lineHeight = 21.sp)
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Chance(stringResource(R.string.dr_target), f(lv), if (down) OppRed else OppGreen)

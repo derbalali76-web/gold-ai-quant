@@ -113,7 +113,7 @@ class PlanGateTest {
         // no grade: the week only once the level is no longer the nearer one, the hours never (said again every hour)
         val n = p.copy(grade = null, gradePct = null)
         assertEquals(V.GO, PlanGate.of(n, "SOL", false, "WEEK", 59.6, false, null, null)); assertEquals(V.DRIFT, PlanGate.of(n, "SOL", false, "WEEK", 58.86, false, null, null))
-        assertTrue(!PlanGate.drifted(n, "HOURS", 58.86))
+        assertTrue(!PlanGate.drifted(n, "HOURS", 58.86)); assertTrue(!PlanGate.drifted(p.copy(local = true), "WEEK", 58.86))
         // a buyer waiting for a lower support keeps his level
         val d = plan("DOWN", 58.0, 64.0).copy(price = 59.0, grade = "A", gradePct = 79)
         assertEquals(V.GO, PlanGate.of(d, "SOL", false, "WEEK", 61.0, false, null, null)); assertEquals(V.DRIFT, PlanGate.of(d, "SOL", true, "WEEK", 61.0, false, null, null))

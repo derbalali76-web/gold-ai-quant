@@ -25,6 +25,7 @@ object PlanGate {
      *  month also for any forecast whose level is no longer the nearer one. Hours forecasts without a grade are said again hourly. */
     fun drifted(pl: LedgerPlans.Plan, horizon: String, price: Double?): Boolean {
         val lv = pl.level ?: return false; val ot = pl.other ?: return false; val p0 = pl.price ?: return false
+        if (pl.local) return false      // worked out on the phone with the price of now
         if (price == null || price <= minOf(lv, ot) || price >= maxOf(lv, ot)) return false
         val near = abs(price - lv); val far = abs(price - ot)
         if (near <= abs(p0 - lv) * 1.05) return false
