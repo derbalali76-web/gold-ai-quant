@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-29T01:47:43.064409Z",
+ "updated_at": "2026-12-29T18:02:41.078741Z",
  "sources": {
   "bls": "ok",
   "fomc": "ok"
@@ -155,6 +155,12 @@
    "importance": 2,
    "source": "bls.gov",
    "detail": "Producer Price Index"
+  },
+  {
+   "time_utc": "2027-04-28T18:00:00Z",
+   "name": "FOMC rate decision",
+   "importance": 3,
+   "source": "federalreserve.gov"
   }
  ],
  "_comment": "ملف مولّد تلقائياً من bls.gov و federalreserve.gov — لا تعدّله يدوياً؛ أضف أحداثك في config/calendar.json"
