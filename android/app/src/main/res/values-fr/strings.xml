@@ -1493,8 +1493,8 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="vw_updating_day">Le prix a dépassé l’autre niveau. Sur cet horizon la prévision est décidée une fois par jour, à la clôture — la nouvelle arrive à %1$s.</string>
     <string name="vw_grade_a">★ Prévision forte</string>
     <string name="vw_grade_c">Prévision faible — mieux vaut attendre</string>
-    <string name="vw_grade_pct">Taux de réussite %1$d%%</string>
-    <string name="vw_grade_pct_c">Taux de réussite de %1$d%% seulement</string>
+    <string name="vw_grade_pct">Chance de l’atteindre %1$d%%</string>
+    <string name="vw_grade_pct_c">Chance de l’atteindre : %1$d%% seulement</string>
     <string name="h2_grade_a">★ forte %1$d%%</string>
     <string name="h2_grade_c">faible</string>
     <string name="bb_title">Meilleure opportunité d’achat</string>
@@ -1646,12 +1646,12 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="vw_hit_frame">✓ La prévision %1$s s’est réalisée : le prix a atteint le niveau</string>
     <string name="vw_big_down">⚠️ La tendance de fond est baissière</string>
     <string name="vw_big_down_sub">Prévision du mois : baisse vers %1$s\nAcheter ici va contre la tendance ; le prix peut continuer à baisser.</string>
-    <string name="vw_success">Taux de réussite %1$d %%</string>
+    <string name="vw_success">Chance de l’atteindre %1$d %%</string>
     <string name="vw_success_after">Monte à %1$s après l’achat</string>
     <string name="vw_success_before">Atteint %1$s, puis monte à %2$s</string>
     <string name="vw_t_cash" formatted="false">Liquidités</string>
     <string name="vw_t_hold" formatted="false">Détenteur</string>
-    <string name="vw_c_success" formatted="false">Réussite</string>
+    <string name="vw_c_success" formatted="false">Chance d’y arriver</string>
     <string name="vw_c_sell" formatted="false">Zone de vente</string>
     <string name="vw_c_exit" formatted="false">Sortie à −5 %</string>
     <string name="vw_c_rebuy" formatted="false">Racheter à</string>
@@ -2597,4 +2597,10 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="nr_hold" formatted="false">Conservez — le prix est près du support</string>
     <string name="nr_wait" formatted="false">Attendez %1$s — encore %2$s</string>
     <string name="nr_hold_sub" formatted="false">Il ne reste que %1$s jusqu’au support : vendre pour racheter plus bas n’en vaut pas la peine.</string>
+    <string name="vw_chance_first" formatted="false">Chance d’atteindre %1$s avant %2$s : %3$s</string>
+    <string name="dr_title" formatted="false">Le prix s’est éloigné depuis la prévision — attendez</string>
+    <string name="dr_sub" formatted="false">Le prix était à %1$s lors de la prévision, il est à %2$s : le pourcentage n’est plus valable.</string>
+    <string name="dr_target" formatted="false">Prévu</string>
+    <string name="dr_cancel" formatted="false">Prévision changée à</string>
+    <string name="wb_drift" formatted="false">Attendez — le prix s’est éloigné</string>
 </resources>

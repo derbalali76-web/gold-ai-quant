@@ -1603,8 +1603,8 @@
     <string name="vw_updating_day">تجاوز السعر المستوى الآخر. في هذا الإطار يُقرَّر التوقع مرة في اليوم عند إغلاق اليوم — يصدر الجديد الساعة %1$s.</string>
     <string name="vw_grade_a">★ توقع قوي</string>
     <string name="vw_grade_c">توقع ضعيف — الأفضل الانتظار</string>
-    <string name="vw_grade_pct">نسبة النجاح %1$d%%</string>
-    <string name="vw_grade_pct_c">نسبة النجاح %1$d%% فقط</string>
+    <string name="vw_grade_pct">احتمال الوصول %1$d%%</string>
+    <string name="vw_grade_pct_c">احتمال الوصول %1$d%% فقط</string>
     <string name="h2_grade_a">★ قوي %1$d%%</string>
     <string name="h2_grade_c">ضعيف</string>
     <string name="bb_title">أفضل فرصة شراء</string>
@@ -1756,12 +1756,12 @@
     <string name="vw_hit_frame">✓ تحقّق توقع %1$s: نزل السعر إلى المستوى</string>
     <string name="vw_big_down">⚠️ الاتجاه الأكبر نازل</string>
     <string name="vw_big_down_sub">توقع الشهر: هبوط نحو %1$s\nالشراء هنا عكس الاتجاه، وقد يكمل السعر نزوله.</string>
-    <string name="vw_success">نسبة النجاح %1$d%%</string>
+    <string name="vw_success">احتمال الوصول %1$d%%</string>
     <string name="vw_success_after">يصعد إلى %1$s بعد الشراء</string>
     <string name="vw_success_before">يصل إلى %1$s ثم يصعد إلى %2$s</string>
     <string name="vw_t_cash" formatted="false">سيولة</string>
     <string name="vw_t_hold" formatted="false">أصل</string>
-    <string name="vw_c_success" formatted="false">نسبة النجاح</string>
+    <string name="vw_c_success" formatted="false">احتمال الوصول</string>
     <string name="vw_c_sell" formatted="false">منطقة البيع</string>
     <string name="vw_c_exit" formatted="false">اخرج عند −5%</string>
     <string name="vw_c_rebuy" formatted="false">أعد الشراء عند</string>
@@ -2597,4 +2597,10 @@
     <string name="nr_hold" formatted="false">احتفظ — السعر قرب الدعم</string>
     <string name="nr_wait" formatted="false">انتظر %1$s — بقي %2$s</string>
     <string name="nr_hold_sub" formatted="false">بقي %1$s فقط حتى الدعم: البيع الآن للشراء أدنى لا يستحق.</string>
+    <string name="vw_chance_first" formatted="false">احتمال الوصول إلى %1$s قبل %2$s: %3$s</string>
+    <string name="dr_title" formatted="false">ابتعد السعر عن وقت التوقع — انتظر</string>
+    <string name="dr_sub" formatted="false">كان السعر %1$s عند التوقع وهو الآن %2$s، فلم تعد النسبة صحيحة.</string>
+    <string name="dr_target" formatted="false">المتوقع</string>
+    <string name="dr_cancel" formatted="false">يتغير التوقع عند</string>
+    <string name="wb_drift" formatted="false">انتظر — ابتعد السعر عن وقت التوقع</string>
 </resources>

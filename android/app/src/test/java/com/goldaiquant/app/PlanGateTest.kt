@@ -98,4 +98,24 @@ class PlanGateTest {
         assertEquals(PlanGate.News.MOVED, PlanGate.news(same, "UP", 3640.0, 3650.0, 3640.0) { null })
         assertEquals(PlanGate.News.FIRST, PlanGate.news(null, "UP", 1.0, 2.0, 1.0) { null })
     }
+
+    /** SOL week, 2026-12-29: «79 %» was said at 60.40 (62.02 against 56.76) and still shown at 58.86. */
+    @Test fun aPercentageThePriceLeftBehindIsNotShown() {
+        val p = plan("UP", 62.02, 56.76).copy(price = 60.40, grade = "A", gradePct = 79, reach = 0.44)
+        fun v(px: Double, hold: Boolean = false, hz: String = "WEEK") = PlanGate.of(p, "SOL", hold, hz, px, false, null, null)
+        assertEquals(V.GO, v(60.40)); assertEquals(V.GO, v(61.0)); assertEquals(V.GO, v(60.36))
+        assertEquals(V.DRIFT, v(58.86)); assertEquals(V.DRIFT, v(58.86, true)); assertTrue(V.DRIFT.wait && PlanGate.unlit(V.DRIFT))
+        assertEquals(null, PlanGate.fresh(p, "WEEK", 58.86).gradePct); assertEquals(null, PlanGate.fresh(p, "WEEK", 58.86).reach)
+        assertEquals(79, PlanGate.fresh(p, "WEEK", 60.40).gradePct)
+        assertEquals(V.STALE, v(56.0))                                               // past the other level: said already
+        // the last closed quarter hour decides, the same on every phone
+        assertEquals(V.GO, PlanGate.of(p, "SOL", false, "WEEK", 58.86, false, closes(60.4), null))
+        // no grade: the week only once the level is no longer the nearer one, the hours never (said again every hour)
+        val n = p.copy(grade = null, gradePct = null)
+        assertEquals(V.GO, PlanGate.of(n, "SOL", false, "WEEK", 59.6, false, null, null)); assertEquals(V.DRIFT, PlanGate.of(n, "SOL", false, "WEEK", 58.86, false, null, null))
+        assertTrue(!PlanGate.drifted(n, "HOURS", 58.86)); assertTrue(!PlanGate.drifted(p.copy(local = true), "WEEK", 58.86))
+        // a buyer waiting for a lower support keeps his level
+        val d = plan("DOWN", 58.0, 64.0).copy(price = 59.0, grade = "A", gradePct = 79)
+        assertEquals(V.GO, PlanGate.of(d, "SOL", false, "WEEK", 61.0, false, null, null)); assertEquals(V.DRIFT, PlanGate.of(d, "SOL", true, "WEEK", 61.0, false, null, null))
+    }
 }
