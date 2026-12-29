@@ -64,7 +64,7 @@ object LedgerPlans {
     /** The buy level once said does not run away when the price comes near it: [p] is the plan of now, [k] the level that stays.
      *  It takes the place of a LOWER buy level, and of any plan once the price is in its zone. Never of a nearer level, of a
      *  rising forecast while the price is still over it, or when the price is through the zone or at the level above. */
-    fun keep(p: Plan?, k: Kept?, price: Double?, gold: Boolean): Plan? {
+    fun keep(p: Plan?, k: Kept?, price: Double?, gold: Boolean, hold: Boolean = false): Plan? {
         val q = k?.plan ?: return p; val lv = q.level ?: return p
         if (p == null || !p.view) return p
         val tol = (if (gold) 15.0 else lv * 0.0065) * 0.1
@@ -73,6 +73,9 @@ object LedgerPlans {
         val lower = p.forecast == "DOWN" && p.level != null && p.level < lv - 1e-6 * lv
         val same = p.forecast == "DOWN" && p.level != null && kotlin.math.abs(p.level - lv) <= 1e-6 * lv
         if (k.touched && price != null && !inZone) return p      // the visit is over
+        // the holder buys back at the same level — his sale stays the recorded one (owner 2026-12-29 «تعارض في الخطة واضح»)
+        if (hold) return if (lower) p.copy(level = lv, buyAt = lv, zoneLow = q.zoneLow, zoneHigh = q.zoneHigh, strength = q.strength,
+            reach = q.reach, bounce = q.bounce, keptSince = q.keptSince) else p
         return if (inZone || lower) q.copy(expires = p.expires, market = p.market, upLevel = p.upLevel)
             else if (same) p.copy(keptSince = q.keptSince) else p
     }
@@ -130,7 +133,7 @@ object LedgerPlans {
     fun current(asset: String, hold: Boolean, nowMs: Long = System.currentTimeMillis(), price: Double? = null,
                 horizon: String = "HOURS", allowLocal: Boolean = true): Plan? {
         val rec = recorded(asset, hold, nowMs, price, horizon).let {
-            if (hold || horizon != "HOURS" || nowMs - fileAt > 90 * 60_000L) it else keep(it, kept[asset], price, asset == "XAU") }
+            if (horizon != "HOURS" || nowMs - fileAt > 90 * 60_000L) it else keep(it, kept[asset], price, asset == "XAU", hold) }
         // 2026-12-10 (owner «نعم»): the record paused for this asset, old or missing → the same rule on the phone
         // a recorded view with no level (e.g. written while the server had no price) is not trusted over the phone's
         // own levels: when the phone finds a level with the same rule, that one is shown (marked «غير مسجَّل»)

@@ -2594,4 +2594,7 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="kp_unrec" formatted="false">Hors du registre public</string>
     <string name="kp_first" formatted="false">Premier contact : %1$s</string>
     <string name="kp_foot" formatted="false">Hors du registre public · pas un conseil financier.</string>
+    <string name="nr_hold" formatted="false">Conservez — le prix est près du support</string>
+    <string name="nr_wait" formatted="false">Attendez %1$s — encore %2$s</string>
+    <string name="nr_hold_sub" formatted="false">Il ne reste que %1$s jusqu’au support : vendre pour racheter plus bas n’en vaut pas la peine.</string>
 </resources>

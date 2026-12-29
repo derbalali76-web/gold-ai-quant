@@ -8,9 +8,9 @@ import kotlin.math.abs
  * cards and «ماذا يقول التحليل؟» read the same answer. Display only: forecasts and the public record are not touched.
  */
 object PlanGate {
-    enum class V { WATCH, BROKEN, HIT, AT, STALE, EVENT, AGAINST, MID, WEAK_HOLD, WEAK_CASH, NO_SUPPORT, CEILING, GO;
+    enum class V { WATCH, BROKEN, HIT, AT, STALE, NEAR, EVENT, AGAINST, MID, WEAK_HOLD, WEAK_CASH, NO_SUPPORT, CEILING, GO;
         /** nothing to do now: a golden strip, no scenario lit */
-        val wait get() = this in setOf(WATCH, STALE, EVENT, AGAINST, MID, WEAK_HOLD, WEAK_CASH, NO_SUPPORT, CEILING) }
+        val wait get() = this in setOf(WATCH, STALE, NEAR, EVENT, AGAINST, MID, WEAK_HOLD, WEAK_CASH, NO_SUPPORT, CEILING) }
 
     /** What every phone knows alike (owner 2026-12-28 «كل هاتف يعطي تقديرا مختلف»): only CLOSED candles, up to the same quarter
      *  hour — no live tick, no memory of what this phone saw before. [m15] = close time (ms) to close. */
@@ -45,10 +45,14 @@ object PlanGate {
         val stale = price != null && ot != null && (if (down) price >= ot else price <= ot)
         // a level that stays: the whole zone is the buy zone, not only the touch of its upper edge (owner 2026-12-29)
         if (!hold && down && !stale && pl.keptSince != null && price != null && price <= lv + tol && price >= (pl.zoneLow ?: lv) - tol) return V.HIT
+        if (hold && down && !stale && pl.keptSince != null && price != null && price <= lv + tol && price >= (pl.zoneLow ?: lv) - tol) return V.AT
         if (broken && !stale) return V.BROKEN
         if (!hold && down && !stale && (at || pl.finished == "TARGET")) return V.HIT
         if (stale) return V.STALE
         if (at) return V.AT
+        // owner 2026-12-29 («تعارض في الخطة واضح», 3597 over a support at 3593: «بيع» for one, «شراء عند 3593» for the other): nearer
+        // than the smallest distance there is nothing to sell for — the holder keeps, the buyer waits, no scenario is lit
+        if (horizon == "HOURS" && down && price != null && price - lv < gap(asset, lv)) return V.NEAR
         if (eventNow && hold == down) return V.EVENT
         if (horizon == "HOURS" && price != null && ot != null) {
             val nz = sig?.noise

@@ -2595,4 +2595,7 @@ It usually bounces %2$d%% — your call</string>
     <string name="kp_unrec" formatted="false">Not in the public record</string>
     <string name="kp_first" formatted="false">First touch: %1$s</string>
     <string name="kp_foot" formatted="false">Not in the public record · not financial advice.</string>
+    <string name="nr_hold" formatted="false">Hold — the price is near the support</string>
+    <string name="nr_wait" formatted="false">Wait for %1$s — %2$s to go</string>
+    <string name="nr_hold_sub" formatted="false">Only %1$s down to the support: selling now to buy back lower is not worth it.</string>
 </resources>

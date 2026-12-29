@@ -39,4 +39,28 @@ class KeptLevelTest {
         assertTrue(p.keptRecorded); assertEquals(k.plan.keptSince, p.keptSince); assertEquals(9, p.seq)
     }
     @Test fun anOldFileHasNone() = assertTrue(LedgerPlans.parseKept("{}").isEmpty())
+
+    /** owner 2026-12-29 «تعارض في الخطة واضح»: 3597.56 over 3593.37 — the holder read «منطقة بيع», the buyer «شراء عند 3593». */
+    @Test fun soNearTheSupportNobodySells() {
+        val p = plan("DOWN", 3593.37, 3634.87)
+        fun v(hold: Boolean, px: Double) = PlanGate.of(p, "XAU", hold, "HOURS", px, false, null, null)
+        for (h in listOf(true, false)) { assertEquals(PlanGate.V.NEAR, v(h, 3597.56)); assertNotEquals(PlanGate.V.NEAR, v(h, 3611.0)) }
+        assertTrue(PlanGate.V.NEAR.wait); assertEquals(PlanGate.V.AT, v(true, 3594.0)); assertEquals(PlanGate.V.HIT, v(false, 3594.0))
+    }
+    @Test fun theHolderReadsTheSameLevel() {
+        val s = LedgerPlans.keep(plan("DOWN", 3575.65, 3626.0).copy(kind = SimpleAdvice.Kind.SELL_REBUY, sellAt = 3594.5), k, 3594.5, true, true)!!
+        assertEquals(3589.38, s.level!!, 1e-9); assertEquals(3589.38, s.buyAt!!, 1e-9); assertEquals(SimpleAdvice.Kind.SELL_REBUY, s.kind)
+        assertEquals(9, s.seq); assertTrue(s.keptRecorded); assertEquals(PlanGate.V.NEAR, PlanGate.of(s, "XAU", true, "HOURS", 3594.5, false, null, null))
+        assertEquals(PlanGate.V.AT, PlanGate.of(s, "XAU", true, "HOURS", 3585.0, false, null, null))
+        assertEquals("UP", LedgerPlans.keep(plan("UP", 3613.0, 3575.0), k, 3588.0, true, true)!!.forecast)
+    }
+    @Test fun theZoneOfThePlanIsOnTheMap() {
+        val m = ZoneMap.build(listOf(ZoneMap.Item(3602.0, 3602.0, "HOURS", 3, false), ZoneMap.Item(3572.0, 3572.0, "HOURS", 3, false),
+            ZoneMap.Item(3586.0, 3586.0, "WEEK", 3, false)), 3597.5, 10.0)
+        val w = ZoneMap.withPlan(m, 3582.4, 3593.4, true, "STRONG", 3597.5)
+        assertEquals(3593.4, w.downTrigger!!.high, 1e-9); assertEquals(listOf("HOURS", "WEEK"), w.downTrigger!!.frames)
+        assertTrue(w.downNext!!.high < 3575); assertEquals(m.upTrigger, w.upTrigger); assertEquals(m.below.size, w.below.size)
+        val i = ZoneMap.withPlan(m, 3582.4, 3593.4, true, "STRONG", 3590.0)
+        assertEquals(i.inside, i.downTrigger); assertFalse(i.inside in i.above)
+    }
 }

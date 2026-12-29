@@ -2594,4 +2594,7 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="kp_unrec" formatted="false">Fora do registro público</string>
     <string name="kp_first" formatted="false">Primeiro toque: %1$s</string>
     <string name="kp_foot" formatted="false">Fora do registro público · não é aconselhamento financeiro.</string>
+    <string name="nr_hold" formatted="false">Mantenha — o preço está perto do suporte</string>
+    <string name="nr_wait" formatted="false">Aguarde %1$s — faltam %2$s</string>
+    <string name="nr_hold_sub" formatted="false">Faltam só %1$s até o suporte: vender para recomprar mais abaixo não compensa.</string>
 </resources>

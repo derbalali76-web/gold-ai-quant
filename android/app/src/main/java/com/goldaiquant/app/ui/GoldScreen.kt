@@ -394,7 +394,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                         val fcNow = com.goldaiquant.app.LedgerPlans.current(s.asset, s.position == "HOLD", System.currentTimeMillis(),
                             s.live[s.asset]?.price ?: d.quote, card.horizon)?.takeIf { it.view && it.level != null }?.forecast
                         // owner 2026-12-21 (mockup «نعم»): zones of every frame — the scenarios and «خريطة المناطق»
-                        val zm = zoneMapOf(d, shownPx(s, d), s.asset)
+                        val zm = homeMap(d, shownPx(s, d), s.asset, s.position == "HOLD", card.horizon)
                         H2ScenarioPair(x, forecast = if (gate?.wait == true) "WAIT" else fcNow, zm = zm, asset = s.asset) { up -> sheet = Sheet.ScenarioSheetOf(up) }
                         PriceBetweenCard(zm, s.asset, shownPx(s, d), Modifier.fillMaxWidth().weight(1f).heightIn(min = 104.dp)) {
                             sheet = Sheet.ZoneAll
@@ -491,7 +491,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             Text(sh.text, color = TextMain, fontSize = 15.sp, lineHeight = 22.sp)
         }
         Sheet.JournalSheet -> JournalDialog(s) { sheet = null }
-        Sheet.ZoneAll -> if (d != null) ZoneMapDialog(zoneMapOf(d, shownPx(s, d), s.asset), s.asset, shownPx(s, d)) { sheet = null }
+        Sheet.ZoneAll -> if (d != null) ZoneMapDialog(homeMap(d, shownPx(s, d), s.asset, s.position == "HOLD", card?.horizon ?: "HOURS"), s.asset, shownPx(s, d)) { sheet = null }
         Sheet.LevelsAll -> if (d != null && card != null) LevelsSheet(h2View(card, s, d), s, s.live[s.asset]?.price ?: d.quote,
             onBell, onLevel = { l, sup -> sheet = Sheet.LevelSheet(l, sup) }) { sheet = null }
         null -> Unit

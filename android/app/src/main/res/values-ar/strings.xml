@@ -2594,4 +2594,7 @@
     <string name="kp_unrec" formatted="false">غير مسجَّلة في السجل</string>
     <string name="kp_first" formatted="false">أول لمس: %1$s</string>
     <string name="kp_foot" formatted="false">غير مسجَّلة في السجل · ليست نصيحة مالية.</string>
+    <string name="nr_hold" formatted="false">احتفظ — السعر قرب الدعم</string>
+    <string name="nr_wait" formatted="false">انتظر %1$s — بقي %2$s</string>
+    <string name="nr_hold_sub" formatted="false">بقي %1$s فقط حتى الدعم: البيع الآن للشراء أدنى لا يستحق.</string>
 </resources>

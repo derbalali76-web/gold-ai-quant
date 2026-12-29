@@ -503,6 +503,17 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
             return@Column
         }
+        // owner 2026-12-29 (mockup «نعم»): so near the support a sale has no room left — keep. The buyer's card below says «انتظر».
+        if (v == GateV.NEAR && hold && price != null) {
+            Text(stringResource(R.string.nr_hold), color = WaitGold, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
+                lineHeight = 26.sp)
+            Text(stringResource(R.string.nr_hold_sub, leftText(asset, price, lv)), color = TextMain, fontSize = 14.sp, textAlign = TextAlign.Center, lineHeight = 21.sp)
+            LevelZone(pl, lv, OppGreen, 30, true, true)
+            pl.other?.let { Text(stringResource(R.string.vw_weak_up_cancel, f(it)), color = Color(0xFF9FD8B0), fontSize = 13.sp,
+                textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp)) }
+            Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
+            return@Column
+        }
         if (v == GateV.STALE) {
             Text(stringResource(R.string.vw_updating), color = WaitGold, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center)
@@ -629,6 +640,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
             return@Column
         }
         val (title, col) = when {
+            !hold && down && v == GateV.NEAR && price != null -> stringResource(R.string.nr_wait, f(lv), leftText(asset, price, lv)) to WaitGold
             !hold && down -> stringResource(R.string.vw_wait_below) to WaitGold   // owner 2026-12-24: not «لا منطقة واضحة» over a zone
             !hold && against -> stringResource(R.string.vw_against_buy) to WaitGold   // 2026-12-11: buying against the trend
             !hold -> stringResource(R.string.vw_buy_now) to OppGreen
