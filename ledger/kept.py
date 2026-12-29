@@ -8,7 +8,7 @@ recorded ideas and «صفقاتنا» (record-1.3, frozen) are not touched: this
 
   START  a recorded cash «اشترِ عند X» (VIEW WAIT_DIP). Another one replaces it only when its level is HIGHER (nearer).
   END    the price closed back over it after touching it, went under its zone, reached its other level, or 24 open hours.
-  AGAIN  not the same level (within a third of the target distance: gold 5 USD) for 24 open hours after a touch.
+  AGAIN  not the same level (within a third of the target distance: gold 5 USD) for 6 open hours after a touch.
 """
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ from typing import Optional
 
 ASSETS = ("XAU", "SOL")
 HOURS = 24
+AGAIN = 6                     # as the record's «same call»; 24 at first: 3593 was not held on 2026-12-29 because 3595 had been touched the day before
 LOOK = timedelta(days=6)      # replayed from the record at every run: no state of its own
 
 
@@ -44,7 +45,7 @@ def replay(a: str, ideas: list, bars: list, now: datetime) -> Optional[dict]:
                 or e["seq"] in over:
             return
         lv = float(lv)
-        if any(n - m < HOURS and abs(lv - w) < step_of(a, w) / 3 for m, w in used):
+        if any(n - m < AGAIN and abs(lv - w) < step_of(a, w) / 3 for m, w in used):
             return
         if k is not None and lv <= k["level"] * (1 + 1e-6):
             return

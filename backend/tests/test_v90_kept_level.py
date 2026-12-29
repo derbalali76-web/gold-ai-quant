@@ -68,3 +68,9 @@ def test_gold_and_sol_only_and_a_broken_run_never_stops_the_record(tmp_path):
     assert kept.ASSETS == ("XAU", "SOL")
     i = [idea(1, 0, "WAIT_DIP", 100.0, 110.0, a="BTC")]
     assert kept.build(i, lambda x: [], T0 + timedelta(hours=1)) == {}
+
+
+def test_a_touch_of_yesterday_does_not_free_the_level_of_today():      # 29 December: 3593 → 3575 at 3594
+    i = [idea(1, 0, "WAIT_DIP", 3595.51, 3640), idea(2, 12, "WAIT_DIP", 3593.37, 3640), idea(3, 16, "WAIT_DIP", 3575.65, 3621)]
+    bs = bars([FAR, (3598, 3599, 3594, 3595), (3595, 3606, 3595, 3605)] + [(3612, 3616, 3606, 3611)] * 13 + [(3611, 3612, 3594.5, 3595)])
+    assert run(i, bs, 17)["level"] == 3593.37
