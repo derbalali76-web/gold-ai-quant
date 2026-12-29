@@ -399,7 +399,7 @@ internal fun H2TrendBar(x: H2View, asset: String? = null, price: Double? = null,
             CoordBar(if (fall) cp.copy(act = CAct.SELL_NOW, short = true) else cp, asset, onClick); return }
     // 2026-12-10 (owner: «الاتجاه الحالي هابط لكن ماذا افعل يقول اشتر الان»; research/trend_vs_near: the nearer-level
     // forecast beat the trend on every frame, 57–63 % vs 54–56 %): the strip shows the SAME forecast as «ماذا أفعل؟».
-    val pl0 = asset?.let { com.goldaiquant.app.LedgerPlans.current(it, false, System.currentTimeMillis(), price, x.c.horizon) }
+    val pl0 = asset?.let { com.goldaiquant.app.LedgerPlans.current(it, hold, System.currentTimeMillis(), price, x.c.horizon) }
         ?.takeIf { it.view }
     val pl = pl0?.takeIf { it.forecast != null && it.level != null }
     if (pl != null) { ForecastBar(pl, x.c.horizon, price, onClick); return }

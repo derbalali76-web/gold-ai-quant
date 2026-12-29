@@ -2588,4 +2588,10 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="sch_t_m_from">de %1$s</string>
     <string name="sch_t_m_add">+ Adicionar</string>
     <string name="sch_t_m_min">Escolha pelo menos duas estratégias válidas para este ativo e período.</string>
+    <string name="kp_in" formatted="false">🎯 O preço está na zona de compra</string>
+    <string name="kp_since" formatted="false">Fixa desde %1$s</string>
+    <string name="kp_left" formatted="false">faltam %1$s</string>
+    <string name="kp_unrec" formatted="false">Fora do registro público</string>
+    <string name="kp_first" formatted="false">Primeiro toque: %1$s</string>
+    <string name="kp_foot" formatted="false">Fora do registro público · não é aconselhamento financeiro.</string>
 </resources>

@@ -2589,4 +2589,10 @@ It usually bounces %2$d%% — your call</string>
     <string name="sch_t_m_from">of %1$s</string>
     <string name="sch_t_m_add">+ Add</string>
     <string name="sch_t_m_min">Choose at least two strategies that work on this asset and frame.</string>
+    <string name="kp_in" formatted="false">🎯 The price is in the buy zone</string>
+    <string name="kp_since" formatted="false">Fixed since %1$s</string>
+    <string name="kp_left" formatted="false">%1$s to go</string>
+    <string name="kp_unrec" formatted="false">Not in the public record</string>
+    <string name="kp_first" formatted="false">First touch: %1$s</string>
+    <string name="kp_foot" formatted="false">Not in the public record · not financial advice.</string>
 </resources>

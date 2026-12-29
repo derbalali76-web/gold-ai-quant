@@ -439,7 +439,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                 !hold && ev == "N" -> R.string.tr_buy_now_t; !hold -> R.string.tr_buy_at_t
                 ev == "N" -> R.string.tr_sell_now_t; else -> R.string.tr_sell_at_t }, name, f(entry))
             val body = ctx.getString(if (hold) R.string.tr_sell_b else R.string.tr_buy_b, f(price), f(tgt)) +
-                "\n" + ctx.getString(R.string.tr_foot)
+                "\n" + ctx.getString(if (p.keptRecorded) R.string.tr_foot else R.string.kp_foot)
             val open = PendingIntent.getActivity(applicationContext, 12,
                 Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
                 PendingIntent.FLAG_IMMUTABLE)

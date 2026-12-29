@@ -21,7 +21,9 @@ object LedgerPlans {
                     val strength: String? = null, val local: Boolean = false, val edge: String? = null,
                     val grade: String? = null, val gradePct: Int? = null,
                     // owner 2026-12-23 (mockup «نعم»): the level's whole zone, display only; level = its first-touch edge
-                    val zoneLow: Double? = null, val zoneHigh: Double? = null) {
+                    val zoneLow: Double? = null, val zoneHigh: Double? = null,
+                    // owner 2026-12-29: a buy level that stays (see [keep]) — since when, and whether the record waits there too
+                    val keptSince: Long? = null, val keptRecorded: Boolean = true) {
         /** beginner-ideas-1.1 (owner 2026-12-09 «تناغم»): one forecast per asset, the same level for cash and holder. */
         val view: Boolean get() = rule == "VIEW-1.1"
         val trend: Boolean get() = rule == "TREND-0.9"
@@ -32,6 +34,9 @@ object LedgerPlans {
     }
 
     @Volatile private var plans: Map<String, Plan> = emptyMap()
+    /** owner 2026-12-29 («التطبيق يلاحق السعر»): gold and SOL — the buy level once said, written by ledger/kept.py. */
+    data class Kept(val plan: Plan, val touched: Boolean)
+    @Volatile private var kept: Map<String, Kept> = emptyMap()
     @Volatile private var fileAt: Long = 0L
     @Volatile private var fetchedAt: Long = 0L
     /** 2026-12-10: assets whose server analysis is blocked right now (data-quality gate): no forecast, and the app
@@ -41,6 +46,36 @@ object LedgerPlans {
     fun parsePaused(body: String): Set<String> = try {
         JSONObject(body).optJSONObject("paused")?.keys()?.asSequence()?.toSet().orEmpty()
     } catch (e: Exception) { emptySet() }
+
+    fun parseKept(body: String): Map<String, Kept> = try {
+        val o = JSONObject(body).optJSONObject("kept")
+        o?.keys()?.asSequence()?.associateWith { a ->
+            val x = o.getJSONObject(a)
+            fun d(k: String) = if (x.has(k) && !x.isNull(k)) x.getDouble(k) else null
+            val lv = x.getDouble("level"); val at = java.time.Instant.parse(x.getString("at")).toEpochMilli()
+            Kept(Plan(x.getInt("seq"), at, SimpleAdvice.Kind.WAIT_DIP, d("price"), lv, if (a == "XAU") lv + 15.0 else lv * 1.0065,
+                d("invalid"), Long.MAX_VALUE, null, "VIEW-1.1", side = "BUY", forecast = "DOWN", level = lv, other = d("other"),
+                reach = d("reach"), bounce = d("bounce"), strength = x.optString("strength").ifBlank { null }?.takeIf { it != "null" },
+                zoneLow = d("zone_low"), zoneHigh = d("zone_high"), keptSince = at, keptRecorded = x.optBoolean("recorded")),
+                x.optBoolean("touched"))
+        }.orEmpty()
+    } catch (e: Exception) { emptyMap() }
+
+    /** The buy level once said does not run away when the price comes near it: [p] is the plan of now, [k] the level that stays.
+     *  It takes the place of a LOWER buy level, and of any plan once the price is in its zone. Never of a nearer level, of a
+     *  rising forecast while the price is still over it, or when the price is through the zone or at the level above. */
+    fun keep(p: Plan?, k: Kept?, price: Double?, gold: Boolean): Plan? {
+        val q = k?.plan ?: return p; val lv = q.level ?: return p
+        if (p == null || !p.view) return p
+        val tol = (if (gold) 15.0 else lv * 0.0065) * 0.1
+        if (price != null && (price < (q.zoneLow ?: lv) - tol || (q.other != null && price >= q.other))) return p
+        val inZone = price != null && price <= lv + tol
+        val lower = p.forecast == "DOWN" && p.level != null && p.level < lv - 1e-6 * lv
+        val same = p.forecast == "DOWN" && p.level != null && kotlin.math.abs(p.level - lv) <= 1e-6 * lv
+        if (k.touched && price != null && !inZone) return p      // the visit is over
+        return if (inZone || lower) q.copy(expires = p.expires, market = p.market, upLevel = p.upLevel)
+            else if (same) p.copy(keptSince = q.keptSince) else p
+    }
 
     fun parse(body: String): Pair<Long, Map<String, Plan>>? = try {
         val o = JSONObject(body)
@@ -85,7 +120,7 @@ object LedgerPlans {
             try {
                 if (c.responseCode == 200) {
                     val body = c.inputStream.bufferedReader().use { it.readText() }
-                    parse(body)?.let { (at, p) -> fileAt = at; plans = p; pausedSet = parsePaused(body) }
+                    parse(body)?.let { (at, p) -> fileAt = at; plans = p; pausedSet = parsePaused(body); kept = parseKept(body) }
                 }
             } finally { c.disconnect() }
         } catch (e: Exception) { }
@@ -94,7 +129,8 @@ object LedgerPlans {
     /** The recorded plan for this asset and side, if the file is recent (≤ 90 min) and the plan is still running. */
     fun current(asset: String, hold: Boolean, nowMs: Long = System.currentTimeMillis(), price: Double? = null,
                 horizon: String = "HOURS", allowLocal: Boolean = true): Plan? {
-        val rec = recorded(asset, hold, nowMs, price, horizon)
+        val rec = recorded(asset, hold, nowMs, price, horizon).let {
+            if (hold || horizon != "HOURS" || nowMs - fileAt > 90 * 60_000L) it else keep(it, kept[asset], price, asset == "XAU") }
         // 2026-12-10 (owner «نعم»): the record paused for this asset, old or missing → the same rule on the phone
         // a recorded view with no level (e.g. written while the server had no price) is not trusted over the phone's
         // own levels: when the phone finds a level with the same rule, that one is shown (marked «غير مسجَّل»)

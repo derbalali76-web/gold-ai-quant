@@ -2588,4 +2588,10 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="sch_t_m_from">de %1$s</string>
     <string name="sch_t_m_add">+ Añadir</string>
     <string name="sch_t_m_min">Elige al menos dos estrategias válidas para este activo y marco.</string>
+    <string name="kp_in" formatted="false">🎯 El precio está en la zona de compra</string>
+    <string name="kp_since" formatted="false">Fija desde %1$s</string>
+    <string name="kp_left" formatted="false">faltan %1$s</string>
+    <string name="kp_unrec" formatted="false">Fuera del registro público</string>
+    <string name="kp_first" formatted="false">Primer toque: %1$s</string>
+    <string name="kp_foot" formatted="false">Fuera del registro público · no es asesoría financiera.</string>
 </resources>

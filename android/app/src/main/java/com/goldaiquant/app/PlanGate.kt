@@ -43,6 +43,8 @@ object PlanGate {
         val at = price != null && abs(price - lv) <= tol
         val broken = price != null && (if (down) price < lv - tol else price > lv + tol)
         val stale = price != null && ot != null && (if (down) price >= ot else price <= ot)
+        // a level that stays: the whole zone is the buy zone, not only the touch of its upper edge (owner 2026-12-29)
+        if (!hold && down && !stale && pl.keptSince != null && price != null && price <= lv + tol && price >= (pl.zoneLow ?: lv) - tol) return V.HIT
         if (broken && !stale) return V.BROKEN
         if (!hold && down && !stale && (at || pl.finished == "TARGET")) return V.HIT
         if (stale) return V.STALE

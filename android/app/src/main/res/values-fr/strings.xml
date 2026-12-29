@@ -2588,4 +2588,10 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="sch_t_m_from">sur %1$s</string>
     <string name="sch_t_m_add">+ Ajouter</string>
     <string name="sch_t_m_min">Choisissez au moins deux stratégies valables pour cet actif et cette période.</string>
+    <string name="kp_in" formatted="false">🎯 Le prix est dans la zone d’achat</string>
+    <string name="kp_since" formatted="false">Fixe depuis %1$s</string>
+    <string name="kp_left" formatted="false">encore %1$s</string>
+    <string name="kp_unrec" formatted="false">Hors du registre public</string>
+    <string name="kp_first" formatted="false">Premier contact : %1$s</string>
+    <string name="kp_foot" formatted="false">Hors du registre public · pas un conseil financier.</string>
 </resources>

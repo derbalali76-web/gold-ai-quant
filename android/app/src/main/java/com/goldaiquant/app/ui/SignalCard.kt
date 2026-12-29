@@ -473,8 +473,9 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         // reached) — the forecast came true, a warning when the month forecast still falls, ONE success figure, the exits
         if (v == GateV.HIT) {
             Text(stringResource(R.string.vw_hit_frame, horizonName(horizon)), color = WaitGold, fontSize = 12.sp, textAlign = TextAlign.Center)
-            Text(stringResource(R.string.vw_at_buy), color = WaitGold, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+            Text(stringResource(if (pl.keptSince != null) R.string.kp_in else R.string.vw_at_buy), color = if (pl.keptSince != null) OppGreen else WaitGold, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
             LevelZone(pl, lv, OppGreen, 30, hold, down)
+            KeptLine(pl, asset, price, true)
             if (horizon != "MONTH") BigDownWarning(asset, hold, price)
             NumRow(com.goldaiquant.app.TradeDuration.of(pl.strength).d1, listOf(
                 stringResource(R.string.vw_c_sell) to Pair(ltr(Assets.fmtLike(sellTarget(asset, lv), lv)), Color(0xFF9FD8B0)),
@@ -537,8 +538,9 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
                 Chance(stringResource(R.string.vw_mid_buy), f(minOf(lv, ot)), OppGreen)
                 Chance(stringResource(R.string.vw_mid_sell), f(maxOf(lv, ot)), OppRed)
             }
+            KeptLine(pl, asset, price, false)
             // owner 2026-12-28 («نعم»): the home map shows nearer zones than these two prices — say why
-            if (price != null && tooNearOf(asset, horizon, price, null) != null) Text(stringResource(R.string.vw_far_note,
+            if (pl.keptSince == null && price != null && tooNearOf(asset, horizon, price, null) != null) Text(stringResource(R.string.vw_far_note,
                 gapText(asset, horizon, price)), color = TextDim, fontSize = 12.sp, textAlign = TextAlign.Center, lineHeight = 17.sp,
                 modifier = Modifier.padding(top = 4.dp))
             Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp))
@@ -651,6 +653,7 @@ internal fun ViewCard(pl: LedgerPlans.Plan, asset: String, hold: Boolean, price:
         }
         sub?.let { Text(it, color = TextMain, fontSize = 14.sp) }
         LevelZone(pl, lv, if (hold && down) OppRed else OppGreen, 30, hold, down)
+        KeptLine(pl, asset, price, false)
         // owner 2026-12-21 (screenshot): a weak forecast says «الأفضل الانتظار» — no «فالآن أفضل» under it
         if (hold && down && pl.grade != "C") Text(stringResource(R.string.vw_sell_now_better), color = TextMain, fontSize = 14.sp, textAlign = TextAlign.Center)
         // owner 2026-12-20 (mockup «نعم», no scrolling): one row — «نسبة النجاح» and the prices that matter for this choice
@@ -700,8 +703,26 @@ internal fun LevelZone(pl: LedgerPlans.Plan, lv: Double, color: Color, size: Int
     Text(ltr(Assets.fmtLike(lo, lv) + " – " + Assets.fmtLike(hi, lv)), color = color, fontSize = (size - 6).sp,
         fontWeight = FontWeight.Black, maxLines = 1)
     val rec = !hold && down      // the cash buy is the one «صفقاتنا» records
-    Text(stringResource(if (rec) R.string.vw_zone_buy_at else R.string.vw_zone_sell_at, ltr(Assets.fmtLike(lv, lv))),
+    Text(stringResource(if (rec && !pl.keptRecorded) R.string.kp_first else if (rec) R.string.vw_zone_buy_at else R.string.vw_zone_sell_at, ltr(Assets.fmtLike(lv, lv))),
         color = TextDim, fontSize = 12.sp, textAlign = TextAlign.Center)
+}
+
+/** owner 2026-12-29 (mockup «نعم»): the buy level that stays — since when, how far the price is, and «not recorded» when the
+ *  frozen public record waits lower. */
+@Composable
+private fun KeptLine(pl: LedgerPlans.Plan, asset: String, price: Double?, inZone: Boolean) {
+    val since = pl.keptSince ?: return; val lv = pl.level ?: return
+    val z = java.time.ZoneId.systemDefault(); val t = java.time.Instant.ofEpochMilli(since).atZone(z)
+    val hm = java.time.format.DateTimeFormatter.ofPattern(if (t.toLocalDate() == java.time.LocalDate.now(z)) "HH:mm" else "dd/MM HH:mm")
+    val left = price?.let { it - lv }?.takeIf { !inZone && it > 0 }?.let {
+        ltr(if (asset == "XAU") String.format(java.util.Locale.US, "%.0f$", maxOf(1.0, it)) else String.format(java.util.Locale.US, "%.2f%%", it / price * 100)) }
+    val s = RoundedCornerShape(10.dp)
+    Column(Modifier.fillMaxWidth().padding(top = 6.dp).background(WaitGold.copy(alpha = 0.10f), s).border(1.dp, WaitGold.copy(alpha = 0.5f), s)
+        .padding(horizontal = 10.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("🔒 " + stringResource(R.string.kp_since, ltr(hm.format(t))) + (left?.let { " · " + stringResource(R.string.kp_left, it) } ?: ""),
+            color = WaitGold, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        if (!pl.keptRecorded) Text(stringResource(R.string.kp_unrec), color = TextDim, fontSize = 12.sp, textAlign = TextAlign.Center)
+    }
 }
 
 /** our-trades-0.4: where the hours buy failed — «اشترِ الآن» at the support under the price (the forecast's other level),

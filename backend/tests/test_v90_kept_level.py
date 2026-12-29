@@ -1,0 +1,70 @@
+"""kept-1.0: the buy level once said does not run away from the price (owner 2026-12-29)."""
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ledger"))
+import kept  # noqa: E402
+
+T0 = datetime(2026, 12, 28, 5, tzinfo=timezone.utc)
+iso = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")  # noqa: E731
+
+
+def idea(seq, h, kind, lv, other, a="XAU", lo=None):
+    t = T0 + timedelta(hours=h, minutes=3)
+    return {"kind": "IDEA", "seq": seq, "recorded_at": iso(t), "data": {
+        "asset": a, "horizon": "HOURS", "mode": "cash", "rule": "VIEW-1.1", "kind": kind, "level": lv, "other": other,
+        "zone_low": lo if lo is not None else lv - 6, "zone_high": lv, "invalid": lv - 12, "strength": "STRONG", "price": lv + 20,
+        "expires": iso(t + timedelta(hours=24))}}
+
+
+def bars(xs, start=0):
+    return [[iso(T0 + timedelta(hours=start + i)), x[0], x[1], x[2], x[3]] for i, x in enumerate(xs)]
+
+
+def run(ideas, bs, h, a="XAU"):
+    return kept.build(ideas, lambda x: bs if x == a else [], T0 + timedelta(hours=h, minutes=5)).get(a)
+
+
+FAR = (3600, 3604, 3596, 3600)
+
+
+def test_the_level_does_not_run_away():      # 28 December: 3589 → 3575 → 3571 while the price came down
+    i = [idea(1, 0, "WAIT_DIP", 3589.38, 3626), idea(2, 1, "WAIT_DIP", 3575.65, 3626), idea(3, 2, "WAIT_DIP", 3571.3, 3612)]
+    k = run(i, bars([FAR, FAR, FAR]), 3)
+    assert k["level"] == 3589.38 and k["seq"] == 1 and not k["touched"] and not k["recorded"]
+
+
+def test_a_nearer_level_replaces_it():
+    i = [idea(1, 0, "WAIT_DIP", 3575.65, 3626), idea(2, 1, "WAIT_DIP", 3589.38, 3626)]
+    k = run(i, bars([FAR, FAR]), 2)
+    assert k["level"] == 3589.38 and k["recorded"]
+
+
+def test_it_stays_while_the_forecast_turns_up():
+    i = [idea(1, 0, "WAIT_DIP", 3589.38, 3626), idea(2, 1, "BUY_NOW", 3613, 3575)]
+    assert run(i, bars([FAR, FAR]), 2)["level"] == 3589.38
+
+
+def test_touched_then_gone_and_not_said_again_at_once():
+    i = [idea(1, 0, "WAIT_DIP", 3589.38, 3640)]
+    inside = (3595, 3596, 3586, 3588)
+    k = run(i, bars([FAR, inside]), 2)
+    assert k["touched"] and k["level"] == 3589.38            # still in the zone: the card keeps saying so
+    assert run(i, bars([FAR, inside, (3588, 3603, 3587, 3602)]), 3) is None
+    assert run(i + [idea(2, 3, "WAIT_DIP", 3588, 3640)], bars([FAR, inside, (3588, 3603, 3587, 3602), FAR]), 4) is None
+    assert run(i + [idea(2, 3, "WAIT_DIP", 3571, 3640)], bars([FAR, inside, (3588, 3603, 3587, 3602), FAR]), 4)["level"] == 3571
+
+
+def test_ends_under_the_zone_at_the_other_level_and_after_a_day():
+    i = [idea(1, 0, "WAIT_DIP", 3589.38, 3626)]
+    assert run(i, bars([FAR, (3595, 3596, 3570, 3572)]), 2) is None
+    assert run(i, bars([FAR, (3600, 3627, 3599, 3620)]), 2) is None
+    assert run(i, bars([FAR] * 23), 23) is not None
+    assert run(i, bars([FAR] * 26), 26) is None
+
+
+def test_gold_and_sol_only_and_a_broken_run_never_stops_the_record(tmp_path):
+    assert kept.ASSETS == ("XAU", "SOL")
+    i = [idea(1, 0, "WAIT_DIP", 100.0, 110.0, a="BTC")]
+    assert kept.build(i, lambda x: [], T0 + timedelta(hours=1)) == {}

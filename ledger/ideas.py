@@ -830,6 +830,11 @@ def write_plans(repo: Path, now: datetime, lines: list) -> dict:
             "bounce": d.get("bounce"), "strength": d.get("strength"), "edge": d.get("edge"),
             "grade": d.get("grade"), "grade_pct": d.get("grade_pct"),
             "zone_low": d.get("zone_low"), "zone_high": d.get("zone_high")}
+    try:   # owner 2026-12-29 («نعم»): the buy level once said stays — display only, see kept.py
+        import kept
+        out["kept"] = kept.build(lines, lambda x: json.loads((repo / BARS[x]).read_text()) if (repo / BARS[x]).exists() else [], now)
+    except Exception:  # noqa: BLE001 — never holds the record back
+        pass
     (repo / PLANS).write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return out
 
