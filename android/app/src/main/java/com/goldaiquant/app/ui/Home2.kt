@@ -390,7 +390,9 @@ internal fun H2TrendBar(x: H2View, asset: String? = null, price: Double? = null,
     // owner 2026-12-21 (option 1 «الشريط يتبع التبويب»): the coordinated plan is the HOURS plan — on the week and month
     // tabs the strip shows THAT tab's forecast, the same one the scenario glow follows (no «بع الآن» over a glowing ⬆)
     // owner 2026-12-28 («الا ترى تناقض»): the card's verdict comes first — while it says wait, so does the strip
-    if (v != null && v.wait) { WaitBar(v, asset?.let { ceilingOf(it, price) }, onClick); return }
+    if (v != null && v.wait) {
+        val near = if (v == com.goldaiquant.app.PlanGate.V.NEAR && asset != null && price != null) nearText(asset, hold, price) else null
+        WaitBar(v, asset?.let { ceilingOf(it, price) }, near, onClick); return }
     val levelDone = v == com.goldaiquant.app.PlanGate.V.BROKEN || v == com.goldaiquant.app.PlanGate.V.AT
     if (x.c.horizon == "HOURS" && !levelDone) asset?.let { com.goldaiquant.app.Coord.plan(it, hold, System.currentTimeMillis(), price) }
         ?.takeIf { it.act != CAct.NONE || it.ceiling != null }?.let { cp ->
@@ -437,10 +439,23 @@ internal fun H2TrendBar(x: H2View, asset: String? = null, price: Double? = null,
     }
 }
 
+/** So near the support: «احتفظ — السعر قرب الدعم» or «انتظر 3593 — بقي 4$». */
+@Composable
+private fun nearText(asset: String, hold: Boolean, price: Double): String? {
+    if (hold) return stringResource(R.string.nr_hold)
+    val lv = com.goldaiquant.app.LedgerPlans.current(asset, false, System.currentTimeMillis(), price, "HOURS")?.level ?: return null
+    return stringResource(R.string.nr_wait, ltr(lv.p2()), leftText(asset, price, lv))
+}
+
+/** «4$» for gold, «0.31%» for a coin. */
+internal fun leftText(asset: String, price: Double, lv: Double) = ltr(
+    if (asset == "XAU") String.format(java.util.Locale.US, "%.0f$", maxOf(1.0, price - lv))
+    else String.format(java.util.Locale.US, "%.2f%%", (price - lv) / price * 100))
+
 /** «الخطة: انتظر — السعر في المنتصف»: the strip while the card says wait. */
 @Composable
-private fun WaitBar(v: com.goldaiquant.app.PlanGate.V, ceiling: Double?, onClick: () -> Unit) {
-    val txt = com.goldaiquant.app.PlanGate.text(v)?.let { stringResource(it) } ?: when (v) {
+private fun WaitBar(v: com.goldaiquant.app.PlanGate.V, ceiling: Double?, near: String?, onClick: () -> Unit) {
+    val txt = near ?: com.goldaiquant.app.PlanGate.text(v)?.let { stringResource(it) } ?: when (v) {
         com.goldaiquant.app.PlanGate.V.STALE -> stringResource(R.string.vw_updating)
         else -> ceiling?.let { stringResource(R.string.co_ceiling, ltr(it.p2())) } ?: stringResource(R.string.vw_wait)
     }
@@ -969,6 +984,16 @@ internal fun zoneMapOf(d: Decision, px: Double?, asset: String): com.goldaiquant
         runCatching { LiveLevels.reanchor(HorizonModel.card(d, h).levels, px) }.getOrNull() }
     val items = com.goldaiquant.app.ZoneMap.items(lv)
     return if (items.isEmpty()) null else com.goldaiquant.app.ZoneMap.build(items, px, com.goldaiquant.app.ZoneMap.unit(asset == "XAU", d.levels?.atrH1, px))
+}
+
+/** The home map: with the zone of the hours plan that the strip names. */
+internal fun homeMap(d: Decision, px: Double?, asset: String, hold: Boolean, horizon: String): com.goldaiquant.app.ZoneMap.Map? {
+    val m = zoneMapOf(d, px, asset) ?: return null
+    if (horizon != "HOURS" || px == null) return m
+    val pl = com.goldaiquant.app.LedgerPlans.current(asset, hold, System.currentTimeMillis(), px, horizon)?.takeIf { it.view && it.finished == null } ?: return m
+    val lv = pl.level ?: return m; val down = pl.forecast == "DOWN"
+    if (if (down) px < (pl.zoneLow ?: lv) else px > (pl.zoneHigh ?: lv)) return m      // already through it
+    return com.goldaiquant.app.ZoneMap.withPlan(m, pl.zoneLow ?: lv, pl.zoneHigh ?: lv, down, pl.strength, px)
 }
 
 /** Prices in the thousands (gold, BTC, ETH) are shown in whole dollars: with cents a zone did not fit its box (owner 2026-12-27). */

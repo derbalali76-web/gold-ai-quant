@@ -63,6 +63,20 @@ object ZoneMap {
         }
     }
 
+    /** The zone of the plan is on the map too (owner 2026-12-29: «شراء عند 3593» while the nearest support shown was 3578). Zones it
+     *  touches join it; it is the support of a falling forecast and the resistance of a rising one, also with the price inside. */
+    fun withPlan(m: Map, low: Double, high: Double, support: Boolean, strength: String?, price: Double): Map {
+        val all = (m.above + m.below).distinct()
+        val (hit, rest) = all.partition { it.low <= high && it.high >= low }
+        val lo = minOf(low, hit.minOfOrNull { it.low } ?: low); val hi = maxOf(high, hit.maxOfOrNull { it.high } ?: high)
+        val z = Zone(lo, hi, if (hi < price) true else if (lo > price) false else null, ORDER.filter { f -> f == "HOURS" || hit.any { f in it.frames } },
+            maxOf(hit.maxOfOrNull { it.strength } ?: 1, when (strength) { "STRONG" -> 3; "MEDIUM" -> 2; else -> 1 }))
+        val zUp = z.support == false || (z.support == null && !support)
+        val above = rest.filter { it in m.above } + (if (zUp) listOf(z) else emptyList())
+        val below = rest.filter { it in m.below } + (if (zUp) emptyList() else listOf(z))
+        return Map(above.sortedBy { it.low }, if (z.support == null) z else m.inside?.takeIf { it in rest }, below.sortedByDescending { it.high })
+    }
+
     /** [unit] = the usual hourly move (ATR H1); without it 0.2 % of the price. Zones never overlap: levels closer than
      *  0.6 of an hourly move join (a zone spans at most 1.2), each zone gets 0.15 of a move around its levels. */
     fun build(items: List<Item>, price: Double, unit: Double?): Map {

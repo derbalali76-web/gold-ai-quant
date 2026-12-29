@@ -2594,4 +2594,7 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="kp_unrec" formatted="false">Fuera del registro público</string>
     <string name="kp_first" formatted="false">Primer toque: %1$s</string>
     <string name="kp_foot" formatted="false">Fuera del registro público · no es asesoría financiera.</string>
+    <string name="nr_hold" formatted="false">Mantén — el precio está cerca del soporte</string>
+    <string name="nr_wait" formatted="false">Espera %1$s — faltan %2$s</string>
+    <string name="nr_hold_sub" formatted="false">Solo faltan %1$s hasta el soporte: vender para recomprar más abajo no compensa.</string>
 </resources>

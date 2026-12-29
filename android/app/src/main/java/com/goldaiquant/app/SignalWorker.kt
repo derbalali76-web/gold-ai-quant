@@ -426,7 +426,8 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             // [key], so a real one at a near price is not held back by one that was never shown.
             val skip = "tr_skip_${asset}_" + if (hold) "S" else "B"
             if (prefs.getString(skip, null) == "${p.seq}$ev") continue
-            if ((try { gate(prefs, asset, hold, p, price) } catch (e: Exception) { null })?.wait == true) {
+            val v = try { gate(prefs, asset, hold, p, price) } catch (e: Exception) { null }
+            if (v?.wait == true || (hold && ev == "N" && PlanGate.quietSell(v))) {
                 prefs.edit().putString(skip, "${p.seq}$ev").apply(); continue }
             prefs.edit().putString(key, "$entry|$now|${p.seq}$ev").apply()
             val ctx = LanguageStore.wrap(applicationContext, LanguageStore.resolve(applicationContext))
@@ -439,7 +440,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                 !hold && ev == "N" -> R.string.tr_buy_now_t; !hold -> R.string.tr_buy_at_t
                 ev == "N" -> R.string.tr_sell_now_t; else -> R.string.tr_sell_at_t }, name, f(entry))
             val body = ctx.getString(if (hold) R.string.tr_sell_b else R.string.tr_buy_b, f(price), f(tgt)) +
-                "\n" + ctx.getString(if (p.keptRecorded) R.string.tr_foot else R.string.kp_foot)
+                "\n" + ctx.getString(if (hold || p.keptRecorded) R.string.tr_foot else R.string.kp_foot)
             val open = PendingIntent.getActivity(applicationContext, 12,
                 Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
                 PendingIntent.FLAG_IMMUTABLE)
