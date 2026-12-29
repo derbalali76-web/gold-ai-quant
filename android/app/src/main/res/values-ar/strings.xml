@@ -2588,4 +2588,10 @@
     <string name="sch_t_m_from">من %1$s</string>
     <string name="sch_t_m_add">+ أضف</string>
     <string name="sch_t_m_min">اختر استراتيجيتين على الأقل تعملان على هذا الأصل والإطار.</string>
+    <string name="kp_in" formatted="false">🎯 السعر في منطقة الشراء</string>
+    <string name="kp_since" formatted="false">ثابتة منذ %1$s</string>
+    <string name="kp_left" formatted="false">بقي للسعر %1$s</string>
+    <string name="kp_unrec" formatted="false">غير مسجَّلة في السجل</string>
+    <string name="kp_first" formatted="false">أول لمس: %1$s</string>
+    <string name="kp_foot" formatted="false">غير مسجَّلة في السجل · ليست نصيحة مالية.</string>
 </resources>
