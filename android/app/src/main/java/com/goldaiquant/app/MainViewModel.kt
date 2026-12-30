@@ -47,7 +47,8 @@ data class UiState(
     val ctxAt: Long = 0L,  // last refresh of the idea context (bitcoin trend, calendar, crowding, public record)
 ) {
     val trust: Trust? get() = trustAll[asset]
-    val position: String get() = positions[asset] ?: "CASH"
+    // owner 2026-12-30 («نحذف املك اصل املك سيولة»): one answer for everybody; what a phone chose before is not read any more
+    val position: String get() = "CASH"
 }
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {

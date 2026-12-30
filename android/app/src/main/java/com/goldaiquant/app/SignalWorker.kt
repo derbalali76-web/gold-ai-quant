@@ -77,8 +77,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             if (asset in follow) check(prefs, asset, f, pushOn)
             if (asset in follow) try { checkIdea(prefs, asset, f) } catch (e: Exception) { }
             if (asset in follow) try { checkZone(prefs, asset, f) } catch (e: Exception) { }
-            if (asset in follow) try { checkTrades(prefs, asset, f.decision.quote) } catch (e: Exception) { }
-            if (asset in follow) try { checkLevelReach(prefs, asset, f.decision.quote) } catch (e: Exception) { }
+            if (asset in follow) try { LocalView.put(asset, f.decision); checkZones(prefs, asset, f.decision.quote) } catch (e: Exception) { }
             if (!pushOn) checkPriceAlerts(prefs, asset, f)
             try { checkCostNear(prefs, asset, f) } catch (e: Exception) { }
         }
@@ -157,7 +156,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
      *  then one follow-up when it ends (target, failed, expired). See IdeaAlerts. */
     private fun checkIdea(prefs: android.content.SharedPreferences, asset: String, f: Fetched) { synchronized(LOCK) {
         val price = f.decision.quote ?: return
-        val hold = prefs.getString("position_$asset", "CASH") == "HOLD"
+        val hold = false   // owner 2026-12-30: no cash / holder choice any more
         val n = IdeaAlerts.now(f.decision, asset, hold, price, prefs, alert = true) ?: return
         val key = "idea_${asset}_" + if (hold) "H" else "C"
         val ck = "idea_cool_$asset"
@@ -306,7 +305,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
      *  forecast, only while it is fresh (≤ 2 h), at most one every 3 h per asset. */
     private fun checkOpportunity(prefs: android.content.SharedPreferences, asset: String, price: Double?) {
         val now = System.currentTimeMillis()
-        val hold = prefs.getString("position_$asset", "CASH") == "HOLD"
+        val hold = false   // owner 2026-12-30: no cash / holder choice any more
         val p = LedgerPlans.current(asset, hold, now, price, allowLocal = false) ?: return   // alerts: recorded only
         if (!p.view || p.level == null || p.forecast == null || p.finished != null || now - p.at > 2 * 3_600_000L) return
         // nothing to tell when the price is already within the minimum gap of the level (15 USD gold / 0.65 %)
@@ -386,169 +385,65 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         MorningBrief.markSent(prefs)
     }
 
-    /** owner 2026-12-21 «نعم» («اريد اشعارات تصل مع كل فرصة شراء او بيع»): one alert for every trade «صفقاتنا» records
-     *  on the HOURS frame, buy AND sell whatever the user's position: «منطقة شراء الآن» / «منطقة بيع الآن» when the idea
-     *  is new, and the price reaching the waiting buy / sell level. No 3-hour pause; the record's own rule only: no
-     *  second alert at the same price (15 USD gold / 0.65 %) while that trade would still be open (6 h). */
-    private val sigs = HashMap<String, PlanGate.Sig?>()
-
-    /** What «ماذا يقول التحليل؟» says right now about this hours plan (owner 2026-12-28): the same rules, for the notices. */
-    private suspend fun gate(prefs: android.content.SharedPreferences, asset: String, hold: Boolean, p: LedgerPlans.Plan, price: Double): PlanGate.V? {
-        if (asset !in sigs) sigs[asset] = LocalDecision.gateSigFresh(asset)
-        return PlanGate.of(p, asset, hold, "HOURS", price, SimpleAdvice.eventSoon(IdeaCtx.calendar(prefs)) != null, sigs[asset],
-            if (hold) null else Coord.plan(asset, false, System.currentTimeMillis(), price)?.ceiling)
-    }
-
-    private suspend fun checkTrades(prefs: android.content.SharedPreferences, asset: String, price: Double?) {
+    /** One notice when the price ENTERS the buy or the sell zone, for everybody (owner 2026-12-30, mockup «نعم»: «يصل إشعار الشراء
+     *  وإشعار البيع للجميع، كلٌّ عندما يدخل السعر منطقته»): the hours, and the week or month when that tab is the chosen one. The same
+     *  zone is not announced again within 6 hours (hours) or a week. Nothing around a big release, nothing while the price is between
+     *  the zones — trades the frozen record opens there stay in the record without a notice. */
+    private fun checkZones(prefs: android.content.SharedPreferences, asset: String, price: Double?) {
         price ?: return
         val now = System.currentTimeMillis()
-        val gap = { e: Double -> if (asset == "XAU") 15.0 else e * 0.0065 }
-        for (hold in listOf(false, true)) {
-            val p = LedgerPlans.current(asset, hold, now, price, allowLocal = false) ?: continue
-            if (!p.view || p.finished != null) continue
-            val (entry, ev) = when {
-                !hold && p.kind == SimpleAdvice.Kind.BUY_NOW && now - p.at <= 2 * 3_600_000L -> (p.buyAt ?: p.price) to "N"
-                !hold && p.kind == SimpleAdvice.Kind.WAIT_DIP && p.buyAt != null && price <= p.buyAt -> p.buyAt to "L"
-                hold && p.kind == SimpleAdvice.Kind.SELL_REBUY && now - p.at <= 2 * 3_600_000L -> (p.sellAt ?: p.price) to "N"
-                hold && p.kind == SimpleAdvice.Kind.HOLD_SELL_ABOVE && p.sellAt != null && price >= p.sellAt -> p.sellAt to "L"
-                else -> null to ""
-            }
-            entry ?: continue
-            val key = "tr_last_${asset}_" + if (hold) "S" else "B"
+        val event = SimpleAdvice.eventSoon(IdeaCtx.calendar(prefs)) != null
+        for (hz in setOf("HOURS", prefs.getString("horizon", "HOURS") ?: "HOURS")) {
+            val f = NowZones.frame(asset, hz, price, now, allowLocal = false)
+            val st = NowZones.state(f, asset, price, event)
+            val buy = st == NowZones.S.BUY
+            val z = (if (buy) f.buy else if (st == NowZones.S.SELL) f.sell else null) ?: continue
+            val key = "nz_last_${asset}_${hz}_" + if (buy) "B" else "S"
             val last = prefs.getString(key, null)?.split('|')
-            val lastE = last?.getOrNull(0)?.toDoubleOrNull()
-            val lastAt = last?.getOrNull(1)?.toLongOrNull() ?: 0L
-            val lastSeq = last?.getOrNull(2)
-            if (lastSeq == "${p.seq}$ev") continue
-            if (lastE != null && kotlin.math.abs(entry - lastE) < gap(lastE) && now - lastAt < 6 * 3_600_000L) continue
-            // owner 2026-12-28 («اشتر … ثم لحظات قال بع الان», «نعم»): while the card says wait, a new trade is not announced (the
-            // record keeps it). It is not announced late either: the price has left the entry by then. [skip] is apart from
-            // [key], so a real one at a near price is not held back by one that was never shown.
-            val skip = "tr_skip_${asset}_" + if (hold) "S" else "B"
-            if (prefs.getString(skip, null) == "${p.seq}$ev") continue
-            val v = try { gate(prefs, asset, hold, p, price) } catch (e: Exception) { null }
-            if (v?.wait == true || (hold && ev == "N" && PlanGate.quietSell(v))) {
-                prefs.edit().putString(skip, "${p.seq}$ev").apply(); continue }
-            prefs.edit().putString(key, "$entry|$now|${p.seq}$ev").apply()
+            if (NowZones.again(last?.getOrNull(0)?.toDoubleOrNull(), last?.getOrNull(1)?.toLongOrNull(), z.level, asset, hz, now)) continue
             val ctx = LanguageStore.wrap(applicationContext, LanguageStore.resolve(applicationContext))
             if (!ready(ctx)) return
-            val name = ctx.getString(Assets.nameRes(asset))
-            val f = { v: Double -> "\u2066" + Assets.fmt(v, group = true) + "\u2069" }
-            val tgt = if (hold) (if (asset == "XAU") entry - 15.0 else entry * (1 - 0.0065))
-                      else (if (asset == "XAU") entry + 15.0 else entry * 1.0065)
-            val title = ctx.getString(when {
-                !hold && ev == "N" -> R.string.tr_buy_now_t; !hold -> R.string.tr_buy_at_t
-                ev == "N" -> R.string.tr_sell_now_t; else -> R.string.tr_sell_at_t }, name, f(entry))
-            val body = ctx.getString(if (hold) R.string.tr_sell_b else R.string.tr_buy_b, f(price), f(tgt)) +
-                "\n" + ctx.getString(if (hold || p.keptRecorded) R.string.tr_foot else R.string.kp_foot)
-            val open = PendingIntent.getActivity(applicationContext, 12,
-                Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-                PendingIntent.FLAG_IMMUTABLE)
-            val n = NotificationCompat.Builder(applicationContext, CHANNEL)
-                .setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt()).setContentTitle(title)
-                .setContentText(body.lineSequence().first()).setStyle(NotificationCompat.BigTextStyle().bigText(body))
-                .coin(applicationContext, asset).setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
-            NotificationManagerCompat.from(applicationContext).notify(("tr$asset$hold" + p.seq + ev).hashCode(), n)
+            prefs.edit().putString(key, "${z.level}|$now").apply()
+            val iso = { t: String -> "\u2066" + t + "\u2069" }
+            val zone = iso(Assets.fmt(z.lo, group = true) + " – " + Assets.fmt(z.hi, group = true))
+            val frame = if (hz == "HOURS") "" else " · " + ctx.getString(if (hz == "WEEK") R.string.h_week else R.string.h_month)
+            val title = ctx.getString(if (buy) R.string.nz_n_buy else R.string.nz_n_sell, ctx.getString(Assets.nameRes(asset))) + frame
+            val body = ctx.getString(R.string.nz_n_body, iso(Assets.fmt(price, group = true)), zone) + "\n" +
+                ctx.getString(if (hz == "HOURS" && z.recorded) R.string.tr_foot else R.string.kp_foot)
+            post(("nz$asset$hz" + (if (buy) "B" else "S")).hashCode(), asset, title, body)
         }
     }
 
-    /** owner 2026-12-11 (mockup «نعم»): the moment that matters — the price at the forecast's level (buy level, sell
-     *  target, the target reached) or past the other level (the forecast changes). Once per forecast and event, the
-     *  user's chosen frame, recorded forecasts only. */
-    private fun checkLevelReach(prefs: android.content.SharedPreferences, asset: String, price: Double?) {
-        price ?: return
-        val now = System.currentTimeMillis()
-        val hold = prefs.getString("position_$asset", "CASH") == "HOLD"
-        val hz = prefs.getString("horizon", "HOURS") ?: "HOURS"
-        val p = LedgerPlans.current(asset, hold, now, price, hz, allowLocal = false) ?: return
-        val lv = p.level ?: return
-        val fc = p.forecast ?: return
-        if (!p.view) return
-        val down = fc == "DOWN"
-        // 2026-12-13 (owner: «قال وصل إلى 58.35 والسعر 58.15»): the level itself, touched — no nearness band
-        val at = if (down) price <= lv else price >= lv
-        val broke = p.other?.let { o -> if (down) price >= o else price <= o } ?: false
-        val ev = if (broke) "X" else if (at) "L" else return
-        if (ev == "L" && hz == "HOURS") return   // 2026-12-21: the hours levels are announced by checkTrades, both sides
-        val key = "lv_n_${asset}_${hz}"
-        if (prefs.getString(key, "") == "${p.seq}$ev") return
-        prefs.edit().putString(key, "${p.seq}$ev").apply()
-        val ctx = LanguageStore.wrap(applicationContext, LanguageStore.resolve(applicationContext))
-        if (!ready(ctx)) return
-        val name = ctx.getString(Assets.nameRes(asset))
-        val f = { v: Double -> "\u2066" + Assets.fmt(v, group = true) + "\u2069" }
-        val frame = ctx.getString(when (hz) { "WEEK" -> R.string.lr_week; "MONTH" -> R.string.lr_month; else -> R.string.lr_hours })
-        val strength = when (p.strength) { "STRONG" -> ctx.getString(R.string.ot_strong); "MEDIUM" -> ctx.getString(R.string.ot_medium)
-            "WEAK" -> ctx.getString(R.string.ot_weak); else -> null }
-        val bounce = p.bounce?.let { Math.round(it).toInt() }
-        val (title, body) = when {
-            broke -> ctx.getString(R.string.lr_broke_t, name, f(p.other!!)) to ctx.getString(R.string.lr_broke_b)
-            !hold && down -> ctx.getString(R.string.lr_buy_t, name, f(lv)) to
-                (listOfNotNull(frame, strength, bounce?.let { ctx.getString(R.string.lr_bounce, it) }).joinToString(" · ") +
-                    "\n" + listOfNotNull(p.sellAt?.let { ctx.getString(R.string.lr_target, f(it)) },
-                        p.invalid?.let { ctx.getString(R.string.lr_invalid, f(it)) }).joinToString(" · "))
-            !hold -> ctx.getString(R.string.lr_reached_t, name, f(lv)) to ctx.getString(R.string.lr_reached_b, frame)
-            down -> ctx.getString(R.string.lr_rebuy_t, name, f(lv)) to
-                (frame + (bounce?.let { " · " + ctx.getString(R.string.lr_bounce, it) } ?: ""))
-            else -> ctx.getString(R.string.lr_sell_t, name, f(lv)) to ctx.getString(R.string.lr_sell_b, frame, bounce ?: 0)
-        }
-        val open = PendingIntent.getActivity(applicationContext, 11,
-            Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-            PendingIntent.FLAG_IMMUTABLE)
-        val n = NotificationCompat.Builder(applicationContext, CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt()).setContentTitle(title)
-            .setContentText(body).setStyle(NotificationCompat.BigTextStyle().bigText(body))
-            .coin(applicationContext, asset).setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
-        NotificationManagerCompat.from(applicationContext).notify(("lr$asset$hz" + p.seq + ev).hashCode(), n)
-    }
-
-    private suspend fun checkPlanZone(prefs: android.content.SharedPreferences, asset: String) {
-        val hold = prefs.getString("position_$asset", "CASH") == "HOLD"
-        val p = LedgerPlans.current(asset, hold, System.currentTimeMillis(), null, "HOURS", allowLocal = false) ?: return
-        val lv = p.level ?: return
-        val fc = p.forecast ?: return
-        if (!p.view) return
-        val z = { lo: Double, hi: Double -> if (hi > lo) Assets.fmt(lo) + " – " + Assets.fmt(hi) else Assets.fmt(lo) }
-        val lo = p.zoneLow ?: lv
-        val hi = p.zoneHigh ?: lv
-        val now = fc + "|" + z(lo, hi)
-        val k = "plan_zone_${asset}_" + if (hold) "H" else "C"
-        val kn = k + "_n"                            // the last ANNOUNCED zone in numbers: fc|lo|hi
-        val prev = prefs.getString(k, null)
-        if (prev == now) return
-        // owner 2026-12-24 («نفس النتيجة»: 3612.59 → 3612.19): a zone edge moving by cents is not news. A notice only
-        // when the forecast side changes or an edge moved by at least max(10 % of the zone, 0.1 % of the price) since
-        // the last notice — the same professional margin as the middle band.
-        val last = prefs.getString(kn, null)
-        val news = PlanGate.news(last, fc, lo, hi, lv) {
-            try { MarketClient.livePrice(asset) } catch (e: Exception) { null }?.let { gate(prefs, asset, hold, p, it) } }
-        if (news == PlanGate.News.LATER) return      // the forecast turned but the card says wait: nothing to announce yet
-        if (news == PlanGate.News.FIRST) { prefs.edit().putString(k, now).putString(kn, "$fc|$lo|$hi").apply(); return }
-        if (news == PlanGate.News.DRIFT) {
-            prefs.edit().putString(k, now).apply()   // follow the small drift silently; the notice compares with kn
-            return
-        }
-        val ctx = LanguageStore.wrap(applicationContext, LanguageStore.resolve(applicationContext))
-        if (prev != null && !ready(ctx)) return      // kept until it can be shown
-        val old = last!!.split('|')
-        prefs.edit().putString(k, now).putString(kn, "$fc|$lo|$hi").apply()
-        val name = ctx.getString(Assets.shortNameRes(asset))
-        val iso = { t: String -> "\u2066" + t + "\u2069" }
-        val up = fc == "UP"
-        val flip = news == PlanGate.News.FLIP
-        val title = if (flip) ctx.getString(if (up) R.string.pz_flip_up else R.string.pz_flip_down, name)
-                    else ctx.getString(R.string.pz_title, name, ctx.getString(if (up) R.string.pz_sell else R.string.pz_buy))
-        val body = if (flip) ctx.getString(if (up) R.string.pz_to_res else R.string.pz_to_sup, iso(z(lo, hi))) +
-                (p.other?.let { "\n" + ctx.getString(if (up) R.string.pz_off_under else R.string.pz_off_over, iso(Assets.fmt(it))) } ?: "")
-            else ctx.getString(R.string.pz_body, iso(z(lo, hi)), iso(z(old[1].toDouble(), old[2].toDouble())))
+    private fun post(id: Int, asset: String, title: String, body: String) {
         val open = PendingIntent.getActivity(applicationContext, 12,
             Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(applicationContext, CHANNEL).setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt())
-            .setContentTitle(title).setContentText(body.lineSequence().first())
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body)).coin(applicationContext, asset)
-            .setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
-        NotificationManagerCompat.from(applicationContext).notify(("pz$asset").hashCode(), n)
+            .setContentTitle(title).setContentText(body.lineSequence().first()).setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .coin(applicationContext, asset).setContentIntent(open).setAutoCancel(true).private(applicationContext).build()
+        NotificationManagerCompat.from(applicationContext).notify(id, n)
+    }
+
+    /** owner 2026-12-23 («اشعار اذا تغيرت منطقة الشراء او البيع»): the hours zones moved by a third of the usual distance since the last
+     *  notice — both in one notice since 2026-12-30, at most one every 3 hours, none while the price is in a zone (that one is announced). */
+    private suspend fun checkPlanZone(prefs: android.content.SharedPreferences, asset: String) {
+        val now = System.currentTimeMillis()
+        val f = NowZones.frame(asset, "HOURS", null, now, allowLocal = false)
+        if (f.buy == null && f.sell == null) return
+        val key = "nz_zones_$asset"
+        val last = prefs.getString(key, null)?.split('|')
+        val mine = "${f.buy?.level ?: ""}|${f.sell?.level ?: ""}|$now"
+        if (last == null) { prefs.edit().putString(key, mine).apply(); return }
+        if (!NowZones.moved(last.getOrNull(0)?.toDoubleOrNull(), last.getOrNull(1)?.toDoubleOrNull(), f, asset) ||
+            now - (last.getOrNull(2)?.toLongOrNull() ?: 0L) < 3 * 3_600_000L) return
+        val price = try { MarketClient.livePrice(asset) } catch (e: Exception) { null } ?: return
+        if (NowZones.state(f, asset, price) != NowZones.S.WAIT) return
+        val ctx = LanguageStore.wrap(applicationContext, LanguageStore.resolve(applicationContext))
+        if (!ready(ctx)) return
+        prefs.edit().putString(key, mine).apply()
+        val z = { s: NowZones.Side? -> s?.let { "\u2066" + Assets.fmt(it.lo, group = true) + " – " + Assets.fmt(it.hi, group = true) + "\u2069" } ?: "—" }
+        post(("pz$asset").hashCode(), asset, ctx.getString(R.string.nz_ch_t, ctx.getString(Assets.shortNameRes(asset))),
+            ctx.getString(R.string.nz_ch_b, z(f.buy), z(f.sell)))
     }
 
     private fun ready(ctx: Context): Boolean {

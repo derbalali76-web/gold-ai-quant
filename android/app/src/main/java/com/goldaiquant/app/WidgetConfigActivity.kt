@@ -99,12 +99,6 @@ private fun Screen(asset0: String, withPosition: Boolean, holdOf: (String) -> Bo
         val ctx = androidx.compose.ui.platform.LocalContext.current
         val list = remember { Assets.watched(Widgets.prefs(ctx)).let { if (asset0 in it) it else listOf(asset0) + it } }
         Chips(list.map { it to it }, asset) { asset = it; hold = holdOf(it) }
-        if (withPosition) {
-            Text(stringResource(R.string.w_cfg_pos), color = Dim, fontSize = 13.sp)
-            Chips(listOf("C" to stringResource(R.string.sa_cash), "H" to stringResource(R.string.sa_hold)),
-                if (hold) "H" else "C") { hold = it == "H" }
-            Text(stringResource(R.string.w_cfg_pos_note), color = Dim, fontSize = 11.sp)
-        }
         Text(stringResource(R.string.w_cfg_save), color = Color.Black, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold,
             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().background(GoldC, RoundedCornerShape(14.dp))
                 .clickable(role = Role.Button) { onSave(asset, hold) }.padding(vertical = 14.dp))

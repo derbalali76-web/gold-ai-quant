@@ -74,3 +74,58 @@ def test_a_touch_of_yesterday_does_not_free_the_level_of_today():      # 29 Dece
     i = [idea(1, 0, "WAIT_DIP", 3595.51, 3640), idea(2, 12, "WAIT_DIP", 3593.37, 3640), idea(3, 16, "WAIT_DIP", 3575.65, 3621)]
     bs = bars([FAR, (3598, 3599, 3594, 3595), (3595, 3606, 3595, 3605)] + [(3612, 3616, 3606, 3611)] * 13 + [(3611, 3612, 3594.5, 3595)])
     assert run(i, bs, 17)["level"] == 3593.37
+
+
+# ---------------------------------------------------------------- zones-1.0 (owner 2026-12-30)
+def view(seq, h, fc, lv, other, a="XAU"):
+    e = idea(seq, h, "WAIT_DIP" if fc == "DOWN" else "BUY_NOW", lv, other, a)
+    e["data"].update({"forecast": fc, "zone_low": lv - 6 if fc == "DOWN" else lv, "zone_high": lv if fc == "DOWN" else lv + 8})
+    return e
+
+
+def two(ideas, bs, h, a="XAU"):
+    return kept.zones(ideas, lambda x: bs if x == a else [], T0 + timedelta(hours=h, minutes=5)).get(a, {})
+
+
+def test_both_zones_come_from_one_idea():
+    z = two([view(1, 0, "DOWN", 3589, 3626)], bars([FAR]), 1)
+    assert (z["buy"]["level"], z["buy"]["far"], z["sell"]["level"], z["sell"]["far"]) == (3589, 3583, 3626, None)
+    assert z["buy"]["recorded"] and not z["sell"]["recorded"]
+    z = two([view(1, 0, "UP", 3626, 3575)], bars([FAR]), 1)
+    assert (z["buy"]["level"], z["sell"]["level"], z["sell"]["far"]) == (3575, 3626, 3634) and z["sell"]["recorded"]
+
+
+def test_neither_zone_runs_away_from_gold():
+    z = two([view(1, 0, "UP", 3626, 3575), view(2, 1, "UP", 3640, 3589), view(3, 2, "DOWN", 3575, 3655)], bars([FAR] * 3), 3)
+    assert z["sell"]["level"] == 3626 and z["buy"]["level"] == 3589
+
+
+def test_the_entered_sell_zone_stays_until_the_price_leaves_it():
+    i = [view(1, 0, "UP", 3626, 3575)]
+    inside = (3620, 3628, 3619, 3627)
+    z = two(i + [view(2, 2, "UP", 3645, 3609)], bars([FAR, inside]), 2)
+    assert z["sell"]["level"] == 3626 and z["sell"]["touched"]
+    z = two(i + [view(2, 2, "UP", 3645, 3609)], bars([FAR, inside, (3627, 3628, 3617, 3618)]), 3)
+    assert z["sell"]["level"] == 3645                       # it left: the next one
+
+
+def test_a_coin_follows_the_latest_idea_but_keeps_an_entered_zone():
+    far = (100, 101, 99.5, 100)
+    a = [view(1, 0, "DOWN", 98.0, 103.0, "BTC"), view(2, 1, "DOWN", 97.0, 103.0, "BTC")]
+    for e in a:
+        e["data"]["zone_low"] = e["data"]["level"] - 0.5
+    assert two(a, bars([far, far]), 2, "BTC")["buy"]["level"] == 97.0
+    b = [a[0], view(3, 2, "DOWN", 95.0, 103.0, "BTC")]
+    assert two(b, bars([far, (99, 99, 97.8, 97.9)]), 2, "BTC")["buy"]["level"] == 98.0
+    assert two(b, bars([far, (99, 99, 97.8, 97.9), (97.9, 100, 97.8, 99.9)]), 3, "BTC")["buy"]["level"] == 95.0
+
+
+def test_a_zone_the_price_went_through_is_not_said_again():
+    z = two([view(1, 0, "DOWN", 3589, 3626)], bars([FAR, (3595, 3596, 3570, 3572)]), 2)
+    assert "buy" not in z and z["sell"]["level"] == 3626
+
+
+def test_crossed_zones_never_show_together():
+    i = [view(1, 0, "UP", 3626, 3575), view(2, 1, "DOWN", 3630, 3660)]
+    z = two(i, bars([FAR, (3600, 3625, 3600, 3624)]), 2)
+    assert not ("buy" in z and "sell" in z and z["buy"]["level"] >= z["sell"]["level"])

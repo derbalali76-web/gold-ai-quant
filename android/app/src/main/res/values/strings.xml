@@ -404,8 +404,8 @@
     <string name="live_badge">live</string>
     <string name="ob1_title">Honest analysis, not random signals</string>
     <string name="ob1_text">AI QUANT shows buy or sell only when a model has passed strict out-of-sample tests. Otherwise it tells you which level to watch and what would change the picture.</string>
-    <string name="ob2_title">Tell it your position</string>
-    <string name="ob2_text">Tap “My position” on the card: “I have cash” or “I hold it”. The plan is written for you. Switch hours, week or month with the tabs.</string>
+    <string name="ob2_title">Buy and sell on one screen</string>
+    <string name="ob2_text">Tap “What do I do now?” to see the buy zone and the sell zone of each frame. Switch hours, week or month with the tabs.</string>
     <string name="ob3_title">Let the app watch for you</string>
     <string name="ob3_text">Tap 🔔 next to any level or scenario and get a notification when the price gets there. Tap the price to see the chart; 📅 shows today\'s major news.</string>
     <string name="ob_skip">Skip</string>
@@ -2604,4 +2604,32 @@ It usually bounces %2$d%% — your call</string>
     <string name="dr_target" formatted="false">Forecast</string>
     <string name="dr_cancel" formatted="false">Forecast changes at</string>
     <string name="wb_drift" formatted="false">Wait — price moved away since the forecast</string>
+    <string name="nz_now" formatted="false">Now:</string>
+    <string name="nz_wait" formatted="false">Wait — the price is between the zones</string>
+    <string name="nz_wait_one" formatted="false">Wait</string>
+    <string name="nz_buy" formatted="false">The price is in the buy zone</string>
+    <string name="nz_sell" formatted="false">The price is in the sell zone</string>
+    <string name="nz_under" formatted="false">Wait — the price fell under the buy zone</string>
+    <string name="nz_over" formatted="false">Wait — the price went over the sell zone</string>
+    <string name="nz_under_s" formatted="false">Under the buy zone</string>
+    <string name="nz_over_s" formatted="false">Over the sell zone</string>
+    <string name="nz_none" formatted="false">No clear zone now</string>
+    <string name="nz_b" formatted="false">Buy zone</string>
+    <string name="nz_s" formatted="false">Sell zone</string>
+    <string name="nz_near_b" formatted="false">Nearest: buy, %1$s</string>
+    <string name="nz_near_s" formatted="false">Nearest: sell, %1$s</string>
+    <string name="nz_here" formatted="false">The price is here now</string>
+    <string name="nz_no_side" formatted="false">None now</string>
+    <string name="nz_exit" formatted="false">If you bought: exit at %1$s (%2$s)</string>
+    <string name="nz_at_b" formatted="false">What is at the buy zone?</string>
+    <string name="nz_at_s" formatted="false">What is at the sell zone?</string>
+    <string name="nz_more" formatted="false">What is at the two zones?</string>
+    <string name="nz_not_rate" formatted="false">The number of tools at a zone is not a success rate.</string>
+    <string name="nz_tools_none" formatted="false">No other tools at this zone.</string>
+    <string name="nz_tools_fail" formatted="false">The candles could not be loaded now.</string>
+    <string name="nz_n_buy" formatted="false">🎯 %1$s in the buy zone</string>
+    <string name="nz_n_sell" formatted="false">🎯 %1$s in the sell zone</string>
+    <string name="nz_n_body" formatted="false">Price %1$s · zone %2$s</string>
+    <string name="nz_ch_t" formatted="false">%1$s · the zones changed</string>
+    <string name="nz_ch_b" formatted="false">Buy: %1$s\nSell: %2$s</string>
 </resources>

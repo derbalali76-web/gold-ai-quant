@@ -403,8 +403,8 @@
     <string name="live_badge">مباشر</string>
     <string name="ob1_title">تحليل صادق، لا إشارات عشوائية</string>
     <string name="ob1_text">لا يعرض AI QUANT شراءً أو بيعاً إلا إذا اجتاز نموذج اختبارات صارمة خارج العينة. وإلا يخبرك بالمستوى الذي تراقبه وما الذي يغيّر الصورة.</string>
-    <string name="ob2_title">أخبره بوضعك</string>
-    <string name="ob2_text">اضغط «وضعي» في البطاقة: «لدي سيولة» أو «أملك الأصل». تُكتب الخطة لك. وبدّل بين الساعات والأسبوع والشهر من التبويبات.</string>
+    <string name="ob2_title">الشراء والبيع في شاشة واحدة</string>
+    <string name="ob2_text">اضغط «ماذا أفعل الآن؟» لترى منطقة الشراء ومنطقة البيع لكل إطار. وبدّل بين الساعات والأسبوع والشهر من التبويبات.</string>
     <string name="ob3_title">دع التطبيق يراقب عنك</string>
     <string name="ob3_text">اضغط 🔔 بجانب أي مستوى أو سيناريو ليصلك إشعار حين يصل السعر إليه. اضغط على السعر لرؤية الرسم البياني، و📅 يعرض أخبار اليوم المهمة.</string>
     <string name="ob_skip">تخطٍّ</string>
@@ -2603,4 +2603,32 @@
     <string name="dr_target" formatted="false">المتوقع</string>
     <string name="dr_cancel" formatted="false">يتغير التوقع عند</string>
     <string name="wb_drift" formatted="false">انتظر — ابتعد السعر عن وقت التوقع</string>
+    <string name="nz_now" formatted="false">الآن:</string>
+    <string name="nz_wait" formatted="false">انتظر — السعر بين المنطقتين</string>
+    <string name="nz_wait_one" formatted="false">انتظر</string>
+    <string name="nz_buy" formatted="false">السعر في منطقة الشراء</string>
+    <string name="nz_sell" formatted="false">السعر في منطقة البيع</string>
+    <string name="nz_under" formatted="false">انتظر — نزل السعر تحت منطقة الشراء</string>
+    <string name="nz_over" formatted="false">انتظر — تجاوز السعر منطقة البيع</string>
+    <string name="nz_under_s" formatted="false">تحت منطقة الشراء</string>
+    <string name="nz_over_s" formatted="false">فوق منطقة البيع</string>
+    <string name="nz_none" formatted="false">لا منطقة واضحة الآن</string>
+    <string name="nz_b" formatted="false">منطقة شراء</string>
+    <string name="nz_s" formatted="false">منطقة بيع</string>
+    <string name="nz_near_b" formatted="false">الأقرب: الشراء، %1$s</string>
+    <string name="nz_near_s" formatted="false">الأقرب: البيع، %1$s</string>
+    <string name="nz_here" formatted="false">السعر هنا الآن</string>
+    <string name="nz_no_side" formatted="false">لا توجد الآن</string>
+    <string name="nz_exit" formatted="false">إن اشتريت: اخرج عند %1$s (%2$s)</string>
+    <string name="nz_at_b" formatted="false">ماذا يوجد عند منطقة الشراء؟</string>
+    <string name="nz_at_s" formatted="false">ماذا يوجد عند منطقة البيع؟</string>
+    <string name="nz_more" formatted="false">ماذا يوجد عند المنطقتين؟</string>
+    <string name="nz_not_rate" formatted="false">عدد الأدوات عند المنطقة ليس نسبة نجاح.</string>
+    <string name="nz_tools_none" formatted="false">لا توجد أدوات أخرى عند هذه المنطقة.</string>
+    <string name="nz_tools_fail" formatted="false">تعذّر تحميل الشموع الآن.</string>
+    <string name="nz_n_buy" formatted="false">🎯 %1$s في منطقة الشراء</string>
+    <string name="nz_n_sell" formatted="false">🎯 %1$s في منطقة البيع</string>
+    <string name="nz_n_body" formatted="false">السعر %1$s · المنطقة %2$s</string>
+    <string name="nz_ch_t" formatted="false">%1$s · تغيّرت المناطق</string>
+    <string name="nz_ch_b" formatted="false">الشراء: %1$s\nالبيع: %2$s</string>
 </resources>

@@ -357,7 +357,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
         ) {
             // home v2 (owner design 2026-11-26): one screen, no scrolling; the levels card opens all levels
             H2Header(s, onSettings = { sheet = Sheet.Settings }, onCalendar = { onCalendar(); sheet = Sheet.CalendarSheet })
-            H2PositionAndAsset(s, onPosition, onAsset = { sheet = Sheet.AssetSheet })
+            H2Asset(s, onAsset = { sheet = Sheet.AssetSheet })
             TrialBar { sheet = Sheet.Paywall }   // owner 2026-12-20: the free trial's days, a tap opens the plans
             TrialReminder(onFreeEnds = { sheet = Sheet.FreeEnds }) { sheet = Sheet.Paywall }
             // owner 2026-12-21: «احذف ادخال سعر الشراء لترى هدفك» — the buy-price row is gone from the home screen
@@ -389,13 +389,11 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                         val x = h2View(card, s, d)
                         // 2026-12-10 (owner «احذف هذه النافذة نهائيا»): no «التحليل الكامل» — a tap opens «ماذا أفعل؟»
                         com.goldaiquant.app.LocalView.put(s.asset, d)   // the card reads the phone's own levels: so does the strip
-                        val gate = homeVerdict(s.asset, s.position == "HOLD", s.live[s.asset]?.price ?: d.quote, card.horizon)
-                        H2TrendBar(x, s.asset, s.live[s.asset]?.price ?: d.quote, s.position == "HOLD", gate) { sheet = Sheet.WhatSheet }
-                        val fcNow = com.goldaiquant.app.LedgerPlans.current(s.asset, s.position == "HOLD", System.currentTimeMillis(),
-                            s.live[s.asset]?.price ?: d.quote, card.horizon)?.takeIf { it.view && it.level != null }?.forecast
-                        // owner 2026-12-21 (mockup «نعم»): zones of every frame — the scenarios and «خريطة المناطق»
-                        val zm = homeMap(d, shownPx(s, d), s.asset, s.position == "HOLD", card.horizon)
-                        H2ScenarioPair(x, forecast = if (com.goldaiquant.app.PlanGate.unlit(gate)) "WAIT" else fcNow, zm = zm, asset = s.asset) { up -> sheet = Sheet.ScenarioSheetOf(up) }
+                        // owner 2026-12-30 («نعم»): one answer for everybody — the strip, the scenarios and the map read the same two zones
+                        val nz = com.goldaiquant.app.NowZones.frame(s.asset, card.horizon, shownPx(s, d))
+                        NowBar(nz, s.asset, shownPx(s, d)) { sheet = Sheet.WhatSheet }
+                        val zm = nowMap(d, shownPx(s, d), s.asset, nz)
+                        H2ScenarioPair(x, forecast = "WAIT", zm = zm, asset = s.asset) { up -> sheet = Sheet.ScenarioSheetOf(up) }
                         PriceBetweenCard(zm, s.asset, shownPx(s, d), Modifier.fillMaxWidth().weight(1f).heightIn(min = 104.dp)) {
                             sheet = Sheet.ZoneAll
                         }
@@ -460,8 +458,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
         Sheet.BestBuy -> BestBuyPage(selected, onPick = { a -> sheet = null; onAssetPick(a) }) { sheet = null }   // 2026-12-09: «صفقاتنا» replaces «ماذا لو اتبعت التطبيق»
         Sheet.HowSheet -> HowDialog { sheet = null }
         Sheet.ScalpSheet -> if (d != null) ScalpDialog(d) { sheet = null }
-        Sheet.WhatSheet -> if (d != null && card != null) WhatDialog(d, card, s, onPosition,
-            onAll = { sheet = Sheet.SignalsSheet }) { sheet = null }
+        Sheet.WhatSheet -> if (d != null) { com.goldaiquant.app.LocalView.put(s.asset, d); WhatNowDialog(d, s.asset, shownPx(s, d)) { sheet = null } }
         Sheet.SignalsSheet -> AllSignalsPage { sheet = Sheet.WhatSheet }
         Sheet.Paywall -> PaywallDialog { sheet = null }
         Sheet.FreeEnds -> FreeEndsDialog(onPlans = { sheet = Sheet.Paywall }) { sheet = null }
@@ -491,7 +488,7 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
             Text(sh.text, color = TextMain, fontSize = 15.sp, lineHeight = 22.sp)
         }
         Sheet.JournalSheet -> JournalDialog(s) { sheet = null }
-        Sheet.ZoneAll -> if (d != null) ZoneMapDialog(homeMap(d, shownPx(s, d), s.asset, s.position == "HOLD", card?.horizon ?: "HOURS"), s.asset, shownPx(s, d)) { sheet = null }
+        Sheet.ZoneAll -> if (d != null) ZoneMapDialog(nowMap(d, shownPx(s, d), s.asset, com.goldaiquant.app.NowZones.frame(s.asset, card?.horizon ?: "HOURS", shownPx(s, d))), s.asset, shownPx(s, d)) { sheet = null }
         Sheet.LevelsAll -> if (d != null && card != null) LevelsSheet(h2View(card, s, d), s, s.live[s.asset]?.price ?: d.quote,
             onBell, onLevel = { l, sup -> sheet = Sheet.LevelSheet(l, sup) }) { sheet = null }
         null -> Unit
@@ -2920,243 +2917,6 @@ internal fun looseLikely(v: HorizonScenarios.View, trend: String?): HorizonScena
     return v.copy(likely = l)
 }
 
-@Composable
-private fun WhatDialog(d: Decision, c: HorizonCard, s: UiState, onPosition: (String) -> Unit, onAll: () -> Unit = {},
-                       onClose: () -> Unit) {
-    // beginner «ماذا أفعل؟» (owner-approved 2026-11-22): trend × price position on the selected horizon, cash or holder.
-    val hold = s.position == "HOLD"
-    val price = s.live[s.asset]?.price ?: d.quote
-    val prefs = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("gold_ai_quant", android.content.Context.MODE_PRIVATE)
-    @Suppress("UNUSED_EXPRESSION") s.ctxAt  // recompose when the context (bitcoin, calendar, record) was refreshed
-    val built = IdeaCtx.build(d, c, s.asset, hold, price, prefs, sticky = true)
-    val idea = built.idea
-    val down = SimpleAdvice.trendCodeOf(c.trend?.direction) != "UP"
-    var frameOpen by remember { mutableStateOf<String?>(null) }
-    DialogFrame(stringResource(R.string.vw_what_title), onClose) {
-        // owner 2026-12-11 «نعم» (restore): the chosen frame first, as before; one coordination line and the other frames below
-        val fc = when (c.horizon) { "WEEK" -> Color(0xFF5DADE2); "MONTH" -> Color(0xFFBB8FCE); else -> Color(0xFFF2C94C) }
-        var other by remember { mutableStateOf<String?>(null) }
-        val shown = other ?: c.horizon
-        if (other != null) Text("‹  " + stringResource(R.string.co_back_frame), color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold,
-            modifier = Modifier.clickable(role = Role.Button) { other = null }.padding(vertical = 4.dp))
-        val fc2 = when (shown) { "WEEK" -> Color(0xFF5DADE2); "MONTH" -> Color(0xFFBB8FCE); else -> Color(0xFFF2C94C) }
-        // owner 2026-12-20 (mockup «نعم», «بطاقة لا تمرر»): frame · cash/holder · trend in ONE row
-        val trendCode = SimpleAdvice.trendCodeOf((if (other != null) HorizonModel.card(d, shown) else c)?.trend?.direction)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("⏱ " + horizonName(shown), color = Color(0xFF111111), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
-                textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.weight(1f)
-                    .background(if (other != null) fc2 else fc, RoundedCornerShape(9.dp)).padding(vertical = 7.dp))
-            Row(Modifier.weight(1.2f).background(Color(0xFF0F0F11), RoundedCornerShape(9.dp)).padding(2.dp)) {
-                listOf(false to R.string.vw_t_cash, true to R.string.vw_t_hold).forEach { (h, label) ->
-                    val on = h == hold
-                    Text(stringResource(label), color = if (on) Color.Black else TextMain, fontSize = 12.5.sp, fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.weight(1f).background(if (on) Gold else Color.Transparent,
-                            RoundedCornerShape(7.dp)).clickable(role = Role.Button) { onPosition(if (h) "HOLD" else "CASH") }
-                            .padding(vertical = 6.dp))
-                }
-            }
-            val tc = when (trendCode) { "UP" -> Color(0xFF2ECC71); "DOWN" -> Color(0xFFFF6B6B); else -> WaitGold }
-            Text(stringResource(when (trendCode) { "UP" -> R.string.vw_trend_up; "DOWN" -> R.string.vw_trend_down; else -> R.string.vw_trend_side }),
-                color = tc, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 1,
-                modifier = Modifier.weight(1f).background(tc.copy(alpha = 0.12f), RoundedCornerShape(9.dp))
-                    .border(1.dp, tc.copy(alpha = 0.7f), RoundedCornerShape(9.dp)).padding(vertical = 6.dp))
-        }
-        // 2026-12-09 (owner «طبق»): one forecast per asset, very simple — the same level for cash and holder
-        if (other != null && com.goldaiquant.app.LedgerPlans.current(s.asset, hold, System.currentTimeMillis(), price, other!!)?.view != true) {
-            Text(stringResource(R.string.vw_none), color = TextDim, fontSize = 15.sp, textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(12.dp))
-            OtherFrames(s.asset, hold, price, shown) { other = if (it == c.horizon) null else it }
-            return@DialogFrame
-        }
-        (if (other != null) com.goldaiquant.app.LedgerPlans.current(s.asset, hold, System.currentTimeMillis(), price, other!!)
-         else built.plan)?.takeIf { it.view }?.let { pl ->
-            // 2026-12-10 (owner «هل يأخذ التطبيق الاخبار على محمل الجد»): the next major event within 24 h, and the
-            // 2 h before → 1 h after hold on «اشترِ / بِع الآن» that the forecast card had lost
-            val nowI = java.time.Instant.now()
-            val nextEv = IdeaCtx.calendar(prefs)?.events?.filter { it.importance >= 3 &&
-                it.time.isAfter(nowI.minusSeconds(3600)) && it.time.isBefore(nowI.plusSeconds(24 * 3600)) }?.minByOrNull { it.time }
-            // owner 2026-12-11 (mockup «نعم»): a bigger frame takes a better entry / exit from the smaller frame's opposite move
-            val evNow = SimpleAdvice.eventSoon(IdeaCtx.calendar(prefs), nowI) != null
-            val small = if (evNow || shown == "HOURS") null else {
-                val tNow = System.currentTimeMillis()
-                val wk = if (shown == "MONTH") com.goldaiquant.app.LedgerPlans.current(s.asset, hold, tNow, price, "WEEK") else null
-                val hr = com.goldaiquant.app.LedgerPlans.current(s.asset, hold, tNow, price, "HOURS")
-                listOfNotNull(wk, hr).firstOrNull { it.view && it.level != null && it.forecast != null && pl.forecast != null &&
-                    it.forecast != pl.forecast && (if (pl.forecast == "UP") it.level!! < (price ?: it.level!!) else it.level!! > (price ?: it.level!!)) }
-            }
-            // owner 2026-12-16 («تناقض خطير»: «هابط نحو 3659.52» with the price at 3640): only while the bigger frame's level is
-            // still ahead of the price; once reached or passed, the frame's own card (with its «broken» state) speaks
-            val ahead = pl.level != null && price != null && (if (pl.forecast == "UP") pl.level!! > price else pl.level!! < price)
-            if (small != null && ahead && !com.goldaiquant.app.PlanGate.drifted(pl, shown, price) && pl.level != null && pl.forecast != null && price != null && ((pl.forecast == "UP") || hold)) {
-                BetterEntryCard(pl, small, s.asset, hold, price, SimpleAdvice.trendCodeOf(c.trend?.direction))
-                return@DialogFrame
-            }
-            ViewCard(pl, s.asset, hold, price, nextEv, evNow, trend = trendCode, horizon = shown, showTrend = false)
-            FrameLinks(shown) { other = if (it == c.horizon) null else it }
-
-            if (pl.local) Text(stringResource(R.string.vw_local), color = Color(0xFF9A9A9A), fontSize = 12.sp,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = 17.sp,
-                modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
-            return@DialogFrame
-        }
-        // 2026-12-09 (owner): the hours opportunities — «شراء ثم بيع» / «بيع ثم شراء», the user decides
-        built.plan?.takeIf { it.signal }?.let { pl ->
-            SignalCard(pl, s.asset, hold, price, onAll)
-            return@DialogFrame
-        }
-        // 2026-12-08 (owner): the trend method — a short card, no probabilities or scenarios
-        built.plan?.takeIf { it.trend }?.let { pl ->
-            TrendCard(pl, s.asset, hold, price, prefs, built.committedAt)
-            return@DialogFrame
-        }
-        val (title, color) = when (idea.kind) {
-            SimpleAdvice.Kind.BUY_NOW -> R.string.sa_buy_now to BuyGreen
-            SimpleAdvice.Kind.WAIT_DIP -> R.string.sa_wait_dip to WaitGold
-            SimpleAdvice.Kind.WAIT -> R.string.sa_wait to WaitGold
-            SimpleAdvice.Kind.HOLD_SELL_ABOVE -> R.string.sa_keep to Color(0xFF8FC1EA)
-            SimpleAdvice.Kind.SELL_REBUY -> R.string.sa_sell_rebuy to Color(0xFFF0A46A)
-            SimpleAdvice.Kind.CONFLICT -> (if (hold) R.string.sa_keep else R.string.sa_wait) to WaitGold
-            SimpleAdvice.Kind.EVENT -> R.string.sa_event to WaitGold
-            SimpleAdvice.Kind.NONE -> R.string.sa_none to TextDim
-        }
-        val line = when (idea.kind) {
-            SimpleAdvice.Kind.BUY_NOW -> R.string.sa_l_buy
-            SimpleAdvice.Kind.WAIT_DIP -> R.string.sa_l_dip
-            SimpleAdvice.Kind.WAIT -> R.string.sa_l_wait
-            SimpleAdvice.Kind.HOLD_SELL_ABOVE -> if ((idea.position ?: 1.0) < SimpleAdvice.LOW && down) R.string.sa_l_bottom else R.string.sa_l_keep
-            SimpleAdvice.Kind.SELL_REBUY -> if (down) R.string.sa_l_sell_down else R.string.sa_l_sell_up
-            SimpleAdvice.Kind.CONFLICT -> R.string.sa_l_conflict
-            SimpleAdvice.Kind.EVENT -> if (hold) R.string.sa_l_event_hold else R.string.sa_l_event_cash
-            SimpleAdvice.Kind.NONE -> R.string.sa_l_none
-        }
-        fun f(v: Double?) = v?.let { ltr(it.p2()) } ?: "—"
-        val rows: List<Pair<Int, String>> = when (idea.kind) {
-            SimpleAdvice.Kind.BUY_NOW -> listOf(R.string.sa_r_entry to stringResource(R.string.sa_r_now),
-                R.string.sa_r_target to f(idea.sellAt), R.string.sa_r_invalid to f(idea.invalid))
-            SimpleAdvice.Kind.WAIT_DIP -> listOf(R.string.sa_r_enter_at to f(idea.buyAt), R.string.sa_r_target to f(idea.sellAt),
-                R.string.sa_r_invalid to f(idea.invalid))
-            SimpleAdvice.Kind.WAIT -> listOf(R.string.sa_r_watch to f(idea.buyAt), R.string.sa_r_invalid to f(idea.invalid))
-            SimpleAdvice.Kind.HOLD_SELL_ABOVE -> listOfNotNull(R.string.sa_r_sell_above to f(idea.sellAt),
-                idea.invalid?.let { R.string.sa_r_invalid to f(it) })
-            SimpleAdvice.Kind.SELL_REBUY -> listOf(R.string.sa_r_sell_now to stringResource(R.string.sa_r_market),
-                R.string.sa_r_rebuy to f(idea.buyAt))
-            SimpleAdvice.Kind.CONFLICT, SimpleAdvice.Kind.EVENT, SimpleAdvice.Kind.NONE -> emptyList()
-        }
-        // 2026-11-29: hours horizon — buy at a (strong) support, with the measured chances
-        val sup = idea.support
-        val strengthTxt = sup?.let { stringResource(if (it.strong) R.string.sa_sup_strong else R.string.sa_sup_weak) }
-        fun pc(x: Double?) = x?.let { "≈" + ltr("${(Math.round(it * 20) * 5).coerceIn(5, 100)}%") } ?: "—"
-        val supTitle = if (sup != null && idea.kind == SimpleAdvice.Kind.WAIT_DIP) R.string.sa_buy_at_support else title
-        val supLine: String? = if (sup == null) null else when (idea.kind) {
-            SimpleAdvice.Kind.BUY_NOW -> stringResource(R.string.sa_l_sup_now, f(sup.zoneHigh), strengthTxt!!)
-            SimpleAdvice.Kind.WAIT_DIP -> stringResource(R.string.sa_l_sup_dip, f(idea.buyAt), strengthTxt!!)
-            SimpleAdvice.Kind.WAIT -> stringResource(R.string.sa_l_sup_wait, f(idea.buyAt), strengthTxt!!)
-            else -> null
-        }
-        val supRows: List<Pair<Int, String>> = if (sup == null || idea.kind !in setOf(SimpleAdvice.Kind.BUY_NOW,
-                SimpleAdvice.Kind.WAIT_DIP, SimpleAdvice.Kind.WAIT)) emptyList() else listOfNotNull(
-            (if (idea.kind == SimpleAdvice.Kind.BUY_NOW) R.string.sa_r_entry to stringResource(R.string.sa_r_now)
-             else R.string.sa_r_support_at to "${f(idea.buyAt)} · $strengthTxt"),
-            if (idea.kind != SimpleAdvice.Kind.BUY_NOW) R.string.sa_r_p_reach to pc(idea.pReach) else null,
-            R.string.sa_r_p_bounce to stringResource(R.string.sa_r_p_bounce_v, pc(idea.pBounce), pc(idea.pBreak)),
-            idea.sellAt?.let { R.string.sa_r_target_owner to f(it) },
-            R.string.sa_r_invalid to f(idea.invalid),
-            idea.farStrong?.let { R.string.sa_r_far_strong to f(it.zoneHigh) })
-        val note = when (idea.kind) {
-            SimpleAdvice.Kind.SELL_REBUY -> R.string.sa_n_chase
-            SimpleAdvice.Kind.WAIT_DIP -> R.string.sa_n_dip
-            SimpleAdvice.Kind.WAIT -> R.string.sa_n_nosell
-            SimpleAdvice.Kind.BUY_NOW -> R.string.sa_n_invalid
-            else -> null
-        }
-        Column(Modifier.fillMaxWidth().background(Color(0xFF161618), RoundedCornerShape(18.dp))
-            .border(1.dp, Color(0xFF3A3018), RoundedCornerShape(18.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(supTitle), color = color, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
-                if (idea.kind != SimpleAdvice.Kind.NONE) Text(stringResource(R.string.sa_idea), color = Color(0xFFF0B45A), fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold, modifier = Modifier.border(1.dp, Color(0xFF8A6424), RoundedCornerShape(50))
-                        .padding(horizontal = 8.dp, vertical = 2.dp))
-            }
-            // 2026-11-30: when the analysis is off, say why (e.g. the two gold price sources disagree) instead of a bare «لا فكرة»
-            val why = if (idea.kind == SimpleAdvice.Kind.NONE && d.action == Action.UNAVAILABLE)
-                (d.reasonShortAr ?: d.warningAr)?.takeIf { it.isNotBlank() } else null
-            Text(supLine ?: why?.let { stringResource(R.string.sa_l_none_why, it) } ?: stringResource(line),
-                color = TextMain, fontSize = 15.sp, lineHeight = 22.sp)
-            built.committedAt?.let { t ->
-                val hm = java.time.format.DateTimeFormatter.ofPattern("HH:mm").withZone(java.time.ZoneId.systemDefault())
-                    .format(java.time.Instant.ofEpochMilli(t))
-                if (built.recorded) {
-                    Column(Modifier.fillMaxWidth().background(Color(0xFF2A230F), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 8.dp)) {
-                        Row {
-                            Text(stringResource(R.string.sa_plan_at, ltr(hm)), color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                            Text(" · " + stringResource(R.string.sa_recorded), color = BuyGreen, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        }
-                        Text(stringResource(R.string.sa_recorded_note), color = TextMain, fontSize = 12.sp, lineHeight = 18.sp)
-                    }
-                } else
-                Text(stringResource(R.string.sa_committed, ltr(hm)), color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            }
-            if (rows.isNotEmpty()) {
-                Divider()
-                (supRows.ifEmpty { rows }).forEach { (k, v) ->
-                    Row(Modifier.fillMaxWidth()) {
-                        Text(stringResource(k), color = TextDim, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                        Text(v, color = TextMain, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-            note?.let { Text(stringResource(it), color = Color(0xFFB5A877), fontSize = 12.sp, lineHeight = 18.sp) }
-            // owner 2026-11-26: «قبل لحظات قال اشترِ الآن والآن انتظر»: say what to do if the earlier idea was followed
-            val lastKey = "last_shown_${s.asset}_${if (hold) "H" else "C"}"
-            val last = remember(s.asset, hold) { prefs.getString(lastKey, null)?.split('|') }
-            val lastKind = last?.getOrNull(0)
-            val lastFresh = (last?.getOrNull(1)?.toLongOrNull() ?: 0L) > System.currentTimeMillis() - 24 * 3600_000L
-            LaunchedEffect(idea.kind, s.asset, hold) {
-                if (idea.kind != SimpleAdvice.Kind.NONE) prefs.edit().putString(lastKey, idea.kind.name + "|" + System.currentTimeMillis()).apply()
-            }
-            if (lastFresh && !hold && lastKind == SimpleAdvice.Kind.BUY_NOW.name && idea.kind != SimpleAdvice.Kind.BUY_NOW)
-                Text("ⓘ " + stringResource(R.string.sa_hint_bought), color = Color(0xFF8FC1EA), fontSize = 13.sp, lineHeight = 19.sp)
-            if (lastFresh && hold && lastKind == SimpleAdvice.Kind.SELL_REBUY.name && idea.kind != SimpleAdvice.Kind.SELL_REBUY)
-                Text("ⓘ " + stringResource(R.string.sa_hint_sold), color = Color(0xFF8FC1EA), fontSize = 13.sp, lineHeight = 19.sp)
-            // filters and context (owner 2026-11-26): why the idea changed, crowding, weekend, the idea's public record
-            val warn = Color(0xFFF0B45A)
-            if (idea.note == SimpleAdvice.Note.BTC_DOWN) Text("⚠ " + stringResource(R.string.sa_note_btc), color = warn,
-                fontSize = 13.sp, lineHeight = 19.sp)
-            if (idea.note == SimpleAdvice.Note.SELLERS) Text("⚠ " + stringResource(R.string.sa_note_sellers,
-                Math.round((d.buyPressure4h ?: 0.0) * 100).toInt()), color = warn, fontSize = 13.sp, lineHeight = 19.sp)
-            built.event?.let { ev ->
-                val t = java.time.format.DateTimeFormatter.ofPattern("HH:mm").format(ev.time.atZone(java.time.ZoneId.systemDefault()))
-                Text("⚠ " + stringResource(R.string.sa_note_event, ev.name, ltr(t)), color = warn, fontSize = 13.sp, lineHeight = 19.sp)
-            }
-            if (s.asset != "XAU") {
-                val dv = IdeaCtx.derivs(prefs, s.asset)
-                val buying = idea.kind == SimpleAdvice.Kind.BUY_NOW || idea.kind == SimpleAdvice.Kind.WAIT_DIP ||
-                    idea.kind == SimpleAdvice.Kind.HOLD_SELL_ABOVE
-                if (dv != null && dv.crowdedLong && buying) Text("⚠ " + stringResource(R.string.sa_note_crowd_long), color = warn,
-                    fontSize = 13.sp, lineHeight = 19.sp)
-                if (dv != null && dv.crowdedShort && idea.kind == SimpleAdvice.Kind.SELL_REBUY) Text("⚠ " +
-                    stringResource(R.string.sa_note_crowd_short), color = warn, fontSize = 13.sp, lineHeight = 19.sp)
-                val dow = java.time.ZonedDateTime.now(java.time.ZoneOffset.UTC).dayOfWeek
-                if (dow == java.time.DayOfWeek.SATURDAY || dow == java.time.DayOfWeek.SUNDAY)
-                    Text("ⓘ " + stringResource(R.string.sa_note_weekend), color = TextDim, fontSize = 12.sp, lineHeight = 18.sp)
-            }
-            if (idea.kind != SimpleAdvice.Kind.NONE && idea.kind != SimpleAdvice.Kind.CONFLICT && idea.kind != SimpleAdvice.Kind.EVENT) {
-                val rec = IdeaCtx.record(prefs, idea.kind.name, c.horizon)
-                Divider()
-                Text(when {
-                    rec == null || rec.n == 0 -> stringResource(R.string.sa_rec_none)
-                    rec.n < 30 -> stringResource(R.string.sa_rec_few, rec.n)
-                    else -> stringResource(R.string.sa_rec, Math.round((rec.successRate ?: 0.0) * 100).toInt(), rec.n,
-                        ltr(String.format(java.util.Locale.US, "%+.2f", rec.meanEdgePct ?: 0.0)))
-                }, color = if (rec != null && rec.n >= 30) (if (rec.verdict == "USEFUL") BuyGreen else WaitGold) else TextDim,
-                    fontSize = 12.sp, lineHeight = 18.sp)
-            }
-        }
-        Text(stringResource(R.string.sa_foot), color = TextDim, fontSize = 11.sp, lineHeight = 16.sp)
-        if (d.isDemo) Text(stringResource(R.string.demo_banner), color = WaitGold, fontSize = 11.sp, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth())
-    }
-}
 
 
 /** Gold on the phone needs the user's own free Twelve Data key: register, paste, check, save (2026-12-05). */

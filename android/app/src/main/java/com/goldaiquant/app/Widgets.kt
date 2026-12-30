@@ -46,7 +46,8 @@ object Widgets {
     fun asset(p: SharedPreferences, id: Int): String =
         p.getString("w_asset_$id", null)?.takeIf { it in ASSETS } ?: (p.getString("asset", "XAU") ?: "XAU")
     fun setAsset(p: SharedPreferences, id: Int, a: String) = p.edit().putString("w_asset_$id", a).apply()
-    fun hold(p: SharedPreferences, a: String) = p.getString("position_$a", "CASH") == "HOLD"
+    /** Always false since 2026-12-30: no cash / holder choice. */
+    @Suppress("UNUSED_PARAMETER") fun hold(p: SharedPreferences, a: String) = false
     fun setHold(p: SharedPreferences, a: String, h: Boolean) = p.edit().putString("position_$a", if (h) "HOLD" else "CASH").apply()
     fun key(a: String) = if (a == "XAU") "last_decision" else "last_decision_$a"
     fun decision(p: SharedPreferences, a: String): Decision? =
