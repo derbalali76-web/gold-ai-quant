@@ -90,28 +90,30 @@ class PriceWidget : BaseWidget() {
             v.setViewVisibility(R.id.w_idea_col, show)
             v.setViewVisibility(R.id.w_sep, show)
             v.setViewVisibility(R.id.w_art, show)
-            v.setTextViewText(R.id.w_who, ctx.getString(if (hold) R.string.ia_t_hold else R.string.ia_t_cash, Widgets.name(ctx, a)) + "  ⇄")
-            val idea = Widgets.idea(d, a, hold, p)
-            v.setInt(R.id.w_act, "setBackgroundResource", chip(idea?.kind))
-            if (idea != null) {
-                val (t, l1, l2) = ideaLines(ctx, idea)
-                v.setTextViewText(R.id.w_act, ctx.getString(t))
-                v.setTextColor(R.id.w_act, Widgets.word(idea.kind).second)
-                v.setTextViewText(R.id.w_l1, l1)
+            // owner 2026-12-30: the same answer and zones as the app, for everybody
+            v.setTextViewText(R.id.w_who, Widgets.name(ctx, a))
+            if (d != null) LocalView.put(a, d)
+            val f = NowZones.frame(a, "HOURS", d?.quote); val st = NowZones.state(f, a, d?.quote)
+            v.setInt(R.id.w_act, "setBackgroundResource", when (st) { NowZones.S.BUY -> R.drawable.wchip_green; NowZones.S.SELL -> R.drawable.wchip_orange
+                NowZones.S.NONE -> R.drawable.wchip_dim; else -> R.drawable.wchip_gold })
+            v.setTextColor(R.id.w_act, when (st) { NowZones.S.BUY -> Widgets.GREEN; NowZones.S.SELL -> Widgets.RED; NowZones.S.NONE -> Widgets.DIM; else -> Widgets.GOLD })
+            if (st != NowZones.S.NONE) {
+                fun z(s: NowZones.Side?) = s?.let { "\u2066" + Assets.fmt(it.lo, group = true) + " – " + Assets.fmt(it.hi, group = true) + "\u2069" } ?: "—"
+                v.setTextViewText(R.id.w_act, ctx.getString(when (st) { NowZones.S.BUY -> R.string.nz_b; NowZones.S.SELL -> R.string.nz_s; else -> R.string.nz_wait_one }))
+                v.setTextViewText(R.id.w_l1, arrow(ctx.getString(R.string.nz_b) + " " + z(f.buy), true, Widgets.GREEN))
                 if (!strip) {
-                    v.setTextViewText(R.id.w_l2, l2)
-                    v.setViewVisibility(R.id.w_l2, if (l2.isEmpty()) View.GONE else View.VISIBLE)
-                    v.setTextViewText(R.id.w_note, "⚗  " + ctx.getString(R.string.sa_idea))
+                    v.setTextViewText(R.id.w_l2, arrow(ctx.getString(R.string.nz_s) + " " + z(f.sell), false, Widgets.RED))
+                    v.setViewVisibility(R.id.w_l2, View.VISIBLE)
+                    v.setTextViewText(R.id.w_note, ctx.getString(R.string.h_hours))
                 }
             } else {
                 v.setTextViewText(R.id.w_act, "—"); v.setTextColor(R.id.w_act, Widgets.DIM)
-                v.setTextViewText(R.id.w_l1, ctx.getString(R.string.widget_empty))
+                v.setTextViewText(R.id.w_l1, ctx.getString(if (d == null) R.string.widget_empty else R.string.nz_none))
                 if (!strip) { v.setViewVisibility(R.id.w_l2, View.GONE); v.setTextViewText(R.id.w_note, "") }
             }
             if (strip) v.setOnClickPendingIntent(R.id.w_price, Widgets.action(ctx0, PriceWidget::class.java, id, Widgets.ACT_REFRESH))
             v.setOnClickPendingIntent(R.id.w_root, Widgets.openApp(ctx0))
             v.setOnClickPendingIntent(R.id.w_pair, Widgets.action(ctx0, PriceWidget::class.java, id, Widgets.ACT_NEXT))
-            v.setOnClickPendingIntent(R.id.w_who, Widgets.action(ctx0, PriceWidget::class.java, id, Widgets.ACT_POS))
             return v
         }
     }

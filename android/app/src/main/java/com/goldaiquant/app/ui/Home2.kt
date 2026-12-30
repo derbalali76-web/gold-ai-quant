@@ -192,40 +192,20 @@ internal fun H2CostRow(s: UiState, price: Double?, onClick: () -> Unit) {
     }
 }
 
+/** The asset, alone in its row since 2026-12-30 (no «أملك سيولة / أملك أصلاً»). */
 @Composable
-internal fun H2PositionAndAsset(s: UiState, onPosition: (String) -> Unit, onAsset: () -> Unit) {
-    val hold = s.position == "HOLD"
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        GlowCard(Modifier.weight(1f), RoundedCornerShape(26.dp)) {
-            Row(Modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                listOf(false to R.string.sa_cash, true to R.string.sa_hold).forEach { (h, label) ->
-                    val on = h == hold
-                    Row(Modifier.weight(1f).clip(RoundedCornerShape(22.dp))
-                        .background(if (on) PillBrush else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
-                        .clickable(role = Role.Button) { onPosition(if (h) "HOLD" else "CASH") }.padding(vertical = 7.dp),
-                        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                        FitText(stringResource(label), if (on) Color(0xFF1A1203) else Color.White, 13.sp,
-                            fontWeight = if (on) FontWeight.ExtraBold else FontWeight.Bold, modifier = Modifier.weight(1f, fill = false))
-                        if (h) {
-                            Spacer(Modifier.width(4.dp))
-                            Image(painterResource(R.drawable.hi_levels), null, Modifier.size(17.dp))
-                        }
-                    }
-                }
-            }
-        }
-        val cd = stringResource(R.string.cd_asset)
-        GlowCard(Modifier.widthIn(min = 128.dp).fillMaxHeight(), RoundedCornerShape(26.dp), onClick = onAsset) {
-            Row(Modifier.fillMaxHeight().padding(horizontal = 8.dp).semantics { contentDescription = cd },
-                verticalAlignment = Alignment.CenterVertically) {
-                Text("⌄", color = H2Gold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.width(6.dp))
-                Text(ltr(assetPair(s.asset).replace("/", " / ")), color = Color.White, fontFamily = Cairo,
-                    fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
-                Spacer(Modifier.width(6.dp))
-                Image(painterResource(coinRes(s.asset)), null, Modifier.size(28.dp))
-            }
+internal fun H2Asset(s: UiState, onAsset: () -> Unit) {
+    val cd = stringResource(R.string.cd_asset)
+    GlowCard(Modifier.fillMaxWidth(), RoundedCornerShape(26.dp), onClick = onAsset) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp).semantics { contentDescription = cd },
+            verticalAlignment = Alignment.CenterVertically) {
+            Image(painterResource(coinRes(s.asset)), null, Modifier.size(28.dp))
+            Spacer(Modifier.width(9.dp))
+            Text(stringResource(Assets.nameRes(s.asset)), color = Color.White, fontFamily = Cairo, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, maxLines = 1)
+            Spacer(Modifier.width(8.dp))
+            Text(ltr(assetPair(s.asset).replace("/", " / ")), color = Color(0xFFBBBBBB), fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                maxLines = 1, modifier = Modifier.weight(1f))
+            Text("⌄", color = H2Gold, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

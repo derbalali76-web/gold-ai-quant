@@ -100,3 +100,106 @@ def build(lines: list, load_bars, now: datetime) -> dict:
             and abs(float(d["level"]) - k["level"]) <= step_of(a, k["level"]) * 0.1
         out[a] = k
     return out
+
+
+# ---------------------------------------------------------------- zones-1.0 (owner 2026-12-30, mockup «نعم»)
+# «ماذا أفعل؟» without «أملك سيولة / أملك أصلاً»: one buy zone and one sell zone of the hours for everybody. Both come from the
+# recorded idea (its level and its other level); display only. [HELD] assets: a zone once said stays, as above — the sell zone
+# the same way, mirrored. Every asset: the zone the price has ENTERED stays until the price leaves it (the next idea cannot name
+# a level nearer than the smallest distance, so the zone vanished at the moment it mattered).
+LIVE = ("XAU", "BTC", "ETH", "SOL", "XRP", "BNB", "DOGE")
+HELD = ASSETS
+
+
+def side(a: str, ideas: list, bars: list, now: datetime, buy: bool) -> Optional[dict]:
+    """The buy ([buy]) or sell zone at [now]. Prices are mirrored for the sell side, so one rule serves both."""
+    held, g = a in HELD, (1.0 if buy else -1.0)
+    t0 = now - LOOK
+    rows = [(_ts(e["recorded_at"]), e) for e in ideas]
+    rows = [r for r in rows if r[0] <= now]
+    bs = [b for b in bars if t0 <= _ts(b[0]) and _ts(b[0]) + timedelta(hours=1) <= now]
+    k, used, n, over, last = None, [], 0, set(), None
+
+    def say(e: dict, t: datetime) -> None:
+        nonlocal k
+        d = e["data"]
+        if k is not None and k["touched"]:
+            return
+        fc, main = d.get("forecast"), None
+        lv = None
+        if d.get("rule") == "VIEW-1.1" and _ts(d["expires"]) > t and fc in ("UP", "DOWN"):
+            main = (fc == "DOWN") == buy
+            lv = d.get("level") if main else d.get("other")
+        if lv is None:
+            if not held:
+                k = None
+            return
+        lv = float(lv)
+        tol = step_of(a, lv) * 0.1
+        if e["seq"] in over or (last is not None and g * last < g * lv - tol):      # ended, or the price is through it
+            return
+        if held and any(n - m < AGAIN and abs(lv - w) < step_of(a, w) / 3 for m, w in used):
+            return
+        if k is not None and (abs(lv - k["level"]) <= 1e-6 * lv or (held and g * lv <= g * k["level"])):
+            return
+        far = d.get("zone_low" if buy else "zone_high") if main else None
+        k = {"seq": e["seq"], "at": e["recorded_at"], "level": lv, "far": far, "touched": False,
+             "strength": d.get("strength") if main else None, "n": n}
+
+    i, cur = 0, None
+    while i < len(rows) and rows[i][0] < t0:
+        cur = rows[i][1]; i += 1
+    for b in bs:
+        t = _ts(b[0])
+        while i < len(rows) and rows[i][0] <= t:
+            cur = rows[i][1]; i += 1
+            say(cur, rows[i - 1][0])
+        if cur is not None:
+            say(cur, t)
+        h, lo, last = float(b[2]), float(b[3]), float(b[4])
+        n += 1
+        if k is None:
+            continue
+        lv, tol = k["level"], step_of(a, k["level"]) * 0.1
+        said = _ts(k["at"]) <= t
+        near = g * lo if buy else g * h         # the bar's end toward the zone
+        if said and near <= g * lv and not k["touched"]:
+            k["touched"] = True; used.append((n, lv))
+        far = float(k["far"]) if k["far"] is not None else lv - g * step_of(a, lv) / 3
+        c = g * last
+        gone = k["touched"] and (c > g * lv + tol or c < g * far - tol)
+        old = held and n - k["n"] >= HOURS      # reaching the OTHER zone does not end this one: both are on the screen
+        if gone or old:
+            if held:
+                over.add(k["seq"])
+            k = None
+    while i < len(rows):
+        cur = rows[i][1]; i += 1
+        say(cur, rows[i - 1][0])
+    if cur is not None:
+        say(cur, now)
+    if k is None:
+        return None
+    # is a trade of the frozen public record waiting at this level?
+    d = ideas[-1]["data"]
+    rec = d.get("rule") == "VIEW-1.1" and d.get("forecast") == ("DOWN" if buy else "UP") and d.get("level") is not None \
+        and _ts(d["expires"]) > now and abs(float(d["level"]) - k["level"]) <= step_of(a, k["level"]) * 0.1
+    return {**{x: k[x] for x in ("seq", "at", "level", "far", "touched", "strength")}, "held": held, "recorded": rec}
+
+
+def zones(lines: list, load_bars, now: datetime) -> dict:
+    out = {}
+    for a in LIVE:
+        ideas = [e for e in lines if e["kind"] == "IDEA" and e["data"].get("asset") == a
+                 and e["data"].get("horizon") == "HOURS" and e["data"].get("mode") == "cash"]
+        if not ideas:
+            continue
+        bars = load_bars(a)
+        z = {n: side(a, ideas, bars, now, n == "buy") for n in ("buy", "sell")}
+        if z["buy"] and z["sell"] and z["buy"]["level"] >= z["sell"]["level"]:
+            # they crossed (one was held through a move): the one the price has not entered goes
+            z["sell" if z["buy"]["touched"] else "buy"] = None
+        z = {n: v for n, v in z.items() if v}
+        if z:
+            out[a] = z
+    return out

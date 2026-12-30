@@ -832,7 +832,9 @@ def write_plans(repo: Path, now: datetime, lines: list) -> dict:
             "zone_low": d.get("zone_low"), "zone_high": d.get("zone_high")}
     try:   # owner 2026-12-29 («نعم»): the buy level once said stays — display only, see kept.py
         import kept
-        out["kept"] = kept.build(lines, lambda x: json.loads((repo / BARS[x]).read_text()) if (repo / BARS[x]).exists() else [], now)
+        load = lambda x: json.loads((repo / BARS[x]).read_text()) if (repo / BARS[x]).exists() else []  # noqa: E731
+        out["kept"] = kept.build(lines, load, now)
+        out["zones"] = kept.zones(lines, load, now)     # owner 2026-12-30 («نعم»): one buy and one sell zone for everybody
     except Exception:  # noqa: BLE001 — never holds the record back
         pass
     (repo / PLANS).write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

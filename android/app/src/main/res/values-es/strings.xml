@@ -403,8 +403,8 @@
     <string name="live_badge">en vivo</string>
     <string name="ob1_title">Análisis honesto, no señales al azar</string>
     <string name="ob1_text">AI QUANT solo muestra compra o venta si un modelo superó pruebas estrictas fuera de muestra. Si no, te dice qué nivel vigilar y qué cambiaría el panorama.</string>
-    <string name="ob2_title">Indica tu posición</string>
-    <string name="ob2_text">Toca «Mi posición» en la tarjeta: «tengo liquidez» o «lo tengo». El plan se escribe para ti. Cambia horas, semana o mes con las pestañas.</string>
+    <string name="ob2_title">Compra y venta en una pantalla</string>
+    <string name="ob2_text">Toca «¿Qué hago ahora?» para ver la zona de compra y la de venta de cada plazo. Cambia horas, semana o mes con las pestañas.</string>
     <string name="ob3_title">Deja que la app vigile por ti</string>
     <string name="ob3_text">Toca 🔔 junto a un nivel o escenario y recibe un aviso cuando el precio llegue. Toca el precio para ver el gráfico; 📅 muestra las noticias del día.</string>
     <string name="ob_skip">Omitir</string>
@@ -2603,4 +2603,32 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="dr_target" formatted="false">Previsto</string>
     <string name="dr_cancel" formatted="false">El pronóstico cambia en</string>
     <string name="wb_drift" formatted="false">Espera — el precio se alejó</string>
+    <string name="nz_now" formatted="false">Ahora:</string>
+    <string name="nz_wait" formatted="false">Espera — el precio está entre las dos zonas</string>
+    <string name="nz_wait_one" formatted="false">Espera</string>
+    <string name="nz_buy" formatted="false">El precio está en la zona de compra</string>
+    <string name="nz_sell" formatted="false">El precio está en la zona de venta</string>
+    <string name="nz_under" formatted="false">Espera — el precio cayó bajo la zona de compra</string>
+    <string name="nz_over" formatted="false">Espera — el precio superó la zona de venta</string>
+    <string name="nz_under_s" formatted="false">Bajo la zona de compra</string>
+    <string name="nz_over_s" formatted="false">Sobre la zona de venta</string>
+    <string name="nz_none" formatted="false">Sin zona clara ahora</string>
+    <string name="nz_b" formatted="false">Zona de compra</string>
+    <string name="nz_s" formatted="false">Zona de venta</string>
+    <string name="nz_near_b" formatted="false">Más cercana: compra, %1$s</string>
+    <string name="nz_near_s" formatted="false">Más cercana: venta, %1$s</string>
+    <string name="nz_here" formatted="false">El precio está aquí</string>
+    <string name="nz_no_side" formatted="false">Ninguna</string>
+    <string name="nz_exit" formatted="false">Si compraste: sal en %1$s (%2$s)</string>
+    <string name="nz_at_b" formatted="false">¿Qué hay en la zona de compra?</string>
+    <string name="nz_at_s" formatted="false">¿Qué hay en la zona de venta?</string>
+    <string name="nz_more" formatted="false">¿Qué hay en las dos zonas?</string>
+    <string name="nz_not_rate" formatted="false">El número de herramientas en una zona no es una tasa de éxito.</string>
+    <string name="nz_tools_none" formatted="false">No hay otras herramientas en esta zona.</string>
+    <string name="nz_tools_fail" formatted="false">No se pudieron cargar las velas.</string>
+    <string name="nz_n_buy" formatted="false">🎯 %1$s en la zona de compra</string>
+    <string name="nz_n_sell" formatted="false">🎯 %1$s en la zona de venta</string>
+    <string name="nz_n_body" formatted="false">Precio %1$s · zona %2$s</string>
+    <string name="nz_ch_t" formatted="false">%1$s · cambiaron las zonas</string>
+    <string name="nz_ch_b" formatted="false">Compra: %1$s\nVenta: %2$s</string>
 </resources>

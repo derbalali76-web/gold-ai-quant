@@ -37,6 +37,19 @@ object LedgerPlans {
     /** owner 2026-12-29 («التطبيق يلاحق السعر»): gold and SOL — the buy level once said, written by ledger/kept.py. */
     data class Kept(val plan: Plan, val touched: Boolean)
     @Volatile private var kept: Map<String, Kept> = emptyMap()
+    /** owner 2026-12-30: the hours buy and sell zone, the same for everybody (ledger/kept.py zones()). */
+    data class ZoneSide(val level: Double, val far: Double?, val at: Long, val touched: Boolean, val recorded: Boolean, val strength: String?)
+    data class ZonePair(val buy: ZoneSide?, val sell: ZoneSide?)
+    @Volatile private var zones: Map<String, ZonePair> = emptyMap()
+    /** Null when the file is old or has none for this asset: the plan itself is read then. */
+    fun zones(asset: String, nowMs: Long = System.currentTimeMillis()): ZonePair? = if (nowMs - fileAt > 90 * 60_000L || paused(asset)) null else zones[asset]
+    fun parseZones(body: String): Map<String, ZonePair> = try {
+        val o = JSONObject(body).optJSONObject("zones")
+        fun one(x: JSONObject?) = x?.let { ZoneSide(it.getDouble("level"), if (it.isNull("far")) null else it.getDouble("far"),
+            java.time.Instant.parse(it.getString("at")).toEpochMilli(), it.optBoolean("touched"), it.optBoolean("recorded"),
+            it.optString("strength").ifBlank { null }?.takeIf { s -> s != "null" }) }
+        o?.keys()?.asSequence()?.associateWith { a -> o.getJSONObject(a).let { ZonePair(one(it.optJSONObject("buy")), one(it.optJSONObject("sell"))) } }.orEmpty()
+    } catch (e: Exception) { emptyMap() }
     @Volatile private var fileAt: Long = 0L
     @Volatile private var fetchedAt: Long = 0L
     /** 2026-12-10: assets whose server analysis is blocked right now (data-quality gate): no forecast, and the app
@@ -123,7 +136,7 @@ object LedgerPlans {
             try {
                 if (c.responseCode == 200) {
                     val body = c.inputStream.bufferedReader().use { it.readText() }
-                    parse(body)?.let { (at, p) -> fileAt = at; plans = p; pausedSet = parsePaused(body); kept = parseKept(body) }
+                    parse(body)?.let { (at, p) -> fileAt = at; plans = p; pausedSet = parsePaused(body); kept = parseKept(body); zones = parseZones(body) }
                 }
             } finally { c.disconnect() }
         } catch (e: Exception) { }
