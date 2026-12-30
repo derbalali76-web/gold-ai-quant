@@ -2619,6 +2619,11 @@ Suele rebotar %2$d%% — tú decides</string>
     <string name="nz_up" formatted="false">alcista</string>
     <string name="nz_down" formatted="false">bajista</string>
     <string name="nz_rest" formatted="false">Semana, mes y herramientas</string>
+    <string name="nz_unsure_b" formatted="false">Espera — las horas aún no confirman la compra</string>
+    <string name="nz_unsure_s" formatted="false">Espera — las horas aún no confirman la venta</string>
+    <string name="nz_b_here" formatted="false">Zona de compra, precio aquí</string>
+    <string name="nz_s_here" formatted="false">Zona de venta, precio aquí</string>
+    <string name="nz_rest2" formatted="false">Otros plazos y herramientas</string>
     <string name="nz_at_b" formatted="false">¿Qué hay en la zona de compra?</string>
     <string name="nz_at_s" formatted="false">¿Qué hay en la zona de venta?</string>
     <string name="nz_more" formatted="false">¿Qué hay en las dos zonas?</string>

@@ -17,6 +17,14 @@ class NowZonesTest {
         assertEquals(S.EVENT, st(3588.0, ev = true)); assertEquals(S.UNDER, st(3580.0, ev = true))
         assertEquals(S.WAIT, st(3500.0, f(b = null))); assertEquals(S.BUY, st(3585.0, f(s = null)))
     }
+    @Test fun theWeekAsksTheHours() {
+        val w = f(3440.0 to 3465.0, 3610.0 to 3640.0, "WEEK")
+        fun a(p: Double, h: NowZones.Frame = f()) = NowZones.answer(w, h, "XAU", p)
+        assertEquals(S.WAIT, a(3600.0)); assertEquals(S.UNSURE_SELL, a(3612.0)); assertEquals(S.SELL, a(3628.0))
+        assertEquals(S.UNSURE_SELL, a(3615.0, f(3610.0 to 3616.0, 3650.0 to 3655.0)))          // the hours say buy: never the opposite
+        assertEquals(S.UNSURE_BUY, a(3460.0)); assertEquals(S.BUY, a(3460.0, f(3455.0 to 3462.0, 3480.0 to 3485.0))); assertEquals(S.OVER, a(3650.0))
+        assertEquals(S.BUY, NowZones.answer(f(), f(), "XAU", 3588.0)); assertEquals(S.UNSURE_SELL, a(3628.0, f(null, null)))
+    }
     @Test fun theMonthInOneWord() {
         assertEquals(false, NowZones.direction("DOWN", 3500.0, 3606.0)); assertEquals(true, NowZones.direction("UP", 3700.0, 3606.0))
         assertNull(NowZones.direction("DOWN", 3610.0, 3606.0)); assertNull(NowZones.direction("UP", 3600.0, 3606.0))      // reached already

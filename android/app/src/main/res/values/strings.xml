@@ -2620,6 +2620,11 @@ It usually bounces %2$d%% — your call</string>
     <string name="nz_up" formatted="false">up</string>
     <string name="nz_down" formatted="false">down</string>
     <string name="nz_rest" formatted="false">Week, month and tools</string>
+    <string name="nz_unsure_b" formatted="false">Wait — the hours have not confirmed the buy yet</string>
+    <string name="nz_unsure_s" formatted="false">Wait — the hours have not confirmed the sell yet</string>
+    <string name="nz_b_here" formatted="false">Buy zone, price here</string>
+    <string name="nz_s_here" formatted="false">Sell zone, price here</string>
+    <string name="nz_rest2" formatted="false">Other time frames and tools</string>
     <string name="nz_at_b" formatted="false">What is at the buy zone?</string>
     <string name="nz_at_s" formatted="false">What is at the sell zone?</string>
     <string name="nz_more" formatted="false">What is at the two zones?</string>

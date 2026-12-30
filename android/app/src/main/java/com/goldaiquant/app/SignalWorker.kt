@@ -407,8 +407,9 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             val iso = { t: String -> "\u2066" + t + "\u2069" }
             val zone = iso(Assets.fmt(z.lo, group = true) + " – " + Assets.fmt(z.hi, group = true))
             val title = ctx.getString(if (buy) R.string.nz_n_buy else R.string.nz_n_sell, ctx.getString(Assets.nameRes(asset)))
+            // the public record holds buys only: a sell zone is never «تُسجَّل في صفقاتنا»
             val body = ctx.getString(R.string.nz_n_body, iso(Assets.fmt(price, group = true)), zone) + "\n" +
-                ctx.getString(if (z.recorded) R.string.tr_foot else R.string.kp_foot)
+                ctx.getString(if (buy && z.recorded) R.string.tr_foot else R.string.kp_foot)
             post(("nz$asset$hz" + (if (buy) "B" else "S")).hashCode(), asset, title, body)
         }
     }

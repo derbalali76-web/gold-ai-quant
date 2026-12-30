@@ -2619,6 +2619,11 @@
     <string name="nz_up" formatted="false">صاعد</string>
     <string name="nz_down" formatted="false">هابط</string>
     <string name="nz_rest" formatted="false">الأسبوع والشهر والأدوات</string>
+    <string name="nz_unsure_b" formatted="false">انتظر — الساعات لم تؤكد الشراء بعد</string>
+    <string name="nz_unsure_s" formatted="false">انتظر — الساعات لم تؤكد البيع بعد</string>
+    <string name="nz_b_here" formatted="false">منطقة شراء، السعر هنا</string>
+    <string name="nz_s_here" formatted="false">منطقة بيع، السعر هنا</string>
+    <string name="nz_rest2" formatted="false">الفريمات الأخرى والأدوات</string>
     <string name="nz_at_b" formatted="false">ماذا يوجد عند منطقة الشراء؟</string>
     <string name="nz_at_s" formatted="false">ماذا يوجد عند منطقة البيع؟</string>
     <string name="nz_more" formatted="false">ماذا يوجد عند المنطقتين؟</string>
