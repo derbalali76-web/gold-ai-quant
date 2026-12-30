@@ -2619,6 +2619,11 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="nz_up" formatted="false">haussière</string>
     <string name="nz_down" formatted="false">baissière</string>
     <string name="nz_rest" formatted="false">Semaine, mois et outils</string>
+    <string name="nz_unsure_b" formatted="false">Attendez — les heures n\'ont pas encore confirmé l\'achat</string>
+    <string name="nz_unsure_s" formatted="false">Attendez — les heures n\'ont pas encore confirmé la vente</string>
+    <string name="nz_b_here" formatted="false">Zone d\'achat, prix ici</string>
+    <string name="nz_s_here" formatted="false">Zone de vente, prix ici</string>
+    <string name="nz_rest2" formatted="false">Autres périodes et outils</string>
     <string name="nz_at_b" formatted="false">Qu’y a-t-il à la zone d’achat ?</string>
     <string name="nz_at_s" formatted="false">Qu’y a-t-il à la zone de vente ?</string>
     <string name="nz_more" formatted="false">Qu’y a-t-il aux deux zones ?</string>
