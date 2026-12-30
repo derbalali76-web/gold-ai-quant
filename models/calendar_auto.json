@@ -1,10 +1,16 @@
 {
- "updated_at": "2026-12-30T14:07:57.767851Z",
+ "updated_at": "2026-12-30T20:45:41.758634Z",
  "sources": {
   "bls": "ok",
   "fomc": "ok"
  },
  "events": [
+  {
+   "time_utc": "2026-12-30T19:00:00Z",
+   "name": "FOMC rate decision",
+   "importance": 3,
+   "source": "federalreserve.gov"
+  },
   {
    "time_utc": "2027-01-05T15:00:00Z",
    "name": "US JOLTS",
