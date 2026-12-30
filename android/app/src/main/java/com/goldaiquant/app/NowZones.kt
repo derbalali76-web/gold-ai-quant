@@ -20,11 +20,18 @@ object NowZones {
     fun gap(asset: String, p: Double) = if (asset == "XAU") 15.0 else p * 0.0065
     fun tol(asset: String, horizon: String, p: Double) = if (horizon == "HOURS") gap(asset, p) * 0.1 else p * 0.0005
 
-    /** The far edge of the zone whose first edge is [level]: what the record says, else the phone's own zone there, else a third
+    /** The zone the price went through in the last six hours, while the price is still on the far side of it (owner 2026-12-30, «نعم»). */
+    fun broken(asset: String, price: Double?, nowMs: Long = System.currentTimeMillis(), b: LedgerPlans.Broken? = LedgerPlans.zones(asset, nowMs)?.broken): Pair<Boolean, Side>? {
+        if (b == null || price == null || nowMs - b.at > 6 * 3_600_000L || (if (b.buy) price >= b.level else price <= b.level)) return null
+        return b.buy to side(asset, "HOURS", b.buy, b.level, b.far, emptyList())
+    }
+
+    /** Gold, hours: always one usual distance (15 $) wide — a 2 $ zone was passed in minutes (owner 2026-12-30). Else: the far edge of the zone whose first edge is [level]: what the record says, else the phone's own zone there, else a third
      *  of the usual distance. Never wider than one distance (hours) or 3 %: a server zone can be very wide. */
     internal fun side(asset: String, horizon: String, buy: Boolean, level: Double, far: Double?, levels: List<Level>, touched: Boolean = false,
                       recorded: Boolean = false, strength: String? = null): Side {
         val g = gap(asset, level); val hours = horizon == "HOURS"
+        if (hours && asset == "XAU") return if (buy) Side(level, level - g, level, touched, recorded, strength) else Side(level, level, level + g, touched, recorded, strength)
         val own = levels.firstOrNull { abs((if (buy) it.zoneHigh else it.zoneLow) - level) <= level * 0.0006 }?.let { if (buy) it.zoneLow else it.zoneHigh }
         val w = listOfNotNull(far, own).map { if (buy) level - it else it - level }.firstOrNull { it > 0 } ?: (if (hours) g / 3 else level * 0.003)
         val width = w.coerceIn(if (hours) g * 0.25 else level * 0.002, if (hours) g else level * 0.03)

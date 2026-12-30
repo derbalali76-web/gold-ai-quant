@@ -110,6 +110,13 @@ internal fun WhatNowDialog(d: Decision, asset: String, horizon: String, price: D
         val c = tone(s); val shape = RoundedCornerShape(12.dp)
         Text(nowText(s, f), color = c, fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().background(c.copy(alpha = 0.12f), shape).border(1.dp, c.copy(alpha = 0.6f), shape).padding(horizontal = 10.dp, vertical = 14.dp))
+        // a zone the price went through is told, never silently replaced (owner 2026-12-30)
+        if (horizon == "HOURS") NowZones.broken(asset, price, now)?.let { (buy, z) ->
+            val old = ltr(sideText(z, asset)); val next = (if (buy) f.buy else f.sell)?.takeIf { if (buy) it.level < z.level else it.level > z.level }
+            Text(if (next != null) stringResource(if (buy) R.string.nz_broke_b2 else R.string.nz_broke_s2, old, ltr(sideText(next, asset)))
+                else stringResource(if (buy) R.string.nz_broke_b else R.string.nz_broke_s, old),
+                color = TextMain, fontSize = 13.5.sp, lineHeight = 20.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp))
+        }
         val none = stringResource(R.string.nz_no_side)
         NumLine(stringResource(if (s == S.UNSURE_BUY) R.string.nz_b_here else R.string.nz_b), Green, f.buy?.let { ltr(sideText(it, asset)) } ?: none, f.buy != null)
         NumLine(stringResource(if (s == S.UNSURE_SELL) R.string.nz_s_here else R.string.nz_s), Red, f.sell?.let { ltr(sideText(it, asset)) } ?: none, f.sell != null)
