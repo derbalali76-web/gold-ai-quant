@@ -2625,9 +2625,9 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="nz_s_here" formatted="false">Zone de vente, prix ici</string>
     <string name="nz_rest2" formatted="false">Autres périodes et outils</string>
     <string name="nz_broke_s" formatted="false">Le prix a traversé la zone de vente %1$s</string>
-    <string name="nz_broke_s2" formatted="false">Le prix a traversé la zone de vente %1$s ; la suivante : %2$s</string>
+    <string name="nz_broke_s2" formatted="false">Le prix a traversé la zone de vente %1$s ;\nla suivante : %2$s</string>
     <string name="nz_broke_b" formatted="false">Le prix a cassé la zone d’achat %1$s</string>
-    <string name="nz_broke_b2" formatted="false">Le prix a cassé la zone d’achat %1$s ; la suivante : %2$s</string>
+    <string name="nz_broke_b2" formatted="false">Le prix a cassé la zone d’achat %1$s ;\nla suivante : %2$s</string>
     <string name="nz_at_b" formatted="false">Qu’y a-t-il à la zone d’achat ?</string>
     <string name="nz_at_s" formatted="false">Qu’y a-t-il à la zone de vente ?</string>
     <string name="nz_more" formatted="false">Qu’y a-t-il aux deux zones ?</string>

@@ -2625,9 +2625,9 @@
     <string name="nz_s_here" formatted="false">منطقة بيع، السعر هنا</string>
     <string name="nz_rest2" formatted="false">الفريمات الأخرى والأدوات</string>
     <string name="nz_broke_s" formatted="false">اختُرقت منطقة البيع %1$s</string>
-    <string name="nz_broke_s2" formatted="false">اختُرقت منطقة البيع %1$s، والتالية %2$s</string>
+    <string name="nz_broke_s2" formatted="false">اختُرقت منطقة البيع %1$s،\nوالتالية %2$s</string>
     <string name="nz_broke_b" formatted="false">كُسرت منطقة الشراء %1$s</string>
-    <string name="nz_broke_b2" formatted="false">كُسرت منطقة الشراء %1$s، والتالية %2$s</string>
+    <string name="nz_broke_b2" formatted="false">كُسرت منطقة الشراء %1$s،\nوالتالية %2$s</string>
     <string name="nz_at_b" formatted="false">ماذا يوجد عند منطقة الشراء؟</string>
     <string name="nz_at_s" formatted="false">ماذا يوجد عند منطقة البيع؟</string>
     <string name="nz_more" formatted="false">ماذا يوجد عند المنطقتين؟</string>

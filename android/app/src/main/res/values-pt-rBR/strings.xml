@@ -2625,9 +2625,9 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="nz_s_here" formatted="false">Zona de venda, preço aqui</string>
     <string name="nz_rest2" formatted="false">Outros prazos e ferramentas</string>
     <string name="nz_broke_s" formatted="false">O preço atravessou a zona de venda %1$s</string>
-    <string name="nz_broke_s2" formatted="false">O preço atravessou a zona de venda %1$s; a próxima: %2$s</string>
+    <string name="nz_broke_s2" formatted="false">O preço atravessou a zona de venda %1$s;\na próxima: %2$s</string>
     <string name="nz_broke_b" formatted="false">O preço rompeu a zona de compra %1$s</string>
-    <string name="nz_broke_b2" formatted="false">O preço rompeu a zona de compra %1$s; a próxima: %2$s</string>
+    <string name="nz_broke_b2" formatted="false">O preço rompeu a zona de compra %1$s;\na próxima: %2$s</string>
     <string name="nz_at_b" formatted="false">O que há na zona de compra?</string>
     <string name="nz_at_s" formatted="false">O que há na zona de venda?</string>
     <string name="nz_more" formatted="false">O que há nas duas zonas?</string>

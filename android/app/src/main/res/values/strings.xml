@@ -2626,9 +2626,9 @@ It usually bounces %2$d%% — your call</string>
     <string name="nz_s_here" formatted="false">Sell zone, price here</string>
     <string name="nz_rest2" formatted="false">Other time frames and tools</string>
     <string name="nz_broke_s" formatted="false">The price went through the sell zone %1$s</string>
-    <string name="nz_broke_s2" formatted="false">The price went through the sell zone %1$s; the next is %2$s</string>
+    <string name="nz_broke_s2" formatted="false">The price went through the sell zone %1$s;\nthe next is %2$s</string>
     <string name="nz_broke_b" formatted="false">The price broke the buy zone %1$s</string>
-    <string name="nz_broke_b2" formatted="false">The price broke the buy zone %1$s; the next is %2$s</string>
+    <string name="nz_broke_b2" formatted="false">The price broke the buy zone %1$s;\nthe next is %2$s</string>
     <string name="nz_at_b" formatted="false">What is at the buy zone?</string>
     <string name="nz_at_s" formatted="false">What is at the sell zone?</string>
     <string name="nz_more" formatted="false">What is at the two zones?</string>
