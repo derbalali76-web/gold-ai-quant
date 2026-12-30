@@ -106,7 +106,7 @@ internal fun WhatNowDialog(d: Decision, asset: String, price: Double?, onClose: 
 private fun FrameZones(f: NowZones.Frame, asset: String, price: Double?, open: Boolean) {
     var more by remember(asset, f.horizon) { mutableStateOf(open) }
     val box = RoundedCornerShape(14.dp)
-    Column(Modifier.fillMaxWidth().padding(top = 4.dp).background(Card2, box).border(1.dp, CardEdge, box).padding(11.dp),
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp).background(Color(0xFF17171B), box).border(1.dp, CardEdge, box).padding(11.dp),
         verticalArrangement = Arrangement.spacedBy(7.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(horizonName(f.horizon), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
