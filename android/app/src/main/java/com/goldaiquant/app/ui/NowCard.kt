@@ -136,7 +136,7 @@ private fun ZoneBox(s: NowZones.Side?, buy: Boolean, asset: String, modifier: Mo
     Column(modifier.background(c.copy(alpha = if (s == null) 0.04f else 0.10f), shape).border(1.dp, c.copy(alpha = if (s == null) 0.25f else 0.7f), shape)
         .padding(horizontal = 4.dp, vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(stringResource(if (buy) R.string.nz_b else R.string.nz_s), color = c, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
-        FitText(s?.let { ltr(sideText(it, asset)) } ?: stringResource(R.string.nz_no_side), if (s == null) TextDim else Color.White, if (s == null) 13.sp else 18.sp,
+        FitText(s?.let { ltr(sideText(it, asset)) } ?: stringResource(R.string.nz_no_side), if (s == null) TextDim else Color.White, if (s == null) 13.sp else 16.sp,
             fontWeight = FontWeight.ExtraBold, minSize = 9.sp)
     }
 }
