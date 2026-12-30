@@ -2610,16 +2610,15 @@
     <string name="nz_sell" formatted="false">السعر في منطقة البيع</string>
     <string name="nz_under" formatted="false">انتظر — نزل السعر تحت منطقة الشراء</string>
     <string name="nz_over" formatted="false">انتظر — تجاوز السعر منطقة البيع</string>
-    <string name="nz_under_s" formatted="false">تحت منطقة الشراء</string>
-    <string name="nz_over_s" formatted="false">فوق منطقة البيع</string>
     <string name="nz_none" formatted="false">لا منطقة واضحة الآن</string>
     <string name="nz_b" formatted="false">منطقة شراء</string>
     <string name="nz_s" formatted="false">منطقة بيع</string>
-    <string name="nz_near_b" formatted="false">الأقرب: الشراء، %1$s</string>
-    <string name="nz_near_s" formatted="false">الأقرب: البيع، %1$s</string>
-    <string name="nz_here" formatted="false">السعر هنا الآن</string>
     <string name="nz_no_side" formatted="false">لا توجد الآن</string>
-    <string name="nz_exit" formatted="false">إن اشتريت: اخرج عند %1$s (%2$s)</string>
+    <string name="nz_out" formatted="false">الخروج إن هبط</string>
+    <string name="nz_month" formatted="false">اتجاه الشهر:</string>
+    <string name="nz_up" formatted="false">صاعد</string>
+    <string name="nz_down" formatted="false">هابط</string>
+    <string name="nz_rest" formatted="false">الأسبوع والشهر والأدوات</string>
     <string name="nz_at_b" formatted="false">ماذا يوجد عند منطقة الشراء؟</string>
     <string name="nz_at_s" formatted="false">ماذا يوجد عند منطقة البيع؟</string>
     <string name="nz_more" formatted="false">ماذا يوجد عند المنطقتين؟</string>

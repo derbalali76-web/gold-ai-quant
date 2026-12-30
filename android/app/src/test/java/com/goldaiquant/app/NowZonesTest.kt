@@ -17,9 +17,10 @@ class NowZonesTest {
         assertEquals(S.EVENT, st(3588.0, ev = true)); assertEquals(S.UNDER, st(3580.0, ev = true))
         assertEquals(S.WAIT, st(3500.0, f(b = null))); assertEquals(S.BUY, st(3585.0, f(s = null)))
     }
-    @Test fun theNearerOne() {
-        assertEquals(true to 17.0, NowZones.nearest(f(), 3606.0)); assertEquals(false to 6.0, NowZones.nearest(f(), 3620.0))
-        assertEquals(false to 40.0, NowZones.nearest(f(), 3586.0)); assertNull(NowZones.nearest(f(s = null), 3586.0))
+    @Test fun theMonthInOneWord() {
+        assertEquals(false, NowZones.direction("DOWN", 3500.0, 3606.0)); assertEquals(true, NowZones.direction("UP", 3700.0, 3606.0))
+        assertNull(NowZones.direction("DOWN", 3610.0, 3606.0)); assertNull(NowZones.direction("UP", 3600.0, 3606.0))      // reached already
+        assertNull(NowZones.direction(null, 3500.0, 3606.0)); assertNull(NowZones.direction("WAIT", 3500.0, 3606.0)); assertNull(NowZones.direction("DOWN", 3500.0, null))
     }
     @Test fun theFarEdge() {
         fun lv(lo: Double, hi: Double) = Level("", hi, lo, hi, null, "", 3, emptyList(), false)

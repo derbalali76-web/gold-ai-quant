@@ -2610,16 +2610,15 @@ Il rebondit d’habitude %2$d%% — à vous de décider</string>
     <string name="nz_sell" formatted="false">Le prix est dans la zone de vente</string>
     <string name="nz_under" formatted="false">Attendez — le prix est passé sous la zone d’achat</string>
     <string name="nz_over" formatted="false">Attendez — le prix a dépassé la zone de vente</string>
-    <string name="nz_under_s" formatted="false">Sous la zone d’achat</string>
-    <string name="nz_over_s" formatted="false">Au-dessus de la zone de vente</string>
     <string name="nz_none" formatted="false">Pas de zone claire maintenant</string>
     <string name="nz_b" formatted="false">Zone d’achat</string>
     <string name="nz_s" formatted="false">Zone de vente</string>
-    <string name="nz_near_b" formatted="false">La plus proche : achat, %1$s</string>
-    <string name="nz_near_s" formatted="false">La plus proche : vente, %1$s</string>
-    <string name="nz_here" formatted="false">Le prix est ici</string>
     <string name="nz_no_side" formatted="false">Aucune</string>
-    <string name="nz_exit" formatted="false">Si vous avez acheté : sortez à %1$s (%2$s)</string>
+    <string name="nz_out" formatted="false">Sortie en cas de baisse</string>
+    <string name="nz_month" formatted="false">Tendance du mois :</string>
+    <string name="nz_up" formatted="false">haussière</string>
+    <string name="nz_down" formatted="false">baissière</string>
+    <string name="nz_rest" formatted="false">Semaine, mois et outils</string>
     <string name="nz_at_b" formatted="false">Qu’y a-t-il à la zone d’achat ?</string>
     <string name="nz_at_s" formatted="false">Qu’y a-t-il à la zone de vente ?</string>
     <string name="nz_more" formatted="false">Qu’y a-t-il aux deux zones ?</string>
