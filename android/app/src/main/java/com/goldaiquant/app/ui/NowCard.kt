@@ -96,25 +96,26 @@ internal fun WhatNowDialog(d: Decision, asset: String, price: Double?, onClose: 
             modifier = Modifier.fillMaxWidth().background(c.copy(alpha = 0.12f), shape).border(1.dp, c.copy(alpha = 0.6f), shape).padding(horizontal = 10.dp, vertical = 9.dp))
         // buying at a support while the month still falls is against the bigger trend (owner 2026-12-20)
         if (s == S.BUY) BigDownWarning(asset, false, price)
-        frames.forEach { FrameZones(it, asset, price, open = it.horizon == "HOURS") }
+        // closed at first, so the three frames are seen without scrolling (owner 2026-12-27: «لم انتبه ان القائمة يمكن النزول»)
+        frames.forEach { FrameZones(it, asset, price) }
         Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.sp, textAlign = TextAlign.Center, lineHeight = 17.sp,
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
     }
 }
 
 @Composable
-private fun FrameZones(f: NowZones.Frame, asset: String, price: Double?, open: Boolean) {
-    var more by remember(asset, f.horizon) { mutableStateOf(open) }
+private fun FrameZones(f: NowZones.Frame, asset: String, price: Double?) {
+    var more by remember(asset, f.horizon) { mutableStateOf(false) }
     val box = RoundedCornerShape(14.dp)
-    Column(Modifier.fillMaxWidth().padding(top = 4.dp).background(Color(0xFF17171B), box).border(1.dp, CardEdge, box).padding(11.dp),
-        verticalArrangement = Arrangement.spacedBy(7.dp)) {
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp).background(Color(0xFF17171B), box).border(1.dp, CardEdge, box).padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(horizonName(f.horizon), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
             val s = NowZones.state(f, asset, price)
             val near = if (price == null) null else NowZones.nearest(f, price)
             val side = when (s) { S.BUY, S.SELL -> stringResource(R.string.nz_here); S.UNDER -> stringResource(R.string.nz_under_s); S.OVER -> stringResource(R.string.nz_over_s)
                 else -> near?.let { (b, x) -> stringResource(if (b) R.string.nz_near_b else R.string.nz_near_s, distText(asset, x, price!!)) } }
-            side?.let { Text(it, color = if (s == S.BUY || s == S.SELL) tone(s) else TextDim, fontSize = 12.5.sp) }
+            side?.let { Text(it, color = if (s == S.BUY || s == S.SELL) tone(s) else TextDim, fontSize = 12.5.sp, maxLines = 1, softWrap = false) }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ZoneBox(f.buy, true, asset, Modifier.weight(1f)); ZoneBox(f.sell, false, asset, Modifier.weight(1f))
@@ -124,7 +125,7 @@ private fun FrameZones(f: NowZones.Frame, asset: String, price: Double?, open: B
             color = Color(0xFFF5B5B5), fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
         if (f.buy == null && f.sell == null) return@Column
         if (!more) Text(stringResource(R.string.nz_more) + "  ⌄", color = H2Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { more = true }.padding(vertical = 5.dp))
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { more = true }.padding(vertical = 3.dp))
         else ToolsAt(f, asset)
     }
 }
@@ -133,7 +134,7 @@ private fun FrameZones(f: NowZones.Frame, asset: String, price: Double?, open: B
 private fun ZoneBox(s: NowZones.Side?, buy: Boolean, asset: String, modifier: Modifier) {
     val c = if (buy) Green else Red; val shape = RoundedCornerShape(10.dp)
     Column(modifier.background(c.copy(alpha = if (s == null) 0.04f else 0.10f), shape).border(1.dp, c.copy(alpha = if (s == null) 0.25f else 0.7f), shape)
-        .padding(horizontal = 4.dp, vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        .padding(horizontal = 4.dp, vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(stringResource(if (buy) R.string.nz_b else R.string.nz_s), color = c, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
         FitText(s?.let { ltr(sideText(it, asset)) } ?: stringResource(R.string.nz_no_side), if (s == null) TextDim else Color.White, if (s == null) 13.sp else 18.sp,
             fontWeight = FontWeight.ExtraBold, minSize = 9.sp)

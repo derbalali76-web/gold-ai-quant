@@ -27,6 +27,8 @@ class FrameShots {
     private fun sh(c: String) = inst.uiAutomation.executeShellCommand(c).use { String(android.os.ParcelFileDescriptor.AutoCloseInputStream(it).readBytes()) }
     private fun shot(n: String) { Thread.sleep(5000); sh("screencap -p /data/local/tmp/sc_$n.png") }
     private fun set(f: String, v: Any?) { LedgerPlans::class.java.getDeclaredField(f).apply { isAccessible = true }.set(LedgerPlans, v) }
+    companion object { @org.junit.BeforeClass @JvmStatic fun arabic() { val i = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+        i.uiAutomation.executeShellCommand("cmd locale set-app-locales ${i.targetContext.packageName} --user 0 --locales ar").close(); Thread.sleep(1500) } }
     private fun go(a: String, where: Double?, n: String, hz: String = "HOURS", card: Boolean = true, notice: Boolean = false) {
         val p = app.getSharedPreferences("gold_ai_quant", 0); LanguageStore.save(app, Lang.AR); app.resources; LocalDecision.load(p, app)
         p.edit().putString("server_url", "https://gold-ai-quant.onrender.com").putString("horizon", "HOURS").commit()
@@ -49,6 +51,8 @@ class FrameShots {
         if (!card) return
         rule.onNode(androidx.compose.ui.test.hasClickAction() and (androidx.compose.ui.test.hasText(c.getString(R.string.h2_ask), substring = true)
             or androidx.compose.ui.test.hasAnyDescendant(androidx.compose.ui.test.hasText(c.getString(R.string.h2_ask), substring = true)))).performClickSafe()
+        rule.mainClock.advanceTimeBy(2000); shot("k_${n}_cardA")
+        rule.onAllNodes(androidx.compose.ui.test.hasClickAction() and androidx.compose.ui.test.hasText("⌄", substring = true)).fetchSemanticsNodes().filter { q -> q.config.toString().let { "؟" in it || "zones?" in it } }.firstOrNull()?.config?.get(androidx.compose.ui.semantics.SemanticsActions.OnClick)?.action?.let { a -> inst.runOnMainSync { a() } }
         repeat(12) { rule.mainClock.advanceTimeBy(1000); Thread.sleep(700) }; shot("k_${n}_card") }
     @Test fun a1() = go("SOL", null, "1real")
     @Test fun a2() = go("ETH", 0.4, "2mid", card = true)
