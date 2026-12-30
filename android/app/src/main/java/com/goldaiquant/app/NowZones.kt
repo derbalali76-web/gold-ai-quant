@@ -13,7 +13,7 @@ object NowZones {
     data class Side(val level: Double, val lo: Double, val hi: Double, val touched: Boolean = false, val recorded: Boolean = false,
                     val strength: String? = null)
     data class Frame(val horizon: String, val buy: Side?, val sell: Side?)
-    enum class S { BUY, SELL, WAIT, UNDER, OVER, EVENT, NONE }
+    enum class S { BUY, SELL, WAIT, UNDER, OVER, EVENT, NONE, UNSURE_BUY, UNSURE_SELL }
 
     val FRAMES = listOf("HOURS", "WEEK", "MONTH")
 
@@ -63,6 +63,14 @@ object NowZones {
         if (f.buy != null && price <= f.buy.hi + t) return S.BUY
         if (f.sell != null && price >= f.sell.lo - t) return S.SELL
         return S.WAIT
+    }
+
+    /** The answer of the chosen frame (owner 2026-12-30, mockup «نعم»): the week and the month say «the price is in the zone» only when
+     *  the hours say the same, else «wait, the hours have not confirmed yet» — so two frames never answer the opposite. */
+    fun answer(f: Frame, hours: Frame, asset: String, price: Double?, event: Boolean = false): S {
+        val s = state(f, asset, price, event)
+        if (f.horizon == "HOURS" || s != S.BUY && s != S.SELL || state(hours, asset, price, event) == s) return s
+        return if (s == S.BUY) S.UNSURE_BUY else S.UNSURE_SELL
     }
 
     /** The same zone was announced already: within 6 hours (hours) or a week, less than a distance away. */

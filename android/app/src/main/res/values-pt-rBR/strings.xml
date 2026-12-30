@@ -2619,6 +2619,11 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="nz_up" formatted="false">alta</string>
     <string name="nz_down" formatted="false">baixa</string>
     <string name="nz_rest" formatted="false">Semana, mês e ferramentas</string>
+    <string name="nz_unsure_b" formatted="false">Aguarde — as horas ainda não confirmaram a compra</string>
+    <string name="nz_unsure_s" formatted="false">Aguarde — as horas ainda não confirmaram a venda</string>
+    <string name="nz_b_here" formatted="false">Zona de compra, preço aqui</string>
+    <string name="nz_s_here" formatted="false">Zona de venda, preço aqui</string>
+    <string name="nz_rest2" formatted="false">Outros prazos e ferramentas</string>
     <string name="nz_at_b" formatted="false">O que há na zona de compra?</string>
     <string name="nz_at_s" formatted="false">O que há na zona de venda?</string>
     <string name="nz_more" formatted="false">O que há nas duas zonas?</string>
