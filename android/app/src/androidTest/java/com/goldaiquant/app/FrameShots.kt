@@ -52,7 +52,7 @@ class FrameShots {
         rule.onNode(androidx.compose.ui.test.hasClickAction() and (androidx.compose.ui.test.hasText(c.getString(R.string.h2_ask), substring = true)
             or androidx.compose.ui.test.hasAnyDescendant(androidx.compose.ui.test.hasText(c.getString(R.string.h2_ask), substring = true)))).performClickSafe()
         rule.mainClock.advanceTimeBy(2000); shot("k_${n}_cardA")
-        rule.onAllNodes(androidx.compose.ui.test.hasClickAction() and androidx.compose.ui.test.hasText("⌄", substring = true)).fetchSemanticsNodes().filter { q -> q.config.toString().let { "؟" in it || "zones?" in it } }.firstOrNull()?.config?.get(androidx.compose.ui.semantics.SemanticsActions.OnClick)?.action?.let { a -> inst.runOnMainSync { a() } }
+        rule.onAllNodes(androidx.compose.ui.test.hasClickAction() and androidx.compose.ui.test.hasText("⌄", substring = true)).fetchSemanticsNodes().filter { q -> c.getString(R.string.nz_rest) in q.config.toString() }.firstOrNull()?.config?.get(androidx.compose.ui.semantics.SemanticsActions.OnClick)?.action?.let { a -> inst.runOnMainSync { a() } }
         repeat(12) { rule.mainClock.advanceTimeBy(1000); Thread.sleep(700) }; shot("k_${n}_card") }
     @Test fun a1() = go("SOL", null, "1real")
     @Test fun a2() = go("ETH", 0.4, "2mid", card = true)

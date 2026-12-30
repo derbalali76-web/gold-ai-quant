@@ -2611,16 +2611,15 @@ It usually bounces %2$d%% — your call</string>
     <string name="nz_sell" formatted="false">The price is in the sell zone</string>
     <string name="nz_under" formatted="false">Wait — the price fell under the buy zone</string>
     <string name="nz_over" formatted="false">Wait — the price went over the sell zone</string>
-    <string name="nz_under_s" formatted="false">Under the buy zone</string>
-    <string name="nz_over_s" formatted="false">Over the sell zone</string>
     <string name="nz_none" formatted="false">No clear zone now</string>
     <string name="nz_b" formatted="false">Buy zone</string>
     <string name="nz_s" formatted="false">Sell zone</string>
-    <string name="nz_near_b" formatted="false">Nearest: buy, %1$s</string>
-    <string name="nz_near_s" formatted="false">Nearest: sell, %1$s</string>
-    <string name="nz_here" formatted="false">The price is here now</string>
     <string name="nz_no_side" formatted="false">None now</string>
-    <string name="nz_exit" formatted="false">If you bought: exit at %1$s (%2$s)</string>
+    <string name="nz_out" formatted="false">Exit if it falls</string>
+    <string name="nz_month" formatted="false">Month trend:</string>
+    <string name="nz_up" formatted="false">up</string>
+    <string name="nz_down" formatted="false">down</string>
+    <string name="nz_rest" formatted="false">Week, month and tools</string>
     <string name="nz_at_b" formatted="false">What is at the buy zone?</string>
     <string name="nz_at_s" formatted="false">What is at the sell zone?</string>
     <string name="nz_more" formatted="false">What is at the two zones?</string>

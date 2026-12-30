@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -77,53 +78,79 @@ internal fun nowMap(d: Decision, px: Double?, asset: String, f: NowZones.Frame):
 }
 
 internal fun sideText(s: NowZones.Side, asset: String): String = zonePlain(ZoneMap.Zone(s.lo, s.hi, null, emptyList(), 1), asset)
-private fun distText(asset: String, d: Double, price: Double) = ltr(if (asset == "XAU") String.format(java.util.Locale.US, "%.0f$", maxOf(1.0, d))
-    else String.format(java.util.Locale.US, "%.2f%%", d / price * 100))
 
-/** The card: one answer, then the buy and the sell zone of every frame, and what else is drawn at them. */
+/** The month's direction, one word: true = up, false = down, null = no forecast or its level was reached already. */
+internal fun monthUp(asset: String, price: Double?): Boolean? {
+    val m = com.goldaiquant.app.LedgerPlans.current(asset, false, System.currentTimeMillis(), price, "MONTH")
+        ?.takeIf { it.view && it.finished != "TARGET" } ?: return null
+    return com.goldaiquant.app.NowZones.direction(m.forecast, m.level, price)
+}
+
+/** The card (owner 2026-12-30: «اريدها بسيطة», mockup «نعم»): one answer and three numbers, all of the hours; the month is one word;
+ *  the week, the month and the tools are behind one line. Only the hours say «now», so two frames never answer differently. */
 @Composable
 internal fun WhatNowDialog(d: Decision, asset: String, price: Double?, onClose: () -> Unit) {
     val now = System.currentTimeMillis()
-    val frames = NowZones.FRAMES.map { NowZones.frame(asset, it, price, now) }
-    val s = NowZones.state(frames[0], asset, price, eventNow())
+    val f = NowZones.frame(asset, "HOURS", price, now); val s = NowZones.state(f, asset, price, eventNow())
+    var more by remember(asset) { mutableStateOf(false) }
     DialogFrame(stringResource(R.string.h2_ask), onClose) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(com.goldaiquant.app.Assets.nameRes(asset)), color = TextDim, fontSize = 14.sp, modifier = Modifier.weight(1f))
             price?.let { Text(ltr(it.p2()), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold) }
         }
         val c = tone(s); val shape = RoundedCornerShape(12.dp)
-        Text(nowText(s, frames[0]), color = c, fontSize = 18.sp, lineHeight = 25.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().background(c.copy(alpha = 0.12f), shape).border(1.dp, c.copy(alpha = 0.6f), shape).padding(horizontal = 10.dp, vertical = 9.dp))
-        // buying at a support while the month still falls is against the bigger trend (owner 2026-12-20)
-        if (s == S.BUY) BigDownWarning(asset, false, price)
-        // closed at first, so the three frames are seen without scrolling (owner 2026-12-27: «لم انتبه ان القائمة يمكن النزول»)
-        frames.forEach { FrameZones(it, asset, price) }
+        Text(nowText(s, f), color = c, fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().background(c.copy(alpha = 0.12f), shape).border(1.dp, c.copy(alpha = 0.6f), shape).padding(horizontal = 10.dp, vertical = 14.dp))
+        val none = stringResource(R.string.nz_no_side)
+        NumLine(stringResource(R.string.nz_b), Green, f.buy?.let { ltr(sideText(it, asset)) } ?: none, f.buy != null)
+        NumLine(stringResource(R.string.nz_s), Red, f.sell?.let { ltr(sideText(it, asset)) } ?: none, f.sell != null)
+        // the record's own exit: 5 % under the buy (owner's rule)
+        f.buy?.let { NumLine(stringResource(R.string.nz_out), TextMain, ltr(com.goldaiquant.app.Assets.fmtLike(it.level * 0.95, it.level)), true) }
+        monthUp(asset, price)?.let { up ->
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center) {
+                Text(stringResource(R.string.nz_month) + " ", color = TextDim, fontSize = 14.sp)
+                Text(stringResource(if (up) R.string.nz_up else R.string.nz_down), color = if (up) Green else Red, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+            } }
+        if (!more) Text(stringResource(R.string.nz_rest) + "  ⌄", color = H2Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { more = true }.padding(vertical = 8.dp))
+        else {
+            if (f.buy != null || f.sell != null) FrameBox("HOURS") { ToolsAt(f, asset) }
+            for (h in listOf("WEEK", "MONTH")) FrameZones(NowZones.frame(asset, h, price, now), asset)
+        }
         Text(stringResource(R.string.vw_decide), color = TextDim, fontSize = 12.sp, textAlign = TextAlign.Center, lineHeight = 17.sp,
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
     }
 }
 
 @Composable
-private fun FrameZones(f: NowZones.Frame, asset: String, price: Double?) {
-    var more by remember(asset, f.horizon) { mutableStateOf(false) }
+private fun NumLine(label: String, c: Color, value: String, there: Boolean) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = c, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 8.dp))
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+            FitText(value, if (there) Color.White else TextDim, if (there) 18.sp else 14.sp, fontWeight = FontWeight.ExtraBold, minSize = 11.sp) }
+    }
+    Box(Modifier.fillMaxWidth().height(1.dp).background(CardEdge))
+}
+
+@Composable
+private fun FrameBox(horizon: String, body: @Composable () -> Unit) {
     val box = RoundedCornerShape(14.dp)
     Column(Modifier.fillMaxWidth().padding(top = 4.dp).background(Color(0xFF17171B), box).border(1.dp, CardEdge, box).padding(horizontal = 10.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(horizonName(f.horizon), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
-            val s = NowZones.state(f, asset, price)
-            val near = if (price == null) null else NowZones.nearest(f, price)
-            val side = when (s) { S.BUY, S.SELL -> stringResource(R.string.nz_here); S.UNDER -> stringResource(R.string.nz_under_s); S.OVER -> stringResource(R.string.nz_over_s)
-                else -> near?.let { (b, x) -> stringResource(if (b) R.string.nz_near_b else R.string.nz_near_s, distText(asset, x, price!!)) } }
-            side?.let { Text(it, color = if (s == S.BUY || s == S.SELL) tone(s) else TextDim, fontSize = 12.5.sp, maxLines = 1, softWrap = false) }
-        }
+        Text(horizonName(horizon), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+        body()
+    }
+}
+
+/** The week's and the month's zones: numbers only, never «the price is here now». */
+@Composable
+private fun FrameZones(f: NowZones.Frame, asset: String) {
+    var more by remember(asset, f.horizon) { mutableStateOf(false) }
+    FrameBox(f.horizon) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ZoneBox(f.buy, true, asset, Modifier.weight(1f)); ZoneBox(f.sell, false, asset, Modifier.weight(1f))
         }
-        // the record's own exit: 5 % under the buy (owner's rule), hours only
-        if (f.horizon == "HOURS") f.buy?.let { Text(stringResource(R.string.nz_exit, ltr(com.goldaiquant.app.Assets.fmtLike(it.level * 0.95, it.level)), ltr("−5%")),
-            color = Color(0xFFF5B5B5), fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
-        if (f.buy == null && f.sell == null) return@Column
+        if (f.buy == null && f.sell == null) return@FrameBox
         if (!more) Text(stringResource(R.string.nz_more) + "  ⌄", color = H2Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { more = true }.padding(vertical = 3.dp))
         else ToolsAt(f, asset)
@@ -136,7 +163,7 @@ private fun ZoneBox(s: NowZones.Side?, buy: Boolean, asset: String, modifier: Mo
     Column(modifier.background(c.copy(alpha = if (s == null) 0.04f else 0.10f), shape).border(1.dp, c.copy(alpha = if (s == null) 0.25f else 0.7f), shape)
         .padding(horizontal = 4.dp, vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(stringResource(if (buy) R.string.nz_b else R.string.nz_s), color = c, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
-        FitText(s?.let { ltr(sideText(it, asset)) } ?: stringResource(R.string.nz_no_side), if (s == null) TextDim else Color.White, if (s == null) 13.sp else 18.sp,
+        FitText(s?.let { ltr(sideText(it, asset)) } ?: stringResource(R.string.nz_no_side), if (s == null) TextDim else Color.White, if (s == null) 13.sp else 16.sp,
             fontWeight = FontWeight.ExtraBold, minSize = 9.sp)
     }
 }

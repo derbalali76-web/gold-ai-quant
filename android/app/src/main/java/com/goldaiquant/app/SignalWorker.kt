@@ -393,7 +393,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         price ?: return
         val now = System.currentTimeMillis()
         val event = SimpleAdvice.eventSoon(IdeaCtx.calendar(prefs)) != null
-        for (hz in setOf("HOURS", prefs.getString("horizon", "HOURS") ?: "HOURS")) {
+        for (hz in listOf("HOURS")) {      // only the hours say «now» (owner 2026-12-30)
             val f = NowZones.frame(asset, hz, price, now, allowLocal = false)
             val st = NowZones.state(f, asset, price, event)
             val buy = st == NowZones.S.BUY
@@ -406,10 +406,9 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             prefs.edit().putString(key, "${z.level}|$now").apply()
             val iso = { t: String -> "\u2066" + t + "\u2069" }
             val zone = iso(Assets.fmt(z.lo, group = true) + " – " + Assets.fmt(z.hi, group = true))
-            val frame = if (hz == "HOURS") "" else " · " + ctx.getString(if (hz == "WEEK") R.string.h_week else R.string.h_month)
-            val title = ctx.getString(if (buy) R.string.nz_n_buy else R.string.nz_n_sell, ctx.getString(Assets.nameRes(asset))) + frame
+            val title = ctx.getString(if (buy) R.string.nz_n_buy else R.string.nz_n_sell, ctx.getString(Assets.nameRes(asset)))
             val body = ctx.getString(R.string.nz_n_body, iso(Assets.fmt(price, group = true)), zone) + "\n" +
-                ctx.getString(if (hz == "HOURS" && z.recorded) R.string.tr_foot else R.string.kp_foot)
+                ctx.getString(if (z.recorded) R.string.tr_foot else R.string.kp_foot)
             post(("nz$asset$hz" + (if (buy) "B" else "S")).hashCode(), asset, title, body)
         }
     }

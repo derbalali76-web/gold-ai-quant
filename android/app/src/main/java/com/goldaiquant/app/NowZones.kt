@@ -74,11 +74,12 @@ object NowZones {
         fun one(a: Double?, b: Double?) = if (a == null || b == null) a != b else abs(a - b) >= gap(asset, a) / 3
         return one(buy, f.buy?.level) || one(sell, f.sell?.level) }
 
-    /** true = the buy zone is the nearer one, and how far its first edge is. */
-    fun nearest(f: Frame, price: Double): Pair<Boolean, Double>? {
-        val b = f.buy?.let { price - it.hi }?.takeIf { it > 0 }; val s = f.sell?.let { it.lo - price }?.takeIf { it > 0 }
-        return when { b == null && s == null -> null; s == null || (b != null && b <= s) -> true to b!!; else -> false to s }
-    }
+    /** The direction of a forecast as one word (true = up); null once its level was reached. */
+    fun direction(forecast: String?, level: Double?, price: Double?): Boolean? = when {
+        level == null || price == null -> null
+        forecast == "DOWN" && level < price -> false
+        forecast == "UP" && level > price -> true
+        else -> null }
 
     /** The home map: these two zones are the nearest ones on it, with the same numbers; the map's own zones beyond them. */
     fun map(m: ZoneMap.Map, f: Frame, asset: String, price: Double): ZoneMap.Map {
