@@ -391,7 +391,8 @@ fun GoldContent(s: UiState, lang: Lang, onAsk: () -> Unit, onNextDemo: () -> Uni
                         com.goldaiquant.app.LocalView.put(s.asset, d)   // the card reads the phone's own levels: so does the strip
                         // owner 2026-12-30 («نعم»): one answer for everybody — the strip, the scenarios and the map read the same two zones
                         val nz = com.goldaiquant.app.NowZones.frame(s.asset, card.horizon, shownPx(s, d))
-                        NowBar(nz, s.asset, shownPx(s, d)) { sheet = Sheet.WhatSheet }
+                        // the answer is the hours' one on every tab (owner 2026-12-30): the same as the card, the widget and the notices
+                        NowBar(com.goldaiquant.app.NowZones.frame(s.asset, "HOURS", shownPx(s, d)), s.asset, shownPx(s, d)) { sheet = Sheet.WhatSheet }
                         val zm = nowMap(d, shownPx(s, d), s.asset, nz)
                         H2ScenarioPair(x, forecast = "WAIT", zm = zm, asset = s.asset) { up -> sheet = Sheet.ScenarioSheetOf(up) }
                         PriceBetweenCard(zm, s.asset, shownPx(s, d), Modifier.fillMaxWidth().weight(1f).heightIn(min = 104.dp)) {
