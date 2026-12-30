@@ -32,11 +32,18 @@ class NowZonesTest {
     }
     @Test fun theFarEdge() {
         fun lv(lo: Double, hi: Double) = Level("", hi, lo, hi, null, "", 3, emptyList(), false)
-        assertEquals(3583.0, NowZones.side("XAU", "HOURS", true, 3589.0, 3583.0, emptyList()).lo, 1e-9)
-        assertEquals(3585.0, NowZones.side("XAU", "HOURS", true, 3589.0, null, listOf(lv(3585.0, 3589.5))).lo, 1e-9)       // the phone's own zone there
-        assertEquals(3584.0, NowZones.side("XAU", "HOURS", true, 3589.0, null, emptyList()).lo, 1e-9)                     // a third of 15 $
+        assertEquals(3574.0, NowZones.side("XAU", "HOURS", true, 3589.0, 3583.0, emptyList()).lo, 1e-9)                   // gold: always 15 $
+        assertEquals(99.6, NowZones.side("SOL", "HOURS", true, 100.0, null, listOf(lv(99.6, 100.01))).lo, 1e-9)       // the phone's own zone there
+        assertEquals(100 - 0.65 / 3, NowZones.side("SOL", "HOURS", true, 100.0, null, emptyList()).lo, 1e-9)              // a third of 0.65 %
         assertEquals(3574.0, NowZones.side("XAU", "HOURS", true, 3589.0, 3500.0, emptyList()).lo, 1e-9)                   // never wider than 15 $
-        NowZones.side("XAU", "HOURS", false, 3626.0, 3634.0, emptyList()).let { assertEquals(3626.0, it.lo, 1e-9); assertEquals(3634.0, it.hi, 1e-9) }
+        NowZones.side("XAU", "HOURS", false, 3626.0, 3634.0, emptyList()).let { assertEquals(3626.0, it.lo, 1e-9); assertEquals(3641.0, it.hi, 1e-9) }
+    }
+    @Test fun aZoneThatWasPassedIsTold() {
+        val b = LedgerPlans.Broken(false, 3546.21, 3561.21, 0L); val h = 3_600_000L
+        NowZones.broken("XAU", 3566.0, h, b)!!.let { (buy, z) -> assertFalse(buy); assertEquals(3546.21, z.lo, 1e-9); assertEquals(3561.21, z.hi, 1e-9) }
+        assertNull(NowZones.broken("XAU", 3566.0, 7 * h, b)); assertNull(NowZones.broken("XAU", 3540.0, h, b)); assertNull(NowZones.broken("XAU", null, h, b)); assertNull(NowZones.broken("XAU", 3566.0, h, null))
+        val z = LedgerPlans.parseZones("""{"zones":{"XAU":{"broken":{"side":"buy","level":3515.0,"far":3500.0,"at":"2026-12-30T15:00:00Z"}}}}""")["XAU"]!!
+        assertTrue(z.broken!!.buy); assertNull(z.buy)
     }
     @Test fun theMapStartsWithTheseZones() {
         val m = ZoneMap.build(listOf(3602.0, 3612.0, 3630.0, 3650.0, 3598.0, 3586.0, 3560.0).map { ZoneMap.Item(it, it, "HOURS", 3, false) }, 3606.0, 5.0)
