@@ -27,7 +27,7 @@ object NowZones {
         val g = gap(asset, level); val hours = horizon == "HOURS"
         val own = levels.firstOrNull { abs((if (buy) it.zoneHigh else it.zoneLow) - level) <= level * 0.0006 }?.let { if (buy) it.zoneLow else it.zoneHigh }
         val w = listOfNotNull(far, own).map { if (buy) level - it else it - level }.firstOrNull { it > 0 } ?: (if (hours) g / 3 else level * 0.003)
-        val width = w.coerceIn(if (hours) g * 0.1 else level * 0.001, if (hours) g else level * 0.03)
+        val width = w.coerceIn(if (hours) g * 0.25 else level * 0.002, if (hours) g else level * 0.03)
         return if (buy) Side(level, level - width, level, touched, recorded, strength) else Side(level, level, level + width, touched, recorded, strength)
     }
 
