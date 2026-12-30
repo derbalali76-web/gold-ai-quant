@@ -39,7 +39,9 @@ object LedgerPlans {
     @Volatile private var kept: Map<String, Kept> = emptyMap()
     /** owner 2026-12-30: the hours buy and sell zone, the same for everybody (ledger/kept.py zones()). */
     data class ZoneSide(val level: Double, val far: Double?, val at: Long, val touched: Boolean, val recorded: Boolean, val strength: String?)
-    data class ZonePair(val buy: ZoneSide?, val sell: ZoneSide?)
+    data class ZonePair(val buy: ZoneSide?, val sell: ZoneSide?, val broken: Broken? = null)
+    /** The last zone the price went through (zones-1.1). */
+    data class Broken(val buy: Boolean, val level: Double, val far: Double?, val at: Long)
     @Volatile private var zones: Map<String, ZonePair> = emptyMap()
     /** Null when the file is old or has none for this asset: the plan itself is read then. */
     fun zones(asset: String, nowMs: Long = System.currentTimeMillis()): ZonePair? = if (nowMs - fileAt > 90 * 60_000L || paused(asset)) null else zones[asset]
@@ -48,7 +50,9 @@ object LedgerPlans {
         fun one(x: JSONObject?) = x?.let { ZoneSide(it.getDouble("level"), if (it.isNull("far")) null else it.getDouble("far"),
             java.time.Instant.parse(it.getString("at")).toEpochMilli(), it.optBoolean("touched"), it.optBoolean("recorded"),
             it.optString("strength").ifBlank { null }?.takeIf { s -> s != "null" }) }
-        o?.keys()?.asSequence()?.associateWith { a -> o.getJSONObject(a).let { ZonePair(one(it.optJSONObject("buy")), one(it.optJSONObject("sell"))) } }.orEmpty()
+        o?.keys()?.asSequence()?.associateWith { a -> o.getJSONObject(a).let { ZonePair(one(it.optJSONObject("buy")), one(it.optJSONObject("sell")),
+            it.optJSONObject("broken")?.let { b -> Broken(b.getString("side") == "buy", b.getDouble("level"), if (b.isNull("far")) null else b.getDouble("far"),
+                java.time.Instant.parse(b.getString("at")).toEpochMilli()) }) } }.orEmpty()
     } catch (e: Exception) { emptyMap() }
     @Volatile private var fileAt: Long = 0L
     @Volatile private var fetchedAt: Long = 0L

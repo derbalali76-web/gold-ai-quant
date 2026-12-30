@@ -89,10 +89,10 @@ def two(ideas, bs, h, a="XAU"):
 
 def test_both_zones_come_from_one_idea():
     z = two([view(1, 0, "DOWN", 3589, 3626)], bars([FAR]), 1)
-    assert (z["buy"]["level"], z["buy"]["far"], z["sell"]["level"], z["sell"]["far"]) == (3589, 3583, 3626, None)
+    assert (z["buy"]["level"], z["buy"]["far"], z["sell"]["level"], z["sell"]["far"]) == (3589, 3574, 3626, 3641)
     assert z["buy"]["recorded"] and not z["sell"]["recorded"]
     z = two([view(1, 0, "UP", 3626, 3575)], bars([FAR]), 1)
-    assert (z["buy"]["level"], z["sell"]["level"], z["sell"]["far"]) == (3575, 3626, 3634) and z["sell"]["recorded"]
+    assert (z["buy"]["level"], z["sell"]["level"], z["sell"]["far"]) == (3575, 3626, 3641) and z["sell"]["recorded"]
 
 
 def test_neither_zone_runs_away_from_gold():
@@ -123,6 +123,25 @@ def test_a_coin_follows_the_latest_idea_but_keeps_an_entered_zone():
 def test_a_zone_the_price_went_through_is_not_said_again():
     z = two([view(1, 0, "DOWN", 3589, 3626)], bars([FAR, (3595, 3596, 3570, 3572)]), 2)
     assert "buy" not in z and z["sell"]["level"] == 3626
+
+
+def test_a_zone_passed_within_the_hour_is_wider_and_its_end_is_told():
+    # 2026-12-30: sell 3546.21–3547.99, the hour closed at 3557.78: now it is still the zone; beyond 15 $ it is «broken» for 6 hours
+    i = [view(1, 0, "UP", 3546.21, 3503.98), view(2, 1, "UP", 3580.0, 3515.19)]
+    low = (3527, 3540, 3526, 3539)
+    z = two(i, bars([low, (3539, 3559, 3538, 3557.78)]), 2)
+    assert z["sell"]["level"] == 3546.21 and z["sell"]["far"] == 3561.21 and z["sell"]["touched"] and "broken" not in z
+    up = [low, (3539, 3568, 3538, 3566)]
+    z = two(i, bars(up), 2)
+    assert z["sell"]["level"] == 3580.0
+    assert (z["broken"]["side"], z["broken"]["level"], z["broken"]["far"]) == ("sell", 3546.21, 3561.21)
+    assert "broken" in two(i, bars(up + [(3566, 3570, 3564, 3566)] * 5), 7)
+    assert "broken" not in two(i, bars(up + [(3566, 3570, 3564, 3566)] * 8), 10)
+
+
+def test_a_zone_left_the_way_it_was_entered_is_not_broken():
+    z = two([view(1, 0, "UP", 3626, 3575)], bars([FAR, (3620, 3628, 3619, 3627), (3627, 3628, 3610, 3612)]), 3)
+    assert "broken" not in z
 
 
 def test_crossed_zones_never_show_together():
