@@ -105,7 +105,7 @@ internal fun WhatNowDialog(d: Decision, asset: String, price: Double?, onClose: 
         NumLine(stringResource(R.string.nz_b), Green, f.buy?.let { ltr(sideText(it, asset)) } ?: none, f.buy != null)
         NumLine(stringResource(R.string.nz_s), Red, f.sell?.let { ltr(sideText(it, asset)) } ?: none, f.sell != null)
         // the record's own exit: 5 % under the buy (owner's rule)
-        f.buy?.let { NumLine(stringResource(R.string.nz_out), TextMain, ltr(com.goldaiquant.app.Assets.fmtLike(it.level * 0.95, it.level)), true) }
+        f.buy?.let { NumLine(stringResource(R.string.nz_out), TextMain, ltr(com.goldaiquant.app.Assets.fmt(it.level * 0.95, group = true).let { t -> if (it.level >= 1000) t.substringBefore('.') else t }), true) }
         monthUp(asset, price)?.let { up ->
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center) {
                 Text(stringResource(R.string.nz_month) + " ", color = TextDim, fontSize = 14.sp)
