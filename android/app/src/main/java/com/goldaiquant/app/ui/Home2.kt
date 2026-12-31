@@ -829,7 +829,7 @@ internal fun H2MarketNow(d: Decision, asset: String, price: Double?, prefs: andr
     val now = java.time.Instant.now()
     IdeaCtx.calendar(prefs)?.events?.filter { it.importance >= 3 && !it.time.isAfter(now) && it.time.isAfter(now.minusSeconds(12 * 3600)) }
         ?.maxByOrNull { it.time }?.let { e ->
-            val nm = (NewsAlerts.kindOf(e.name) ?: if (e.name.contains("CPI")) NewsAlerts.Kind.CPI else null)?.let { stringResource(it.nameRes) } ?: e.name
+            val nm = NewsAlerts.kindOf(e.name).takeIf { it != NewsAlerts.Kind.OTHER }?.let { stringResource(it.nameRes) } ?: e.name
             lines += stringResource(R.string.mn_news, nm)
         }
     val lv = d.levels

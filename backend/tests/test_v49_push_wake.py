@@ -34,7 +34,7 @@ def test_gold_only_phone_not_woken_on_weekend(tmp_path, monkeypatch):
     s.register("k" * 40, ["BTC", "XAU"], [], "ar")
     saturday = 1765195200.0 - 2 * 86400  # 2025-12-06 12:00 UTC
     monkeypatch.setattr(PU.time, "time", lambda: saturday)
-    assert s.tick(lambda a: None, force=True)["sent"] == 1 and sent == ["k" * 40]
+    assert s.tick(lambda a: None, force=True)["sent"] == 1 and [t for t in sent if t[0] != "/"] == ["k" * 40]
 
 
 def test_dead_token_is_forgotten(tmp_path):
@@ -84,5 +84,6 @@ def test_the_wake_leaves_right_after_the_close_and_many_phones_at_once(tmp_path,
         s.wake_loop(sleep=nap)
     except Stop:
         pass
+    sent = [t for t in sent if t[0] != "/"]   # without the topics (2026-12-31)
     assert len(sent) == 20 and len(set(sent)) == 20 and len(s.devices()) == 19  # the dead one is forgotten
     assert s.tick(lambda a: None, force=True)["sent"] == 0  # the main loop does not wake them a second time

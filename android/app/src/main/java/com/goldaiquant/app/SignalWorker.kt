@@ -23,6 +23,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
     override suspend fun doWork(): Result {
         LanguageStore.applyToApp(applicationContext)   // 2026-12-21: the chosen language, not the phone's
         if (!Account.entitled(applicationContext)) return Result.success()   // owner 2026-12-20: notifications are for subscribers
+        try { Topics.sync(applicationContext) } catch (e: Exception) { }   // 2026-12-31: wakes that survive a server restart
         val r = work()
         // 2026-12-27: the source had not published the closed candle yet (gold is often a moment late): look again soon
         for (k in 1..4) { if (!AlertRules.late(IndicatorAlerts.load(applicationContext), System.currentTimeMillis() / 1000)) break
@@ -86,29 +87,7 @@ class SignalWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         return Result.success()
     }
 
-    private fun news(prefs: android.content.SharedPreferences, quotes: Map<String, Double>) {
-        if (!prefs.getBoolean("news_notify", true)) return
-        val ctx = LanguageStore.wrap(applicationContext, LanguageStore.resolve(applicationContext))
-        // a price that failed from the server comes from the last 1-minute bar (crypto) / cached bar (gold)
-        val now = System.currentTimeMillis() / 1000
-        val q = quotes.toMutableMap()
-        for (a in alertAssets(prefs)) if (a !in q) LocalDecision.alertBars(a, now - 3 * 3600, now).lastOrNull()?.let { q[a] = it.c }
-        // 2026-12-23: notifications not allowed → nothing is marked «sent» (it was marked, then dropped for good)
-        if (!ready(ctx)) { NewsAlerts.refresh(prefs); NewsAlerts.nextWake(prefs)?.let { wakeAt(applicationContext, it) }; return }
-        val notes = NewsAlerts.run(ctx, prefs, q) { a, t -> LocalDecision.alertBars(a, t - 3600, now).lastOrNull { it.t < t }?.c }
-        NewsAlerts.nextWake(prefs)?.let { wakeAt(applicationContext, it) }
-        if (notes.isEmpty()) return
-        val open = PendingIntent.getActivity(applicationContext, 11,
-            Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-            PendingIntent.FLAG_IMMUTABLE)
-        for (n in notes) {
-            val b = NotificationCompat.Builder(applicationContext, CHANNEL).setSmallIcon(R.drawable.ic_stat_aiquant).setColor(0xFFE8BE4A.toInt())
-                .setSubText(ctx.getString(R.string.nw_sub)).setContentTitle(n.title).setContentText(n.text.lineSequence().first())
-                .setStyle(NotificationCompat.BigTextStyle().bigText(n.text)).setContentIntent(open).setAutoCancel(true)
-                .private(applicationContext).build()
-            NotificationManagerCompat.from(applicationContext).notify(n.id, b)
-        }
-    }
+    private fun news(prefs: android.content.SharedPreferences, quotes: Map<String, Double>) = NewsNotice.run(applicationContext, prefs, quotes)
 
     private fun check(prefs: android.content.SharedPreferences, asset: String, f: Fetched, pushOn: Boolean = false) {
         val sfx = if (asset == "XAU") "" else "_$asset"

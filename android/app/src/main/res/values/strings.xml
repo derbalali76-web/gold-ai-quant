@@ -1495,6 +1495,13 @@
     <string name="nw_gdp">US growth (GDP)</string>
     <string name="nw_retail">US retail sales</string>
     <string name="nw_ism">US ISM index</string>
+    <string name="nw_minutes" formatted="false">Fed meeting minutes</string>
+    <string name="nw_talk" formatted="false">The Fed speaks</string>
+    <string name="nw_adp" formatted="false">US private payrolls (ADP)</string>
+    <string name="nw_other" formatted="false">US news: %1$s</string>
+    <string name="nw_minutes_text" formatted="false">This release is a text, not a number: it shows how the Fed members see interest rates. Gold and crypto can move fast in either direction in the first minutes.</string>
+    <string name="nw_talk_text" formatted="false">This is a speech or a statement, not a number: a hint about interest rates can move gold and crypto fast in either direction.</string>
+    <string name="nw_other_text" formatted="false">Important US news: gold and crypto can move fast in either direction in the first minutes.</string>
     <string name="nw_today">today</string>
     <string name="nw_pre_title">📅 %1$s %2$s %3$s</string>
     <string name="nw_fed_cons">Consensus: %1$s (previous %2$s)</string>

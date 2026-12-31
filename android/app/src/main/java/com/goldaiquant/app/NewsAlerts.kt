@@ -24,13 +24,18 @@ object NewsAlerts {
     enum class Kind(val nameRes: Int, val sign: Int) {
         FED(R.string.nw_fed, -1), CPI(R.string.nw_cpi, -1), PPI(R.string.nw_ppi, -1), PCE(R.string.nw_pce, -1),
         NFP(R.string.nw_nfp, -1), JOLTS(R.string.nw_jolts, -1), UNEMP(R.string.nw_unemp, 1), CLAIMS(R.string.nw_claims, 1),
-        GDP(R.string.nw_gdp, -1), RETAIL(R.string.nw_retail, -1), ISM(R.string.nw_ism, -1)
+        GDP(R.string.nw_gdp, -1), RETAIL(R.string.nw_retail, -1), ISM(R.string.nw_ism, -1),
+        // 2026-12-31 (owner: nothing around the Fed minutes): releases without a number, and every other USD High one
+        MINUTES(R.string.nw_minutes, 0), TALK(R.string.nw_talk, 0), ADP(R.string.nw_adp, -1), OTHER(R.string.nw_other, 0)
     }
 
     data class Ev(val time: Instant, val title: String, val kind: Kind, val forecast: String?, val previous: String?,
                   val actual: String?)
 
-    fun kindOf(t: String): Kind? = when {
+    fun kindOf(t: String): Kind = when {
+        t.contains("Meeting Minutes", true) -> Kind.MINUTES
+        t.contains("ADP", false) -> Kind.ADP
+        (t.contains("Fed", false) || t.contains("FOMC", false)) && listOf("Speaks", "Testifies", "Press Conference", "Statement").any { t.contains(it, true) } -> Kind.TALK
         t.contains("Federal Funds Rate", true) -> Kind.FED
         t.contains("CPI", false) -> Kind.CPI
         t.contains("PPI", false) -> Kind.PPI
@@ -42,7 +47,7 @@ object NewsAlerts {
         t.contains("GDP", false) -> Kind.GDP
         t.contains("Retail Sales", true) -> Kind.RETAIL
         t.contains("ISM", false) -> Kind.ISM
-        else -> null
+        else -> Kind.OTHER
     }
 
     private fun s(o: org.json.JSONObject, k: String) = o.optString(k).trim().ifBlank { null }?.takeIf { it != "null" }
@@ -52,7 +57,7 @@ object NewsAlerts {
         (0 until a.length()).mapNotNull { i ->
             val o = a.getJSONObject(i)
             val k = kindOf(o.optString("title"))
-            if (o.optString("country") != "USD" || o.optString("impact") != "High" || k == null) null
+            if (o.optString("country") != "USD" || o.optString("impact") != "High") null
             else try {
                 Ev(OffsetDateTime.parse(o.getString("date")).toInstant(), o.optString("title"), k, s(o, "forecast"),
                     s(o, "previous"), s(o, "actual"))
@@ -119,9 +124,16 @@ object NewsAlerts {
     }
 
     /** One alert per release time and kind (CPI m/m, y/y and core at the same minute = one). */
-    private fun groups(evs: List<Ev>) = evs.groupBy { it.time to it.kind }.map { (_, g) -> g.first() }
+    internal fun groups(evs: List<Ev>) = evs.groupBy { it.time to it.kind }.map { (_, g) -> g.first() }.filter { e ->
+        // no second notice for the text or the talk of a decision, nor for an unnamed release beside a named one
+        !(e.kind == Kind.TALK && evs.any { it.kind == Kind.FED && e.time.epochSecond - it.time.epochSecond in 0..(45 * 60) }) &&
+            !(e.kind == Kind.OTHER && evs.any { it.time == e.time && it.kind != Kind.OTHER })
+    }
 
     data class Note(val id: Int, val title: String, val text: String)
+
+    /** A release from two hours ahead to three hours ago (then the prices are worth fetching). */
+    fun near(p: SharedPreferences, nowSec: Long) = events(p).any { it.time.epochSecond - nowSec in (-3 * 3600L)..(2 * 3600L) }
 
     /** The next moment worth an extra check: 3, 6, 10, 15, 20, 30 and 40 min after a release whose «what happened» is not
      *  sent yet (owner 2026-12-15: the actual value can reach the calendar some minutes late). */
@@ -130,7 +142,7 @@ object NewsAlerts {
     // the 15-min timer, which a sleeping phone delays for hours. Now two wakes inside its window: 100 and 40 min before.
     private val PRE = listOf(-100, -40).map { it * 60L }
     fun nextWake(p: SharedPreferences, now: Instant = Instant.now()): Long? {
-        val evs = p.getString("ff_json", null)?.let(::parse).orEmpty()
+        val evs = groups(p.getString("ff_json", null)?.let(::parse).orEmpty())
         val post = evs.filter { !p.getBoolean("nw_post_${it.time.epochSecond}_${it.kind}", false) }
             .flatMap { e -> CHECKS.map { e.time.epochSecond + it } }
         val pre = evs.filter { !p.getBoolean("nw_pre_${it.time.epochSecond}_${it.kind}", false) }
@@ -147,7 +159,7 @@ object NewsAlerts {
         for (e in groups(events(p, now))) {
             val key = "${e.time.epochSecond}_${e.kind}"
             val dt = e.time.epochSecond - now.epochSecond
-            val name = ctx.getString(e.kind.nameRes)
+            val name = if (e.kind == Kind.OTHER) ctx.getString(R.string.nw_other, "\u2066" + e.title + "\u2069") else ctx.getString(e.kind.nameRes)
             if (dt in 0..(75 * 60)) {   // the price just before the release, kept for the «what happened» alert
                 val ed = p.edit(); prices.forEach { (a, v) -> ed.putFloat("nw_px_${key}_$a", v.toFloat()) }; ed.apply()
             }
@@ -159,6 +171,9 @@ object NewsAlerts {
                     e.forecast?.let { sb.append(ctx.getString(R.string.nw_fed_cons, it, e.previous ?: "—")).append('\n') }
                     sb.append(ctx.getString(R.string.nw_fed_cut)).append('\n').append(ctx.getString(R.string.nw_fed_hike)).append('\n')
                         .append(ctx.getString(R.string.nw_fed_hold))
+                } else if (e.kind.sign == 0) {
+                    if (e.forecast != null) sb.append(ctx.getString(R.string.nw_cons, "\u2066" + e.forecast + "\u2069", "\u2066" + (e.previous ?: "—") + "\u2069")).append('\n')
+                    sb.append(ctx.getString(when (e.kind) { Kind.MINUTES -> R.string.nw_minutes_text; Kind.TALK -> R.string.nw_talk_text; else -> R.string.nw_other_text }))
                 } else {
                     // owner 2026-12-10 «لم افهمه غير منظم»: one line per case, with the number in it
                     val f = "\u2066" + (e.forecast ?: "—") + "\u2069"
@@ -187,6 +202,7 @@ object NewsAlerts {
                     val effect = when {
                         e.kind == Kind.FED && act != null && pv != null ->
                             if (act < pv) R.string.nw_fed_was_cut else if (act > pv) R.string.nw_fed_was_hike else R.string.nw_fed_was_hold
+                        e.kind.sign == 0 -> null
                         act != null && fc != null && act != fc ->
                             if ((act > fc) == (e.kind.sign > 0)) R.string.nw_good else R.string.nw_bad
                         act != null && fc != null -> R.string.nw_as_expected

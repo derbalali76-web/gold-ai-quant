@@ -1494,6 +1494,13 @@
     <string name="nw_gdp">النمو الأمريكي (GDP)</string>
     <string name="nw_retail">مبيعات التجزئة الأمريكية</string>
     <string name="nw_ism">مؤشر ISM الأمريكي</string>
+    <string name="nw_minutes" formatted="false">محضر اجتماع الفيدرالي</string>
+    <string name="nw_talk" formatted="false">كلمة من الفيدرالي</string>
+    <string name="nw_adp" formatted="false">وظائف القطاع الخاص الأمريكي (ADP)</string>
+    <string name="nw_other" formatted="false">خبر أمريكي: %1$s</string>
+    <string name="nw_minutes_text" formatted="false">هذا الخبر نصّ وليس رقماً: يكشف كيف يرى أعضاء الفيدرالي أسعار الفائدة. قد يتحرك الذهب والعملات الرقمية بسرعة في الاتجاهين خلال الدقائق الأولى.</string>
+    <string name="nw_talk_text" formatted="false">هذا كلام أو بيان وليس رقماً: أي تلميح عن الفائدة قد يحرك الذهب والعملات الرقمية بسرعة في الاتجاهين.</string>
+    <string name="nw_other_text" formatted="false">خبر أمريكي مهم: قد يتحرك الذهب والعملات الرقمية بسرعة في الاتجاهين خلال الدقائق الأولى.</string>
     <string name="nw_today">اليوم</string>
     <string name="nw_pre_title">📅 %1$s %2$s %3$s</string>
     <string name="nw_fed_cons">التوقّع العام: %1$s (السابق %2$s)</string>
