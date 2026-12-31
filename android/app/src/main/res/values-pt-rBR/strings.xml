@@ -1384,6 +1384,13 @@
     <string name="nw_gdp">Crescimento dos EUA (PIB)</string>
     <string name="nw_retail">Vendas no varejo dos EUA</string>
     <string name="nw_ism">Índice ISM dos EUA</string>
+    <string name="nw_minutes" formatted="false">Ata do Fed</string>
+    <string name="nw_talk" formatted="false">O Fed fala</string>
+    <string name="nw_adp" formatted="false">Emprego privado dos EUA (ADP)</string>
+    <string name="nw_other" formatted="false">Notícia dos EUA: %1$s</string>
+    <string name="nw_minutes_text" formatted="false">É um texto, não um número: mostra como os membros do Fed veem os juros. O ouro e as criptomoedas podem se mover rápido nos dois sentidos nos primeiros minutos.</string>
+    <string name="nw_talk_text" formatted="false">É um discurso ou comunicado, não um número: uma pista sobre os juros pode mover rápido o ouro e as criptomoedas nos dois sentidos.</string>
+    <string name="nw_other_text" formatted="false">Notícia importante dos EUA: o ouro e as criptomoedas podem se mover rápido nos dois sentidos nos primeiros minutos.</string>
     <string name="nw_today">hoje</string>
     <string name="nw_pre_title">📅 %1$s %2$s %3$s</string>
     <string name="nw_fed_cons">Consenso: %1$s (anterior %2$s)</string>
@@ -2625,9 +2632,9 @@ Costuma voltar %2$d%% — você decide</string>
     <string name="nz_s_here" formatted="false">Zona de venda, preço aqui</string>
     <string name="nz_rest2" formatted="false">Outros prazos e ferramentas</string>
     <string name="nz_broke_s" formatted="false">O preço atravessou a zona de venda %1$s</string>
-    <string name="nz_broke_s2" formatted="false">O preço atravessou a zona de venda %1$s; a próxima: %2$s</string>
+    <string name="nz_broke_s2" formatted="false">O preço atravessou a zona de venda %1$s;\na próxima: %2$s</string>
     <string name="nz_broke_b" formatted="false">O preço rompeu a zona de compra %1$s</string>
-    <string name="nz_broke_b2" formatted="false">O preço rompeu a zona de compra %1$s; a próxima: %2$s</string>
+    <string name="nz_broke_b2" formatted="false">O preço rompeu a zona de compra %1$s;\na próxima: %2$s</string>
     <string name="nz_at_b" formatted="false">O que há na zona de compra?</string>
     <string name="nz_at_s" formatted="false">O que há na zona de venda?</string>
     <string name="nz_more" formatted="false">O que há nas duas zonas?</string>

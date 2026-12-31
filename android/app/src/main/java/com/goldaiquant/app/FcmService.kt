@@ -21,13 +21,15 @@ class FcmService : FirebaseMessagingService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onNewToken(token: String) {
-        scope.launch { Push.sync(applicationContext, token) }
+        scope.launch { try { Topics.sync(applicationContext, renew = true) } catch (e: Exception) { }; Push.sync(applicationContext, token) }
     }
 
     override fun onMessageReceived(m: RemoteMessage) {
         LanguageStore.applyToApp(applicationContext)   // 2026-12-21: the chosen language, not the phone's
         if (!Account.entitled(applicationContext)) return   // owner 2026-12-20: notifications are for subscribers
         val d = m.data
+        // 2026-12-31: a major release is near or just out: the notice is written right here, while the phone is awake
+        if (d["type"] == "news") { try { kotlin.concurrent.thread { try { NewsNotice.wake(applicationContext) } catch (e: Exception) { } }.join(15_000) } catch (e: Exception) { }; return }
         // an hour closed across a level: re-check the opportunity idea now (owner 2026-11-25: replaces the old
         // «scenario triggered» text, which could contradict the screen)
         if (d["type"] == "check" || d["type"] == "event") {
