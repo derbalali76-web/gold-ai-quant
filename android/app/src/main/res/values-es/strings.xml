@@ -1384,6 +1384,13 @@
     <string name="nw_gdp">Crecimiento de EE. UU. (PIB)</string>
     <string name="nw_retail">Ventas minoristas de EE. UU.</string>
     <string name="nw_ism">Índice ISM de EE. UU.</string>
+    <string name="nw_minutes" formatted="false">Actas de la Fed</string>
+    <string name="nw_talk" formatted="false">Habla la Fed</string>
+    <string name="nw_adp" formatted="false">Empleo privado de EE. UU. (ADP)</string>
+    <string name="nw_other" formatted="false">Noticia de EE. UU.: %1$s</string>
+    <string name="nw_minutes_text" formatted="false">Es un texto, no un número: muestra cómo ven los miembros de la Fed los tipos de interés. El oro y las criptomonedas pueden moverse rápido en ambos sentidos en los primeros minutos.</string>
+    <string name="nw_talk_text" formatted="false">Es un discurso o un comunicado, no un número: una pista sobre los tipos puede mover rápido el oro y las criptomonedas en ambos sentidos.</string>
+    <string name="nw_other_text" formatted="false">Noticia importante de EE. UU.: el oro y las criptomonedas pueden moverse rápido en ambos sentidos en los primeros minutos.</string>
     <string name="nw_today">hoy</string>
     <string name="nw_pre_title">📅 %1$s %2$s %3$s</string>
     <string name="nw_fed_cons">Consenso: %1$s (anterior %2$s)</string>

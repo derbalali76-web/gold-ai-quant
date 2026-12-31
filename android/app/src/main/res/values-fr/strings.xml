@@ -1384,6 +1384,13 @@
     <string name="nw_gdp">Croissance US (PIB)</string>
     <string name="nw_retail">Ventes au détail US</string>
     <string name="nw_ism">Indice ISM US</string>
+    <string name="nw_minutes" formatted="false">Minutes de la Fed</string>
+    <string name="nw_talk" formatted="false">La Fed s’exprime</string>
+    <string name="nw_adp" formatted="false">Emploi privé américain (ADP)</string>
+    <string name="nw_other" formatted="false">Actualité US : %1$s</string>
+    <string name="nw_minutes_text" formatted="false">C’est un texte, pas un chiffre : il montre comment les membres de la Fed voient les taux. L’or et les cryptos peuvent bouger vite dans les deux sens pendant les premières minutes.</string>
+    <string name="nw_talk_text" formatted="false">C’est un discours ou un communiqué, pas un chiffre : une allusion aux taux peut faire bouger vite l’or et les cryptos dans les deux sens.</string>
+    <string name="nw_other_text" formatted="false">Actualité US importante : l’or et les cryptos peuvent bouger vite dans les deux sens pendant les premières minutes.</string>
     <string name="nw_today">aujourd’hui</string>
     <string name="nw_pre_title">📅 %1$s %2$s %3$s</string>
     <string name="nw_fed_cons">Consensus : %1$s (précédent %2$s)</string>

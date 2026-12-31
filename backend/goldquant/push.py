@@ -100,6 +100,7 @@ class PushService:
         # tests inject a sender: then no network unless they also inject extremes
         self.extremes = extremes or (recent_extremes if sender is None else (lambda a, since, now: (None, None)))
         self.last_sent = 0
+        self._topic_slots: dict = {}
         self._buy_since: dict = {}  # asset -> when its current buy-now was first seen
         self._sender = sender  # tests inject a fake sender
         # owner 2026-12-05: the server only WAKES the phones («افحص الآن»); each phone fetches its own prices, computes
@@ -148,7 +149,7 @@ class PushService:
                                   "label": str(a.get("label", ""))[:20], "key": str(a.get("key", ""))[:80]})
             except (KeyError, TypeError, ValueError):
                 continue
-        every = 3600 if every == 3600 else WAKE_SLOT_S
+        every = every if every in (0, 3600) else WAKE_SLOT_S   # 0: this phone is woken through its topic
         with self._lock, self._db() as c:
             c.execute("insert or replace into devices (token, assets, alerts, lang, updated, every) values (?,?,?,?,?,?)",
                       (token, json.dumps(assets), json.dumps(clean), (lang or "ar")[:5], time.time(), every))
@@ -162,7 +163,7 @@ class PushService:
     def devices(self) -> list[dict]:
         with self._db() as c:
             rows = c.execute("select token, assets, alerts, lang, every from devices").fetchall()
-        return [{"token": t, "assets": json.loads(a), "alerts": json.loads(al), "lang": lg, "every": int(ev or WAKE_SLOT_S)}
+        return [{"token": t, "assets": json.loads(a), "alerts": json.loads(al), "lang": lg, "every": int(WAKE_SLOT_S if ev is None else ev)}
                 for t, a, al, lg, ev in rows]
 
     def _seen(self, c, token: str, key: str) -> bool:
@@ -177,7 +178,9 @@ class PushService:
 
     def send(self, token: str, data: dict) -> bool:
         """Returns False when the token is dead (the device is then removed)."""
-        payload = {"message": {"token": token, "data": {k: str(v) for k, v in data.items()},
+        # 2026-12-31: a topic («/topics/x») is remembered by Firebase, so a server restart forgets no phone
+        to = {"topic": token[8:]} if token.startswith("/topics/") else {"token": token}
+        payload = {"message": {**to, "data": {k: str(v) for k, v in data.items()},
                                "android": {"priority": "high", "ttl": "3600s"}}}
         if self._sender is not None:
             return bool(self._sender(token, payload))
@@ -294,7 +297,7 @@ class PushService:
             due = []
             for dv in self.devices():
                 assets = set(dv["assets"]) | {al["asset"] for al in dv["alerts"]}
-                if not assets or (gold_closed and assets <= {"XAU"}):
+                if not assets or not dv["every"] or (gold_closed and assets <= {"XAU"}):
                     continue
                 key = f"wake|{int(now // dv['every'])}" + ("h" if dv["every"] == 3600 else "")
                 if not self._seen(c, dv["token"], key):
@@ -305,7 +308,22 @@ class PushService:
                     sent += 1
                 else:  # the token is dead: forget the device
                     c.execute("delete from devices where token=?", (tok,))
-        return {"configured": True, "mode": "wake", "slot": slot, "sent": sent}
+        return {"configured": True, "mode": "wake", "slot": slot, "sent": sent, "topics": self._wake_topics(now, gold_closed)}
+
+    def _wake_topics(self, now: float, gold_closed: bool) -> int:
+        """2026-12-31: the same quarter-hour / hourly «check» for the phones that joined a topic (aq-w15, aq-w60; «g» = gold only)."""
+        n = 0
+        for name, every in (("aq-w15", WAKE_SLOT_S), ("aq-w60", 3600)):
+            for topic in (name, name + "g"):
+                if topic.endswith("g") and gold_closed:
+                    continue
+                key = (topic, int(now // every))
+                with self._lock:
+                    if self._topic_slots.get(topic) == key:
+                        continue
+                    self._topic_slots[topic] = key
+                n += bool(self.send(f"/topics/{topic}", {"type": "check"}))
+        return n
 
     def _send_all(self, tokens: list) -> list:
         """The same «check» to many phones at the same moment, so the last one does not wait for all the others."""

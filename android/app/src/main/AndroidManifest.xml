@@ -82,6 +82,8 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
+        <!-- 2026-12-31: the phone's own alarm before and after a major release -->
+        <receiver android:name=".NewsReceiver" android:exported="false" />
         <service
             android:name=".FcmService"
             android:exported="false">

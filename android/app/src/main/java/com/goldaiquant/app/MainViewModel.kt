@@ -127,6 +127,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // 2026-12-10: news alerts are on by default, so the background check runs even with signal alerts off
         if (prefs.getBoolean("news_notify", true) || prefs.getBoolean(MorningBrief.ON, true)) SignalWorker.schedule(getApplication(), true)
         LocalDecision.load(prefs, getApplication())
+        // 2026-12-31: at every opening, join the wake topics and set the phone's own alarm for the next release
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) { try { Topics.sync(getApplication()) } catch (e: Exception) { }; try { NewsNotice.wake(getApplication()) } catch (e: Exception) { } }
         // owner 2026-12-16 («السعر اللحظي يتأخر للحظة عند الدخول»): the last live price of each asset, from the last session
         // (under 2 min old), is on screen before the first new tick arrives
         try {

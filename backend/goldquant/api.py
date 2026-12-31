@@ -418,6 +418,18 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
 
     from .push import PushService
     push = PushService(st.data_dir)
+    from .news_wake import NewsWake
+    news_wake = NewsWake(push.send)
+
+    def news_loop():
+        """2026-12-31: phones are woken an hour before and three minutes after a major US release."""
+        while True:
+            try:
+                if push.configured:
+                    news_wake.step()
+            except Exception as exc:  # noqa: BLE001
+                logging.getLogger("goldquant.push").warning("news wake failed: %s", type(exc).__name__)
+            time.sleep(20)
 
     def push_decision(a: str):
         if a == "XAU":
@@ -471,6 +483,7 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
     if live_provider is not None and not mem and os.getenv("GOLDQUANT_BG_REFRESH", "1") == "1":
         threading.Thread(target=live_loop, daemon=True).start()
         threading.Thread(target=push.wake_loop, daemon=True).start()
+        threading.Thread(target=news_loop, daemon=True).start()
 
     crypto_state: dict = {"feed": None, "levels": None, "cache": {}}
 
@@ -972,7 +985,8 @@ def create_app(db_path: Optional[str] = None, settings: Optional[Settings] = Non
         """Phone registers its anonymous FCM token, followed assets and one-tap alerts (no personal data)."""
         try:
             return push.register(str(body.get("token", "")), list(body.get("assets") or []),
-                                 list(body.get("alerts") or []), str(body.get("lang", "ar")), body.get("every") or 900)
+                                 list(body.get("alerts") or []), str(body.get("lang", "ar")),
+                                 900 if body.get("every") is None else body["every"])
         except ValueError:
             raise HTTPException(422, "bad token")
 
