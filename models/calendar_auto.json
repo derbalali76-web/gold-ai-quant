@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-31T12:10:11.665244Z",
+ "updated_at": "2026-12-31T20:54:25.245007Z",
  "sources": {
   "bls": "ok",
   "fomc": "ok"
@@ -167,6 +167,13 @@
    "name": "FOMC rate decision",
    "importance": 3,
    "source": "federalreserve.gov"
+  },
+  {
+   "time_utc": "2027-04-30T12:30:00Z",
+   "name": "US Employment Cost Index",
+   "importance": 2,
+   "source": "bls.gov",
+   "detail": "Employment Cost Index"
   }
  ],
  "_comment": "ملف مولّد تلقائياً من bls.gov و federalreserve.gov — لا تعدّله يدوياً؛ أضف أحداثك في config/calendar.json"
